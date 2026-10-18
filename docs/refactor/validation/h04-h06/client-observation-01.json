@@ -1,0 +1,102 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-11T16:43:01.4964221Z",
+  "run_id": "d851516e-6db7-408d-b1bd-05e7dbc2419b",
+  "tuple": {
+    "resource_version": 321,
+    "app_version": 307,
+    "display_version": "5.3.1"
+  },
+  "status": "startup_blocked_at_gateway_info",
+  "client_execution_count": 1,
+  "ownership": {
+    "initial_game_profile_exists": false,
+    "helper_exit_code": 0,
+    "initial_game_hkcu_exists": false,
+    "sid_matches_lab_owner": true,
+    "local_low_is_lab_user": true,
+    "profile_is_lab_user": true
+  },
+  "input_records": [
+    {
+      "name": "profile-probe.json",
+      "sha256": "92f38b23c65f1034c0620de79f8a387981ae9098ce99647c963648b1ffdce2ae"
+    },
+    {
+      "name": "helper-status.json",
+      "sha256": "ff07a436b869110d5d053f8ff5614adcbf184d9f784f47c355ba479109bf4e6b"
+    },
+    {
+      "name": "client-observation.json",
+      "sha256": "a8f8a72bbea1097db7b564648a1caacf5b2fa58b46387b885a6b3e406073d1dd"
+    }
+  ],
+  "player_log_sha256": "0843cb683cce8ed79a6004718bbeb2036150c44ede231120e6e964e1d3ef575e",
+  "player_log_stable_during_read": true,
+  "screenshot_sha256": "912c4a389b944f00b1dcdad262f1126e9a1456385258127a263f421875605396",
+  "ui_error": {
+    "detail": -1009,
+    "code": 40014,
+    "source": "user_supplied_screenshot",
+    "phase": "version_server_connection"
+  },
+  "startup_request": {
+    "response_body_observed": false,
+    "http_method": "unconfirmed",
+    "call_signature": "YSGMHttpRequest:Get(MonoBehaviour,String,Dictionary`2,Dictionary`2,IRequestCallback)",
+    "url": "https://prod-api-activity.ys4fun.com/skzy-activity/gateway/get?action=base&version=307",
+    "callback": "GatewayNode.GatewayNewCallback -> OnGateWayInfoGet error",
+    "log_label": "YSGMHttpRequest post:",
+    "connection_result": "curl_error_7_cannot_connect"
+  },
+  "launcher_notice": {
+    "connection_refused": true,
+    "did_not_prevent_gateway_info_request": true
+  },
+  "shutdown_observation": {
+    "process_query_is_observation_only": true,
+    "notify_exe_exit_logged": true,
+    "agent_forced_termination": false,
+    "clone_executables_active_at_read": 0,
+    "sdk_uninit_logged": true
+  },
+  "warnings": {
+    "mapped_to_missing_resource_hash": false,
+    "sdk_uninit_null_reference": true,
+    "missing_i18n_script": true,
+    "serialization_layout_mismatch": true
+  },
+  "protected_critical_inputs": [
+    {
+      "checked_after_run": true,
+      "relative_path": "AetherGazer.exe",
+      "original_sha256": "99a8b1f556afbe881025ba8c771ad6b2680984130232639c137f428918673524",
+      "clone_sha256": "99a8b1f556afbe881025ba8c771ad6b2680984130232639c137f428918673524"
+    },
+    {
+      "checked_after_run": true,
+      "relative_path": "AetherGazer_Data\\StreamingAssets\\Windows\\f\\9\\f9468cd00564c3c98e4f819210760be1.ys",
+      "original_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+      "clone_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019"
+    }
+  ],
+  "guard": {
+    "network_report_applied": true,
+    "three_rules_verified": true,
+    "effective_traffic_isolation_proven": false
+  },
+  "acceptance": {
+    "sdk_passed": false,
+    "local_10039_accepted": false,
+    "hall_ready": false,
+    "local_10043_accepted": false
+  },
+  "limitations": [
+    "Log failure is consistent with configured blocking; no WFP or packet capture proves every flow.",
+    "No SDK listener or local route was started in this observation.",
+    "Input hashes above were checked after the run, not captured as startup admission.",
+    "Critical input checks do not repeat the full 70800-file clone scan.",
+    "The old helper observation PID is not authority to terminate a process.",
+    "Warnings do not prove any of the 76 missing hashes was touched."
+  ]
+}

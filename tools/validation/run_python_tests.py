@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.validation.provenance import provenance, source_hashes
-GROUPS = ("controlled_service", "network", "static_protocol", "evidence", "python_environment")
+GROUPS = ("controlled_service", "network", "static_protocol", "evidence", "python_environment", "lab")
 
 
 class RecordingResult(unittest.TextTestResult):

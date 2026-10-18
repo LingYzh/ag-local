@@ -1,0 +1,44 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-11T16:45:31.471803+00:00",
+  "url": "https://prod-api-activity.ys4fun.com/skzy-activity/gateway/get?action=base&version=307",
+  "method": "GET",
+  "credentials_sent": false,
+  "account_or_device_headers_sent": false,
+  "redirects_followed": false,
+  "client_route_changed": false,
+  "limit_bytes": 2097152,
+  "status": 200,
+  "content_type": "application/json",
+  "body_bytes": 635,
+  "body_sha256": "5b196d306d21eea522611864434960fdf1f954008b09260fe748bfd1ebd5130b",
+  "body_shape": {
+    "errorCode": "str",
+    "data": {
+      "env": "str",
+      "config": {
+        "kind": "list",
+        "count": 6,
+        "first_item_shape": {
+          "key": "str",
+          "value": "str"
+        }
+      }
+    }
+  },
+  "error_code": "0",
+  "source": "root_single_anonymous_public_configuration_read",
+  "sdk_client_request_method_proven": false,
+  "sdk_client_acceptance_proven": false,
+  "worker_network_access": false,
+  "config_keys": [
+    "FORUM_URL",
+    "FORUM_URL_HOME",
+    "PC_FEEDBACK",
+    "PC_SHOP",
+    "REFUND_URL",
+    "USE_SDK_HOT_FIX"
+  ],
+  "config_values_exported": false,
+  "body_exported": false
+}

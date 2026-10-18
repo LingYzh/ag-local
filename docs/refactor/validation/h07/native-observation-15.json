@@ -1,0 +1,23 @@
+{
+  "format_version": 1,
+  "observation": "daily-sign-first-claim-accepted-next-activity-rejected",
+  "client_run": "D:\\ag-local-lab\\logs\\5.3.1-307-321\\initialization-login-4f419670-e577-4b20-b4ca-f0ef9f7927fa",
+  "player_log_sha256": "68ed1bff0817190d204eac2275dc6333d81f726eb9582d60f8373f4936b025bb",
+  "service_journal_sha256": "95e7a390020c4d50653a0f63d57a7fcf5c55b6c0ac8771f853d84632fe63ea61",
+  "instance": "97a6c236-32ff-493e-9298-b21ef8e4f553",
+  "manifest_sha256": "f1551cf0fa9f22e4326cac3b54eb35113d742254b4f7f3029e05b4b2f8334210",
+  "first_request_command": 11010,
+  "first_request_result": "daily_sign_claimed",
+  "first_response_commands": [17023, 11011],
+  "first_response_server_indices": [199, 200],
+  "next_request_command": 11010,
+  "next_request_result": "daily-sign-activity-not-supported",
+  "next_activity_id_inferred_from_official_capture_and_seed": 4400101,
+  "actual_save_format_version": 5,
+  "actual_save_revision_after_first_claim": 34,
+  "actual_save_sha256_after_first_claim": "71878865e7e36451cb3635a22d946f33b1428562f42963928dfaaca927f6980e",
+  "prior_instance_stopped": true,
+  "next_revision_native_acceptance": false,
+  "h07_passed": false,
+  "hall_passed": false
+}

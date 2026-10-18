@@ -1,0 +1,132 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T13:15:45.714824+00:00",
+  "status": "current_native_int64_assignment_failure_matches_local_mix_id",
+  "exception_line": 3994,
+  "exception_source_type": "System.Int32",
+  "exception_target_type": "System.Int64",
+  "exception_value_matches_response_fields": [
+    "id"
+  ],
+  "local_numeric_field_shapes": {
+    "channelId": {
+      "json_type": "integer",
+      "fits_int32": true,
+      "fits_int64": true,
+      "decimal_digits": 1
+    },
+    "createDate": {
+      "json_type": "integer",
+      "fits_int32": false,
+      "fits_int64": true,
+      "decimal_digits": 13
+    },
+    "expireDate": {
+      "json_type": "integer",
+      "fits_int32": false,
+      "fits_int64": true,
+      "decimal_digits": 13
+    },
+    "gameId": {
+      "json_type": "integer",
+      "fits_int32": true,
+      "fits_int64": true,
+      "decimal_digits": 1
+    },
+    "id": {
+      "json_type": "integer",
+      "fits_int32": true,
+      "fits_int64": true,
+      "decimal_digits": 9
+    },
+    "modifyDate": {
+      "json_type": "integer",
+      "fits_int32": false,
+      "fits_int64": true,
+      "decimal_digits": 13
+    },
+    "targetChannelId": {
+      "json_type": "integer",
+      "fits_int32": true,
+      "fits_int64": true,
+      "decimal_digits": 1
+    },
+    "totalRecharge": {
+      "json_type": "integer",
+      "fits_int32": true,
+      "fits_int64": true,
+      "decimal_digits": 1
+    }
+  },
+  "approved_official_sample_shapes": [
+    {
+      "run_id": "5cf90d58-a9ff-4672-a51c-1394f9dbbbf4",
+      "input_sha256": "e225e4df82cb0df12a01c41704735d941f08da159688f283afa1e47de2e22fbc",
+      "mix_response_shapes": [
+        {
+          "line": 4111,
+          "data_field_count": 15,
+          "numeric_field_shapes": {
+            "id": {
+              "json_type": "integer",
+              "fits_int32": false,
+              "fits_int64": true,
+              "decimal_digits": 17
+            },
+            "createDate": {
+              "json_type": "integer",
+              "fits_int32": false,
+              "fits_int64": true,
+              "decimal_digits": 13
+            },
+            "modifyDate": {
+              "json_type": "integer",
+              "fits_int32": false,
+              "fits_int64": true,
+              "decimal_digits": 13
+            },
+            "gameId": {
+              "json_type": "integer",
+              "fits_int32": true,
+              "fits_int64": true,
+              "decimal_digits": 1
+            },
+            "channelId": {
+              "json_type": "integer",
+              "fits_int32": true,
+              "fits_int64": true,
+              "decimal_digits": 1
+            },
+            "expireDate": {
+              "json_type": "integer",
+              "fits_int32": false,
+              "fits_int64": true,
+              "decimal_digits": 13
+            },
+            "totalRecharge": {
+              "json_type": "integer",
+              "fits_int32": true,
+              "fits_int64": true,
+              "decimal_digits": 1
+            },
+            "targetChannelId": {
+              "json_type": "integer",
+              "fits_int32": true,
+              "fits_int64": true,
+              "decimal_digits": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "f2957d23-7463-46c4-b14b-8813f057c62a",
+      "input_sha256": "d27fe4558d53426ced6e0fe6c5beba218f289535e7606afa684fea9bc7a92e35",
+      "mix_response_shapes": []
+    }
+  ],
+  "local_player_log_sha256": "7662abff2fbef933186c3570949c706859fa15b5822983e2833ca09b5e915964",
+  "raw_identity_values_exported": false,
+  "conclusion": "The local nine-digit numeric id fits Int32 and fails assignment to Int64. The approved successful sample uses an unquoted 17-digit integer id outside Int32; its remaining numeric fields have the recorded compatible shapes.",
+  "candidate_fix": "Generate a separate versioned local identity with an integer id above Int32.MaxValue; preserve numeric wire type, SDK seed/cache and old identity evidence. Native acceptance still requires a fresh trial."
+}

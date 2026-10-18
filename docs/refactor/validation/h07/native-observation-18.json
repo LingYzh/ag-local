@@ -1,0 +1,41 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-18T05:19:35.185530+00:00",
+  "run_id": "initialization-login-79780a25-c284-405f-9ff7-a3606c0d4a3d",
+  "instance": "d2744a30-1ec3-497a-8cf8-2db7b72616bb",
+  "manifest_sha256": "1de8245e299db5a77eefa2686a047738d57719277eb16036bd251adbe5af674d",
+  "sha256": {
+    "Player.log": "779b9e7f6bb588f0d21c909d85fb91a8d6a772f111ec2d171ddf9dd5a89dfa03",
+    "client-observation.json": "7a8004da49f264e0b0d0414a457f32626d1c388d00c85ec9fda55dc6b0930ad1",
+    "helper-status.json": "764f3e7f676c71c6d4db937078af973c69da1dad375d249f93adc2f8c32570f4"
+  },
+  "service_journal_sha256": "107586bb12df1532241013ad7383875b7f84a977e2e8540675f2566d2dce62b6",
+  "controller_report_sha256": "09cce3252e0285712508be6f426e072fda6d8c5f23fd0272aff7bdf0d708ac11",
+  "archive_read_successes": 8,
+  "archive_state_archive_count": 4,
+  "archive_state_slot_count": 9,
+  "trust_unlock_successes": 2,
+  "first_game_rejection": {
+    "command": 73012,
+    "code": "unsupported-client-command"
+  },
+  "gift_committed": false,
+  "save_format_version": 6,
+  "save_revision": 46,
+  "save_sha256": "18f26526e14556823eb8537602f031293d27fe3472f105dc7b69a1f061a97e76",
+  "user_observation": "Ordinary heart-link archives worked; gifting from a character page caused an error.",
+  "shutdown": {
+    "identity_status_verified": true,
+    "stopped_event": true,
+    "exit_code": 0,
+    "stderr_bytes": 0,
+    "exclusive_bind_three_ports": true,
+    "forced_termination": false
+  },
+  "native_multi_hero_archive_read_accepted": true,
+  "native_restart_read_persistence_accepted": false,
+  "role_details_complete": false,
+  "h07_passed": false,
+  "h08_passed": false,
+  "g1_passed": false
+}

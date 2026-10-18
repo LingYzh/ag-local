@@ -1,0 +1,280 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-15T17:49:18.004051+00:00",
+  "run_id": "7da29ed0-500a-42fa-b873-5eacbd7db762",
+  "status": "native_sdk_channel_login_accepted_mix_deliberately_refused_then_server_query_404",
+  "input_records": {
+    "helper-status.json": "bd4fe53640b7171a81d936c23bd45b15a1139883180e9ca48ce795819832c668",
+    "profile-probe.json": "f1ff41d60b6b1d752eea7caa80c1c688fd69a632c77df6dd473526ab75f3aa9d",
+    "cache-verification.json": "b3a981d91a7b23fe64eab59b932027e7d52c9481da827fa47c45afaf36d18ad6",
+    "client-observation.json": "cbcb540e69cad0397aa884440b9fc2f15db3c99934cafad7d817fc3ffa985503"
+  },
+  "player_log": {
+    "bytes": 199932,
+    "sha256": "d2bc8605b852a253becac0ccacb9bf3fd212a299a3a2c5230f3656ef632a5d0e",
+    "physical_lf_count": 4853
+  },
+  "actual_lab_profile_matches": true,
+  "helper_exit_code": 0,
+  "cache_verify_before_client": {
+    "run_id": "3735f281-e2c3-43a4-9153-414465849e69",
+    "verified": true,
+    "receipt_sha256": "d271950b1ca96bd36db641c8bf8264b8e3e9022332a51c961e76957ee57d8477"
+  },
+  "actual_certificate_verification": [
+    {
+      "role": "base",
+      "run_id": "82558c47-312c-4b41-94a9-b77e8e8aef50",
+      "receipt_sha256": "1ee6fd6048d788e700321939c9dccc0440625cffc326e61f9b0445327c39af92",
+      "verified_under_actual_lab_identity": true
+    },
+    {
+      "role": "open",
+      "run_id": "fab55005-238e-45fa-b802-a0a35adf4ec1",
+      "receipt_sha256": "41315e78a0dea389f943f2989ca082e8808088f75cbdb785c19742ddec5bb891",
+      "verified_under_actual_lab_identity": true
+    }
+  ],
+  "critical_client_inputs": [
+    {
+      "Path": "AetherGazer_Data\\StreamingAssets\\Windows\\assethash_307_321_a66c600ea8c72f003e03969fdd352250.bytes",
+      "SHA": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda"
+    },
+    {
+      "Path": "GameAssembly.dll",
+      "SHA": "03000ddd89ead039434ec71058d03434d9b69f79e654f91633ad4eaf7e6446e7"
+    },
+    {
+      "Path": "UnityPlayer.dll",
+      "SHA": "5e539ba2b9ec9832b7a1ab4c25933a1471af698fef15b5aadf7cdffd906d0129"
+    },
+    {
+      "Path": "AetherGazer_Data\\il2cpp_data\\Metadata\\global-metadata.dat",
+      "SHA": "66167ebe4a1d57df7f4ed1241c51bfe63c128eb8b5bac9a70c6d06c0d92c5c5d"
+    },
+    {
+      "Path": "AetherGazer_Data\\StreamingAssets\\Windows\\f\\9\\f9468cd00564c3c98e4f819210760be1.ys",
+      "SHA": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019"
+    }
+  ],
+  "critical_inputs_match_at_recording": true,
+  "network_guard_verified_at_launch": true,
+  "binding": {
+    "instance": "f5fa2c9a-e9cb-4ae0-ac57-73f3efd4700d",
+    "manifest_sha256": "7b6be53da4ea071edeb338c104c858af68dffad4ccbfada1795f5400c7c875da",
+    "entry": "v5_server.business.h05_tls_token_login",
+    "source_and_dependencies_match_tested_hashes": true,
+    "preparation_receipt_sha256": "7fcdc00218d3af9c71abfba2597a19b9a033b04e55ac78918b500af6c03811d0",
+    "completed_journal_sha256": "5b9c34212971ec8e3f010be4f59c9ea7ee83e1cfe9cdf5147682fa4e4a968efe",
+    "sdk_token_response_sha256": "d41ebac1ecca8dbd49b9fa443018aa7277b1214854d4a446af98d14e263e769f"
+  },
+  "token_request": {
+    "event": "sdk_token_request_shape",
+    "instance": "f5fa2c9a-e9cb-4ae0-ac57-73f3efd4700d",
+    "connection": 27,
+    "role": "update",
+    "method": "POST",
+    "body_format": "form",
+    "body_bytes": 176,
+    "query_fields": [],
+    "body_fields": [
+      {
+        "name": "appId",
+        "value_type": "string",
+        "length": 32
+      },
+      {
+        "name": "nonce",
+        "value_type": "string",
+        "length": 6
+      },
+      {
+        "name": "signature",
+        "value_type": "string",
+        "length": 32
+      },
+      {
+        "name": "timestamp",
+        "value_type": "string",
+        "length": 13
+      },
+      {
+        "name": "token",
+        "value_type": "string",
+        "length": 51
+      }
+    ],
+    "unknown_field_count": 0,
+    "observation_state": "parsed",
+    "local_seed_token_matched": true,
+    "request_contract_matched": true,
+    "contract_rejection_reason": "none",
+    "app_id_authenticated": false,
+    "signature_authenticated": false,
+    "response_kind": "local-token-profile",
+    "sdk_app_id_sha256": "3aac937a651951daa8e8e2d7634bbdc9e0c7917cf82ce4f5592b4a87f77c20e0"
+  },
+  "token_reply": {
+    "event": "extension_response_sent",
+    "instance": "f5fa2c9a-e9cb-4ae0-ac57-73f3efd4700d",
+    "connection": 27,
+    "role": "update",
+    "request_kind": "token-login",
+    "http_status": 200
+  },
+  "public_policy_request": {
+    "event": "sdk_policy_request_shape",
+    "instance": "f5fa2c9a-e9cb-4ae0-ac57-73f3efd4700d",
+    "connection": 28,
+    "role": "update",
+    "method": "POST",
+    "body_format": "form",
+    "body_bytes": 118,
+    "query_fields": [],
+    "body_fields": [
+      {
+        "name": "appId",
+        "value_type": "string",
+        "length": 32
+      },
+      {
+        "name": "nonce",
+        "value_type": "string",
+        "length": 6
+      },
+      {
+        "name": "signature",
+        "value_type": "string",
+        "length": 32
+      },
+      {
+        "name": "timestamp",
+        "value_type": "string",
+        "length": 13
+      }
+    ],
+    "unknown_field_count": 0,
+    "observation_state": "parsed",
+    "request_contract_matched": true,
+    "contract_rejection_reason": "none",
+    "app_id_authenticated": false,
+    "signature_authenticated": false,
+    "public_configuration": true,
+    "response_kind": "public-policy-configuration"
+  },
+  "public_policy_reply": {
+    "event": "extension_response_sent",
+    "instance": "f5fa2c9a-e9cb-4ae0-ac57-73f3efd4700d",
+    "connection": 28,
+    "role": "update",
+    "request_kind": "policy-config",
+    "http_status": 200
+  },
+  "mix_request": {
+    "event": "sdk_mix_request_shape",
+    "instance": "f5fa2c9a-e9cb-4ae0-ac57-73f3efd4700d",
+    "connection": 29,
+    "role": "update",
+    "method": "POST",
+    "body_format": "form",
+    "body_bytes": 748,
+    "query_fields": [],
+    "body_fields": [
+      {
+        "name": "appId",
+        "value_type": "string",
+        "length": 32
+      },
+      {
+        "name": "channelId",
+        "value_type": "string",
+        "length": 1
+      },
+      {
+        "name": "nonce",
+        "value_type": "string",
+        "length": 6
+      },
+      {
+        "name": "signature",
+        "value_type": "string",
+        "length": 32
+      },
+      {
+        "name": "timestamp",
+        "value_type": "string",
+        "length": 13
+      }
+    ],
+    "unknown_field_count": 1,
+    "observation_state": "parsed",
+    "local_seed_token_matched": false
+  },
+  "mix_reply": {
+    "event": "extension_response_sent",
+    "instance": "f5fa2c9a-e9cb-4ae0-ac57-73f3efd4700d",
+    "connection": 29,
+    "role": "update",
+    "request_kind": "mix-login",
+    "http_status": 400
+  },
+  "client_log_evidence": {
+    "bound_token_profile_received_line": 3828,
+    "policy_response_line": 3869,
+    "policy_on_success_lines": [
+      3881,
+      3891
+    ],
+    "show_welcome_line": 3888,
+    "native_sdk_login_callback_result_line": 3906,
+    "mix_request_line": 3969,
+    "mix_login_fail_line": 4037,
+    "logout_request_line": 4001,
+    "clear_data_line": 4030,
+    "server_query_action": "server",
+    "server_query_missing_mix_id": true,
+    "server_query_request_lines": [
+      4129,
+      4254,
+      4379
+    ],
+    "server_http_status": 404,
+    "notify_exit_line": 4500,
+    "client_exit_code": null
+  },
+  "user_observation": {
+    "sdk_login_success_status_seen": true,
+    "http_1_1_404_not_found_toast_seen": true
+  },
+  "service_shutdown": {
+    "verified_private_status": true,
+    "exit_code": 0,
+    "stderr_bytes": 0,
+    "listener_closed_by_exclusive_bind": true,
+    "forced_termination": false
+  },
+  "acceptance": {
+    "native_sdk_channel_login_accepted": true,
+    "six_field_local_policy_subset_accepted_in_this_trial": true,
+    "policy_wire_method_and_four_field_form_confirmed": true,
+    "mix_identity_passed": false,
+    "sdk_and_mix_complete": false,
+    "local_10039_accepted": false,
+    "local_10043_accepted": false,
+    "h05_complete": false,
+    "h06_passed": false,
+    "hall_passed": false
+  },
+  "next_requirements": [
+    "Verify the owned cache under the actual lab token after observed SDK Logout/ClearData. Do not re-Apply or overwrite native changes.",
+    "Recover the one currently unrecognized Mix form field without exporting its raw payload; bind its SDK identity/token contents to the local seed.",
+    "Define a persistent local Mix identity and token from local provenance, then implement Mix response validation.",
+    "Only after Mix identity acceptance, enable a bound local server query and proceed to the 10039/10043 client acceptance chain."
+  ],
+  "limitations": [
+    "The native channel SDK success is narrower than complete SDK/Mix acceptance or H05 completion.",
+    "The Mix observation route deliberately returned HTTP400; absence of a top-level token match says nothing about the unknown field payload.",
+    "The subsequent server query has no Mix ID. Filling a server success response now would conceal an upstream failed identity chain.",
+    "Post-logout cache contents have not been read or verified by root. No official identity/configuration values were copied."
+  ]
+}

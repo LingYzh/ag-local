@@ -1,0 +1,152 @@
+{
+    "format_version": 1,
+    "recorded_utc": "2026-10-18T14:38:57.133404+00:00",
+    "passed": true,
+    "run": 25,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "sources_unchanged": true,
+    "tests": [
+        {
+            "test": "test_local_service_binding.LocalServiceBindingTests.test_invalid_template_guard_missing_config_and_manifest_drift_do_not_write_data",
+            "result": "passed"
+        },
+        {
+            "test": "test_local_service_binding.LocalServiceBindingTests.test_keyboard_interrupt_rolls_back_and_propagates",
+            "result": "passed"
+        },
+        {
+            "test": "test_local_service_binding.LocalServiceBindingTests.test_prepared_manifest_allows_only_isolated_run_paths",
+            "result": "passed"
+        },
+        {
+            "test": "test_local_service_binding.LocalServiceBindingTests.test_replace_failure_rolls_back_manifest_and_existing_shared_config",
+            "result": "passed"
+        },
+        {
+            "test": "test_local_service_binding.LocalServiceBindingTests.test_rollback_preserves_an_external_data_update",
+            "result": "passed"
+        },
+        {
+            "test": "test_local_service_binding.LocalServiceBindingTests.test_second_manual_start_with_same_config_changes_only_instance_and_manifest",
+            "result": "passed"
+        },
+        {
+            "test": "test_local_service_binding.LocalServiceBindingTests.test_strict_json_rejects_duplicate_nonfinite_and_out_of_range_values",
+            "result": "passed"
+        },
+        {
+            "test": "test_run_local_service.RunLocalServiceTests.test_build_arguments_uses_only_approved_artifact_paths_and_has_prepare_contract",
+            "result": "passed"
+        },
+        {
+            "test": "test_run_local_service.RunLocalServiceTests.test_busy_port_is_rejected_without_closing_external_socket",
+            "result": "passed"
+        },
+        {
+            "test": "test_run_local_service.RunLocalServiceTests.test_close_checks_status_then_stopped_exit_eof_stderr_and_bind",
+            "result": "passed"
+        },
+        {
+            "test": "test_run_local_service.RunLocalServiceTests.test_json_rejects_duplicate_keys_nonfinite_numbers_and_bad_utf8",
+            "result": "passed"
+        },
+        {
+            "test": "test_run_local_service.RunLocalServiceTests.test_main_generic_failure_hides_exception_text",
+            "result": "passed"
+        },
+        {
+            "test": "test_run_local_service.RunLocalServiceTests.test_main_service_error_prints_only_fixed_code",
+            "result": "passed"
+        },
+        {
+            "test": "test_run_local_service.RunLocalServiceTests.test_owned_phase_accepts_exact_ready_and_status_identity",
+            "result": "passed"
+        },
+        {
+            "test": "test_run_local_service.RunLocalServiceTests.test_owned_phase_rejects_wrong_order_and_mismatched_contract",
+            "result": "passed"
+        },
+        {
+            "test": "test_run_local_service.RunLocalServiceTests.test_verified_file_rejects_hash_drift",
+            "result": "passed"
+        },
+        {
+            "test": "test_desktop_service_control.DesktopServiceControlTests.test_broken_pipe_marks_control_closed_without_raising",
+            "result": "passed"
+        },
+        {
+            "test": "test_desktop_service_control.DesktopServiceControlTests.test_invalid_requests_are_rejected_without_echoing_input",
+            "result": "passed"
+        },
+        {
+            "test": "test_desktop_service_control.DesktopServiceControlTests.test_main_machine_failure_uses_fixed_code_and_hides_exception_text",
+            "result": "passed"
+        },
+        {
+            "test": "test_desktop_service_control.DesktopServiceControlTests.test_parent_eof_fails_at_startup_safety_boundary",
+            "result": "passed"
+        },
+        {
+            "test": "test_desktop_service_control.DesktopServiceControlTests.test_request_queue_is_bounded",
+            "result": "passed"
+        },
+        {
+            "test": "test_desktop_service_control.DesktopServiceControlTests.test_response_is_strict_json_with_owner_and_request_correlation",
+            "result": "passed"
+        },
+        {
+            "test": "test_desktop_service_control.DesktopServiceControlTests.test_snapshot_exposes_only_save_metadata_and_preserves_store_bytes",
+            "result": "passed"
+        },
+        {
+            "test": "test_desktop_service_control.DesktopServiceControlTests.test_snapshot_rejects_binding_mismatch_and_non_integer_revision",
+            "result": "passed"
+        },
+        {
+            "test": "test_desktop_service_control.DesktopServiceControlTests.test_valid_status_and_shutdown_requests_queue_before_eof",
+            "result": "passed"
+        }
+    ],
+    "provenance": {
+        "format_version": 1,
+        "baseline_commit": "be2d9a45efe411761a0da1bdb90788c969b89fb9",
+        "workspace_dirty": true,
+        "source_sha256": {
+            "tools/lab/run_local_service.py": "b0e75e846b1d31b785f908ca53e3c5c6a3962681464757d6c32dc3bd9912b2d0",
+            "tools/lab/local_service_binding.py": "f78de7dd539c32269aa7594ae38f3a47c4e4c9079dd55ee47184fd9de7116509",
+            "tests/lab/test_local_service_binding.py": "99dff3fa8c55681dcfc3fdca27643a4e225154198034d15b51e566706a7b6435",
+            "tests/lab/test_run_local_service.py": "0aa1c4ee01c625f2fbd31217cd019f594156afe0e036a5631d5e855453203479",
+            "tests/lab/test_desktop_service_control.py": "0f403d7f779c2f8958a6f73c12e6e1f82df2426434a24505e45caa9f4177eb58"
+        },
+        "environment": {
+            "os": "Windows",
+            "os_release": "11",
+            "architecture": "AMD64",
+            "python": "3.14.6",
+            "implementation": "CPython",
+            "isolated": true,
+            "interpreter_sha256": "199ce15a9f0d4f9522edba59338e4879d28cf61f88e377b8164bcb716275ed22",
+            "runtime_distribution_sha256": "75afa83f93b284d19040e24bc440ab741c09582c0d5310504d607a4e08c3dbaf",
+            "dependency_lock_sha256": "d38f3b944957676e00b57a817aded2d9009b88c93ef6f9b4998b60b0bc3919cb",
+            "installed_key_package_versions": {
+                "pip": "26.1.2",
+                "UnityPy": "1.25.2",
+                "lz4": "4.4.5"
+            }
+        },
+        "privacy": "Repository-relative source paths and allowlisted metadata only; no credentials, payloads or environment values."
+    },
+    "profile_sha256": "99d0cf41fce4be6cccd35728b9c51d110e4391eb0ce50e188a143482c9aee3bb",
+    "local_configuration_sha256": "528a8514e1b6e6f926a4664748c1c728520c00805fa8552225428c5e8053eb45",
+    "business_modules": 32,
+    "business_module_bindings_unchanged": true,
+    "save_sha256": "0304f114eb7d560469fe38140aac21c1b87b957c12f0c983f3a529847360d1fd",
+    "save_unchanged": true,
+    "client_started": false,
+    "service_started": false,
+    "raw_identity_or_payload_recorded": false,
+    "h08_passed": false,
+    "g1_passed": false
+}

@@ -1,0 +1,49 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-14T14:55:11.775526+00:00",
+  "status": "local_seed_generated_initializer_ready_real_profile_apply_not_executed",
+  "source_sha256": {
+    "tools/lab/initialize-client-sdk-cache.ps1": "b4235180eb50ace9ee9c359a9cacb5119b1978cff29cef2936c24b230e8d111e",
+    "tools/validation/test_client_sdk_cache_initializer.ps1": "b605c111d1da08136e497c35732de6e36bf300b1ee0ef7805858195420266921",
+    "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+    "tools/lab/build_local_sdk_cache_seed.py": "cc8b9b4c587fc4f18f92b1081596953c74955ab882a7e1a3ae84aadcfaf52863",
+    "tests/lab/test_local_sdk_cache_seed.py": "c0ae87408a9b17b644ae2240e8c9f7629dd99b03befe1b5cb06385c9bc5067ba"
+  },
+  "sources_unchanged_during_checks": true,
+  "shell_runs": [
+    {
+      "shell_version": "5.1.26100.9168",
+      "preview_passed": true,
+      "cases_passed": 43,
+      "junction_refused": true,
+      "fixture_only": true,
+      "fixture_id": "e9579f1a-22fb-48b2-9f77-5b3a2ce78856",
+      "stdout_sha256": "3972cd23bbc40b99c8e89333e63f03cbc7d016c576554d53409aef4957b928e0"
+    },
+    {
+      "shell_version": "7.6.6",
+      "preview_passed": true,
+      "cases_passed": 43,
+      "junction_refused": true,
+      "fixture_only": true,
+      "fixture_id": "aae298c6-cd05-4b8d-ab09-a9071ba90e61",
+      "stdout_sha256": "c3a068074f6aade5c479c956e2ce6a4af9686c76696beae28c2de539d4577619"
+    }
+  ],
+  "seed_tests_passed": 11,
+  "python_sha256": "199ce15a9f0d4f9522edba59338e4879d28cf61f88e377b8164bcb716275ed22",
+  "seed_artifact_sha256": "cdb21a6e8d27f1de4849db5b7667a953329855106410a3c06674e93d03ac614d",
+  "seed_copies_match": true,
+  "seed_origin": "generated-local-sdk-cache",
+  "seed_id": "2ae8ca00-628e-4eee-b2d7-81dc17fb33e8",
+  "real_profile_apply_executed": false,
+  "real_profile_cache_written": false,
+  "official_values_copied": false,
+  "client_started": false,
+  "sdk_passed": false,
+  "h06_passed": false,
+  "limits": [
+    "Synthetic filesystem QA and Preview do not establish actual AGLocalLab profile access or client cache consumption.",
+    "The live Apply/Verify requires the user to enter the isolated Windows user password."
+  ]
+}

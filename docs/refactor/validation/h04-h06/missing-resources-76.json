@@ -1,0 +1,1148 @@
+{
+  "format_version": 1,
+  "input_report_sha256": "1293780c47c56b24b2d07b72f548de2d04b848aa6f6c49245c335b75b02d350d",
+  "index_sha256": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda",
+  "phase_relevance": "unknown",
+  "records": [
+    {
+      "resourceHash": "03bb5ad758e47a0f64cbbd56b8988188",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/ms0201a.ys"
+      ],
+      "declaredSizeBytes": 4692450,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/0/3/03bb5ad758e47a0f64cbbd56b8988188.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "0d155cb87c30b8c834d59f64af465cbe",
+      "logicalPaths": [
+        "bgm_activity_5_1_cg_shanbei.acb"
+      ],
+      "declaredSizeBytes": 7648,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/0/d/0d155cb87c30b8c834d59f64af465cbe.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "118ed8921d57e387ff9d82053c0ba498",
+      "logicalPaths": [
+        "bgm_activity_5_1_story_jianzhong.acb"
+      ],
+      "declaredSizeBytes": 7584,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/1/1/118ed8921d57e387ff9d82053c0ba498.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "19e08dad84e9b7b7d0e4474396749307",
+      "logicalPaths": [
+        "comeffect/assets/comeffect/artresources/effectchar/hero/1083/108301dlc.ys"
+      ],
+      "declaredSizeBytes": 7587088,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/1/9/19e08dad84e9b7b7d0e4474396749307.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "1ba012315a30994eb71ee057cbe1ac4a",
+      "logicalPaths": [
+        "bgm_activity_5_1_battle_boss.awb"
+      ],
+      "declaredSizeBytes": 7110818,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/1/b/1ba012315a30994eb71ee057cbe1ac4a.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "2069e385c4393f778c87a1c290aaeb0d",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/ms0102.ys"
+      ],
+      "declaredSizeBytes": 3790905,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/2/0/2069e385c4393f778c87a1c290aaeb0d.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "21ee0d6b277972418542dd235de51714",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/r4701.ys"
+      ],
+      "declaredSizeBytes": 3993831,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/2/1/21ee0d6b277972418542dd235de51714.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "22460761f4e59110914a93c073daeaf4",
+      "logicalPaths": [
+        "SofdecAsset/function/dlc/104903_login.usm"
+      ],
+      "declaredSizeBytes": 65322528,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/2/2/22460761f4e59110914a93c073daeaf4.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "292c1e8c167698881283164cbe77eba1",
+      "logicalPaths": [
+        "comscene/levels/j26a_dep.ys"
+      ],
+      "declaredSizeBytes": 13028239,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/2/9/292c1e8c167698881283164cbe77eba1.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "2a2c65d85f0094730d86a608f242617a",
+      "logicalPaths": [
+        "SofdecAsset/function/dlc/116601_login.usm"
+      ],
+      "declaredSizeBytes": 50134496,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/2/a/2a2c65d85f0094730d86a608f242617a.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "2ac6ddeb200bb26ca7d0e23866f67848",
+      "logicalPaths": [
+        "comeffect/assets/comeffect/artresources/effectchar/hero/1150/115002dlc.ys"
+      ],
+      "declaredSizeBytes": 13183418,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/2/a/2ac6ddeb200bb26ca7d0e23866f67848.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "3290162314d8c556d35fa4753ed7352f",
+      "logicalPaths": [
+        "SofdecAsset/function/dlc/108902_login.usm"
+      ],
+      "declaredSizeBytes": 58071072,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/3/2/3290162314d8c556d35fa4753ed7352f.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "345cb72927b52338a6708e46a7fc31f3",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/ms0501.ys"
+      ],
+      "declaredSizeBytes": 6091275,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/3/4/345cb72927b52338a6708e46a7fc31f3.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "3858f01b93327a2a85c88de7c8c29830",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/ms0501a.ys"
+      ],
+      "declaredSizeBytes": 4956217,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/3/8/3858f01b93327a2a85c88de7c8c29830.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "4128a4cb0f99612b20212cc5080bbabe",
+      "logicalPaths": [
+        "bgm_activity_5_1_story_zhujianlu.awb"
+      ],
+      "declaredSizeBytes": 6270578,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/4/1/4128a4cb0f99612b20212cc5080bbabe.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "46fd93ea388039b14062febc4c6bf28e",
+      "logicalPaths": [
+        "bgm_activity_5_1_cg_shanbei.awb"
+      ],
+      "declaredSizeBytes": 2793506,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/4/6/46fd93ea388039b14062febc4c6bf28e.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "473cacba68b86f8fa5c417b6cf07e950",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/j29g.ys"
+      ],
+      "declaredSizeBytes": 3486453,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/4/7/473cacba68b86f8fa5c417b6cf07e950.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "552dc20e23de8dd70298a3f56b919b0e",
+      "logicalPaths": [
+        "SofdecAsset/function/dlc/107701_login.usm"
+      ],
+      "declaredSizeBytes": 53344128,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/5/5/552dc20e23de8dd70298a3f56b919b0e.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "55f7f4debb6196b41694ab54e9145d1d",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/ms0101a.ys"
+      ],
+      "declaredSizeBytes": 5116371,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/5/5/55f7f4debb6196b41694ab54e9145d1d.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "5b5bcdc4ba8885a5a82a1c36a46820a1",
+      "logicalPaths": [
+        "SofdecAsset/function/dlc/121102_login.usm"
+      ],
+      "declaredSizeBytes": 54576864,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/5/b/5b5bcdc4ba8885a5a82a1c36a46820a1.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "5bb92560bdde1783d868476cc014f2f5",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/i27f.ys"
+      ],
+      "declaredSizeBytes": 5506880,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/5/b/5bb92560bdde1783d868476cc014f2f5.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "5e829d20d4a3cfe5fb7cc3be2836dfb6",
+      "logicalPaths": [
+        "SofdecAsset/function/dlc/105301_login.usm"
+      ],
+      "declaredSizeBytes": 67174176,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/5/e/5e829d20d4a3cfe5fb7cc3be2836dfb6.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "604c49aa55cdd1d1cfc3929e9be1d502",
+      "logicalPaths": [
+        "bgm_activity_5_1_story_boss.awb"
+      ],
+      "declaredSizeBytes": 4550432,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/6/0/604c49aa55cdd1d1cfc3929e9be1d502.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "6098a181930a360ec6d3d1ddbbc4a137",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/r4701a.ys"
+      ],
+      "declaredSizeBytes": 3984637,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/6/0/6098a181930a360ec6d3d1ddbbc4a137.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "6148655732edf2792bd7b89650a477c8",
+      "logicalPaths": [
+        "bgm_activity_5_1_battle_boss.acb"
+      ],
+      "declaredSizeBytes": 7616,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/6/1/6148655732edf2792bd7b89650a477c8.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "67d968493f0c6542e252b89174a8a571",
+      "logicalPaths": [
+        "bgm_activity_5_0_promotional_104402_jp.acb"
+      ],
+      "declaredSizeBytes": 7840,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/6/7/67d968493f0c6542e252b89174a8a571.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "69f07e47fd125f1837980fdba0d2378e",
+      "logicalPaths": [
+        "bgm_activity_4_6_story_hel.awb"
+      ],
+      "declaredSizeBytes": 9596956,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/6/9/69f07e47fd125f1837980fdba0d2378e.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "6bce5260a4e9f9d8428be7f22315365d",
+      "logicalPaths": [
+        "bgm_activity_4_5_minigame_duel_battle.acb"
+      ],
+      "declaredSizeBytes": 8096,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/6/b/6bce5260a4e9f9d8428be7f22315365d.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "72764174c32f3068ddf4ea0a51371026",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/ws9501.ys"
+      ],
+      "declaredSizeBytes": 5153479,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/7/2/72764174c32f3068ddf4ea0a51371026.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "72d46cbf3b90ba1b31a5760cadd0c438",
+      "logicalPaths": [
+        "SofdecAsset/function/dlc/109503_login.usm"
+      ],
+      "declaredSizeBytes": 58466240,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/7/2/72d46cbf3b90ba1b31a5760cadd0c438.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "746df384192114c80703ddda67e84a59",
+      "logicalPaths": [
+        "bgm_activity_5_1_story_zhujianlu.acb"
+      ],
+      "declaredSizeBytes": 7584,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/7/4/746df384192114c80703ddda67e84a59.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "763edeed7533c4618e107998ee518197",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/ms0101.ys"
+      ],
+      "declaredSizeBytes": 5074128,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/7/6/763edeed7533c4618e107998ee518197.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "78b68d8abcb386782929be32ddd4f6ed",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/r8406a.ys"
+      ],
+      "declaredSizeBytes": 5123339,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/7/8/78b68d8abcb386782929be32ddd4f6ed.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "86cbce0996b2d1259caef4bb5714f101",
+      "logicalPaths": [
+        "comeffect/assets/comeffect/artresources/effectchar/hero/1089/108902dlc.ys"
+      ],
+      "declaredSizeBytes": 40476740,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/8/6/86cbce0996b2d1259caef4bb5714f101.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "88e1b7bfcb96b2266fee45c5bc11d4d6",
+      "logicalPaths": [
+        "SofdecAsset/function/dlc/128403_login.usm"
+      ],
+      "declaredSizeBytes": 45513216,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/8/8/88e1b7bfcb96b2266fee45c5bc11d4d6.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "8a7c358a9da2b7f34181e7b82a55a81f",
+      "logicalPaths": [
+        "bgm_activity_5_0_promotional_104402_cn.awb"
+      ],
+      "declaredSizeBytes": 3219122,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/8/a/8a7c358a9da2b7f34181e7b82a55a81f.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "8de8a3ce488ff1f1e0e9788419015d2f",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/st0118.ys"
+      ],
+      "declaredSizeBytes": 5259250,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/8/d/8de8a3ce488ff1f1e0e9788419015d2f.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "9197c3c8f60a2bc5d477082238561216",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/h02b.ys"
+      ],
+      "declaredSizeBytes": 3385110,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/9/1/9197c3c8f60a2bc5d477082238561216.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "95a4bd14a38d01f5c2fe64fa91b3acfe",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/ms0102a.ys"
+      ],
+      "declaredSizeBytes": 4480728,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/9/5/95a4bd14a38d01f5c2fe64fa91b3acfe.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "974ad0778181dfab2dccdfb8bca197df",
+      "logicalPaths": [
+        "bgm_activity_5_1_story_jianzhong.awb"
+      ],
+      "declaredSizeBytes": 8450936,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/9/7/974ad0778181dfab2dccdfb8bca197df.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "9847779036e64698967b70d57fbb8edd",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/r8406.ys"
+      ],
+      "declaredSizeBytes": 5125107,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/9/8/9847779036e64698967b70d57fbb8edd.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "99e7015e514f9cc4c2c33decedca593e",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/st69b.ys"
+      ],
+      "declaredSizeBytes": 4179441,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/9/9/99e7015e514f9cc4c2c33decedca593e.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "9a308d02aaae6a3a78daace173e95f60",
+      "logicalPaths": [
+        "SofdecAsset/story/story_210490112_1.usm"
+      ],
+      "declaredSizeBytes": 7904096,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/9/a/9a308d02aaae6a3a78daace173e95f60.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "9c9d5b19c85041ca21b71ca9790f38a0",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/ms2504.ys"
+      ],
+      "declaredSizeBytes": 5216071,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/9/c/9c9d5b19c85041ca21b71ca9790f38a0.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "a3a1bd59af5e2f96cfe81d2d9a99d6d8",
+      "logicalPaths": [
+        "bgm_activity_4_5_story_ra.acb"
+      ],
+      "declaredSizeBytes": 8032,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/a/3/a3a1bd59af5e2f96cfe81d2d9a99d6d8.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "a79c71f16937b029b26030e89bbb9b39",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/i27g.ys"
+      ],
+      "declaredSizeBytes": 5144139,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/a/7/a79c71f16937b029b26030e89bbb9b39.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "ac273d0d3109fa466fb718dd4ffdf1d1",
+      "logicalPaths": [
+        "SofdecAsset/story/story_103000101.usm"
+      ],
+      "declaredSizeBytes": 93076640,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/a/c/ac273d0d3109fa466fb718dd4ffdf1d1.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "b086c0a267f20deb59abf1b7a86c491b",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/ms0301.ys"
+      ],
+      "declaredSizeBytes": 5164836,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/b/0/b086c0a267f20deb59abf1b7a86c491b.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "b2e1d8f8f6b4350e8cf144916a5bee55",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/st2010.ys"
+      ],
+      "declaredSizeBytes": 4010683,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/b/2/b2e1d8f8f6b4350e8cf144916a5bee55.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "b305693f0c82725693aba4e17e1e9b92",
+      "logicalPaths": [
+        "bgm_activity_5_1_story_boss.acb"
+      ],
+      "declaredSizeBytes": 7552,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/b/3/b305693f0c82725693aba4e17e1e9b92.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "b9c38bdfad98140b7bfcfe313b0ab92d",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/st07.ys"
+      ],
+      "declaredSizeBytes": 3150824,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/b/9/b9c38bdfad98140b7bfcfe313b0ab92d.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "bc91a5d91da34abc1eaf69ff477dac1b",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/ms2503.ys"
+      ],
+      "declaredSizeBytes": 5291726,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/b/c/bc91a5d91da34abc1eaf69ff477dac1b.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "bd4babaf2b150db9df04eb0b60337e71",
+      "logicalPaths": [
+        "comscene/levels/j28_dep.ys"
+      ],
+      "declaredSizeBytes": 27557211,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/b/d/bd4babaf2b150db9df04eb0b60337e71.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "c57767b50c15c73c17ef6eddc0ae7afc",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/i28f.ys"
+      ],
+      "declaredSizeBytes": 3256616,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/c/5/c57767b50c15c73c17ef6eddc0ae7afc.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "ca0bcf16ce426b28191bcbb64e6b96a7",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/ws9501a.ys"
+      ],
+      "declaredSizeBytes": 5140479,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/c/a/ca0bcf16ce426b28191bcbb64e6b96a7.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "cc682b602a272244a67aa9f76f77777f",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/ms2502.ys"
+      ],
+      "declaredSizeBytes": 6188563,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/c/c/cc682b602a272244a67aa9f76f77777f.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "cde44fdfe325c002549ff258bcf929cc",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/i27h.ys"
+      ],
+      "declaredSizeBytes": 4465036,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/c/d/cde44fdfe325c002549ff258bcf929cc.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "cef20bc9882507be800ed47044ec00b9",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/ms0201.ys"
+      ],
+      "declaredSizeBytes": 4719620,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/c/e/cef20bc9882507be800ed47044ec00b9.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "d22d78cbf746089c93798ab428a93a94",
+      "logicalPaths": [
+        "comscene/levels/j29_dep.ys"
+      ],
+      "declaredSizeBytes": 37853844,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/d/2/d22d78cbf746089c93798ab428a93a94.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "d90ddd3281bf31796437fd0557bfae93",
+      "logicalPaths": [
+        "bgm_activity_5_1_story_kushulin.awb"
+      ],
+      "declaredSizeBytes": 10126608,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/d/9/d90ddd3281bf31796437fd0557bfae93.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "da697ca52d1ff9d183cce71021e157ed",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/sp93801.ys"
+      ],
+      "declaredSizeBytes": 5535664,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/d/a/da697ca52d1ff9d183cce71021e157ed.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "e7f166d1da81ceb56159bf14276a6939",
+      "logicalPaths": [
+        "bgm_activity_5_0_promotional_104402_cn.acb"
+      ],
+      "declaredSizeBytes": 7840,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/e/7/e7f166d1da81ceb56159bf14276a6939.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "e90de236afb2fcbd942b0936ecb05418",
+      "logicalPaths": [
+        "SofdecAsset/function/dlc/105401_login.usm"
+      ],
+      "declaredSizeBytes": 31294656,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/e/9/e90de236afb2fcbd942b0936ecb05418.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "e90f39e433ad65250f5be295d80e7d91",
+      "logicalPaths": [
+        "bgm_activity_5_0_promotional_104402_jp.awb"
+      ],
+      "declaredSizeBytes": 3216394,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/e/9/e90f39e433ad65250f5be295d80e7d91.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "e9807edce48e399fc2e995a552cdd939",
+      "logicalPaths": [
+        "SofdecAsset/story/story_210840112_1.usm"
+      ],
+      "declaredSizeBytes": 7910400,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/e/9/e9807edce48e399fc2e995a552cdd939.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "edad313eb9e0b146e1c1d9863c4da077",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/b15f.ys"
+      ],
+      "declaredSizeBytes": 3201502,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/e/d/edad313eb9e0b146e1c1d9863c4da077.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "ef7cc0642f45a6819830ca13e74f5392",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/st2011.ys"
+      ],
+      "declaredSizeBytes": 4902870,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/e/f/ef7cc0642f45a6819830ca13e74f5392.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "f32ed07a84808a6508e5718e10840f58",
+      "logicalPaths": [
+        "bgm_activity_4_5_minigame_duel_battle.awb"
+      ],
+      "declaredSizeBytes": 8857656,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/f/3/f32ed07a84808a6508e5718e10840f58.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "f382236312e15781eff8e3f5b9c6a56e",
+      "logicalPaths": [
+        "bgm_activity_4_6_story_hel.acb"
+      ],
+      "declaredSizeBytes": 8224,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/f/3/f382236312e15781eff8e3f5b9c6a56e.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "f478009f3c3404d4437dde3bbed6fee1",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/ms0301a.ys"
+      ],
+      "declaredSizeBytes": 5355470,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/f/4/f478009f3c3404d4437dde3bbed6fee1.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "f4fb4cc8382fd69a224bbe109a999a0e",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/r8405.ys"
+      ],
+      "declaredSizeBytes": 5098186,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/f/4/f4fb4cc8382fd69a224bbe109a999a0e.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "f574c681ecc65db4a02a9ab112aec6a4",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/st0119.ys"
+      ],
+      "declaredSizeBytes": 4389038,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/f/5/f574c681ecc65db4a02a9ab112aec6a4.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "f62052469cd4b9a4c3ddf1245d787206",
+      "logicalPaths": [
+        "bgm_activity_5_1_story_kushulin.acb"
+      ],
+      "declaredSizeBytes": 7584,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/f/6/f62052469cd4b9a4c3ddf1245d787206.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "fa79e31deae274137f2c0fb14d31d9b7",
+      "logicalPaths": [
+        "SofdecAsset/function/dlc/108501_login.usm"
+      ],
+      "declaredSizeBytes": 26366720,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/f/a/fa79e31deae274137f2c0fb14d31d9b7.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "facb1b89bd1ce7fb182d576b1ff2dcd0",
+      "logicalPaths": [
+        "bgm_activity_4_5_story_ra.awb"
+      ],
+      "declaredSizeBytes": 4997958,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/f/a/facb1b89bd1ce7fb182d576b1ff2dcd0.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    },
+    {
+      "resourceHash": "fd527bc58e4f0afeb29aedcc3d63ae2d",
+      "logicalPaths": [
+        "comsingle/textureconfig/background/j29f.ys"
+      ],
+      "declaredSizeBytes": 3803763,
+      "storedRelativePath": "AetherGazer_Data/StreamingAssets/Windows/f/d/fd527bc58e4f0afeb29aedcc3d63ae2d.ys",
+      "actualState": "missing",
+      "phaseAssessment": {
+        "hall": "unknown",
+        "sdk": "unknown",
+        "startup": "unknown"
+      },
+      "impactStage": "unknown"
+    }
+  ]
+}

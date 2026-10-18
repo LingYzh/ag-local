@@ -1,0 +1,65 @@
+{
+  "format_version": 1,
+  "capture_sha256": "b7c9aef770d30634352d2fd40ef7f139377b90fdbeca36c48da1ce6cee8ef3da",
+  "private_decoded_sha256": "dacc477c39d8ce90432a7004c612baa259c419c3ccb518cb54351d42b7afa5a8",
+  "player_log_sha256": "6ed37684441ce2441c381ecbe1a40ba86d8146dd6a87e68d0020dfe43b877f60",
+  "sampler_sha256": "76012ad6df014a6a467da79d76d1df19b92b52f8e2af21b7369b4220526840a6",
+  "capture_metadata_sha256": "a430b0796cc8ae40c0a6d4c502f5f67624a93386b5de56ccbc3397a7e391ae52",
+  "checker_sha256": "0d71dc5fbceeade7220ec802c398cba33ad15e4b1874c44d1f6e7d432dfa1ba5",
+  "protected_inputs": [
+    {
+      "role": "client_executable",
+      "sha256": "99a8b1f556afbe881025ba8c771ad6b2680984130232639c137f428918673524",
+      "original_and_clone_match": true
+    },
+    {
+      "role": "game_assembly",
+      "sha256": "03000ddd89ead039434ec71058d03434d9b69f79e654f91633ad4eaf7e6446e7",
+      "original_and_clone_match": true
+    },
+    {
+      "role": "unity_player",
+      "sha256": "5e539ba2b9ec9832b7a1ab4c25933a1471af698fef15b5aadf7cdffd906d0129",
+      "original_and_clone_match": true
+    },
+    {
+      "role": "il2cpp_metadata",
+      "sha256": "66167ebe4a1d57df7f4ed1241c51bfe63c128eb8b5bac9a70c6d06c0d92c5c5d",
+      "original_and_clone_match": true
+    },
+    {
+      "role": "streaming_asset",
+      "sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+      "original_and_clone_match": true
+    }
+  ],
+  "counts": {
+    "heroes": 57,
+    "equipment": 1134,
+    "servants": 1104,
+    "material_records": 145,
+    "currency_records": 33,
+    "initial_records": 196
+  },
+  "reference_checks": {
+    "unique_hero_ids": true,
+    "unique_equipment_ids": true,
+    "unique_servant_uids": true,
+    "hero_equipment_references": true,
+    "proposal_equipment_references": true,
+    "hero_servant_references": true,
+    "equipment_hero_references": true,
+    "selected_skin_explicitly_listed_for_every_hero": false,
+    "battle_skin_explicitly_listed_for_every_hero": false,
+    "poster_girl_is_owned_hero": true,
+    "observed_newbie_59001_present": true
+  },
+  "reference_scope": "Observed inventory references only; does not validate config membership, all progression, or runtime readiness.",
+  "skin_representation": {
+    "selected_zero_sentinel_count": 47,
+    "battle_zero_sentinel_count": 47,
+    "zero_sentinel_is_not_an_unowned_skin_conclusion": true
+  },
+  "runtime_imported": false,
+  "hall_passed": false
+}

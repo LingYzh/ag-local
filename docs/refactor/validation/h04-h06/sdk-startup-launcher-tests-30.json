@@ -1,0 +1,25 @@
+{
+  "format_version": 1,
+  "synthetic_only": true,
+  "client_started": false,
+  "passed": true,
+  "case_count": 30,
+  "powershell_versions": [
+    "5.1",
+    "7.6.5"
+  ],
+  "plan_field_count": 20,
+  "actual_loopback_health_verified": true,
+  "instance": "499f9d51-59e6-414a-814d-2cef3cfc10c8",
+  "manifest_sha256": "909713d0725c032852d6e0eb535be06b32001d9279b579746f0929c2206fa1c8",
+  "plan_sha256": "a5b4c82ab14dc6ffb7c55cc222b9393a5611cfd52c9c4da7fd0ab27139380df5",
+  "prior_execution_records_verified": 3,
+  "private_screenshot_excluded": true,
+  "source_sha256": {
+    "tools/validation/test_client_startup_observation.ps1": "f50689a17b7c76dae90b742ccaf1ce71cc6375dc7ead4cfe0c0841dcf38ed1dc",
+    "tools/lab/start-client-startup-observation.ps1": "e1dd716826c35c9e262a15b75efe754cb0fda5a915a73f864d69e92203ac7469"
+  },
+  "profile_or_trust_changed": false,
+  "hall_passed": false,
+  "sdk_passed": false
+}

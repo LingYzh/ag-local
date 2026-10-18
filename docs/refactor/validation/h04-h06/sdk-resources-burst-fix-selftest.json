@@ -1,0 +1,85 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-12T12:24:11.884811+00:00",
+  "evidence_kind": "sdk_burst_capacity_regression_and_actual_artifact_selftest",
+  "passed": true,
+  "before": {
+    "format_version": 1,
+    "baseline_entry_sha256": "48b6338c87a33e0c597833ae6d11fb694145b0961eebc32be6a7b15f7188bc3f",
+    "baseline_matches_prior_live_manifest": true,
+    "test_source_sha256": "4118a57d0911af8e37a131c3c5e74438d6716347176be7a48b1df9b6ff1b3966",
+    "run": 2,
+    "expected_failures": 2,
+    "errors": 0,
+    "fifth_version_CONNECT_refusal_reproduced": true,
+    "original_source_file_modified": false,
+    "original_live_service_or_game_started": false,
+    "raw_test_output_sha256": "a024a12d87e77821f88d124072d69306ae3ff119facbde8603e2f3c1edf1e014"
+  },
+  "after": {
+    "tests": [
+      {
+        "test": "test_h05_sdk_burst.H05SDKBurstTests.test_five_open_connects_serve_version_while_unknown_sdk_stays_rejected",
+        "result": "passed"
+      },
+      {
+        "test": "test_h05_sdk_burst.H05SDKBurstTests.test_ninth_slow_connection_gets_fixed_logged_limit_and_shutdown_cleans_eight",
+        "result": "passed"
+      }
+    ],
+    "entry_sha256": "7d92ddc5052d489d3ef8083d2f5bf86904e1c629643e76a448771714877468ce",
+    "resource_connection_limit": 8,
+    "earlier_base_and_startup_connection_limit": 4,
+    "unknown_sdk_route_still_404": true,
+    "ninth_connection_rejected_and_logged": true,
+    "owned_shutdown_and_listener_release_verified": true
+  },
+  "actual_artifact_selftest": {
+    "format_version": 1,
+    "instance": "2a0610d9-5f77-4f53-b2c5-fff47734ea25",
+    "manifest_sha256": "abaf23479f664c71d98fe4fca85301a75fd259d85e3532ad8405f2250de0ffba",
+    "recorded_utc": "2026-10-12T12:14:09.791094+00:00",
+    "source_sha256": "a8c0cb175249392a878d7a1906699f5d5485c0ea406fe248947423921946b2ce",
+    "synthetic_self_test": true,
+    "client_started": false,
+    "sdk_passed": false,
+    "hall_passed": false,
+    "forced_termination": false,
+    "mode": "tls-resources",
+    "startup_admission_and_health_passed": true,
+    "synthetic_two_host_tls_and_exact_responses_passed": true,
+    "synthetic_full_and_range_index_hashes_passed": true,
+    "unavailable_voice_manifest_404_passed": true,
+    "graceful_shutdown_exit_code": 0,
+    "listener_closed_by_exclusive_bind": true,
+    "service_stderr_bytes": 0,
+    "passed": true,
+    "private_identity_verified": true,
+    "shutdown_requested": true,
+    "controller_report_sha256": "6e02d524f7ff2d9e746be3ac3a2f5c948199f4d3791c334bb23ef8d618a8ad5c",
+    "module_sha256": {
+      "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+      "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+      "v5_server/business/h06_session.py": "2507022b427726a7f778dbdf8ceca668530080da5c75e36aefca7d72244c0c46",
+      "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+      "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+      "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+      "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+      "v5_server/business/h05_tls_startup_probe.py": "719aa48f58a72c12a5a9d751d7ad5046db933c569fc9ae72713995b89f9345af",
+      "v5_server/business/h05_tls_resources_probe.py": "7d92ddc5052d489d3ef8083d2f5bf86904e1c629643e76a448771714877468ce"
+    },
+    "runtime_file_count": 3910,
+    "disabled_phases": [
+      "gateway",
+      "authentication",
+      "initialization",
+      "hall"
+    ]
+  },
+  "actual_client_capacity_denial_at_run_06_inferred": true,
+  "real_client_acceptance_after_fix_not_yet_attempted": true,
+  "certificate_store_changed": false,
+  "network_settings_changed": false,
+  "formal_identity_reused": false,
+  "privacy": "Source hashes, fixed stage outcomes and synthetic test identifiers; no wire request values or client payload."
+}

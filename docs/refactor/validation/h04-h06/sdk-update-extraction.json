@@ -1,0 +1,74 @@
+{
+  "capture_sha256": "afee7e466ad9c7075ba440565cfdc5a65a09b62057847f514e51488cb918f12f",
+  "log_sha256": "e225e4df82cb0df12a01c41704735d941f08da159688f283afa1e47de2e22fbc",
+  "public_summary": {
+    "asset_index_filename": "assethash_307_321_a66c600ea8c72f003e03969fdd352250.bytes",
+    "callback_json_bytes": 1189,
+    "callback_json_sha256": "c70ccb6d34d04100dd2bec353d868a4a418d292e4b215b040387a5bfb8802248",
+    "callback_line_number": 1080,
+    "field_shapes": {
+      "callback": {
+        "callbackType": "string",
+        "code": "integer",
+        "info1": "string",
+        "info2": "string"
+      },
+      "item0": {
+        "assethash": "string",
+        "batchId": "integer",
+        "createDate": "integer",
+        "disDate": "integer",
+        "downloadUrl": "string",
+        "enableFullPub": "boolean",
+        "enableGrayPub": "boolean",
+        "enableWhiteList": "boolean",
+        "extraData": "string",
+        "fileSize": "integer",
+        "forceUpdate": "boolean",
+        "matchedAppVersion": "string",
+        "modifyDate": "integer",
+        "platformType": "string",
+        "sortWeight": "integer",
+        "type": "string",
+        "version": "string",
+        "versionName": "string"
+      },
+      "item1": {
+        "batchId": "integer",
+        "createDate": "integer",
+        "disDate": "integer",
+        "downloadUrl": "string",
+        "enableFullPub": "boolean",
+        "enableGrayPub": "boolean",
+        "enableWhiteList": "boolean",
+        "fileSize": "integer",
+        "forceUpdate": "boolean",
+        "modifyDate": "integer",
+        "platformType": "string",
+        "sortWeight": "integer",
+        "type": "string",
+        "version": "string",
+        "versionName": "string"
+      }
+    },
+    "item_types": [
+      "noInstall",
+      "install"
+    ],
+    "mapping_verified": true,
+    "response_bytes": 1054,
+    "response_line_number": 1074,
+    "response_sha256": "4cd711f941f06c7b4a8c4796625e3e56b16e759939edc6a70493fcbf7d82164b",
+    "version_tuple": {
+      "client_version": "307",
+      "matched_app_version": "307",
+      "platform": "pc",
+      "resource_version": "321"
+    }
+  },
+  "source_inputs_verified": true,
+  "source_sha256": "7afea56a04e70ecf686059112a17bdde4cca7d434e0a2d155f319e93a9397e92",
+  "extractor_sha256": "b9f8a7110d0e76c615d08a1167f383ecd5c7a0cbe8bf2a637e7ae9814cc66495",
+  "tests_sha256": "e2832729ae0e4fcc67e4b1333ecdde0bab1a23d9f3295025e097a3baf099bbdc",
+  "private_response_exported": false
+}

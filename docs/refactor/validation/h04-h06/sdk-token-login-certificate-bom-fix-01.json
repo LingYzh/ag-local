@@ -1,0 +1,69 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-15T16:54:26.941747+00:00",
+  "status": "certificate_receipt_bom_reader_fixed_native_trial_pending",
+  "failed_run_id": "16674206-0506-4054-ba60-fa8130ea2833",
+  "certificate_verify_run_id": "cert-7103f0f2-08ac-4653-a4a3-790a4a698afc",
+  "failure_stage": "base_certificate_verify",
+  "failure_line": 361,
+  "helper_exit_code": 1,
+  "certificate_verify_succeeded": true,
+  "legacy_receipt_has_utf8_bom": true,
+  "client_observation_receipt_created": false,
+  "input_sha256": {
+    "failure.json": "39a960020a2cacba3a9f064835865b59e7df7db99cba37e361c914471792e8a7",
+    "helper-status.json": "55f1c046a57530b582c145dad699777d2342bbd4e2e3a4f2a2ebafae6acae185",
+    "parent-failure.json": "81e5a8012d765ba9639c51d644d2d2fcd0a48d0f2bf8c5e109a58c9ad7160fc5",
+    "trust-result.json": "1ee6fd6048d788e700321939c9dccc0440625cffc326e61f9b0445327c39af92"
+  },
+  "repair": "Explicit AllowBom only for the existing certificate trust receipt read; strict JSON parsing, limits and certificate/user identity checks remain in force.",
+  "source_sha256": {
+    "tools/lab/start-client-token-login.ps1": "1155f2e1646db0de510fb2e115d125f2cfbb6f0d88898c5ef53419051ec5ea85",
+    "tools/validation/test_client_token_login.ps1": "39e2e0ca955458f271e3dcec1112acb07a2060ddaf43856bdeb30c56714accfe"
+  },
+  "python_entry_dependencies_controller_and_initializer_unchanged": true,
+  "previous_python_validation_report": "sdk-token-login-python-regression-03.json",
+  "python_tests_rerun": false,
+  "powershell_validation": [
+    {
+      "shell": "Windows PowerShell 5.1",
+      "exit_code": 0,
+      "cases_passed": 133,
+      "real_ps51_synthetic_receipt_writer_exercised": true,
+      "strict_reader_still_rejects_bom": true,
+      "wrong_certificate_hash_thumbprint_sid_and_oversize_rejected": true
+    },
+    {
+      "shell": "PowerShell 7.6.6",
+      "exit_code": 0,
+      "cases_passed": 133,
+      "real_ps51_synthetic_receipt_writer_exercised": true,
+      "strict_reader_still_rejects_bom": true,
+      "wrong_certificate_hash_thumbprint_sid_and_oversize_rejected": true
+    }
+  ],
+  "actual_previews": [
+    {
+      "shell": "Windows PowerShell 5.1",
+      "exit_code": 0,
+      "static_bindings_verified": true,
+      "service_health_verified": true,
+      "client_started": false
+    },
+    {
+      "shell": "PowerShell 7.6.6",
+      "exit_code": 0,
+      "static_bindings_verified": true,
+      "service_health_verified": true,
+      "client_started": false
+    }
+  ],
+  "instance": "75b6e0f0-ee0e-447f-9395-454bb96bb6cc",
+  "manifest_sha256": "bb93903325177365a6002b7c653984c27a91bbfa01f0dce278f1de4ea43ed935",
+  "sdk_passed": false,
+  "mix_passed": false,
+  "h06_passed": false,
+  "sdk_cache_written": false,
+  "certificate_store_changed": false,
+  "system_configuration_changed": false
+}

@@ -1,0 +1,17 @@
+{
+  "actual_store_sha256_before_live": "a45dbae1a344af8f41d4f374c72bff4555c20ef598514ab9c6a926e9a3f4a858",
+  "actual_store_unchanged": true,
+  "backup_sha256": "a45dbae1a344af8f41d4f374c72bff4555c20ef598514ab9c6a926e9a3f4a858",
+  "client_started": false,
+  "format_before": 4,
+  "format_version": 1,
+  "isolated_after_sha256": "770eef29129116e0a1ed5f416d9e9e2687d6495a8b6fc6cdd90c8007146f6eb2",
+  "isolated_format_after": 5,
+  "isolated_result_sha256": "be84851bb602cb22af7c7697adb6e8419e51aa6e95605736f8437040f39b8919",
+  "isolated_revision_after": 33,
+  "passed": true,
+  "recorded_utc": "2026-10-18T03:22:10.874811+00:00",
+  "revision_before": 33,
+  "settings_config_sha256": "4c80dc704c50f2decdb55bac18e8c9bd62fefdf70f6ade8f394e5acf5621e1fd",
+  "status": "isolated_v4_to_v5_verified_actual_v4_unchanged"
+}

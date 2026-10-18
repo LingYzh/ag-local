@@ -12,7 +12,14 @@ const bridge: DesktopBridge = Object.freeze({
     chooseBundle: () => ipcRenderer.invoke(IPC_CHANNELS.choose),
     inspectBundle: () => ipcRenderer.invoke(IPC_CHANNELS.inspect),
     chooseClient: () => ipcRenderer.invoke(IPC_CHANNELS.chooseClient),
-    inspectClient: () => ipcRenderer.invoke(IPC_CHANNELS.inspectClient)
+    inspectClient: () => ipcRenderer.invoke(IPC_CHANNELS.inspectClient),
+    getLocalServiceStatus: () => ipcRenderer.invoke(IPC_CHANNELS.localStatus),
+    startLocalService: () => ipcRenderer.invoke(IPC_CHANNELS.localStart),
+    stopLocalService: () => ipcRenderer.invoke(IPC_CHANNELS.localStop),
+    refreshLocalService: () => ipcRenderer.invoke(IPC_CHANNELS.localRefresh),
+    openLocalServiceLogs: () => ipcRenderer.invoke(IPC_CHANNELS.localLogs),
+    getLocalClientStatus: () => ipcRenderer.invoke(IPC_CHANNELS.clientStatus),
+    launchLocalClient: () => ipcRenderer.invoke(IPC_CHANNELS.clientLaunch)
 });
 
 contextBridge.exposeInMainWorld('apDesktop', bridge);

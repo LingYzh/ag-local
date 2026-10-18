@@ -1,0 +1,62 @@
+{
+  "format_version": 1,
+  "source_sha256": {
+    "trust": "9ab7ef9fcf2f66947c6ddb38219df918566acbc378bf39ed9c24c3fda3084322",
+    "validator": "b506e6bf89af198b87144082ee76d2ba60ded531361438fd4ccc2143b13736ac"
+  },
+  "sources_unchanged": true,
+  "applied": false,
+  "rows": [
+    {
+      "powershell": "5.1",
+      "preview": {
+        "mode": "Preview",
+        "user_name": "AGLocalLab",
+        "store": "Cert:\\CurrentUser\\Root",
+        "dns_name": "webstatic.ys4fun.com",
+        "thumbprint": "CC0E6B763480A74BC79F3D416EDA361E267BC1F3",
+        "certificate_sha256": "77f2254742c4be082dcb74c8498b83eb06b832131a2a7e423160284cadf12c29",
+        "valid_until_utc": "2026-11-13T11:50:40.0000000Z",
+        "certificate_authority": false,
+        "private_key_imported": false,
+        "original_user_store_changed": false,
+        "machine_store_changed": false,
+        "hosts_changed": false,
+        "firewall_changed": false,
+        "client_started": false,
+        "applied": false
+      },
+      "validation_cases": 31,
+      "preview_exit_code": 0,
+      "validation_exit_code": 0,
+      "certificate_store_accessed": false,
+      "credentials_requested": false
+    },
+    {
+      "powershell": "7",
+      "preview": {
+        "mode": "Preview",
+        "user_name": "AGLocalLab",
+        "store": "Cert:\\CurrentUser\\Root",
+        "dns_name": "webstatic.ys4fun.com",
+        "thumbprint": "CC0E6B763480A74BC79F3D416EDA361E267BC1F3",
+        "certificate_sha256": "77f2254742c4be082dcb74c8498b83eb06b832131a2a7e423160284cadf12c29",
+        "valid_until_utc": "2026-11-13T11:50:40.0000000Z",
+        "certificate_authority": false,
+        "private_key_imported": false,
+        "original_user_store_changed": false,
+        "machine_store_changed": false,
+        "hosts_changed": false,
+        "firewall_changed": false,
+        "client_started": false,
+        "applied": false
+      },
+      "validation_cases": 31,
+      "preview_exit_code": 0,
+      "validation_exit_code": 0,
+      "certificate_store_accessed": false,
+      "credentials_requested": false
+    }
+  ],
+  "passed": true
+}

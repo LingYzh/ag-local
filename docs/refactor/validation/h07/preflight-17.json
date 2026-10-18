@@ -1,0 +1,68 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T07:51:14.568179+00:00",
+  "status": "live_initialization_trial_ready_native_acceptance_pending",
+  "instance": "25814467-c8e2-4614-9f22-44ff4c7b79a1",
+  "manifest_sha256": "70804d74ba769e4875ef9469d544c45cd40049137538fb9cd451334452d001c3",
+  "settings_store_config_sha256": "63eb144bfd35c0db639f05273dd6b7d7fecf27ade55737ee341c1be2e4a4214d",
+  "module_count": 20,
+  "artifact_roles": 20,
+  "authentication_handler_count": 17,
+  "plan_sha256": "a9a02790b29caac804f7910cece1df7f1c530e1df1977e3b2151d8c3e5e8c50f",
+  "preparation_receipt_sha256": "7e18912ee20c6cfc3455b760fd16a363dfea1f12fd002f20e1c95badfbe1c694",
+  "powershell_previews": [
+    {
+      "shell": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "exit_code": 0,
+      "preview": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "listeners_available": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "gateway_login_acceptance": false
+      }
+    },
+    {
+      "shell": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "exit_code": 0,
+      "preview": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "listeners_available": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "gateway_login_acceptance": false
+      }
+    }
+  ],
+  "stdio_status_verified": true,
+  "owned_network_rules_verified": 3,
+  "network_rules_modified": false,
+  "clone_closed_by_read_only_inventory": true,
+  "service_stderr_bytes": 0,
+  "local_session_config_sha256": "2afc4161c775f807bb07e37fcd283a4d8ea01bd09f7f1d853247276a6a3778e9",
+  "ownership_receipt_sha256": "f86f76b83be70ece658d991dbf99c565d2d4a9521724cf8223791bdb2c1ecc7a",
+  "sdk_cache_and_ownership_changed": false,
+  "client_started_by_root": false,
+  "system_configuration_modified": false,
+  "native_voice_metadata_acceptance_confirmed": true,
+  "audio_payload_serving_enabled": false,
+  "h06_previously_passed": true,
+  "h07_passed": false,
+  "hall_passed": false,
+  "limitations": [
+    "Voice metadata was previously accepted; this candidate must preserve that resource behavior.",
+    "Initialization serves the bound own-account plan after 10200; this fresh 30-minute instance still needs native revalidation.",
+    "The controlled instance expires after 1800 seconds.",
+    "Firewall ownership verification does not prove every individual packet was isolated."
+  ]
+}

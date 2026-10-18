@@ -1,0 +1,22 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T12:35:19.674107+00:00",
+  "status": "actual_lab_cache_restored_original_ownership_retained",
+  "run_id": "sdk-cache-restore-6351a499-3101-4c2b-88d0-fbac9530804b",
+  "input_sha256": {
+    "result.json": "d6a87231891ee88a0ab05256009da38522c835fc73ac98c66a29a8acabee14cd",
+    "helper-status.json": "d45cc8e7be1a78691802aefe4924a45cf7fb94cc314c356791ff46d4a3759636"
+  },
+  "prepared_source_validation_sha256": "2172456870e83c197c2c12451c5b12a6daba2aef0a0ce6b0c13d81392471331b",
+  "current_source_matches_prepared": true,
+  "helper_exit_code": 0,
+  "restore_completed": true,
+  "original_owned_cache_hash_restored": true,
+  "before_bytes": 232,
+  "after_bytes": 283,
+  "backup_copy_verified_by_root_hash": true,
+  "same_directory_rollback_verified_by_actual_helper": true,
+  "ownership_receipt_unchanged": true,
+  "root_directly_read_lab_profile": false,
+  "sdk_acceptance_confirmed_by_restore": false
+}

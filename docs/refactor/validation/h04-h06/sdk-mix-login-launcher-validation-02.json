@@ -1,0 +1,127 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T13:04:29.645910+00:00",
+  "status": "launcher_private_master_boundary_fix_validated_native_retry_pending",
+  "source_sha256": {
+    "tools/lab/start-client-mix-login.ps1": "c6edf8ab97f3b54f2502bffd93f41c3fa243f4989ce5bd8a66ff28535372ea66",
+    "tools/validation/test_client_mix_login.ps1": "a1d7fdd8efa397e076ca7d6d82e522cb84e28d2e844d26a3c6341a72c78082dc"
+  },
+  "source_bindings_unchanged_during_validation": true,
+  "restore_success_receipt_sha256": "bc2132c1ddab92ff0afaeea134e41e7ea60d2157ce433faf767e31c62a45c207",
+  "actual_launcher_failure_receipt_sha256": "48eaee8608a4ffc8489b8ea36daad2be1ff7e8573e2193715ad7cb42efaa1e4f",
+  "powershell_checks": [
+    {
+      "shell": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "synthetic_cases_passed": 196,
+      "denied_master_before_after_production_ast": [
+        {
+          "revision": "Baseline",
+          "source_sha256": "091847336cdf47b2394936b44ab08955eb75720474de0783990b0fc8b558f134",
+          "common_static_preflight_passed": false,
+          "common_static_private_master_read_attempts": 1,
+          "common_static_failure_type": "UnauthorizedAccessException",
+          "parent_private_master_inaccessible_rejected": null,
+          "client_started": false,
+          "profile_read": false,
+          "credentials_requested": false,
+          "access_denial_is_synthetic": true
+        },
+        {
+          "revision": "Fixed",
+          "source_sha256": "c6edf8ab97f3b54f2502bffd93f41c3fa243f4989ce5bd8a66ff28535372ea66",
+          "common_static_preflight_passed": true,
+          "common_static_private_master_read_attempts": 0,
+          "common_static_failure_type": null,
+          "parent_private_master_inaccessible_rejected": true,
+          "client_started": false,
+          "profile_read": false,
+          "credentials_requested": false,
+          "access_denial_is_synthetic": true
+        }
+      ],
+      "actual_live_preview": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "mix_login_acceptance": false
+      }
+    },
+    {
+      "shell": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "synthetic_cases_passed": 196,
+      "denied_master_before_after_production_ast": [
+        {
+          "revision": "Baseline",
+          "source_sha256": "091847336cdf47b2394936b44ab08955eb75720474de0783990b0fc8b558f134",
+          "common_static_preflight_passed": false,
+          "common_static_private_master_read_attempts": 1,
+          "common_static_failure_type": "UnauthorizedAccessException",
+          "parent_private_master_inaccessible_rejected": null,
+          "client_started": false,
+          "profile_read": false,
+          "credentials_requested": false,
+          "access_denial_is_synthetic": true
+        },
+        {
+          "revision": "Fixed",
+          "source_sha256": "c6edf8ab97f3b54f2502bffd93f41c3fa243f4989ce5bd8a66ff28535372ea66",
+          "common_static_preflight_passed": true,
+          "common_static_private_master_read_attempts": 0,
+          "common_static_failure_type": null,
+          "parent_private_master_inaccessible_rejected": true,
+          "client_started": false,
+          "profile_read": false,
+          "credentials_requested": false,
+          "access_denial_is_synthetic": true
+        }
+      ],
+      "actual_live_preview": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "mix_login_acceptance": false
+      }
+    }
+  ],
+  "python_regression_reference": {
+    "report": "docs/refactor/validation/h04-h06/sdk-mix-login-python-regression-02.json",
+    "sha256": "21ec120f1db3a6745a797e6bc0fc68fa8977bde3f56358fec6c0c7c1f75bbee3",
+    "all_python_and_runtime_source_hashes_unchanged": true,
+    "only_source_differences": [
+      "tools/lab/start-client-mix-login.ps1",
+      "tools/validation/test_client_mix_login.ps1"
+    ],
+    "rerun": false,
+    "reason": "The fix changes only the PowerShell launcher and its synthetic tests; both are executed above."
+  },
+  "private_master_read_by_parent_only": true,
+  "child_lab_copy_hash_manifest_seed_and_live_health_still_required": true,
+  "early_child_plan_and_static_failures_inside_safe_receipt_try": true,
+  "private_qa_acl_modified": false,
+  "sdk_cache_modified_by_root": false,
+  "cache_ownership_unchanged": true,
+  "frozen_initializer_unchanged": true,
+  "restore_tool_unchanged": true,
+  "original_token_launcher_unchanged": true,
+  "live_instance": "47b497a8-b333-4475-89e0-0d83a3653738",
+  "manifest_sha256": "84036c3e0e1f5c76c4f9d75764fce69b988c950314d20dba508b0ed8085e9313",
+  "live_plan_unchanged": true,
+  "runtime_module_count": 13,
+  "native_mix_acceptance_confirmed": false,
+  "h06_passed": false,
+  "limitations": [
+    "Access denial in the before/after probe is injected to reproduce the inspected ACL boundary.",
+    "The actual old child emitted no failure receipt; its precise failing line cannot be recovered.",
+    "The user must rerun MixLogin with the lab Windows credential; Restore already succeeded."
+  ]
+}

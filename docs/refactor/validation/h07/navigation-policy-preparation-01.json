@@ -1,0 +1,67 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T07:38:49.000702+00:00",
+  "status": "capture_proven_policy_prepared_native_pending",
+  "original_capture_sha256": "bb837face02b4c00caa6df7467330ea943447fb0591f01d95fcc81dce1a45f37",
+  "decoded_sha256": "c84516f82e57eb19fd1b65c50d3a6157391a1d9d23af38fde181afad738399bd",
+  "derived_capture_sha256": "8cbef2a58f20fe9044f52035165bb53fdb3183721937d6fa2bd9373f7e9bc169",
+  "target_account_consistency_checks": {
+    "nickname_equal": true,
+    "level_equal": true,
+    "hero_roster_equal": true,
+    "equipment_instance_ids_equal": true,
+    "servant_instance_ids_equal": true
+  },
+  "identity_scope": "User selected the target account; nickname, level, roster and unique inventory-instance sets match. No protected authentication command was decoded.",
+  "successful_archive_read_pairs": [
+    {
+      "request_index": 4,
+      "request_wire_sha256": "f6e9a5a3d84ba0b94dce57f221f59cd9f56e8e9981c27c25cc6f0f25ce040003",
+      "reply_wire_sha256": "e96198b2781f4e2554aebad627610cf80a0ea733a2589d967c5dad65755e621f",
+      "initial_archive_exactly_equals_bound_seed": true,
+      "slot_count": 1,
+      "already_read_count": 0
+    }
+  ],
+  "authorized_archive_count": 1,
+  "authorized_slot_count": 1,
+  "settings_config_sha256": "63eb144bfd35c0db639f05273dd6b7d7fecf27ade55737ee341c1be2e4a4214d",
+  "seed_sha256": "2c5a3c0c576e33160ec2acb10c257f195d7a46db6b1f3671f7ad52ddf15c2cfc",
+  "old_seed_content_login_plan_unchanged": true,
+  "protected_inputs": [
+    {
+      "role": "client_executable",
+      "sha256": "99a8b1f556afbe881025ba8c771ad6b2680984130232639c137f428918673524",
+      "original_and_clone_rehashed_match": true
+    },
+    {
+      "role": "game_assembly",
+      "sha256": "03000ddd89ead039434ec71058d03434d9b69f79e654f91633ad4eaf7e6446e7",
+      "original_and_clone_rehashed_match": true
+    },
+    {
+      "role": "unity_player",
+      "sha256": "5e539ba2b9ec9832b7a1ab4c25933a1471af698fef15b5aadf7cdffd906d0129",
+      "original_and_clone_rehashed_match": true
+    },
+    {
+      "role": "il2cpp_metadata",
+      "sha256": "66167ebe4a1d57df7f4ed1241c51bfe63c128eb8b5bac9a70c6d06c0d92c5c5d",
+      "original_and_clone_rehashed_match": true
+    },
+    {
+      "role": "streaming_asset",
+      "sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+      "original_and_clone_rehashed_match": true
+    }
+  ],
+  "pre_migration_save_exists": true,
+  "pre_migration_save_sha256": "be0f945c01247d61719612cfbf999cb4d3451a6b6e0af7c963c48abf12a3a5a8",
+  "pre_migration_format_version": 1,
+  "private_backup_created": true,
+  "mutable_save_changed": false,
+  "official_credentials_copied": false,
+  "extra_rewards_or_gifts_imported": false,
+  "h07_passed": false,
+  "native_acceptance_pending": true
+}

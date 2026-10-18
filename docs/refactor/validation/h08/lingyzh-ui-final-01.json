@@ -1,0 +1,51 @@
+{
+    "recordedUtc": "2026-10-18T16:14:39.148Z",
+    "passed": true,
+    "scope": "Synthetic component preview only; no desktop bridge, service or actual save.",
+    "checks": [
+        "Topology label clears central symbol at 1440px",
+        "No horizontal overflow at 1440px",
+        "Topology label clears central symbol at 1280px",
+        "No horizontal overflow at 1280px",
+        "Topology label clears central symbol at 960px",
+        "No horizontal overflow at 960px",
+        "Topology label clears central symbol at 390px",
+        "No horizontal overflow at 390px",
+        "Native dark theme toggled",
+        "Client help contains the reviewed absolute command and closes with Escape",
+        "Keyboard focus is available",
+        "Dedicated library list and independent right-pane wheel scrolling",
+        "Short-window sidebar scroll does not move content or document",
+        "Preview state and operation guard: 正在检查",
+        "Preview state and operation guard: 正在启动",
+        "Preview state and operation guard: 正在停止",
+        "Preview state and operation guard: 需要处理",
+        "Preview state and operation guard: 由其他窗口运行",
+        "Preview state and operation guard: 已停止",
+        "Solid button text and icon are white in dark theme",
+        "Solid button text and icon are white in light theme",
+        "Synthetic start transitions through busy states and returns ready",
+        "All four console sections are reachable"
+    ],
+    "screenshots": [
+        "service-console-light-1440.png",
+        "service-console-light-1280.png",
+        "service-console-light-960.png",
+        "service-console-light-390.png",
+        "service-console-dark-1440.png",
+        "service-console-start-dark.png",
+        "service-console-start-light.png"
+    ],
+    "errors": [],
+    "sourceSha256": {
+        "src/renderer/ui/ApServiceConsole.vue": "2887daad3d59795ea666b53b4ef5960923c2225e6e423b1461dfb28d7adc5033",
+        "src/renderer/ui/ApButton.vue": "b0c2ee6932b4a1901c25f0485f405ac94554cbd20b98b0caaca2188ad44a43f3",
+        "src/renderer/ui/ApIcon.vue": "ef20b2785994be72c81948460614b8a8fd3d857ada3779646c923e91debf315a",
+        "src/renderer/ui/ApEventList.vue": "065549b2f0110873627dfbe55d93ba9e701da7d59d49c7e981d0aeced2a2e385",
+        "src/renderer/demo/ServiceConsoleDemo.vue": "4056de556912cbb6a9d76d2adaaaa1667dd9e9ba46da81afa7ea6063585dcd7c",
+        "src/renderer/demo/LibraryDocsView.vue": "bc4c972f7e4b3f195dc59fa0297285913a61eb5506d6d103a5876fd975a0c1de",
+        "src/renderer/ui/tokens.css": "8dd4d981180b2b5bc295553b570df5e481bc4d637ad3cc00baf118fd5d6778e9",
+        "src/renderer/ui/theme.ts": "be26dc30b25be1fcf3ff5d4d72ee406212489f031f883ce0ab130d09dbd4e47a",
+        "src/renderer/main.ts": "8acf068f6f03c62e87c98bd6d173d40911ef845ee18907039a44eabcbbb06acf"
+    }
+}

@@ -1,0 +1,59 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-12T11:30:25.881865+00:00",
+  "evidence_kind": "resources_launcher_plan_static_and_live_health",
+  "passed": true,
+  "runs": [
+    {
+      "powershell": "5.1.26100.9168",
+      "cases": 37,
+      "exit_code": 0,
+      "output": "Passed 37 resource-stage plan/active health cases; no credentials, trust changes or client launch."
+    },
+    {
+      "powershell": "7.6.6",
+      "cases": 37,
+      "exit_code": 0,
+      "output": "Passed 37 resource-stage plan/active health cases; no credentials, trust changes or client launch."
+    }
+  ],
+  "static_precredential_runs": [
+    {
+      "passed": true,
+      "cases": 7,
+      "credentials_requested": false,
+      "powershell": "5.1.26100.9168",
+      "live_health_checked": false,
+      "source_sha256": "2921704f6e25f9cd03cd0b3de8a277e0dff34b27610f0b403d7b7b7eee15620f",
+      "client_started": false
+    },
+    {
+      "credentials_requested": false,
+      "source_sha256": "2921704f6e25f9cd03cd0b3de8a277e0dff34b27610f0b403d7b7b7eee15620f",
+      "powershell": "7.6.6",
+      "cases": 7,
+      "live_health_checked": false,
+      "passed": true,
+      "client_started": false
+    }
+  ],
+  "static_precredential_before_prompt_verified": true,
+  "source_sha256": {
+    "tools/lab/start-client-resources-observation.ps1": "2921704f6e25f9cd03cd0b3de8a277e0dff34b27610f0b403d7b7b7eee15620f",
+    "tools/validation/test_client_resources_observation.ps1": "3ec146646bd228fe7a0ca24ca03c9c1c46a9e956392440a35907767f8cc36d92",
+    "tools/lab/run_sdk_resources_probe.py": "a8c0cb175249392a878d7a1906699f5d5485c0ea406fe248947423921946b2ce"
+  },
+  "active_instance_at_validation": "d979280e-9c9d-4cea-b3db-a7a297a171d8",
+  "manifest_sha256": "5163279fdbf64fcf2932958738f25895f5a1b63d8aca8d164bd24bc3e8e9025f",
+  "client_plan_sha256": "7d7154b690e17a369f967ed16b70d7b93b7ec80e37b2960350455d3d11dfdc32",
+  "prior_summary_sha256": "fecc687cfe968956ed2f1c79766d062c9d932b0a84f112d369c7dfea089ff2eb",
+  "mode": "tls-resources",
+  "client_started": false,
+  "credentials_requested": false,
+  "certificate_store_changed": false,
+  "network_rules_changed": false,
+  "h06_10039_attempted": false,
+  "h06_10043_attempted": false,
+  "hall_passed": false,
+  "privacy": "Allowlisted stage identities, source hashes and test outputs; no SID, key, credential or payload."
+}

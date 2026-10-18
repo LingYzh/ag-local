@@ -1,0 +1,51 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T06:40:53.515515+00:00",
+  "status": "navigation_sampling_tool_prepared_actual_capture_pending",
+  "source_sha256": {
+    "tools/lab/start-official-sdk-sample.ps1": "dfb56d3f61385a183810df3701b1420a1ea80991c16f95e1f8f96cae3d54ae54",
+    "tools/validation/test_official_hall_navigation_sample.ps1": "49025a7dbe5741093a4b79fb6cabbdb80084ffac0b9ce5e1919972a2df8dff66"
+  },
+  "pure_function_and_ast_validation_reported": {
+    "Windows PowerShell 5.1": 33,
+    "PowerShell 7": 33
+  },
+  "actual_read_only_previews": {
+    "Windows PowerShell 5.1": {
+      "exit_code": 0,
+      "nav_requested": true,
+      "interactive": false,
+      "client_started": false
+    },
+    "PowerShell 7": {
+      "exit_code": 0,
+      "nav_requested": true,
+      "interactive": false,
+      "client_started": false
+    }
+  },
+  "prepare_only": {
+    "exit_code": 0,
+    "capture_receipt_sha256": "8da46857d6ed8ddfdda8a98a60e1733d6d5b51d0b979c1bb12f4fb502d925426",
+    "source_copy_sha256": "dfb56d3f61385a183810df3701b1420a1ea80991c16f95e1f8f96cae3d54ae54",
+    "plan_sha256": "31045064a2ef3fdd41f7aaf8ec9e411a72e11effeaf64960e33d1b88442147be",
+    "steps": [
+      "login-hall",
+      "hero-overview",
+      "hero-archive",
+      "voice-story-lists",
+      "appearance-settings",
+      "hall-readonly",
+      "hall-idle-exit"
+    ],
+    "client_started": false,
+    "player_log_present": false,
+    "timeline_present": false
+  },
+  "packet_capture_started_by_root": false,
+  "official_game_started_by_root": false,
+  "network_or_trust_changes": false,
+  "raw_account_data_imported": false,
+  "native_acceptance_passed": false,
+  "h07_passed": false
+}

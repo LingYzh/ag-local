@@ -1,0 +1,68 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T13:05:31.459728+00:00",
+  "status": "fresh_fixed_mix_launcher_ready_native_retry_pending",
+  "instance": "3bfcd2a7-121c-45d8-a05c-56b4a6b36317",
+  "manifest_sha256": "77c7c965d1d69f89d87cd8ec7923485769415c4cae71d1f55cb786dcc8a3daa5",
+  "preparation_receipt_sha256": "f1eb724f64e4da3975d492010489d974c0042a9fa6198275e907cb760bbf765f",
+  "powershell_previews": [
+    {
+      "shell": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "exit_code": 0,
+      "preview": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "mix_login_acceptance": false
+      }
+    },
+    {
+      "shell": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "exit_code": 0,
+      "preview": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "mix_login_acceptance": false
+      }
+    }
+  ],
+  "stdio_status_verified": true,
+  "owned_network_rules_verified_by_ps51": 3,
+  "network_rules_modified": false,
+  "standalone_firewall_check_system_ps51_module_path_explicit": true,
+  "clone_closed_by_read_only_inventory": true,
+  "service_stderr_bytes": 0,
+  "local_seed_sha256": "cdb21a6e8d27f1de4849db5b7667a953329855106410a3c06674e93d03ac614d",
+  "local_mix_identity_sha256": "fd464096ad05c993f877b8efb3a2e23f9e7558588da00f8e61a3764dc4095f9f",
+  "ownership_receipt_sha256": "f86f76b83be70ece658d991dbf99c565d2d4a9521724cf8223791bdb2c1ecc7a",
+  "restore_tool_sha256": "a4cb9fe95b142740d1fe6576e4afa5ead8f98c2304f746b09dec1188af1b62fa",
+  "actual_cache_restore_executed_by_root": false,
+  "actual_profile_read_by_root": false,
+  "client_started_by_root": false,
+  "native_mix_acceptance_confirmed": false,
+  "h06_passed": false,
+  "launcher_validation_receipt_sha256": "f054a12327609cd68c2826ba2ef50da017b0b562a158df6eecd8e3a3e1f7aee1",
+  "source_sha256": {
+    "tools/lab/start-client-mix-login.ps1": "c6edf8ab97f3b54f2502bffd93f41c3fa243f4989ce5bd8a66ff28535372ea66",
+    "tools/validation/test_client_mix_login.ps1": "a1d7fdd8efa397e076ca7d6d82e522cb84e28d2e844d26a3c6341a72c78082dc"
+  },
+  "restore_already_completed_by_user": true,
+  "restore_again_required": false,
+  "limitations": [
+    "Restore succeeded; only MixLogin needs the lab Windows credential.",
+    "SDK/Mix HTTP200 must be accepted by the native client; synthetic success is not acceptance.",
+    "Server selection remains HTTP404; no gateway or authentication listener is enabled.",
+    "The controlled instance has a 1800-second lifetime."
+  ]
+}

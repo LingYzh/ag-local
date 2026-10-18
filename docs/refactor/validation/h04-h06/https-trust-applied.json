@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-11T17:35:58.2396350Z",
+  "run_id": "c8e2c18a-d7f6-4c80-8faa-19e08c56fdf7",
+  "user_approved": true,
+  "helper_exit_code": 0,
+  "actual_test_sid_matched": true,
+  "store": "AGLocalLab CurrentUser/Root",
+  "thumbprint": "B3D4A7023FDF454E7261EE4420EF96CB69597D9C",
+  "certificate_der_sha256": "963f076f38e90d52d01f4970b5af4f6f048a0ac76d1303463976ca171735aa78",
+  "private_key_imported": false,
+  "certificate_preexisted": false,
+  "applied": true,
+  "original_user_store_matching_entries": 0,
+  "machine_store_matching_entries": 0,
+  "input_records": [
+    {
+      "name": "helper-status.json",
+      "sha256": "0bd303fc1630bc9035a9ffab45d2d9b77d78b5e38cb800502636d9cc43c8e08e"
+    },
+    {
+      "name": "trust-result.json",
+      "sha256": "f9ee3bcc4b8e5dba387809c18e66050ff0b0ca0eede85a732d637e86182473c5"
+    }
+  ],
+  "ownership_sha256": "c14b28ad4679924461408772a94d4d2f8f95b4802b0cc7659ade95bba38f294f",
+  "trust_script_sha256": "86cc5b707916d7659e68c26013a419d29205656caf1eeaad0351364598f54e3d",
+  "script_hash_scope": "Post-run source provenance; child reports actual test token and store.",
+  "client_started": false,
+  "sdk_tls_accepted": false,
+  "limitations": [
+    "Application-specific TLS acceptance not yet executed.",
+    "Trust removal not executed."
+  ],
+  "privacy": "No SID, profile, credential or private key exported."
+}

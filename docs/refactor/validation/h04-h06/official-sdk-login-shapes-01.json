@@ -1,0 +1,274 @@
+{
+  "format_version": 1,
+  "evidence_kind": "official_reference_login_shapes_not_local_acceptance",
+  "reference_log": {
+    "sha256": "e225e4df82cb0df12a01c41704735d941f08da159688f283afa1e47de2e22fbc",
+    "bytes": 223217,
+    "physical_lf_count": 4874
+  },
+  "token_restore": {
+    "host": "open.ys4fun.com",
+    "path": "/sdk-api/pass/user/loginByToken",
+    "request_physical_lf_line": 3920,
+    "request_http_method_confirmed": false,
+    "request_body_contract_recovered": false,
+    "response": {
+      "physical_lf_line": 3954,
+      "success_error_code_type": "string",
+      "response_shape": {
+        "errorCode": "string",
+        "data": {
+          "userId": "integer",
+          "regionNo": "string",
+          "phone": "string",
+          "nickName": "string",
+          "birth": "integer",
+          "gender": "string",
+          "token": "string",
+          "valid": "boolean",
+          "locked": "boolean",
+          "newMsgCount": "integer",
+          "totalRecharge": "integer",
+          "totalRechargeDis": "string",
+          "realNameValid": "boolean",
+          "realNameValidResult": "string",
+          "adult": "boolean",
+          "realNameUpdateLimit": "integer",
+          "guest": "boolean",
+          "privList": {
+            "type": "array",
+            "length_observed": 0,
+            "item_shapes": []
+          },
+          "privPermList": {
+            "type": "array",
+            "length_observed": 0,
+            "item_shapes": []
+          },
+          "inviteLimit": "boolean",
+          "indulgeLimitCfgInfo": {
+            "realNameStatus": "string",
+            "realNameDefResult": "string",
+            "realNameTip": "string",
+            "indulgeTimeStatus": "string",
+            "guestIndulgeResetCycle": "integer",
+            "guestIndulgeTimeLimit": "number",
+            "juvenileIndulgeTimeLimitWithHoliday": "number",
+            "juvenileIndulgeTimeLimitWithoutHoliday": "number",
+            "juvenileCurfewStartTime": "string",
+            "juvenileCurfewEndTime": "string",
+            "juvenileEnableStartTime": "string",
+            "juvenileEnableEndTime": "string",
+            "juvenileEnableDayOfWeek": "string",
+            "indulgeRechargeStatus": "string",
+            "singleRechargeLimitUnder8": "integer",
+            "totalRechargeLimitUnder8": "integer",
+            "singleRechargeLimitBetween8And16": "integer",
+            "totalRechargeLimitBetween8And16": "integer",
+            "singleRechargeLimitUnder12": "integer",
+            "totalRechargeLimitUnder12": "integer",
+            "singleRechargeLimitBetween12And16": "integer",
+            "totalRechargeLimitBetween12And16": "integer",
+            "singleRechargeLimitUnder16": "integer",
+            "totalRechargeLimitUnder16": "integer",
+            "singleRechargeLimitBetween16And18": "integer",
+            "totalRechargeLimitBetween16And18": "integer",
+            "holidays": "string",
+            "extendWeekdays": "string",
+            "indulgeTimeQueryCycleMsec": "integer",
+            "indulgeTimeBalanceMsec": "integer",
+            "tipForLoginLimit": "string",
+            "tipForKickOffline": "string",
+            "tipForRemainTime": "string",
+            "tipForRechargeLimitUnder8": "string",
+            "tipForRechargeLimitBetween8And16": "string",
+            "tipForRechargeLimitUnder12": "string",
+            "tipForRechargeLimitBetween12And16": "string",
+            "tipForRechargeLimitUnder16": "string",
+            "tipForRechargeLimitBetween16And18": "string",
+            "tipForRechargeLimitTmpl": "string",
+            "enableGameEvent": "boolean"
+          },
+          "age": "integer",
+          "registerFlag": "boolean",
+          "birthday": "string",
+          "securityValid": "boolean",
+          "loginType": "string"
+        }
+      }
+    }
+  },
+  "mix_login": {
+    "host": "open.ys4fun.com",
+    "path": "/mix-sdk-api/pass/user/login",
+    "request_physical_lf_line": 4095,
+    "request_http_method_confirmed": false,
+    "request_body_contract_recovered": false,
+    "response": {
+      "physical_lf_line": 4108,
+      "success_error_code_type": "string",
+      "response_shape": {
+        "errorCode": "string",
+        "data": {
+          "id": "integer",
+          "createDate": "integer",
+          "modifyDate": "integer",
+          "gameId": "integer",
+          "channelId": "integer",
+          "channelUserId": "string",
+          "token": "string",
+          "expireDate": "integer",
+          "enableLogin": "boolean",
+          "enablePay": "boolean",
+          "enableNewRole": "boolean",
+          "totalRecharge": "integer",
+          "registerFlag": "boolean",
+          "inviteLimit": "boolean",
+          "targetChannelId": "integer"
+        }
+      }
+    }
+  },
+  "server_selection": {
+    "host": "prod-api-activity.ys4fun.com",
+    "path": "/skzy-activity/gateway/get",
+    "request_physical_lf_lines": [
+      4194,
+      4210,
+      4228
+    ],
+    "query_keys": [
+      "action",
+      "version",
+      "mixId"
+    ],
+    "response": {
+      "physical_lf_line": 4248,
+      "success_error_code_type": "string",
+      "response_shape": {
+        "errorCode": "string",
+        "data": {
+          "type": "array",
+          "length_observed": 2,
+          "item_shapes": [
+            {
+              "env": "string",
+              "ip": "string",
+              "port": "integer",
+              "maintain": "boolean",
+              "maintainReason": "string",
+              "serverId": "string",
+              "newServerFlag": "integer",
+              "serverName": "string",
+              "gameUserInfoList": {
+                "type": "array",
+                "length_observed": 1,
+                "item_shapes": [
+                  {
+                    "uid": "string",
+                    "currentLevel": "integer",
+                    "nickName": "string",
+                    "lastLoginTime": "string",
+                    "mixId": "string"
+                  }
+                ]
+              },
+              "config": {
+                "type": "array",
+                "length_observed": 21,
+                "item_shapes": [
+                  {
+                    "key": "string",
+                    "value": "string"
+                  },
+                  {
+                    "key": "string",
+                    "value": "string"
+                  }
+                ]
+              }
+            },
+            {
+              "env": "string",
+              "ip": "string",
+              "port": "integer",
+              "maintain": "boolean",
+              "maintainReason": "string",
+              "serverId": "string",
+              "newServerFlag": "integer",
+              "serverName": "string",
+              "config": {
+                "type": "array",
+                "length_observed": 21,
+                "item_shapes": [
+                  {
+                    "key": "string",
+                    "value": "string"
+                  },
+                  {
+                    "key": "string",
+                    "value": "string"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "official_endpoints_or_account_state_copied": false
+  },
+  "account_password_login": {
+    "current_success_observed": false,
+    "current_request_shape_observed": false,
+    "legacy_path_clue": "/sdk-api/pass/user/login",
+    "legacy_field_clues": [
+      "username",
+      "password"
+    ],
+    "legacy_source_sha256": "5463597813d791b6cfca7c4b8344a245fa446a0b099e80716dd5d33ce083e48b",
+    "legacy_ignores_password": true,
+    "legacy_treated_as_current_contract": false
+  },
+  "lua_flow": {
+    "static_report_sha256": "f6b19348bc0038c60dda501b05ef0f93685de5e170f891e6962f130124fa00d5",
+    "extractor_sha256": "0cbbd9ccef44ff645658df751223e81d31e50e283f08aca934045580e400f4f1",
+    "callback_asset_sha256": "b68a6b2cc87b6c3c7720023e49fcf18035ac9f863d77c38108c95a7b441a0270",
+    "login_action_asset_sha256": "b2f91b205fb8e8f576f913e4534685413cb5d504e195c647b3016bf2840c3e7d",
+    "callback_fields": [
+      "id",
+      "token",
+      "channelId",
+      "appId"
+    ],
+    "callback_primitive_types_observed": false,
+    "stringification": {
+      "prototype": 0,
+      "byte_offsets": [
+        47,
+        51,
+        55,
+        59
+      ],
+      "function": "tostring",
+      "temporary": "TMP_ACCOUNT_ID",
+      "account_field_byte_offsets": [
+        571,
+        575
+      ]
+    },
+    "synthetic_h06_account_prefix_compatible_with_numeric_sdk_id": false
+  },
+  "local_acceptance": {
+    "sdk_identity_accepted": false,
+    "h06_10039_attempted": false,
+    "h06_10043_attempted": false,
+    "hall_passed": false
+  },
+  "privacy": {
+    "raw_log_exported": false,
+    "official_scalar_values_exported": false,
+    "credentials_device_tokens_signatures_exported": false,
+    "reference_response_copied_into_runtime": false
+  }
+}

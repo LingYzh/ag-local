@@ -9,9 +9,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE_DIRS = ("desktop/src", "desktop/scripts", "desktop/tests", "v5_server/bootstrap",
+SOURCE_DIRS = ("desktop/src", "desktop/scripts", "desktop/tests", "v5_server/bootstrap", "v5_server/business",
                "v5_server/network", "v5_server/tools", "tools", "tests")
-SOURCE_SUFFIXES = {".py", ".ts", ".vue", ".mjs", ".json", ".ps1", ".in", ".lock", ".yml"}
+SOURCE_SUFFIXES = {".py", ".ts", ".vue", ".mjs", ".json", ".ps1", ".in", ".lock", ".yml", ".html"}
 
 
 def sha256(path: Path) -> str:
@@ -33,7 +33,7 @@ def source_hashes() -> dict[str, str]:
     files.update((ROOT / "desktop").glob("*.json"))
     files.update((ROOT / "desktop").glob("*.ts"))
     files.update((ROOT / ".github/workflows").glob("*.yml"))
-    files.update(path for path in (ROOT / "LICENSE", ROOT / ".gitattributes", ROOT / "desktop/THIRD_PARTY_NOTICES.txt")
+    files.update(path for path in (ROOT / "LICENSE", ROOT / ".gitattributes", ROOT / "desktop/THIRD_PARTY_NOTICES.txt", ROOT / "v5_server/__init__.py")
                  if path.is_file())
     return {path.relative_to(ROOT).as_posix(): sha256(path) for path in sorted(files)}
 

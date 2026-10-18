@@ -1,0 +1,214 @@
+{
+  "format_version": 1,
+  "run_id": "3cd38a08-619d-402f-b15a-ef2c5e174d73",
+  "status": "captcha_init_200_browser_load_error_no_identity",
+  "input_records": [
+    {
+      "name": "helper-status.json",
+      "sha256": "61d1a6ed693aa83c080c8404ae3a34a940f301c18ba7308031619277aee20bc4"
+    },
+    {
+      "name": "profile-probe.json",
+      "sha256": "3e49f57aab8895b51eb1b18267e6887377c2bc51df3a2041320a3d28de7d904d"
+    },
+    {
+      "name": "client-observation.json",
+      "sha256": "57cbeadbef322f96913f9f337c329d63642a45757982e5867080803756777104"
+    }
+  ],
+  "player_log": {
+    "bytes": 170066,
+    "sha256": "9ae4f3fdbc3ac457c43b2681ad0ed5234d73c2efd771a8fb71b0f3e32f1003c6",
+    "physical_lf_count": 4316
+  },
+  "ownership": {
+    "actual_identity_matches_lab": true,
+    "helper_exit_code": 0,
+    "formal_profile_reused": false
+  },
+  "binding": {
+    "instance_id": "e106c621-98a9-4cfd-ad3c-bff9f3baec89",
+    "manifest_sha256": "5a3e18f93fa9d276190019bac0a106ded3667f9bc98b6ea052c78bef125e3d00",
+    "entry": "v5_server.business.h05_tls_captcha_bridge",
+    "module_sha256": {
+      "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+      "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+      "v5_server/business/h06_session.py": "2507022b427726a7f778dbdf8ceca668530080da5c75e36aefca7d72244c0c46",
+      "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+      "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+      "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+      "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+      "v5_server/business/h05_tls_startup_probe.py": "719aa48f58a72c12a5a9d751d7ad5046db933c569fc9ae72713995b89f9345af",
+      "v5_server/business/h05_tls_resources_probe.py": "e4d3b65c94b47ac0fcc7febb698e50e65cf16cfe3598812b634d6f88c555e947",
+      "v5_server/business/h05_tls_captcha_bridge.py": "db36ac3a56ed953a0e5c5f0afd41f24d860bc511c89529ad711383a61c270aae"
+    },
+    "module_hashes_match_current_at_recording": true,
+    "completed_journal_sha256": "e418ed4b7a1d7eb545409b6e7f78b963a957a871e6f479038d101a8e0f6be1fa"
+  },
+  "actual_certificate_verification": [
+    {
+      "role": "web",
+      "run_id": "7789ff4e-532f-40eb-b3a2-20882df0e216",
+      "verified": true,
+      "identity_matches_lab": true,
+      "certificate_sha256": "77f2254742c4be082dcb74c8498b83eb06b832131a2a7e423160284cadf12c29",
+      "result_sha256": "52ef4746cc0fef952e8574e8853990f8a1ee5fe5b9f90ae6eb6ac7fb7848c9e2"
+    },
+    {
+      "role": "open",
+      "run_id": "8268a514-f30a-4d4b-b455-cf4edd228808",
+      "verified": true,
+      "identity_matches_lab": true,
+      "certificate_sha256": "05d8e56f851b47070f0b6c14f30e78b2843c66f5b9c24951353f8744d6aecdea",
+      "result_sha256": "41315e78a0dea389f943f2989ca082e8808088f75cbdb785c19742ddec5bb891"
+    },
+    {
+      "role": "base",
+      "run_id": "6f218b3e-b003-4b3b-a9ac-76223d223f64",
+      "verified": true,
+      "identity_matches_lab": true,
+      "certificate_sha256": "963f076f38e90d52d01f4970b5af4f6f048a0ac76d1303463976ca171735aa78",
+      "result_sha256": "1ee6fd6048d788e700321939c9dccc0440625cffc326e61f9b0445327c39af92"
+    }
+  ],
+  "critical_inputs": [
+    {
+      "path": "AetherGazer_Data/StreamingAssets/Windows/assethash_307_321_a66c600ea8c72f003e03969fdd352250.bytes",
+      "sha256": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda",
+      "original_and_clone_match": true
+    },
+    {
+      "path": "GameAssembly.dll",
+      "sha256": "03000ddd89ead039434ec71058d03434d9b69f79e654f91633ad4eaf7e6446e7",
+      "original_and_clone_match": true
+    },
+    {
+      "path": "UnityPlayer.dll",
+      "sha256": "5e539ba2b9ec9832b7a1ab4c25933a1471af698fef15b5aadf7cdffd906d0129",
+      "original_and_clone_match": true
+    },
+    {
+      "path": "AetherGazer_Data/il2cpp_data/Metadata/global-metadata.dat",
+      "sha256": "66167ebe4a1d57df7f4ed1241c51bfe63c128eb8b5bac9a70c6d06c0d92c5c5d",
+      "original_and_clone_match": true
+    },
+    {
+      "path": "AetherGazer_Data/StreamingAssets/Windows/f/9/f9468cd00564c3c98e4f819210760be1.ys",
+      "sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+      "original_and_clone_match": true
+    }
+  ],
+  "startup": {
+    "version_response_line": 1025,
+    "sdk_initialization_finished_line": 1078,
+    "difference_comparison_zero_line": 1812,
+    "difference_verification_finished_line": 1876
+  },
+  "login": {
+    "click_handler_line": 3855,
+    "captcha_function_line": 3884,
+    "captcha_request_line": 3894,
+    "account_request_observed": false,
+    "web_page_url_in_player_log": false,
+    "user_screenshot_browser_load_error": "ERR_UNKNOWN",
+    "user_screenshot_local_page_visible": false,
+    "captcha_native_success_callback_observed": false
+  },
+  "service_observation": {
+    "connection": 28,
+    "startup_cycle_count": 1,
+    "per_http_run_id_proven": false,
+    "captcha_method": "POST",
+    "captcha_body_format": "form",
+    "captcha_body_bytes": 118,
+    "captcha_fields": [
+      {
+        "name": "appId",
+        "value_type": "string"
+      },
+      {
+        "name": "timestamp",
+        "value_type": "string"
+      },
+      {
+        "name": "nonce",
+        "value_type": "string"
+      },
+      {
+        "name": "signature",
+        "value_type": "string"
+      }
+    ],
+    "captcha_unknown_field_count": 0,
+    "captcha_field_metadata": [
+      {
+        "name": "appId",
+        "length": 32,
+        "decimal": false,
+        "ascii_alnum": true
+      },
+      {
+        "name": "timestamp",
+        "length": 13,
+        "decimal": true,
+        "ascii_alnum": true
+      },
+      {
+        "name": "nonce",
+        "length": 6,
+        "decimal": false,
+        "ascii_alnum": true
+      },
+      {
+        "name": "signature",
+        "length": 32,
+        "decimal": false,
+        "ascii_alnum": true
+      }
+    ],
+    "legacy_constraint_checks": {
+      "appId_matches_legacy": false,
+      "timestamp_matches_legacy": true,
+      "nonce_matches_legacy": true,
+      "signature_matches_legacy": true
+    },
+    "captcha_init_http_status": 200,
+    "web_connection_observed": false,
+    "account_request_observed": false,
+    "browser_load_error_cause_proven": false
+  },
+  "acceptance": {
+    "sdk_initialization_completed": true,
+    "resource_index_accepted": true,
+    "captcha_page_accepted": false,
+    "sdk_identity_accepted": false,
+    "h06_10039_attempted": false,
+    "h06_10043_attempted": false,
+    "hall_passed": false
+  },
+  "termination": {
+    "client_quit_callback_line": 3945,
+    "client_exit_code_verified": false,
+    "service_exit_code": 0,
+    "listener_released": true,
+    "service_stderr_bytes": 0,
+    "forced_service_termination": false,
+    "controller_report_sha256": "3cc16591398f02843623d598e8cbada6904965890dada290209f46a282bb4764"
+  },
+  "decision": {
+    "user_selected_route": "one_local_identity_bootstrap_and_auto_restore",
+    "captcha_browser_fix_deferred": true,
+    "official_account_state_reuse_allowed": false,
+    "lab_profile_metadata_inventory_required": true
+  },
+  "limits": [
+    "Native captcha appId differs from Mix update appId; other legacy format checks matched in this request.",
+    "No web-role connection reached the proxy; browser proxy or trust failure is not established.",
+    "The screenshot is user evidence; the web URL and opaque query values are not exported."
+  ],
+  "privacy": {
+    "raw_log_exported": false,
+    "credential_or_opaque_values_exported": false,
+    "sid_or_private_key_exported": false
+  }
+}

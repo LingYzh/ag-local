@@ -1,0 +1,31 @@
+{
+  "format_version": 1,
+  "source_sha256": {
+    "launcher": "9c6a9c7102353c9d83473300f5c288c12dafb7ed29c3d965ccb10391e66117e2",
+    "validator": "34d7974591d4b629ccb67bc01175533c0db175421a1f047d97172268588ffd18"
+  },
+  "sources_unchanged": true,
+  "plan_field_count": 26,
+  "health_field_count": 11,
+  "rows": [
+    {
+      "powershell": "5.1",
+      "validation_cases": 57,
+      "exit_code": 0,
+      "synthetic_plan_only": true,
+      "client_started": false,
+      "credentials_requested": false,
+      "certificate_store_accessed": false
+    },
+    {
+      "powershell": "7",
+      "validation_cases": 57,
+      "exit_code": 0,
+      "synthetic_plan_only": true,
+      "client_started": false,
+      "credentials_requested": false,
+      "certificate_store_accessed": false
+    }
+  ],
+  "passed": true
+}

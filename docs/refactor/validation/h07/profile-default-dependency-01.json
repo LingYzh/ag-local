@@ -1,0 +1,125 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T02:00:41.914559+00:00",
+  "status": "current_static_profile_dependency_candidate_native_fix_pending",
+  "tuple": {
+    "app": 307,
+    "resource": 321,
+    "version": "5.3.1"
+  },
+  "bundle_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+  "schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+  "sources": {
+    "PlayerData.lua": {
+      "sha256": "92a08572c3e413bc7ffa539489ceca92ea35a7a8c12503e2d66180510b6f9d4c",
+      "bytes": 34187,
+      "entry_name": "CAB-win64",
+      "path_id": -8465437766924343110,
+      "object_byte_start": 20788816
+    },
+    "PlayerAction.lua": {
+      "sha256": "33e0ca65184c89e41746fc9a1fd18d61fa9a753d1f5d9cdd8216e93a813f2834",
+      "bytes": 21049,
+      "entry_name": "CAB-win64",
+      "path_id": 6719461971508628698,
+      "object_byte_start": 439498104
+    },
+    "MainHomeView.lua": {
+      "sha256": "b3ed5b4d0a7f3385aa076d4ec36d3e5a434284ff50ace5f0795c4465cd8c1149",
+      "bytes": 22737,
+      "entry_name": "CAB-win64",
+      "path_id": 2224020086583173871,
+      "object_byte_start": 310512264
+    },
+    "GameSetting.lua": {
+      "sha256": "42cad091ec23059971a2450fd9cac870c83ba4bbc6bc9fac65c087d91ec3ed81",
+      "bytes": 123079,
+      "entry_name": "CAB-win64",
+      "path_id": -1199967010278986121,
+      "object_byte_start": 211354320
+    }
+  },
+  "preceding_native_observation_sha256": "8c4c6aa50a4461c0de95c96136e862d502fd6e72f3b015ae84a1199e3286bb46",
+  "native_facts": {
+    "game_connection_rejections": 0,
+    "scene6000_and_bgm4_accepted": true,
+    "main_home_nil_line_physical_LF": 5736,
+    "home_buttons_dispatch_events": true,
+    "skin_and_poster_sync_requests_absent": true,
+    "visible_hall": false
+  },
+  "source_chain": [
+    "MainHomeView root proto61 exports OnEnter=proto10 @21091, OnExit=proto14 @21123, OnEnterFunc=proto17 @21139, CheckHomeSceneInteration=proto46 @21459, RefreshPureModeTime=proto59 @21555.",
+    "MainHomeView proto10 @3653..3661 calls CheckHomeSceneInteration; proto46 @16134..16138 calls RefreshPureModeTime before SelectSkinWithCallback @16142..16162 and Push32132 @16358..16374.",
+    "MainHomeView proto59 GetPureModeData @20739/CALL20743 then unguarded pureModeTimeIndex @20747. PlayerData proto181 @28109..28113 returns self.pureModeData_.",
+    "PlayerData.Init proto0 initializes skin/voice/desk caches but not pureModeData_; module playerInfo constructor supplies poster_girl1084 and old portrait1084, so some UI can exist before the profile provider.",
+    "PlayerAction proto123 Bind32009 @18361/FNEW18365 -> proto19 @1583..1595 -> module PlayerCardInit proto67 -> PlayerData.PlayerCardInit proto16.",
+    "PlayerData proto16 @2863..2891 calls SetPureModeData(table_setting) and SetPureModeComponentData(table_setting_module). Setter proto180 creates table @27810..27814, maps settings to random/pure mode indices; setter proto182 creates component table @28140..28144 before iterating.",
+    "PlayerAction proto67 @9603..9627 calls HomeSceneSettingData.InitData(poster_background_list,poster_background_id,random_scene_info) and @9631..9647 initializes random hero data."
+  ],
+  "diagnosis_scope": "Strong static explanation for the native MainHomeView nil before skin/poster RPCs; the stripped native stack cannot identify the exact Lua function, so visible repair still requires native acceptance.",
+  "new_provider": {
+    "command": 32009,
+    "message": "p32_pb.sc_32009",
+    "provider": "seed.profile",
+    "position": "after14009, before28001 and10201",
+    "notification_count": 12,
+    "data_format_version": 4,
+    "current_config_defaults": {
+      "profile_avatar_default": [
+        2110841
+      ],
+      "profile_avatar_frame_default": [
+        2001
+      ],
+      "sticker_background_default": [
+        4002
+      ],
+      "profile_business_card_default": [
+        8001
+      ],
+      "profile_chat_bubble_default": [
+        9001
+      ],
+      "home_sence_default": [
+        6000,
+        6100
+      ],
+      "pure_mode_entry_time": [
+        60,
+        180,
+        600
+      ]
+    },
+    "table_setting": {
+      "pattern_id": 0,
+      "pattern_scope": 1,
+      "switch_frequency": 1,
+      "entry_time": 1
+    },
+    "module_layout_records": 0,
+    "showcase_heroes": [
+      1084
+    ],
+    "new_entitlements_or_rewards": false,
+    "official_values_used": false,
+    "old_profile_or_login_push_replayed": false
+  },
+  "compatibility": {
+    "v1_v2_v3_data_preserved": true,
+    "cross_version_mixing_rejected": true,
+    "manifest_format": 2,
+    "module_count": 18,
+    "artifact_roles": 19,
+    "new_listener_added": false
+  },
+  "prior_contract_correction": {
+    "command": 27012,
+    "prior_misclassification": "MainHomeView proto14 was incorrectly described as OnEnterFunc; it is exported as OnExit.",
+    "current_evidence": "operation2 is a chat UI exit notification in MainHomeView.OnExit, not proof of automatic hall-entry online presence. Handler remains Index0/no reply, but its fixed event label is corrected.",
+    "historical_contract_preserved": "hall-request-batch-contract-01.json remains bound to preparation06; this correction supersedes only that phase interpretation."
+  },
+  "lua_executed": false,
+  "native_fix_verified": false,
+  "hall_passed": false
+}

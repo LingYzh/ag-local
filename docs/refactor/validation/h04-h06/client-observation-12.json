@@ -1,0 +1,182 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-14T15:33:25.200522+00:00",
+  "run_id": "98fb4be0-f820-4934-9aca-328dffba117f",
+  "status": "generated_cache_consumed_local_token_restore_request_observed_expected_400_account_panel",
+  "input_records": [
+    {
+      "name": "helper-status.json",
+      "sha256": "185a3d0d61e084f7939c5401816567558d049951659c7998dac9eac531e5db6b"
+    },
+    {
+      "name": "profile-probe.json",
+      "sha256": "78aec8de4806525f5eabf9d84f1871c21a1ec5eaf8f60c4e56387aa86fffb4f8"
+    },
+    {
+      "name": "cache-verification.json",
+      "sha256": "fd4c0709da66571de2ed51dc60fd51762250135c3b4114b99b8a0e3fb2004eed"
+    },
+    {
+      "name": "client-observation.json",
+      "sha256": "72b1c0e07bb532b2cbee08b7cc28a2d89ee96814ca4095515ef98335c918ea56"
+    }
+  ],
+  "player_log": {
+    "bytes": 169856,
+    "sha256": "a339302337ca93a30bcb9b2ea2655406d8905d5f9fe880f34e72cd9c9b1a40de",
+    "physical_lf_count": 4340
+  },
+  "ownership": {
+    "actual_identity_matches_lab": true,
+    "prior_profile_matches": true,
+    "helper_exit_code": 0,
+    "formal_profile_reused": false
+  },
+  "binding": {
+    "instance_id": "9941b6e1-37cf-44bd-8e95-0af56dc85666",
+    "manifest_sha256": "40ec25e7aefb93760870afe7bc70b43b6f4d2eafdef319775000e2a812d88ec0",
+    "entry": "v5_server.business.h05_tls_token_probe",
+    "module_sha256": {
+      "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+      "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+      "v5_server/business/h06_session.py": "2507022b427726a7f778dbdf8ceca668530080da5c75e36aefca7d72244c0c46",
+      "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+      "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+      "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+      "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+      "v5_server/business/h05_tls_resources_probe.py": "e4d3b65c94b47ac0fcc7febb698e50e65cf16cfe3598812b634d6f88c555e947",
+      "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+      "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac"
+    },
+    "current_source_hashes_match": true,
+    "completed_journal_sha256": "ca6a6ba44381b0702c2d2ad0d5499082448a5c472d980979f5c6b7ac1f54e7b4",
+    "local_seed_id": "2ae8ca00-628e-4eee-b2d7-81dc17fb33e8",
+    "local_seed_sha256": "cdb21a6e8d27f1de4849db5b7667a953329855106410a3c06674e93d03ac614d"
+  },
+  "actual_cache_verification": {
+    "run_id": "420fa91c-5cd0-40fa-9699-1b44ad913988",
+    "result_sha256": "d271950b1ca96bd36db641c8bf8264b8e3e9022332a51c961e76957ee57d8477",
+    "cache_verified": true,
+    "sdk_acceptance_confirmed": false
+  },
+  "actual_certificate_verification": [
+    {
+      "role": "base",
+      "run_id": "f2cbc1c3-905c-4d79-833e-04eff9d8b674",
+      "sha256": "1ee6fd6048d788e700321939c9dccc0440625cffc326e61f9b0445327c39af92",
+      "actual_lab_identity_matches": true,
+      "verified": true,
+      "thumbprint": "B3D4A7023FDF454E7261EE4420EF96CB69597D9C",
+      "certificate_der_sha256": "963f076f38e90d52d01f4970b5af4f6f048a0ac76d1303463976ca171735aa78"
+    },
+    {
+      "role": "open",
+      "run_id": "b7bc93e2-0252-45ce-ab1a-86cdf1eaec72",
+      "sha256": "41315e78a0dea389f943f2989ca082e8808088f75cbdb785c19742ddec5bb891",
+      "actual_lab_identity_matches": true,
+      "verified": true,
+      "thumbprint": "ECF960484B1E2AC14EA7F9E246C3CCB0BC0A87F6",
+      "certificate_der_sha256": "05d8e56f851b47070f0b6c14f30e78b2843c66f5b9c24951353f8744d6aecdea"
+    }
+  ],
+  "critical_original_and_clone_inputs": [
+    {
+      "SHA": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda",
+      "Path": "AetherGazer_Data\\StreamingAssets\\Windows\\assethash_307_321_a66c600ea8c72f003e03969fdd352250.bytes"
+    },
+    {
+      "SHA": "03000ddd89ead039434ec71058d03434d9b69f79e654f91633ad4eaf7e6446e7",
+      "Path": "GameAssembly.dll"
+    },
+    {
+      "SHA": "5e539ba2b9ec9832b7a1ab4c25933a1471af698fef15b5aadf7cdffd906d0129",
+      "Path": "UnityPlayer.dll"
+    },
+    {
+      "SHA": "66167ebe4a1d57df7f4ed1241c51bfe63c128eb8b5bac9a70c6d06c0d92c5c5d",
+      "Path": "AetherGazer_Data\\il2cpp_data\\Metadata\\global-metadata.dat"
+    },
+    {
+      "SHA": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+      "Path": "AetherGazer_Data\\StreamingAssets\\Windows\\f\\9\\f9468cd00564c3c98e4f819210760be1.ys"
+    }
+  ],
+  "critical_inputs_match_at_recording": true,
+  "network_guard_verified_at_launch": true,
+  "client_log_evidence": {
+    "cached_bound_token_present_line": 428,
+    "token_request_lines": [
+      3794
+    ],
+    "token_response_log_lines": [
+      3828
+    ],
+    "exit_notification_line": 3958,
+    "client_exit_code": null
+  },
+  "token_request": {
+    "connection": 27,
+    "method": "POST",
+    "body_format": "form",
+    "body_bytes": 176,
+    "fields": [
+      {
+        "name": "appId",
+        "value_type": "string",
+        "length": 32
+      },
+      {
+        "name": "timestamp",
+        "value_type": "string",
+        "length": 13
+      },
+      {
+        "name": "nonce",
+        "value_type": "string",
+        "length": 6
+      },
+      {
+        "name": "signature",
+        "value_type": "string",
+        "length": 32
+      },
+      {
+        "name": "token",
+        "value_type": "string",
+        "length": 51
+      }
+    ],
+    "query_fields": [],
+    "unknown_fields": 0,
+    "local_seed_token_matched": true,
+    "response_http_status": 400,
+    "selected_event_sha256": "2fae1ad35779531c67d552b73c10bba39eb6598c09ab18102881c647373e14d5"
+  },
+  "client_observed_by_user": {
+    "account_input_panel_shown": true,
+    "waited_about_one_minute": true,
+    "closed_after_observation": true
+  },
+  "service_shutdown": {
+    "verified_private_status": true,
+    "graceful_exit_code": 0,
+    "stderr_bytes": 0,
+    "listener_closed_by_exclusive_bind": true,
+    "forced_termination": false
+  },
+  "acceptance": {
+    "cache_consumption_and_token_request_proven": true,
+    "sdk_passed": false,
+    "mix_identity_passed": false,
+    "local_10039_accepted": false,
+    "local_10043_accepted": false,
+    "h06_passed": false,
+    "hall_passed": false
+  },
+  "limitations": [
+    "HTTP400 is the deliberate observation-stage refusal, not a cache loading failure.",
+    "No successful SDK response, Mix request, or local gateway authentication was observed.",
+    "Current profile may have been changed by native SDK after refusal; do not overwrite or retry without actual-token Verify or bounded post-run metadata inspection.",
+    "NotifyEXEExit is not a client exit-code receipt; no per-flow firewall proof was collected."
+  ]
+}

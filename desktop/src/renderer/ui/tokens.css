@@ -7,21 +7,34 @@
     --ap-space-6: 32px;
 
     --ap-sidebar-width: 252px;
+    --ap-console-sidebar-width: 216px;
+    --ap-console-sidebar-compact-width: 188px;
+    --ap-console-page-width: 1240px;
+    --ap-console-content-padding: 32px;
+    --ap-console-mobile-padding: 16px;
+    --ap-console-font-display: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    --ap-console-font-editorial: Georgia, "Songti SC", "SimSun", "Noto Serif CJK SC", serif;
+    --ap-console-font-mono: "Cascadia Code", Consolas, monospace;
     --ap-layout-min-width: 320px;
     --ap-token-swatch-height: 32px;
     --ap-token-spacing-label-width: 48px;
     --ap-token-spacing-name-width: 112px;
 }
 
-.v-theme--light,
-.v-theme--dark {
-    --ap-color-page: rgb(var(--v-theme-background));
-    --ap-color-surface: rgb(var(--v-theme-surface));
-    --ap-color-text: rgb(var(--v-theme-on-surface));
-    --ap-color-muted: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-    --ap-color-border: rgba(var(--v-border-color), var(--v-border-opacity));
-    --ap-color-accent: rgb(var(--v-theme-primary));
-    --ap-color-success: rgb(var(--v-theme-success));
-    --ap-color-warning: rgb(var(--v-theme-warning));
-    --ap-color-danger: rgb(var(--v-theme-error));
+[data-ui-theme] {
+    --ap-color-page: var(--ui-theme-background);
+    --ap-color-surface: var(--ui-theme-surface);
+    --ap-color-text: var(--ui-theme-on-surface);
+    --ap-color-muted: var(--ui-theme-muted);
+    --ap-color-border: var(--ui-theme-border);
+    --ap-color-accent: var(--ui-theme-primary);
+    --ap-color-success: var(--ui-theme-success);
+    --ap-color-warning: var(--ui-theme-warning);
+    --ap-color-danger: var(--ui-theme-error);
+    --ap-color-action: var(--ui-theme-primary-surface);
+    --ap-color-on-action: var(--ui-theme-on-primary-surface);
+}
+
+.ui-app {
+    font-family: var(--ap-console-font-display);
 }

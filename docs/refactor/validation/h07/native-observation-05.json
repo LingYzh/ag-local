@@ -1,0 +1,451 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T01:55:27.421711+00:00",
+  "status": "native_scene_and_bgm_accepted_connection_stable_home_nil_and_invisible_ui",
+  "run_id": "initialization-login-6ae528c2-2acd-4917-bb41-cd189505ad1e",
+  "instance": "07d937fa-5590-4a93-8643-71b4e103ba28",
+  "manifest_sha256": "4fcffded2743fcf31a01d7e7eb1c759ebcc37834df36bc69d3c83f9e16af762c",
+  "source_sha256": {
+    "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+    "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+    "v5_server/business/h06_session.py": "13ec5d067f1f4ee0a6804d35bf05e95f0472a9522716294816cf53ef46b7ebfa",
+    "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+    "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+    "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+    "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+    "v5_server/business/h05_tls_resources_probe.py": "5161a7def034073d76ba3e63fbb0ec732ec0f00f9e3e9803ce20b2e0142fbe8b",
+    "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+    "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac",
+    "v5_server/business/h05_tls_token_login.py": "785b3a0d3d02a9994bfcd4e88248363b036af9466c957532bc3a61909ff02f8a",
+    "v5_server/business/local_mix_identity.py": "35b6f044edeef382269442d6dc3cabe2e99587ad00500e50d6d1a4c1f136255a",
+    "v5_server/business/h05_tls_mix_login.py": "1aae564ad9b2ae0c770b8c06bede4838e833e76ef51ebcfa75ed561645551dc3",
+    "v5_server/business/h06_local_login.py": "e36010c8a6f1e1a2e9833260e9fffebf06c7ab2dce8a4c7c71ab9ce948fe2d57",
+    "v5_server/business/h06_local_voice_login.py": "127755283f8f9ca1c62e748de06731f1861cbaa1561557a089f3d6207262cb38",
+    "v5_server/business/h06_local_authentication.py": "2d854e45199f2f21eccfaf0891fa4b55553036556d4eaa35d02eb67c0a7fbfee",
+    "v5_server/business/h07_initialization.py": "8941c3cbe8e20c667f5c51847fbf09cc4c8a985c7b9d038ef9ac19a2b9ca6cf0",
+    "v5_server/business/h07_local_initialization.py": "df112abc1b9cfbda08d480cac62a91d9335f50bff5ff74dea2df0b962921d872"
+  },
+  "input_sha256": {
+    "client-observation.json": "5949f8030594d548a2e22af963a633b1ed2388a4a2d2ce73590f7e99df7d2fe9",
+    "helper-status.json": "764f3e7f676c71c6d4db937078af973c69da1dad375d249f93adc2f8c32570f4",
+    "cache-verification.json": "68bac7d1b21a7480d3d44e94c393dc2ec66c5cea767e296a30003a3aeda6b081",
+    "profile-probe.json": "4098e440f8cedaf33f3cefdb61a7506aa7db65d086751bce3379716f3f7bd5ae",
+    "Player.log": "7abe650fc7ee974733ff10b1da32a28b2c2ec7cf9d0cd75edf6103d4cd555756"
+  },
+  "controller_receipt_sha256": "28c96e559dcfccc457adfeaba33961928c0580eb5123493132443bcddcc3ba38",
+  "completed_journal_sha256": "90fe89d02d18a728f9b7ee61979d3c19f63dba94d991c4bcfe7ab502d80d3713",
+  "recording_script_sha256": "feddcb26d56a7c3e46e205cc9bb23fae8e02e080bbd7fdd09042303e562606aa",
+  "python_regression_sha256": "c8c0da4680f6d3171c92bdc2c2b785c68b261fe1b85a4e17ccf30fbb4a92f60e",
+  "preflight_sha256": "4ddfb4dbfb38af15ba170731d9b1ff9d37c71bb916e3e44761ef2b35d9a11628",
+  "player_log_bytes": 279513,
+  "game_request_command_counts": {
+    "10042": 1,
+    "10200": 1,
+    "32108": 3,
+    "12026": 1,
+    "10050": 30,
+    "38014": 4
+  },
+  "game_response_command_counts": {
+    "10043": 1,
+    "10503": 1,
+    "23009": 1,
+    "12009": 1,
+    "12001": 1,
+    "12011": 1,
+    "12111": 1,
+    "15009": 1,
+    "14009": 1,
+    "28001": 1,
+    "28837": 1,
+    "10201": 1,
+    "32109": 3,
+    "12027": 1,
+    "10051": 30
+  },
+  "safe_game_frames": [
+    {
+      "command": 10042,
+      "index": 0,
+      "server_index": 0,
+      "body_bytes": 522,
+      "marker": 8
+    },
+    {
+      "command": 10200,
+      "index": 0,
+      "server_index": 0,
+      "body_bytes": 0,
+      "marker": 8
+    },
+    {
+      "command": 32108,
+      "index": 1,
+      "server_index": 11,
+      "body_bytes": 3,
+      "marker": 8
+    },
+    {
+      "command": 12026,
+      "index": 2,
+      "server_index": 12,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 32108,
+      "index": 3,
+      "server_index": 13,
+      "body_bytes": 3,
+      "marker": 8
+    },
+    {
+      "command": 32108,
+      "index": 4,
+      "server_index": 14,
+      "body_bytes": 3,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 15,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 16,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 17,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 18,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 19,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 20,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 21,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 22,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 23,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 24,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 25,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 26,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 27,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 28,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 29,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 30,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 31,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 32,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 33,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 34,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 35,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 36,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 38014,
+      "index": 0,
+      "server_index": 37,
+      "body_bytes": 51,
+      "marker": 7
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 37,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 38,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 38014,
+      "index": 0,
+      "server_index": 39,
+      "body_bytes": 49,
+      "marker": 7
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 39,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 38014,
+      "index": 0,
+      "server_index": 40,
+      "body_bytes": 79,
+      "marker": 7
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 40,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 41,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 42,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 43,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 10050,
+      "index": 0,
+      "server_index": 44,
+      "body_bytes": 2,
+      "marker": 8
+    },
+    {
+      "command": 38014,
+      "index": 0,
+      "server_index": 45,
+      "body_bytes": 55,
+      "marker": 7
+    }
+  ],
+  "safe_phase_events": [
+    {
+      "phase": "authentication",
+      "command": 10042,
+      "code": "local_auth_accepted"
+    },
+    {
+      "phase": "initialization_boundary",
+      "command": 10200,
+      "code": "boundary_10200"
+    },
+    {
+      "phase": "initialization",
+      "command": 10200,
+      "code": "initialization_batch_ready"
+    },
+    {
+      "phase": "initialization",
+      "command": 32108,
+      "code": "home_scene_default_confirmed"
+    },
+    {
+      "phase": "initialization",
+      "command": 12026,
+      "code": "home_default_bgm_selected"
+    },
+    {
+      "phase": "initialization",
+      "command": 32108,
+      "code": "home_scene_default_confirmed"
+    },
+    {
+      "phase": "initialization",
+      "command": 32108,
+      "code": "home_scene_default_confirmed"
+    },
+    {
+      "phase": "initialization",
+      "command": 38014,
+      "code": "local_telemetry_discarded"
+    },
+    {
+      "phase": "initialization",
+      "command": 38014,
+      "code": "local_telemetry_discarded"
+    },
+    {
+      "phase": "initialization",
+      "command": 38014,
+      "code": "local_telemetry_discarded"
+    },
+    {
+      "phase": "initialization",
+      "command": 38014,
+      "code": "local_telemetry_discarded"
+    }
+  ],
+  "native_default_scene6000_confirmed": true,
+  "native_default_bgm4_confirmed": true,
+  "native_12027_callback_progress_confirmed": true,
+  "native_38014_accepted_count": 4,
+  "native_14034_32132_19036_27012_observed": false,
+  "game_connection_rejections": 0,
+  "disconnect_by_server_logged": false,
+  "highest_game_ack_observed": 45,
+  "home_exception": {
+    "asset": "game/views/home/MainHomeView",
+    "message": "attempt to index a nil value",
+    "physical_LF_lines": [
+      5736
+    ],
+    "present_without_prior_game_rejection": true
+  },
+  "fixed_home_button_events": {
+    "homepage_combat": [
+      5809
+    ],
+    "homepage_shop": [
+      5845
+    ],
+    "homepage_regression": [
+      5917
+    ]
+  },
+  "user_observed_black_screen_with_position_dependent_hints": true,
+  "user_visible_error_dialog_reported": false,
+  "visible_hall_confirmed": false,
+  "prior_chapter_and_qworld_exceptions_absent": true,
+  "controlled_shutdown_exit_code": 0,
+  "service_stderr_bytes": 0,
+  "exclusive_bind_verified_listeners": 3,
+  "h06_passed": true,
+  "h07_passed": false,
+  "hall_passed": false,
+  "relogin_passed": false,
+  "g0_passed": false,
+  "g1_passed": false,
+  "limitations": [
+    "Input events and sustained heartbeats establish partial main-home activity, not visible or stable hall acceptance.",
+    "The stripped Lua stack identifies MainHomeView but no exact function or source line; static call-chain diagnosis is required.",
+    "The single gateway tcp-input-invalid-or-timeout journal event is separate from zero game-connection rejections and does not identify the home exception cause.",
+    "All data remains generated local. No formal identity, stored official role state or captured payload was reused."
+  ]
+}

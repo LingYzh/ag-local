@@ -1,0 +1,26 @@
+{
+  "format_version": 1,
+  "evidence_kind": "sdk_startup_leaf_preparation",
+  "approved": true,
+  "applied": false,
+  "client_started": false,
+  "dns_name": "open.ys4fun.com",
+  "thumbprint": "ECF960484B1E2AC14EA7F9E246C3CCB0BC0A87F6",
+  "certificate_der_sha256": "05d8e56f851b47070f0b6c14f30e78b2843c66f5b9c24951353f8744d6aecdea",
+  "private_acl_inheritance_disabled": true,
+  "private_acl_allow_rule_count": 3,
+  "annac_current_user_matching_count": 0,
+  "local_machine_matching_count": 0,
+  "laboratory_store_inspected": false,
+  "ownership_record_exists": false,
+  "read_only_certificate_cases": 20,
+  "powershell_versions": [
+    "5.1",
+    "7.6.5"
+  ],
+  "source_sha256": {
+    "tools/lab/client-startup-certificate-trust.ps1": "c6a89da3a28bf48ca1152a87c8fc7e27ecc4eb5558fec9cc1c0effa646cb81bb",
+    "tools/validation/test_client_startup_certificate_trust.ps1": "fefa614fd5ddaeb1440d64f8553be1af9890368df1622f3c7dcdffc9d1a91951"
+  },
+  "private_key_or_sid_exported": false
+}

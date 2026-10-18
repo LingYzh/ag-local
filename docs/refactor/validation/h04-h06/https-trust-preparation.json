@@ -1,0 +1,39 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-11T17:32:02.8538344Z",
+  "scope": "Offline certificate identity and trust tool preparation",
+  "certificate_der_sha256": "963f076f38e90d52d01f4970b5af4f6f048a0ac76d1303463976ca171735aa78",
+  "thumbprint": "B3D4A7023FDF454E7261EE4420EF96CB69597D9C",
+  "dns_names": [
+    "prod-api-activity.ys4fun.com"
+  ],
+  "certificate_authority": false,
+  "purpose": "serverAuth",
+  "rsa_bits": 3072,
+  "valid_before_utc": "2026-11-10T17:23:33Z",
+  "trust_script_sha256": "86cc5b707916d7659e68c26013a419d29205656caf1eeaad0351364598f54e3d",
+  "tests_script_sha256": "38931db93cd4175f4162c6b13bf551f9631c1229bdb938418cd508ec9d26a347",
+  "powershell_versions": [
+    "5.1",
+    "7.6.5"
+  ],
+  "identity_ownership_cases_per_version": 20,
+  "preview_passed": true,
+  "ascii_parse_checks_passed": true,
+  "private_directory_acl_inheritance_disabled": true,
+  "private_directory_allowed_principals": [
+    "current_service_owner",
+    "SYSTEM",
+    "Administrators"
+  ],
+  "certificate_store_accessed": false,
+  "certificate_imported": false,
+  "client_started": false,
+  "first_offline_certificate_rejected": "Duplicate basicConstraints from default OpenSSL config; never imported",
+  "limitations": [
+    "Cross-user import and removal not executed.",
+    "Actual SDK TLS trust not tested.",
+    "Current-user trust affects all applications of that user."
+  ],
+  "privacy": "No private key or account data."
+}

@@ -1,0 +1,56 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T08:27:55.981502+00:00",
+  "status": "complete_private_mail_catalog_prepared_validation_pending",
+  "capture_sha256": "bb837face02b4c00caa6df7467330ea943447fb0591f01d95fcc81dce1a45f37",
+  "decoded_sha256": "c84516f82e57eb19fd1b65c50d3a6157391a1d9d23af38fde181afad738399bd",
+  "schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+  "seed_sha256": "2c5a3c0c576e33160ec2acb10c257f195d7a46db6b1f3671f7ad52ddf15c2cfc",
+  "catalog_sha256": "e825b3449b3d412ff16130684a3b4c4bb41bb327ced37b9a820cb426f5f1f1fe",
+  "catalog_bytes": 6316,
+  "settings_store_config_sha256": "591b7b8fbd0d6900a2022412bb19eaac7b45baa6893a1e49c16415bdf6509de3",
+  "mail_count": 3,
+  "normal_details_observed": 3,
+  "collection_details_observed": 1,
+  "collection_details_locally_projected_from_observed_normal_details": 2,
+  "initial_collection_count": 0,
+  "all_normal_details_cover_inbox": true,
+  "all_mail_already_read": true,
+  "all_mail_attachments_already_claimed": true,
+  "mail_summary_matches_bound_seed": true,
+  "detail_pairs": [
+    {
+      "request_index": 38,
+      "request_wire_sha256": "0278d48e76c048cca2f22c5cb75f21c5246dfa88e0f5eed93d312857bc999a40",
+      "response_wire_sha256": "99c644eb8f3e6b1e9700366cf2bc9585d4b7bf2e9b322d58b0664a57daf5afeb"
+    },
+    {
+      "request_index": 39,
+      "request_wire_sha256": "a2b420193b3c846cbabbc9cfeb65530dc75dc66cc9ff9d710562446f52df15ab",
+      "response_wire_sha256": "970c65a5e6ca19776cd9f04c03ac1abc70274e17a2d0472371599978121415bf"
+    },
+    {
+      "request_index": 40,
+      "request_wire_sha256": "5aa215774e0f14016444b0b646728f5c899c42d9aa30382c3dade3669ed448a1",
+      "response_wire_sha256": "0ccd3ce4a06d26caef502385551c4be09bbea616cca50da326cb2e73fdf87f38"
+    }
+  ],
+  "collection_detail_pairs": [
+    {
+      "request_index": 42,
+      "request_wire_sha256": "83f39e991271c46a8a12c48f33cf4c09839b417bc071064d444ae389966d4c6f",
+      "response_wire_sha256": "359b09c2b75ba22c76fdf3a640e69b68e23f677daea87146df967ce3c307ff7a"
+    }
+  ],
+  "template_ids_titles_bodies_dates_and_timeouts_preserved": true,
+  "observed_collection_detail_missing_attachment_field_preserved": true,
+  "attachment_assets_granted": false,
+  "story_progress_changed": false,
+  "source_seed_content_login_plan_changed": false,
+  "actual_user_store_changed": false,
+  "pre_migration_store_sha256": "53a02d966442bb19cad74a27d76cb36e025f5cb702d08487330b451d4534d57d",
+  "private_v2_store_backup_created": true,
+  "new_live_instance_started": false,
+  "native_acceptance_pending": true,
+  "h07_passed": false
+}

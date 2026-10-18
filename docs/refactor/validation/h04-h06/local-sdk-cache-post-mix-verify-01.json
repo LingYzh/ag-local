@@ -1,0 +1,31 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-15T17:58:47.324944+00:00",
+  "status": "owned_cache_bytes_changed_after_observed_native_sdk_logout_clear_data",
+  "run_id": "sdk-cache-43f9726e-ce19-4a57-a92c-a5ae19501331",
+  "helper_exit_code": 1,
+  "failure_stage": "verify_cache",
+  "failure_line": 560,
+  "initializer_sha256": "b4235180eb50ace9ee9c359a9cacb5119b1978cff29cef2936c24b230e8d111e",
+  "ownership_receipt_sha256": "f86f76b83be70ece658d991dbf99c565d2d4a9521724cf8223791bdb2c1ecc7a",
+  "ownership_receipt_unchanged": true,
+  "preceding_identity_and_ownership_checks_reached": true,
+  "fixed_cache_file_existed_and_bounded_read_completed_at_failure": true,
+  "cache_hash_matches_created_receipt": false,
+  "current_cache_json_semantics_checked": false,
+  "input_sha256": {
+    "failure.json": "9accd4ccd8234821af89f3592cff033679e188ce943b6795a435e184853c9c1d",
+    "parent-failure.json": "73ad4dd7276187326e1f1766edc571225eed5ae393a1d3658c919304263c803d",
+    "helper-status.json": "b099bf7054e8774c74997914665f57a4c1faaee2858971399c6353ead2c447c3"
+  },
+  "prior_observation_receipt_sha256": "90e7c7a4a2246a762bcbcac6c488029cae4ec78c61f037cb2d3413a86c9acdc3",
+  "cache_written": false,
+  "cache_deleted": false,
+  "profile_acl_changed": false,
+  "client_started": false,
+  "next_step": "Inspect the fixed lab cache structure and local-seed matching booleans using an actual lab-token read-only helper before proposing recovery or ownership evolution.",
+  "limitations": [
+    "The hash mismatch does not reveal which SDK keys or account entries changed.",
+    "Do not force Apply/Remove or skip the launcher guard; preserve native state for inspection."
+  ]
+}

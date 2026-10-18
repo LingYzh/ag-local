@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T13:21:56.907949+00:00",
+  "status": "generated_local_mix_identity_v2_numeric_width_candidate",
+  "identity_format_version": 2,
+  "id_json_type": "integer",
+  "id_minimum": 2147483648,
+  "id_maximum": 9999999999,
+  "token_bytes": 43,
+  "artifact_bytes": 419,
+  "artifact_sha256": "34e5c12666b44507a2f1305941df398d539115bf23a1d8fe41ad8377ef6a71b0",
+  "sdk_seed_sha256": "cdb21a6e8d27f1de4849db5b7667a953329855106410a3c06674e93d03ac614d",
+  "strict_round_trip_verified": true,
+  "source_sha256": {
+    "tools/lab/build_local_mix_identity.py": "7a9eaf411dea46546f48c27652dacbc8d0ce2f731917f6a5f44542593fc74474",
+    "v5_server/business/local_mix_identity.py": "35b6f044edeef382269442d6dc3cabe2e99587ad00500e50d6d1a4c1f136255a"
+  },
+  "old_v1_master_and_lab_copy_preserved": true,
+  "old_v1_artifact_sha256": "fd464096ad05c993f877b8efb3a2e23f9e7558588da00f8e61a3764dc4095f9f",
+  "official_identity_values_copied": false,
+  "identity_values_exported": false,
+  "sdk_cache_modified_by_root": false,
+  "native_mix_acceptance_confirmed": false
+}

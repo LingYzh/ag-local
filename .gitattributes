@@ -10,5 +10,25 @@ Alpha-Persei-app307-resource229-schema-candidate/*.json -text
 docs/refactor/login-observation-307-321.json -text
 docs/refactor/validation/p0/*.json -text whitespace=cr-at-eol
 
+# Preserve the measured bytes of hall evidence and admission-bound CRLF sources.
+docs/refactor/validation/h04-h06/*.json -text whitespace=cr-at-eol
+docs/refactor/validation/h07/*.json -text whitespace=cr-at-eol
+docs/refactor/validation/h08/*.json -text whitespace=cr-at-eol
+desktop/scripts/record-client-launch.mjs -text whitespace=cr-at-eol
+tests/evidence/test_own_account_snapshot.py -text whitespace=cr-at-eol,-blank-at-eof
+tests/network/test_h07_daily_sign_rewards.py -text whitespace=cr-at-eol
+tests/network/test_h07_settings_store.py -text whitespace=cr-at-eol
+tools/lab/start-client-captcha-observation.ps1 -text whitespace=cr-at-eol
+tools/lab/start-client-resources-observation.ps1 -text whitespace=cr-at-eol
+tools/lab/start-client-startup-observation.ps1 -text whitespace=cr-at-eol
+tools/validation/test_client_resources_observation.ps1 -text whitespace=cr-at-eol
+v5_server/business/h05_tls_mix_login.py -text whitespace=cr-at-eol
+v5_server/business/h07_daily_sign_rewards.py -text whitespace=cr-at-eol
+
+# Keep measured EOF bytes and verbatim upstream license whitespace.
+tests/network/test_h06_local_login.py whitespace=-blank-at-eof
+v5_server/business/h05_tls_token_probe.py whitespace=-blank-at-eof
+desktop/THIRD_PARTY_NOTICES.txt whitespace=-blank-at-eol
+
 *.png binary
 *.zip binary

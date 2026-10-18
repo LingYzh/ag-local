@@ -1,0 +1,23 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T04:00:20.845872+00:00",
+  "status": "own_account_initialization_live_native_trial_pending",
+  "instance": "b78fd186-4856-4d90-a727-e04e4c9202f1",
+  "manifest_sha256": "75224679502fdd0150329492f640375ac238709c4355f7585126a14e7e400128",
+  "mode": "tls-local-initialization",
+  "address": "127.0.0.1",
+  "port": 18183,
+  "gateway_port": 18184,
+  "game_port": 18185,
+  "ttl_seconds": 1800,
+  "plan_sha256": "9df7335fc259f8d09deb16e1bc235ef5996886cddd4adca7d730e4874b0854cd",
+  "preparation_receipt_sha256": "2bc9be18d79535cbd73a0335691e976335e51d4a78d088b60493206ce0456f58",
+  "ownership_receipt_sha256": "f86f76b83be70ece658d991dbf99c565d2d4a9521724cf8223791bdb2c1ecc7a",
+  "local_session_config_sha256": "2afc4161c775f807bb07e37fcd283a4d8ea01bd09f7f1d853247276a6a3778e9",
+  "old_stage_plans_preserved": true,
+  "sdk_cache_and_ownership_changed": false,
+  "system_configuration_modified": false,
+  "client_started_by_root": false,
+  "h07_passed": false,
+  "hall_passed": false
+}

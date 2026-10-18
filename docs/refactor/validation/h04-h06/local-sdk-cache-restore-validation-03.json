@@ -1,0 +1,124 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T12:16:56.921131+00:00",
+  "status": "restore_child_receipt_hash_argument_fixed_and_saved_metadata_accepted",
+  "sources_sha256": {
+    "tools/lab/restore-client-sdk-cache.ps1": "a4cb9fe95b142740d1fe6576e4afa5ead8f98c2304f746b09dec1188af1b62fa",
+    "tools/validation/test_client_sdk_cache_restore.ps1": "7e940acfcaa0bd823c5c17ad8080e52bc51d6833d5caf586f119a86683d10e06",
+    "tools/lab/inspect-client-sdk-cache-state.ps1": "28b5ab5058b992b86c41854870590d9ea564f15d49ac43b0b3112ea9008bff84",
+    "tools/lab/initialize-client-sdk-cache.ps1": "b4235180eb50ace9ee9c359a9cacb5119b1978cff29cef2936c24b230e8d111e"
+  },
+  "checks": [
+    {
+      "shell": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "synthetic_restore_assertions_passed": 223,
+      "preview": {
+        "format_version": 1,
+        "mode": "Preview",
+        "inspector_sha256": "28b5ab5058b992b86c41854870590d9ea564f15d49ac43b0b3112ea9008bff84",
+        "frozen_initializer_sha256": "b4235180eb50ace9ee9c359a9cacb5119b1978cff29cef2936c24b230e8d111e",
+        "frozen_helper_ast_valid": true,
+        "inspection_evidence_read": false,
+        "lab_owner_read": false,
+        "seed_read": false,
+        "profile_cache_read": false,
+        "registry_read": false,
+        "registry_written": false,
+        "cache_written": false,
+        "client_started": false,
+        "sdk_acceptance_confirmed": false
+      },
+      "saved_metadata_only_check": {
+        "saved_inspection_json_accepted": true,
+        "production_child_call_saved_metadata_accepted": true,
+        "fields_object_type": "System.Management.Automation.PSCustomObject",
+        "state_sha256": "4d6a482038a695e8046b68d50bbbc2b8bc131c468d2aeed3ecf7d866128d0a51",
+        "helper_sha256": "22c9be8a2794cf0d057c51b12e3b21c5caa388cb7bdd717ce493930e63c09b66",
+        "ownership_receipt_sha256": "f86f76b83be70ece658d991dbf99c565d2d4a9521724cf8223791bdb2c1ecc7a",
+        "current_restore_source_sha256": "a4cb9fe95b142740d1fe6576e4afa5ead8f98c2304f746b09dec1188af1b62fa",
+        "profile_cache_read": false,
+        "profile_cache_written": false,
+        "restore_parent_invoked": false,
+        "restore_child_invoked": false,
+        "credentials_requested": false,
+        "client_started": false
+      },
+      "invalid_child_entry_safe_failure": {
+        "code": "SDK_CACHE_RESTORE_FAILED",
+        "stage": "source_contract",
+        "metadata": {
+          "script_line": 635,
+          "error_category": "OperationStopped",
+          "exception_hresult": -2146233087
+        }
+      }
+    },
+    {
+      "shell": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "synthetic_restore_assertions_passed": 223,
+      "preview": {
+        "format_version": 1,
+        "mode": "Preview",
+        "inspector_sha256": "28b5ab5058b992b86c41854870590d9ea564f15d49ac43b0b3112ea9008bff84",
+        "frozen_initializer_sha256": "b4235180eb50ace9ee9c359a9cacb5119b1978cff29cef2936c24b230e8d111e",
+        "frozen_helper_ast_valid": true,
+        "inspection_evidence_read": false,
+        "lab_owner_read": false,
+        "seed_read": false,
+        "profile_cache_read": false,
+        "registry_read": false,
+        "registry_written": false,
+        "cache_written": false,
+        "client_started": false,
+        "sdk_acceptance_confirmed": false
+      },
+      "saved_metadata_only_check": {
+        "saved_inspection_json_accepted": true,
+        "production_child_call_saved_metadata_accepted": true,
+        "fields_object_type": "System.Management.Automation.PSCustomObject",
+        "state_sha256": "4d6a482038a695e8046b68d50bbbc2b8bc131c468d2aeed3ecf7d866128d0a51",
+        "helper_sha256": "22c9be8a2794cf0d057c51b12e3b21c5caa388cb7bdd717ce493930e63c09b66",
+        "ownership_receipt_sha256": "f86f76b83be70ece658d991dbf99c565d2d4a9521724cf8223791bdb2c1ecc7a",
+        "current_restore_source_sha256": "a4cb9fe95b142740d1fe6576e4afa5ead8f98c2304f746b09dec1188af1b62fa",
+        "profile_cache_read": false,
+        "profile_cache_written": false,
+        "restore_parent_invoked": false,
+        "restore_child_invoked": false,
+        "credentials_requested": false,
+        "client_started": false
+      },
+      "invalid_child_entry_safe_failure": {
+        "code": "SDK_CACHE_RESTORE_FAILED",
+        "stage": "source_contract",
+        "metadata": {
+          "script_line": 635,
+          "error_category": "OperationStopped",
+          "exception_hresult": -2146233087
+        }
+      }
+    }
+  ],
+  "sources_unchanged": true,
+  "prior_validation_sha256": "f018af90489014735eb7c2f8883f9a4ed391073a537789b88da1a78d1181cf29",
+  "failure_cause": "Two child call sites referenced an undeclared receipt hash name without the SHA256 suffix.",
+  "regression_failed_before_fix": true,
+  "failure_before_profile_cache_access_or_backup": true,
+  "failed_user_run_id": "sdk-cache-restore-3d069b02-222a-43a9-a1d8-ec9abe7fa8b8",
+  "failed_run_input_sha256": {
+    "failure.json": "71d14b07ac09e993667c229cce1a6aab02e249a62e56b06ef6900ab9ecfe21cf",
+    "helper-status.json": "bd489ac2fef80b8b0885bb722a4dc6d72a5e133d854b9357dc934d7de4fa87a0",
+    "parent-failure.json": "a131b362292150778459f5fab525013881de3fab406887c4883e9742873b8241"
+  },
+  "failed_attempt_cache_backup_absent": true,
+  "production_child_call_replayed_against_saved_metadata_only": true,
+  "restore_prefixed_variable_declarations_audited": true,
+  "actual_lab_restore_executed": false,
+  "actual_profile_read": false,
+  "actual_cache_written": false,
+  "ownership_receipt_written": false,
+  "client_started": false,
+  "limitations": [
+    "Only saved inspection metadata was read under the root user.",
+    "Actual lab credentialed restore and native Mix observation remain pending."
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T20:26:58.756973+00:00",
+  "passed": true,
+  "format_before": 3,
+  "format_after": 4,
+  "revision_before": 33,
+  "revision_after": 33,
+  "checks": {
+    "all_previous_fields_preserved": true,
+    "revision_preserved": true,
+    "three_new_overlays_empty": true,
+    "display_skins": true,
+    "battle_skins": true,
+    "poster": true,
+    "scene": true,
+    "archive_texts": true,
+    "mail_summary": true
+  },
+  "execution_deviation": {
+    "early_constructor_migration": true,
+    "cause": "Restart validation initially selected the private live settings config instead of the isolated selftest config. Its constructor migrated the actual experiment store before the intended final audit.",
+    "failed_restart_receipt": "progression-store-restart-01.json",
+    "recovery": "Processes exited. Root independently verified exact equality to the v3 backup plus format 4 and three empty new fields. No rollback or extra progression commit was performed.",
+    "independent_reopen_does_not_write": true
+  },
+  "backup_sha256": "382e13d894c6931e6de7ad09675d15549b3fb380e9a993174212e3d144dc5341",
+  "previous_store_sha256": "382e13d894c6931e6de7ad09675d15549b3fb380e9a993174212e3d144dc5341",
+  "migrated_store_sha256": "a45dbae1a344af8f41d4f374c72bff4555c20ef598514ab9c6a926e9a3f4a858",
+  "settings_config_sha256": "585849251426916511e0cf447e9c9df8808e5c8c4e2b01e7dc75162e751983c1",
+  "navigation_catalog_sha256": "e825b3449b3d412ff16130684a3b4c4bb41bb327ced37b9a820cb426f5f1f1fe",
+  "progression_catalog_sha256": "f50c3fe4e931b0ee18e74277d3f4429965445defde5254450e88cf2d0b1bcfc8",
+  "source_sha256": {
+    "v5_server/business/h07_account_snapshot.py": "c479c41556f42f49ec835a9974dc32333b7fe524e5cf67f6ff7773b4297241d6",
+    "v5_server/business/h07_settings_store.py": "e3aa0336db5ab62982a0b04d26c1d19482a3b344ab525ca3b65071f8930ab711",
+    "v5_server/business/h07_progression.py": "1ce3d2010a8378a2f7dc087db29d3365c69323c5c74bacd0a050648f64538482"
+  },
+  "listeners_opened": false,
+  "client_started": false,
+  "sdk_credentials_changed": false,
+  "native_acceptance": false,
+  "h07_passed": false
+}

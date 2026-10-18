@@ -1,0 +1,55 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-14T13:35:54.577604+00:00",
+  "source_sha256": {
+    "tools/lab/inspect-client-sdk-profile.ps1": "081c6d9efe660505fad41a5ce0732bf89765b615546beaa65c6fcd3cd7b87af2",
+    "tools/validation/test_client_sdk_profile_inventory.ps1": "11c930113d11a9e1d4bd22c83324d48f3726f13826ef8b285174ca78de76d746"
+  },
+  "source_unchanged_during_validation": true,
+  "shell_runs": [
+    {
+      "shell_version": "5.1.26100.9168",
+      "preview_exit_code": 0,
+      "preview_verified": true,
+      "validation_exit_code": 0,
+      "validation_cases_passed": 28,
+      "native_registry_read_only_smoke_passed": true,
+      "native_smoke_scope": "HKLM public OS ProductName; value not emitted",
+      "profile_or_cache_read": false,
+      "credentials_entered": false,
+      "client_started": false,
+      "validation_stdout_sha256": "8d253bfec68c10bc2610065bc150ca2151e70bbcd2d455150856c59549638a3d"
+    },
+    {
+      "shell_version": "7.6.6",
+      "preview_exit_code": 0,
+      "preview_verified": true,
+      "validation_exit_code": 0,
+      "validation_cases_passed": 28,
+      "native_registry_read_only_smoke_passed": true,
+      "native_smoke_scope": "HKLM public OS ProductName; value not emitted",
+      "profile_or_cache_read": false,
+      "credentials_entered": false,
+      "client_started": false,
+      "validation_stdout_sha256": "8d253bfec68c10bc2610065bc150ca2151e70bbcd2d455150856c59549638a3d"
+    }
+  ],
+  "validated": [
+    "ASCII source and AST parsing",
+    "actual identity and profile contract rejection",
+    "known JSON fields only; scalar values omitted",
+    "malformed, binary and oversize content handling",
+    "JSON depth, key and array budgets",
+    "private metadata for unknown registry value names",
+    "read-only native SafeRegistryHandle interop",
+    "helper environment module path reset",
+    "no profile writes, client launch, decryption or process termination commands"
+  ],
+  "actual_lab_inspect_executed": false,
+  "limits": [
+    "Credentialed child identity/profile discovery remains to be tested by the user.",
+    "Cached SDK format, token initialization and automatic recovery are not established by these tests."
+  ],
+  "sdk_identity_accepted": false,
+  "h06_passed": false
+}

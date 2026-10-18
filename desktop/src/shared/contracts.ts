@@ -1,4 +1,6 @@
 import type { ClientInventory } from './client-contracts';
+import type { LocalGameStatus } from './local-game-contracts';
+import type { LocalClientStatus } from './local-client-contracts';
 
 export const CONTROL_VERSION = 1 as const;
 
@@ -25,7 +27,7 @@ export interface EnvironmentInfo {
     node: string;
     platform: string;
     architecture: string;
-    mode: 'foundation';
+    mode: 'foundation' | 'local-game';
 }
 
 export interface BundleReport {
@@ -52,6 +54,13 @@ export interface DesktopBridge {
     inspectBundle(): Promise<Result<BundleReport>>;
     chooseClient(): Promise<Result<SelectedBundle | null>>;
     inspectClient(): Promise<Result<ClientInventory>>;
+    getLocalServiceStatus(): Promise<Result<LocalGameStatus>>;
+    startLocalService(): Promise<Result<LocalGameStatus>>;
+    stopLocalService(): Promise<Result<LocalGameStatus>>;
+    refreshLocalService(): Promise<Result<LocalGameStatus>>;
+    openLocalServiceLogs(): Promise<Result<null>>;
+    getLocalClientStatus(): Promise<Result<LocalClientStatus>>;
+    launchLocalClient(): Promise<Result<LocalClientStatus>>;
 }
 
 export type WorkerCommand = 'status' | 'inspect' | 'inventory' | 'shutdown';
@@ -88,5 +97,12 @@ export const IPC_CHANNELS = {
     choose: 'ap:choose-bundle',
     inspect: 'ap:inspect-bundle',
     chooseClient: 'ap:choose-client',
-    inspectClient: 'ap:inspect-client'
+    inspectClient: 'ap:inspect-client',
+    localStatus: 'ap:local-game:status',
+    localStart: 'ap:local-game:start',
+    localStop: 'ap:local-game:stop',
+    localRefresh: 'ap:local-game:refresh',
+    localLogs: 'ap:local-game:logs',
+    clientStatus: 'ap:local-client:status',
+    clientLaunch: 'ap:local-client:launch'
 } as const;

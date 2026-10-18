@@ -1,0 +1,31 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-12T13:44:25.537134+00:00",
+  "source_sha256": "ad7b0ab2186c9f515b221a05431c6eef48f9d7bae26f4d1392f056fc115d14e9",
+  "host": "open.ys4fun.com",
+  "path": "/sdk-api/pass/captcha/init",
+  "method": "POST",
+  "request_field_names": [
+    "appId",
+    "timestamp",
+    "nonce"
+  ],
+  "signature_sent": false,
+  "captured_client_fields_reused": false,
+  "account_password_phone_device_sent": false,
+  "cookies_authorization_sent": false,
+  "redirects_followed": false,
+  "ambient_proxy_used": false,
+  "tls_verification_enabled": true,
+  "request_count": 1,
+  "max_response_bytes": 32768,
+  "client_acceptance_proven": false,
+  "status": 200,
+  "body_bytes": 63,
+  "body_sha256": "b7ed2e76dd1567cace40ea47ca2b98675ccb594d14a0d6b8b238778f72b000f6",
+  "body_shape": {
+    "errorCode": "string",
+    "errorMsg": "string"
+  },
+  "error_code": "50013"
+}

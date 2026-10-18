@@ -1,0 +1,245 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-18T13:48:00.741171+00:00",
+  "passed": true,
+  "scope": "Manual foreground startup, guarded client rebind, private status/shutdown and progress preservation; no native client started.",
+  "provenance": {
+    "format_version": 1,
+    "baseline_commit": "be2d9a45efe411761a0da1bdb90788c969b89fb9",
+    "workspace_dirty": true,
+    "source_sha256": {
+      "tools/lab/run_local_service.py": "32c32ee1bb9f4d78330dbf4e546f1d8efbe3d324fb10fda0978c8fde8cfdb99a",
+      "tools/lab/local_service_binding.py": "f78de7dd539c32269aa7594ae38f3a47c4e4c9079dd55ee47184fd9de7116509",
+      "tools/lab/run_sdk_initialization_login.py": "62ae7cac43b6c61c4d16f80a5aa45ab24721688a4dae894d1a518bbc55b06872",
+      "tools/runtime/build_phase_manifest.py": "63f1142d35c2291b5ba67afea7d200b508c47087ff54dfb57a8cbd6b650cc9f7",
+      "tools/lab/start-local-service.ps1": "a145b99b758823c1c46944d9887a66d9793f6acc75d599fa8d4aafcedc407d7b",
+      "tools/lab/start-client-initialization-login.ps1": "74613773388f6b0b761f7654c8ab071b586479ef83ff6eee2118f9cba4436333",
+      "Start-Local-Service.bat": "1151b561896a267cec1818e3ff0ed07aa83b6922647a260922cadbd6e87b9271",
+      "tests/lab/test_local_service_binding.py": "99dff3fa8c55681dcfc3fdca27643a4e225154198034d15b51e566706a7b6435",
+      "tests/lab/test_run_local_service.py": "0aa1c4ee01c625f2fbd31217cd019f594156afe0e036a5631d5e855453203479"
+    },
+    "environment": {
+      "os": "Windows",
+      "os_release": "11",
+      "architecture": "AMD64",
+      "python": "3.14.6",
+      "implementation": "CPython",
+      "isolated": true,
+      "interpreter_sha256": "199ce15a9f0d4f9522edba59338e4879d28cf61f88e377b8164bcb716275ed22",
+      "runtime_distribution_sha256": "75afa83f93b284d19040e24bc440ab741c09582c0d5310504d607a4e08c3dbaf",
+      "dependency_lock_sha256": "d38f3b944957676e00b57a817aded2d9009b88c93ef6f9b4998b60b0bc3919cb",
+      "installed_key_package_versions": {
+        "pip": "26.1.2",
+        "UnityPy": "1.25.2",
+        "lz4": "4.4.5"
+      }
+    },
+    "privacy": "Repository-relative source paths and allowlisted metadata only; no credentials, payloads or environment values."
+  },
+  "profile_sha256": "b95d9eb36da9a4ec03082ddd383b68c3a3581084a60c18fe84fddc63a93e056d",
+  "approved_manifest_sha256": "4c6b0dc5d2b72d25eb805c0f870d945a16e1d2bb7d8d8cea05e764792123cdc9",
+  "unit_report": "docs/refactor/validation/h07/manual-service-unit-01.json",
+  "unit_report_sha256": "e5e8d794a2fb3f021b31a0d90720b105160773fe397985a2a45bc2687f84fd37",
+  "unit_tests": 16,
+  "checks_observed_via_terminal_tools": [
+    {
+      "host": "WindowsPowerShell5.1",
+      "exit_code": 0,
+      "profile_sha256": "b95d9eb36da9a4ec03082ddd383b68c3a3581084a60c18fe84fddc63a93e056d",
+      "mode": "Check",
+      "message": "Startup files and save binding are valid; all service ports are free. Full runtime verification runs at startup."
+    },
+    {
+      "host": "PowerShell7",
+      "exit_code": 0,
+      "profile_sha256": "b95d9eb36da9a4ec03082ddd383b68c3a3581084a60c18fe84fddc63a93e056d",
+      "mode": "Check",
+      "message": "Startup files and save binding are valid; all service ports are free. Full runtime verification runs at startup."
+    }
+  ],
+  "check_scope": "Source/artifact/save binding and free listeners. Runtime closure is verified in full during actual manifest preparation and isolated bootstrap before listening.",
+  "retained_prior_test_limits": [
+    "Two early read-only Check invocations were interrupted after excessive repeated runtime ancestry walks; they are not passed checks.",
+    "Trial 1 precedes terminal-progress/Check-cost refinements; trial 2 precedes the tested KeyboardInterrupt installation rollback fix. Only trial 3 uses the final profile.",
+    "PowerShell 7 Ctrl+C caused outer tool exit 1; its owned service still emitted stopped and exited 0, as recorded separately."
+  ],
+  "manual_start_stop_trials": [
+    {
+      "instance": "de25d711-0443-4c39-a3dc-ad517a6ad5d3",
+      "host": "WindowsPowerShell5.1",
+      "stop_method": "typed-stop",
+      "terminal_tool_exit_code": 0,
+      "terminal_exit_note": "Normal terminal exit.",
+      "controller_report_sha256": "0edd5faf5ac96e2caea15921b22cc12bdc2f567dd2bbf7877a2614f01e08e390",
+      "report": {
+        "format_version": 1,
+        "instance": "de25d711-0443-4c39-a3dc-ad517a6ad5d3",
+        "manifest_sha256": "a40c264e61eb564c1b728544feceb32c33d6eab7b39a745fe6cbc83b76230cb3",
+        "profile_sha256": "c80fad0b25dfa76e5aa6f1e0aa1056ba5fea3aefa299654564ad6ac437da3d0f",
+        "recorded_utc": "2026-10-18T13:33:16.886583+00:00",
+        "passed": true,
+        "client_started": false,
+        "forced_termination": false,
+        "native_acceptance": false,
+        "h07_passed": false,
+        "h08_passed": false,
+        "g1_passed": false,
+        "startup_admission_and_health_passed": true,
+        "bindings_installed": true,
+        "client_preview_passed": true,
+        "private_identity_verified": true,
+        "binding_receipt_sha256": "de3e1768eceeb0d509453f8d58780888ec21303a167fd3b7c9ef9f0814de531c",
+        "ttl_seconds": 3600,
+        "expires_utc": "2026-10-18T14:33:40.992652+00:00",
+        "graceful_shutdown_exit_code": 0,
+        "service_stderr_bytes": 0,
+        "listener_closed_by_exclusive_bind": true,
+        "shutdown_requested": true
+      },
+      "installed_plan_changed_fields": [
+        "instance_id",
+        "manifest_sha256"
+      ],
+      "binding_receipt_sha256": "de3e1768eceeb0d509453f8d58780888ec21303a167fd3b7c9ef9f0814de531c",
+      "journal_sha256": "ff6809ce55b42b9d36cd0b2cdecd1335849747419721dd78d4ad36db5ce4b1ee",
+      "private_lifecycle": [
+        "ready",
+        "status",
+        "status",
+        "status",
+        "stopped"
+      ],
+      "bound_module_count": 32,
+      "authentication_handler_count": 39,
+      "artifact_count": 22,
+      "all_business_module_bindings_unchanged": true,
+      "final_launcher_profile": false
+    },
+    {
+      "instance": "1302b0d6-17c4-48aa-874f-33e55359473f",
+      "host": "PowerShell7",
+      "stop_method": "Ctrl+C",
+      "terminal_tool_exit_code": 1,
+      "terminal_exit_note": "Outer terminal interrupted; owned service still stopped through verified IPC with exit 0.",
+      "controller_report_sha256": "2612d094ee690f25df29f714973335ea074be0456c1caf610d189331190d122c",
+      "report": {
+        "format_version": 1,
+        "instance": "1302b0d6-17c4-48aa-874f-33e55359473f",
+        "manifest_sha256": "58549f84aeb4fa529c063eebec2cb3e944e1b68ca133087fcdeeb198fb0c5bf2",
+        "profile_sha256": "f4f8f335e521b2811d3e047d7ddfb4bd4fa92bc802f2d6445060f093a5450ca4",
+        "recorded_utc": "2026-10-18T13:37:04.481859+00:00",
+        "passed": true,
+        "client_started": false,
+        "forced_termination": false,
+        "native_acceptance": false,
+        "h07_passed": false,
+        "h08_passed": false,
+        "g1_passed": false,
+        "startup_admission_and_health_passed": true,
+        "bindings_installed": true,
+        "client_preview_passed": true,
+        "private_identity_verified": true,
+        "binding_receipt_sha256": "ea7796abaf0888e8f26c0a60d88fbd938c7da93c2d8934058fab4029c3898859",
+        "ttl_seconds": 3600,
+        "expires_utc": "2026-10-18T14:37:25.130462+00:00",
+        "graceful_shutdown_exit_code": 0,
+        "service_stderr_bytes": 0,
+        "listener_closed_by_exclusive_bind": true,
+        "shutdown_requested": true
+      },
+      "installed_plan_changed_fields": [
+        "instance_id",
+        "manifest_sha256"
+      ],
+      "binding_receipt_sha256": "ea7796abaf0888e8f26c0a60d88fbd938c7da93c2d8934058fab4029c3898859",
+      "journal_sha256": "84350da5088e6367cb57c35aa4c1a2eea9919782793a8de1ab71342c84837f23",
+      "private_lifecycle": [
+        "ready",
+        "status",
+        "status",
+        "status",
+        "stopped"
+      ],
+      "bound_module_count": 32,
+      "authentication_handler_count": 39,
+      "artifact_count": 22,
+      "all_business_module_bindings_unchanged": true,
+      "final_launcher_profile": false
+    },
+    {
+      "instance": "eae14b3e-53e8-49e5-87d1-dca36bba182f",
+      "host": "WindowsPowerShell5.1",
+      "stop_method": "typed-stop",
+      "terminal_tool_exit_code": 0,
+      "terminal_exit_note": "Normal terminal exit.",
+      "controller_report_sha256": "8fb80329eefae56f56a6437a8d25511215d9551cca7cd05b455872d3f38ae28f",
+      "report": {
+        "format_version": 1,
+        "instance": "eae14b3e-53e8-49e5-87d1-dca36bba182f",
+        "manifest_sha256": "a00d8fbf8925c658fa0e0f066e1cf359d9f1ec4217620cea096f8650462bf99a",
+        "profile_sha256": "b95d9eb36da9a4ec03082ddd383b68c3a3581084a60c18fe84fddc63a93e056d",
+        "recorded_utc": "2026-10-18T13:45:10.849803+00:00",
+        "passed": true,
+        "client_started": false,
+        "forced_termination": false,
+        "native_acceptance": false,
+        "h07_passed": false,
+        "h08_passed": false,
+        "g1_passed": false,
+        "startup_admission_and_health_passed": true,
+        "bindings_installed": true,
+        "client_preview_passed": true,
+        "private_identity_verified": true,
+        "binding_receipt_sha256": "37b31cd07c44b32899b13ca229ba1b1402e9e3017a360ff1b4239056f739eeea",
+        "ttl_seconds": 3600,
+        "expires_utc": "2026-10-18T14:45:32.020276+00:00",
+        "graceful_shutdown_exit_code": 0,
+        "service_stderr_bytes": 0,
+        "listener_closed_by_exclusive_bind": true,
+        "shutdown_requested": true
+      },
+      "installed_plan_changed_fields": [
+        "instance_id",
+        "manifest_sha256"
+      ],
+      "binding_receipt_sha256": "37b31cd07c44b32899b13ca229ba1b1402e9e3017a360ff1b4239056f739eeea",
+      "journal_sha256": "a45e8a4e6796bb8f2f742119e0a1b3641a986624081b3159b7530e6f903b76b8",
+      "private_lifecycle": [
+        "ready",
+        "status",
+        "status",
+        "status",
+        "stopped"
+      ],
+      "bound_module_count": 32,
+      "authentication_handler_count": 39,
+      "artifact_count": 22,
+      "all_business_module_bindings_unchanged": true,
+      "final_launcher_profile": true
+    }
+  ],
+  "ascii_launch_sources": [
+    "Start-Local-Service.bat",
+    "tools/lab/start-local-service.ps1"
+  ],
+  "ascii_verified": true,
+  "settings": {
+    "format_version": 7,
+    "revision": 92,
+    "role_transaction_count": 35,
+    "sha256": "0304f114eb7d560469fe38140aac21c1b87b957c12f0c983f3a529847360d1fd",
+    "matches_pre_manual_backup": true,
+    "store_opened": false
+  },
+  "six_data_guards_unchanged": true,
+  "latest_instance": "eae14b3e-53e8-49e5-87d1-dca36bba182f",
+  "final_service_state": "stopped",
+  "final_listener_exclusive_bind_passed": true,
+  "ttl_seconds": 3600,
+  "client_started": false,
+  "forced_termination": false,
+  "raw_identity_or_payload_recorded": false,
+  "h07_passed": false,
+  "h08_passed": false,
+  "g1_passed": false
+}

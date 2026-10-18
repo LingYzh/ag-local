@@ -1,0 +1,63 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T15:08:52.476282+00:00",
+  "status": "live_authentication_trial_ready_native_acceptance_pending",
+  "instance": "40687a0c-4967-40bf-8de6-2ec1202b5da8",
+  "manifest_sha256": "271451c91cbd35077139ea70ab289a15f93562f202fceeb3bb8656812628d5df",
+  "plan_sha256": "83452b261b79c2191292d46756f3f0c5bf38955593eef6dfdb35bca8e4e778b9",
+  "preparation_receipt_sha256": "dd7b495e788420f8b1a24cf1373f85a84b489f4ba1e7f2c2e38b400edd3f8fdf",
+  "powershell_previews": [
+    {
+      "shell": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "exit_code": 0,
+      "preview": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "listeners_available": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "gateway_login_acceptance": false
+      }
+    },
+    {
+      "shell": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "exit_code": 0,
+      "preview": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "listeners_available": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "gateway_login_acceptance": false
+      }
+    }
+  ],
+  "stdio_status_verified": true,
+  "owned_network_rules_verified": 3,
+  "network_rules_modified": false,
+  "clone_closed_by_read_only_inventory": true,
+  "service_stderr_bytes": 0,
+  "local_session_config_sha256": "e4a76bd15b3c78a92b047c77dd8f7eacb68d9cf956d04187dec8159bd0a74bdb",
+  "ownership_receipt_sha256": "f86f76b83be70ece658d991dbf99c565d2d4a9521724cf8223791bdb2c1ecc7a",
+  "sdk_cache_and_ownership_changed": false,
+  "client_started_by_root": false,
+  "system_configuration_modified": false,
+  "native_voice_metadata_acceptance_confirmed": true,
+  "audio_payload_serving_enabled": false,
+  "h06_passed": false,
+  "hall_passed": false,
+  "limitations": [
+    "Voice metadata previously accepted; this candidate must preserve that resource behavior.",
+    "Authentication permits10042, sends10043 and observes10200; initialization and hall are disabled.",
+    "The controlled instance expires after 1800 seconds.",
+    "Firewall ownership verification does not prove every individual packet was isolated."
+  ]
+}

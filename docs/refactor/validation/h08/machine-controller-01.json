@@ -1,0 +1,37 @@
+{
+    "format_version": 1,
+    "recorded_utc": "2026-10-18T14:53:16.523Z",
+    "passed": true,
+    "ownerId": "d9f63d72-1236-4eaa-82fc-6a04bdfaa3f2",
+    "instanceId": "e92b5886-64e5-4f22-b1be-428210957a3f",
+    "manifestSha256": "192e0c651fa8bb53d60f75219be1af18aeae2a624acb6d7857fef80bd3bd8aa7",
+    "profileSha256": "d03dcaa6873d27f615366e6de73cf06c5d6d1142e4780bbb456b6357b14f1641",
+    "controller_sha256": "b0a96b4bf8dcf30e4bef031a9b3bc738ca8bd25068282c09347ed8e236c5f63b",
+    "runner_sha256": "fa85a10b3d6d9b8a7047087b2e6dcad842144c2630b94f78b21f96e37d511526",
+    "progress": [
+        "checking",
+        "preparing",
+        "starting",
+        "binding",
+        "stopping"
+    ],
+    "wire_kinds": [
+        "progress",
+        "progress",
+        "progress",
+        "progress",
+        "ready",
+        "response",
+        "progress",
+        "stopped",
+        "response"
+    ],
+    "exit_code": 0,
+    "stderr_bytes": 0,
+    "save_sha256": "0304f114eb7d560469fe38140aac21c1b87b957c12f0c983f3a529847360d1fd",
+    "save_unchanged": true,
+    "explicit_status_and_shutdown_verified": true,
+    "client_started": false,
+    "h08_passed": false,
+    "g1_passed": false
+}

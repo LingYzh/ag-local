@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T07:47:00.144606+00:00",
+  "passed": true,
+  "controlled_selftest_receipt_sha256": "35f4ab950dc56b321606374ab05f092157b5ef8f5b00a90a9a8a3b9820437ddf",
+  "baseline_manifest_sha256": "3a97cb910baccde4a459e64c3b0a35c892bf7976b2e34c3a1c7102fb14f4e150",
+  "settings_config_sha256": "b6b22cf4721a8f594f2bc0539b13e149cc2f3376c20d5c79653a0d07d5c79c19",
+  "selftest_store_sha256": "9e725ca55279b30ed09131c640465fe206b54cdbc63ca3dee6876dd055628aee",
+  "checks": {
+    "display_skin_overlay_restored": true,
+    "battle_skin_overlay_restored": true,
+    "poster_overlay_restored": true,
+    "scene_overlay_restored": true,
+    "bgm_overlay_restored": true,
+    "archive_texts_restored": true,
+    "reopen_did_not_write_save": true,
+    "bound_seed_unchanged": true
+  },
+  "separate_process_from_writer": true,
+  "client_started": false,
+  "actual_user_lab_store_accessed": false,
+  "native_acceptance": false,
+  "h07_passed": false
+}

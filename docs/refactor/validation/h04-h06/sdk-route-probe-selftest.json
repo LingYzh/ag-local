@@ -1,0 +1,64 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-12T01:06:52.544362+08:00",
+  "synthetic_only": true,
+  "passed": true,
+  "phase": "sdk",
+  "disabled_phases": [
+    "gateway",
+    "authentication",
+    "initialization",
+    "hall"
+  ],
+  "manifest_sha256": "c95e9445fc506f525d6c57dedb98c32415128072e21d278ff41968b34c8bc80b",
+  "controller_sha256": "4eeb385363ecbd1274f032c3c7648c612ca99e5e379c103b73fce1743e1cb601",
+  "bootstrap_sha256": "68e3712177504f6d4e69e15f76e9091414584024c461868f4ee62a306093915a",
+  "modules": [
+    {
+      "name": "v5_server",
+      "sha256": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8"
+    },
+    {
+      "name": "v5_server.business",
+      "sha256": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122"
+    },
+    {
+      "name": "v5_server.business.h06_session",
+      "sha256": "2507022b427726a7f778dbdf8ceca668530080da5c75e36aefca7d72244c0c46"
+    },
+    {
+      "name": "v5_server.network",
+      "sha256": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37"
+    },
+    {
+      "name": "v5_server.network.codec",
+      "sha256": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102"
+    },
+    {
+      "name": "v5_server.network.framing",
+      "sha256": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd"
+    },
+    {
+      "name": "v5_server.business.h05_proxy_probe",
+      "sha256": "257c7997e9b0c70d4b15fa2294a6cf7c47b862ca77754555cab72f47cbcba525"
+    }
+  ],
+  "artifact_sha256": "e9a5dd579dbb74b4fc4e952d4ffbd1825cea1652737db9167e6cf0eff4a52fa1",
+  "startup_admission_and_health_passed": true,
+  "synthetic_connect_502_passed": true,
+  "private_identity_verified": true,
+  "shutdown_requested": true,
+  "graceful_shutdown_exit_code": 0,
+  "listener_closed": true,
+  "client_started": false,
+  "sdk_passed": false,
+  "hall_passed": false,
+  "forced_termination": false,
+  "prior_attempt": {
+    "passed": false,
+    "code": "UNDECLARED_MODULE",
+    "listener_opened": false,
+    "failure_preserved": true
+  },
+  "privacy": "No account, payload, environment values, private paths or captured client traffic."
+}

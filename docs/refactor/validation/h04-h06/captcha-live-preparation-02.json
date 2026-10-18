@@ -1,0 +1,78 @@
+{
+  "format_version": 1,
+  "stage": "tls-captcha-bridge",
+  "status": "ready_for_manual_client_observation",
+  "instance_id": "e106c621-98a9-4cfd-ad3c-bff9f3baec89",
+  "manifest_sha256": "5a3e18f93fa9d276190019bac0a106ded3667f9bc98b6ea052c78bef125e3d00",
+  "plan_sha256": "501451fcb8e28c47e867a7feef67250c8bb8c57b714dd7514dbe0d7a601294a5",
+  "plan_field_count": 26,
+  "runtime_file_count": 3910,
+  "module_sha256": {
+    "v5_server": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+    "v5_server.business": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+    "v5_server.business.h06_session": "2507022b427726a7f778dbdf8ceca668530080da5c75e36aefca7d72244c0c46",
+    "v5_server.network": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+    "v5_server.network.codec": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+    "v5_server.network.framing": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+    "v5_server.business.h05_tls_base_probe": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+    "v5_server.business.h05_tls_startup_probe": "719aa48f58a72c12a5a9d751d7ad5046db933c569fc9ae72713995b89f9345af",
+    "v5_server.business.h05_tls_resources_probe": "e4d3b65c94b47ac0fcc7febb698e50e65cf16cfe3598812b634d6f88c555e947",
+    "v5_server.business.h05_tls_captcha_bridge": "db36ac3a56ed953a0e5c5f0afd41f24d860bc511c89529ad711383a61c270aae"
+  },
+  "required_roles": [
+    "sdk_probe_config",
+    "base_tls_certificate_pem",
+    "base_tls_private_key_pem",
+    "open_tls_certificate_pem",
+    "open_tls_private_key_pem",
+    "sdk_base_response",
+    "sdk_update_response",
+    "sdk_resource_index",
+    "web_tls_certificate_pem",
+    "web_tls_private_key_pem",
+    "sdk_captcha_response",
+    "sdk_captcha_page"
+  ],
+  "disabled_phases": [
+    "gateway",
+    "authentication",
+    "initialization",
+    "hall"
+  ],
+  "live_preflight": [
+    {
+      "powershell": "5.1",
+      "manifest_sha256": "5a3e18f93fa9d276190019bac0a106ded3667f9bc98b6ea052c78bef125e3d00",
+      "web_trust_preview_verified": true,
+      "actual_lab_certificate_store_verified_here": false,
+      "passed": true,
+      "instance_id": "e106c621-98a9-4cfd-ad3c-bff9f3baec89",
+      "credentials_requested": false,
+      "launcher_sha256": "9c6a9c7102353c9d83473300f5c288c12dafb7ed29c3d965ccb10391e66117e2",
+      "static_bindings_verified": true,
+      "network_guard_verified": true,
+      "live_health_verified": true,
+      "client_started": false
+    },
+    {
+      "powershell": "7",
+      "web_trust_preview_verified": true,
+      "network_guard_verified": true,
+      "launcher_sha256": "9c6a9c7102353c9d83473300f5c288c12dafb7ed29c3d965ccb10391e66117e2",
+      "client_started": false,
+      "live_health_verified": true,
+      "manifest_sha256": "5a3e18f93fa9d276190019bac0a106ded3667f9bc98b6ea052c78bef125e3d00",
+      "credentials_requested": false,
+      "passed": true,
+      "static_bindings_verified": true,
+      "instance_id": "e106c621-98a9-4cfd-ad3c-bff9f3baec89",
+      "actual_lab_certificate_store_verified_here": false
+    }
+  ],
+  "ttl_seconds": 1800,
+  "client_started": false,
+  "sdk_passed": false,
+  "hall_passed": false,
+  "credentials_exported": false,
+  "controller_session_id": 49008
+}

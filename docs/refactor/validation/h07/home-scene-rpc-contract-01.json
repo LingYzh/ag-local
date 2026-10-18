@@ -1,0 +1,103 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T17:09:42.556174+00:00",
+  "tuple": {
+    "app": 307,
+    "resource": 321,
+    "version": "5.3.1"
+  },
+  "bundle_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+  "sources": {
+    "HomeSceneSettingAction.lua": {
+      "sha256": "b9aec34c9c0372dff00067bc0e23b89b617fb3afa0f546a3a8cc84ce90112a56",
+      "bytes": 6252,
+      "entry_name": "CAB-win64",
+      "path_id": -698253114930897591,
+      "object_byte_start": 224243840
+    },
+    "HomeSceneSettingData.lua": {
+      "sha256": "f833b3237fdf20e8e751a6940e345cf5a3eb017370709be72e9d4d07b5a17525",
+      "bytes": 9037,
+      "entry_name": "CAB-win64",
+      "path_id": 2433016482596684739,
+      "object_byte_start": 315807368
+    },
+    "TipsCfg.lua": {
+      "sha256": "70ffda8db141b364bec2c94a738436e5f946f243736509259373b92a0a93c400",
+      "bytes": 877403,
+      "entry_name": "CAB-win64",
+      "path_id": -5831984557776947410,
+      "object_byte_start": 85420648
+    },
+    "main.lua": {
+      "sha256": "b42596f1bd91d15f7b60554462cf6fc5a8d60e416e171fbb291c1176257d444b",
+      "bytes": 22820,
+      "entry_name": "CAB-win64",
+      "path_id": 3392216895480095555,
+      "object_byte_start": 345549656
+    },
+    "StreamConnection.lua": {
+      "sha256": "fb979a8ad36f1c73c451b9fe40a09dbdaee2041994b7b03029589bca6a968330",
+      "bytes": 9434,
+      "entry_name": "CAB-win64",
+      "path_id": 3004835855595224988,
+      "object_byte_start": 335458296
+    },
+    "GameSetting.lua": {
+      "sha256": "42cad091ec23059971a2450fd9cac870c83ba4bbc6bc9fac65c087d91ec3ed81",
+      "bytes": 123079,
+      "entry_name": "CAB-win64",
+      "path_id": -1199967010278986121,
+      "object_byte_start": 211354320
+    },
+    "HomeSceneSettingCfg.lua": {
+      "sha256": "bf7a7a876b75624a499e735b85f5ad336d9705383f8a0cf6b7dbf18372017780",
+      "bytes": 29632,
+      "entry_name": "CAB-win64",
+      "path_id": -1264665878258461937,
+      "object_byte_start": 210262384
+    }
+  },
+  "schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+  "native_failure_report_sha256": "149eb16dd4bd242ab504647b4d1d79e88e369b8c4050309e2b0fb0442513d798",
+  "request": {
+    "command": 32108,
+    "message": "p32_pb.cs_32108",
+    "fields": [
+      {
+        "name": "poster_background_id",
+        "type": "uint32",
+        "number": 1,
+        "label": "required"
+      }
+    ]
+  },
+  "response": {
+    "command": 32109,
+    "message": "p32_pb.sc_32109",
+    "result": 0,
+    "success_evidence": "TipsCfg row id0 defineSUCCESS; main.lua proto31 isSuccess @10505..10537 compares result to current SUCCESS id."
+  },
+  "action_evidence": "HomeSceneSettingAction.lua proto4 @657..701 sends32108 with poster_background_id, expects32109, OnSetHomeScene; proto6 @1646..1698 checks isSuccess(result); proto5 @866..886 applies the original request scene via SetCurScene.",
+  "callback_header_evidence": "StreamConnection.lua proto27 @6279..6291 keys expected command plus request idx; proto23 @4706..4726 looks up Cmd_Index, calls decoded response with original request data @4774..4790.",
+  "candidate_policy": {
+    "data_format_version": 3,
+    "initialization_notifications": 11,
+    "accepted_scene": 6000,
+    "selection_change": false,
+    "only_after_initialization": true,
+    "positive_request_index_echoed": true,
+    "fresh_positive_server_index": true,
+    "replays_rejected": true,
+    "other_default_6100_rejected_with_distinct_fixed_code": true,
+    "scene_unlock_granted": false,
+    "persistent_files_modified_by_rpc": false
+  },
+  "scene_evidence": "GameSetting.home_sence_default=[6000,6100]; HomeSceneSettingData.Init proto0 @34..50 selects first6000; GetCurSceneID proto49 closes over that register. GetDefaultScene proto6 can return6100, so native request value is not inferred from the three-byte body.",
+  "native_request_value_confirmed": false,
+  "recording_script_sha256": "0f51b55d00b0f0133bd0f0ea64809dba0421b678497700626bde6323fbdf44db",
+  "lua_executed": false,
+  "official_payload_replayed": false,
+  "native_fix_acceptance_confirmed": false,
+  "hall_passed": false
+}

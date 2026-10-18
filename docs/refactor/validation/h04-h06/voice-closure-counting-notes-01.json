@@ -1,0 +1,31 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T14:46:21.470383+00:00",
+  "source_comparison_sha256": "e8bb3ae83e6baec3142514015c735bb8e6f37ab30e1d21c74a3f25c525088875",
+  "actual_audit_receipt_sha256": "52ba90cc8e0161ce4ab6ae2df13cda0994f4be3b2b0ca7e871ef11ba8d30fb5c",
+  "counter_interpretation": "The original audit increments existing_files and verified_md5_files once per index entry; these are reference counts, not counts deduplicated by content hash.",
+  "languages": [
+    {
+      "language": "ja",
+      "index_sha256": "6546a6c6e405e22c9e5d068c30b2fe9d4bc543a060108a0900ab55086d4132ee",
+      "index_references": 835,
+      "distinct_content_hashes": 835,
+      "duplicate_content_references": 0,
+      "distinct_existing_files": 0,
+      "distinct_missing_files": 835,
+      "distinct_missing_bytes": 1420721640
+    },
+    {
+      "language": "zh",
+      "index_sha256": "c3785aa94114cbe0b8394fff74ed241136de84ce1bea869a72d62ee4958c3550",
+      "index_references": 4922,
+      "distinct_content_hashes": 4916,
+      "duplicate_content_references": 6,
+      "distinct_existing_files": 4760,
+      "distinct_missing_files": 156,
+      "distinct_missing_bytes": 252902186
+    }
+  ],
+  "previous_hash_checks_apply_to_all_existing_references": true,
+  "client_or_profile_modified": false
+}

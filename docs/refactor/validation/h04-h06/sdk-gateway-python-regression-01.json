@@ -1,0 +1,1466 @@
+{
+  "timestamp": "2026-10-16T14:07:46.343726+00:00",
+  "synthetic_only": true,
+  "passed": false,
+  "sources_unchanged": false,
+  "run": 308,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 1,
+  "groups": {
+    "controlled_service": 25,
+    "network": 143,
+    "static_protocol": 44,
+    "evidence": 36,
+    "python_environment": 7,
+    "lab": 53
+  },
+  "tests": [
+    {
+      "test": "test_controlled_service.ControlledServiceTests.test_complete_manifest_emits_ready_and_repeated_status",
+      "result": "passed"
+    },
+    {
+      "test": "test_controlled_service.ControlledServiceTests.test_directory_link_escape_is_rejected_when_supported",
+      "result": "skipped",
+      "reason": "directory symlinks are unavailable: OSError"
+    },
+    {
+      "test": "test_controlled_service.ControlledServiceTests.test_duplicate_manifest_json_key_is_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_controlled_service.ControlledServiceTests.test_eof_after_ready_exits_cleanly",
+      "result": "passed"
+    },
+    {
+      "test": "test_controlled_service.ControlledServiceTests.test_hash_mismatch_is_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_controlled_service.ControlledServiceTests.test_observed_and_quarantined_manifests_are_rejected_without_ready",
+      "result": "passed"
+    },
+    {
+      "test": "test_controlled_service.ControlledServiceTests.test_oversized_control_line_is_logged_and_does_not_block_shutdown",
+      "result": "passed"
+    },
+    {
+      "test": "test_controlled_service.ControlledServiceTests.test_request_with_extra_field_is_logged_without_response",
+      "result": "passed"
+    },
+    {
+      "test": "test_controlled_service.ControlledServiceTests.test_shutdown_acknowledges_stopped_and_exits_zero",
+      "result": "passed"
+    },
+    {
+      "test": "test_controlled_service.ControlledServiceTests.test_traversal_artifact_path_is_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_controlled_service.ControlledServiceTests.test_unknown_identity_is_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_controlled_service.ControlledServiceTests.test_unresolved_schema_message_reference_is_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_controlled_service.ControlledServiceTests.test_wrong_instance_request_is_logged_without_response",
+      "result": "passed"
+    },
+    {
+      "test": "test_phase_runtime.PhaseAdmissionTests.test_current_stage_admits_without_future_roles",
+      "result": "passed"
+    },
+    {
+      "test": "test_phase_runtime.PhaseAdmissionTests.test_dependency_tamper_blocks_import",
+      "result": "passed"
+    },
+    {
+      "test": "test_phase_runtime.PhaseAdmissionTests.test_entry_tamper_blocks_import",
+      "result": "passed"
+    },
+    {
+      "test": "test_phase_runtime.PhaseAdmissionTests.test_environment_deviation_blocks_import",
+      "result": "passed"
+    },
+    {
+      "test": "test_phase_runtime.PhaseAdmissionTests.test_gateway_requires_schema_only_for_enabled_stage",
+      "result": "passed"
+    },
+    {
+      "test": "test_phase_runtime.PhaseAdmissionTests.test_manifest_digest_is_pinned",
+      "result": "passed"
+    },
+    {
+      "test": "test_phase_runtime.PhaseAdmissionTests.test_missing_entry_blocks_import",
+      "result": "passed"
+    },
+    {
+      "test": "test_phase_runtime.PhaseAdmissionTests.test_no_site_required",
+      "result": "passed"
+    },
+    {
+      "test": "test_phase_runtime.PhaseAdmissionTests.test_runtime_content_tamper_blocks_import",
+      "result": "passed"
+    },
+    {
+      "test": "test_phase_runtime.PhaseAdmissionTests.test_search_path_deviation_blocks_import",
+      "result": "passed"
+    },
+    {
+      "test": "test_phase_runtime.PhaseAdmissionTests.test_stage_role_and_listener_contract",
+      "result": "passed"
+    },
+    {
+      "test": "test_phase_runtime.PhaseAdmissionTests.test_unlocked_runtime_file_blocks_import",
+      "result": "passed"
+    },
+    {
+      "test": "test_codec.CodecTests.test_compression_contract",
+      "result": "passed"
+    },
+    {
+      "test": "test_codec.CodecTests.test_current_ir_target_messages",
+      "result": "passed"
+    },
+    {
+      "test": "test_codec.CodecTests.test_limits",
+      "result": "passed"
+    },
+    {
+      "test": "test_codec.CodecTests.test_malformed",
+      "result": "passed"
+    },
+    {
+      "test": "test_codec.CodecTests.test_nested_merge",
+      "result": "passed"
+    },
+    {
+      "test": "test_codec.CodecTests.test_nonfinite_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_codec.CodecTests.test_packed_mixed",
+      "result": "passed"
+    },
+    {
+      "test": "test_codec.CodecTests.test_presence",
+      "result": "passed"
+    },
+    {
+      "test": "test_codec.CodecTests.test_repeated_messages",
+      "result": "passed"
+    },
+    {
+      "test": "test_codec.CodecTests.test_scalar_boundaries",
+      "result": "passed"
+    },
+    {
+      "test": "test_codec.CodecTests.test_schema_rejections",
+      "result": "passed"
+    },
+    {
+      "test": "test_codec.CodecTests.test_uint64_exact",
+      "result": "passed"
+    },
+    {
+      "test": "test_framing.FramingTests.test_bad_header_fails_immediately_and_decoder_stays_failed",
+      "result": "passed"
+    },
+    {
+      "test": "test_framing.FramingTests.test_client_layout_fixture_and_roundtrip",
+      "result": "passed"
+    },
+    {
+      "test": "test_framing.FramingTests.test_empty_bodies_and_wire_compression_bytes_are_preserved",
+      "result": "passed"
+    },
+    {
+      "test": "test_framing.FramingTests.test_eof_with_declared_truncated_frame_fails_stickily",
+      "result": "passed"
+    },
+    {
+      "test": "test_framing.FramingTests.test_eof_with_partial_prefix_fails_and_empty_boundary_succeeds",
+      "result": "passed"
+    },
+    {
+      "test": "test_framing.FramingTests.test_feed_byte_limit_is_checked_before_buffering",
+      "result": "passed"
+    },
+    {
+      "test": "test_framing.FramingTests.test_feed_frame_count_limit_and_caller_chunking",
+      "result": "passed"
+    },
+    {
+      "test": "test_framing.FramingTests.test_incremental_client_fragmentation_and_coalescing",
+      "result": "passed"
+    },
+    {
+      "test": "test_framing.FramingTests.test_incremental_limit_can_only_be_reduced",
+      "result": "passed"
+    },
+    {
+      "test": "test_framing.FramingTests.test_incremental_server_fragmentation_and_coalescing",
+      "result": "passed"
+    },
+    {
+      "test": "test_framing.FramingTests.test_rejects_invalid_header_flags",
+      "result": "passed"
+    },
+    {
+      "test": "test_framing.FramingTests.test_rejects_invalid_numeric_fields_and_bools",
+      "result": "passed"
+    },
+    {
+      "test": "test_framing.FramingTests.test_rejects_short_sizes_and_extra_packet_bytes",
+      "result": "passed"
+    },
+    {
+      "test": "test_framing.FramingTests.test_server_layout_fixture_and_roundtrip",
+      "result": "passed"
+    },
+    {
+      "test": "test_framing.FramingTests.test_whole_frame_size_boundaries_are_inclusive",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_proxy_probe.H05ProxyProbeIntegrationTests.test_connect_is_observed_health_is_instance_bound_and_shutdown_is_owned",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_proxy_probe.H05ProxyProbeIntegrationTests.test_control_eof_stops_listener_with_failure_exit_code",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_proxy_probe.H05ProxyProbeIntegrationTests.test_four_incomplete_requests_are_bounded_and_timeout_with_generic_refusal",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_proxy_probe.H05ProxyProbePrepareTests.test_prepare_accepts_bootstrap_read_only_artifacts",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_proxy_probe.H05ProxyProbePrepareTests.test_prepare_accepts_exact_sdk_phase_and_probe_contract",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_proxy_probe.H05ProxyProbePrepareTests.test_prepare_rejects_phase_artifact_listener_handler_and_config_drift",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_proxy_probe.H05ProxyProbeRequestTests.test_parser_accepts_only_bound_connect_and_instance_health_requests",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_proxy_probe.H05ProxyProbeRequestTests.test_parser_rejects_invalid_targets_duplicate_sensitive_and_unbounded_headers",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_request_rejection_diagnostics.H05RequestRejectionDiagnosticsTests.test_active_tls_rejection_events_only_expose_fixed_kind_and_reason",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_request_rejection_diagnostics.H05RequestRejectionDiagnosticsTests.test_captcha_init_eof_and_cancellation_are_bounded_and_cleaned_up",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_request_rejection_diagnostics.H05RequestRejectionDiagnosticsTests.test_captcha_init_invalid_oversized_unsupported_and_timeout_states",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_request_rejection_diagnostics.H05RequestRejectionDiagnosticsTests.test_captcha_init_json_and_form_shapes_expose_only_fixed_metadata",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_request_rejection_diagnostics.H05RequestRejectionDiagnosticsTests.test_header_rejection_reasons_are_fixed_and_never_include_values",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_request_rejection_diagnostics.H05RequestRejectionDiagnosticsTests.test_tls_parser_reason_codes_cover_host_line_target_method_route_and_query",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_sdk_burst.H05SDKBurstTests.test_five_open_connects_serve_version_while_unknown_sdk_stays_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_sdk_burst.H05SDKBurstTests.test_ninth_slow_connection_gets_fixed_logged_limit_and_shutdown_cleans_eight",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_base_probe.H05TLSBaseProbeTests.test_concurrent_connection_limit_rejects_extra_connect",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_base_probe.H05TLSBaseProbeTests.test_control_eof_stops_listener_with_failure_exit_code",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_base_probe.H05TLSBaseProbeTests.test_handshake_timeout_closes_incomplete_tls_client",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_base_probe.H05TLSBaseProbeTests.test_health_requires_private_identity_and_reports_unaccepted_tls_base_mode",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_base_probe.H05TLSBaseProbeTests.test_peer_disconnect_immediately_after_connect_is_cleaned",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_base_probe.H05TLSBaseProbeTests.test_prepare_accepts_exact_sdk_phase_and_read_only_artifacts",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_base_probe.H05TLSBaseProbeTests.test_prepare_rejects_certificate_response_key_and_stage_drift",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_base_probe.H05TLSBaseProbeTests.test_prepare_rejects_response_schema_and_duplicate_keys",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_base_probe.H05TLSBaseProbeTests.test_shutdown_during_tls_handshake_cancels_owned_connection_first",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_base_probe.H05TLSBaseProbeTests.test_tls_chain_sni_hostname_alpn_and_fixture_body",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_base_probe.H05TLSBaseProbeTests.test_wrong_sni_is_rejected_and_wrong_host_path_or_auth_get_fixed_refusals",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_captcha_bridge.H05TLSCaptchaBridgeTests.test_account_login_content_types_and_headers_never_allow_success",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_captcha_bridge.H05TLSCaptchaBridgeTests.test_binding_and_artifact_failures_reject_before_listener",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_captcha_bridge.H05TLSCaptchaBridgeTests.test_body_timeout_and_truncation_are_refused_and_observed_without_values",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_captcha_bridge.H05TLSCaptchaBridgeTests.test_captcha_init_accepts_bounded_opaque_form_fields_without_auth_claims",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_captcha_bridge.H05TLSCaptchaBridgeTests.test_captcha_init_page_account_rejection_and_health_over_three_tls_hosts",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_captcha_bridge.H05TLSCaptchaBridgeTests.test_captcha_init_rejects_empty_oversized_control_and_unknown_values",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_captcha_bridge.H05TLSCaptchaBridgeTests.test_extension_response_status_is_declared_and_matches_http_line",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_captcha_bridge.H05TLSCaptchaBridgeTests.test_original_resources_entry_keeps_its_config_and_health_schema",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_captcha_bridge.H05TLSCaptchaBridgeTests.test_shutdown_cancels_a_tls_request_waiting_for_bounded_body",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_captcha_bridge.H05TLSCaptchaBridgeTests.test_wrong_connect_host_sni_and_page_query_are_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_mix_login.H05TLSMixLoginTests.test_health_exposes_exact_eleven_safe_fields",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_mix_login.H05TLSMixLoginTests.test_loopback_tls_serves_mix_and_preserves_token_policy_and_resources",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_mix_login.H05TLSMixLoginTests.test_mix_extension_reports_the_mix_login_request_kind",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_mix_login.H05TLSMixLoginTests.test_mix_rejects_malformed_contracts_without_private_metadata",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_mix_login.H05TLSMixLoginTests.test_prepare_binds_new_entry_roles_handlers_and_identity",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_mix_login.H05TLSMixLoginTests.test_run_rejects_wrong_binding_before_listening",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_mix_login.H05TLSMixLoginTests.test_stale_sdk_seed_is_rejected_even_with_matching_callback",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_resources_probe.H05TLSResourcesProbeTests.test_bad_host_method_version_target_duplicate_headers_and_body_are_refused",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_resources_probe.H05TLSResourcesProbeTests.test_header_timeout_is_bounded",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_resources_probe.H05TLSResourcesProbeTests.test_malformed_and_multiple_ranges_are_refused_and_unsatisfiable_range_is_416",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_resources_probe.H05TLSResourcesProbeTests.test_prepare_rejects_binding_integrity_origin_and_tuple_errors_before_tls_or_listener",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_resources_probe.H05TLSResourcesProbeTests.test_resource_write_failure_timeout_and_cancellation_are_bounded",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_resources_probe.H05TLSResourcesProbeTests.test_serves_exact_resource_bytes_and_headers_for_origin_and_exact_loopback_absolute_form",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_resources_probe.H05TLSResourcesProbeTests.test_shutdown_cancels_open_connection_and_cleans_tasks",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_resources_probe.H05TLSResourcesProbeTests.test_single_suffix_open_and_end_clipped_ranges_return_exact_slices",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_resources_probe.H05TLSResourcesProbeTests.test_unknown_resource_is_404",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_resources_probe.H05TLSResourcesProbeTests.test_unknown_sdk_phase_cannot_report_success_or_start_listener",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_startup_probe.H05TLSStartupProbeTests.test_control_eof_stops_with_failure_exit_and_releases_port",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_startup_probe.H05TLSStartupProbeTests.test_four_connection_limit_rejects_the_next_connect",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_startup_probe.H05TLSStartupProbeTests.test_nonzero_content_length_and_transfer_encoding_are_rejected_without_body_use",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_startup_probe.H05TLSStartupProbeTests.test_peer_disconnect_and_request_header_timeout_are_cleaned",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_startup_probe.H05TLSStartupProbeTests.test_prepare_accepts_exact_sdk_stage_mapping_proxy_and_private_tls_contexts",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_startup_probe.H05TLSStartupProbeTests.test_prepare_rejects_certificate_response_index_and_config_mismatches",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_startup_probe.H05TLSStartupProbeTests.test_prepare_rejects_stage_entry_roles_handlers_and_context_drift",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_startup_probe.H05TLSStartupProbeTests.test_prepare_rejects_update_duplicate_nonfinite_and_static_field_drift",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_startup_probe.H05TLSStartupProbeTests.test_private_health_and_status_report_startup_mode_with_false_acceptance_flags",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_startup_probe.H05TLSStartupProbeTests.test_shutdown_during_tls_handshake_cancels_connection_before_releasing_port",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_startup_probe.H05TLSStartupProbeTests.test_tls_handshake_timeout_is_bounded_and_clean",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_startup_probe.H05TLSStartupProbeTests.test_two_pinned_tls_hosts_serve_exact_synthetic_bodies_and_log_roles_only",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_startup_probe.H05TLSStartupProbeTests.test_unknown_domain_open_other_path_and_authorization_headers_are_fixed_rejections",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_startup_probe.H05TLSStartupProbeTests.test_update_query_rejects_duplicates_missing_unknown_malformed_fragment_and_absolute_uri",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_startup_probe.H05TLSStartupProbeTests.test_wrong_sni_is_rejected_by_connect_host_context",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_login.H05TLSTokenLoginTests.test_exact_form_request_returns_only_seed_bound_synthetic_profile",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_login.H05TLSTokenLoginTests.test_health_exposes_exact_ten_safe_fields",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_login.H05TLSTokenLoginTests.test_mix_envelope_diagnostic_bounds_worst_case_serialized_event",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_login.H05TLSTokenLoginTests.test_mix_envelope_diagnostic_clears_fields_for_invalid_and_bounded_failures",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_login.H05TLSTokenLoginTests.test_mix_envelope_diagnostic_extracts_unknown_json_shape_without_values",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_login.H05TLSTokenLoginTests.test_mix_envelope_diagnostic_withholds_unsafe_names",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_login.H05TLSTokenLoginTests.test_mix_query_body_value_and_type_conflicts_are_invalid",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_login.H05TLSTokenLoginTests.test_mix_route_is_metadata_only_and_never_accepts",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_login.H05TLSTokenLoginTests.test_old_seed_cannot_receive_profile",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_login.H05TLSTokenLoginTests.test_policy_candidate_rejects_invalid_requests_and_keeps_metadata_private",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_login.H05TLSTokenLoginTests.test_policy_candidate_rejects_stale_seed",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_login.H05TLSTokenLoginTests.test_policy_candidate_returns_only_bound_public_configuration",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_login.H05TLSTokenLoginTests.test_policy_candidate_times_out_bounded_body_read",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_login.H05TLSTokenLoginTests.test_prepare_binds_entry_roles_handlers_config_and_response_policy",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_login.H05TLSTokenLoginTests.test_run_contract_validates_before_serve_and_exports_runtime_identity",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_login.H05TLSTokenLoginTests.test_timeout_eof_and_cancellation_are_bounded",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_login.H05TLSTokenLoginTests.test_token_endpoint_rejects_shape_identity_clock_and_header_variants",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_probe.H05TLSTokenProbeTests.test_conflicting_tokens_malformed_and_bounded_requests_always_refuse",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_probe.H05TLSTokenProbeTests.test_get_without_content_length_and_post_shapes_match_only_local_seed_token",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_probe.H05TLSTokenProbeTests.test_health_has_exact_nine_fields_and_never_reports_acceptance",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_probe.H05TLSTokenProbeTests.test_prepare_binds_exact_entry_roles_handlers_config_and_seed",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_probe.H05TokenStartupTests.test_invalid_context_rejected_before_listener",
+      "result": "passed"
+    },
+    {
+      "test": "test_h05_tls_token_probe.H05TokenStartupTests.test_runtime_rejection_does_not_enter_listener",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_local_login.H06AdditionalListenerTests.test_declared_additional_listener_omission_rejects_before_any_bind",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_local_login.H06AdditionalListenerTests.test_partial_bind_failure_closes_bound_sockets_and_never_reports_ready",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_local_login.H06LocalLoginPrepareTests.test_local_session_config_rejects_duplicate_nonfinite_wrong_types_and_future_fields",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_local_login.H06LocalLoginPrepareTests.test_prepare_binds_real_authentication_manifest_and_nine_field_identity",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_local_login.H06LocalLoginPrepareTests.test_prepare_rejects_phase_entry_roles_handler_schema_and_artifact_links_pre_mix",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_local_login.H06LocalLoginRouteTests.test_exact_server_query_returns_one_local_region",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_local_login.H06LocalLoginRouteTests.test_invalid_route_variants_are_bounded_and_base_route_delegates",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_service.H06ServiceIsolatedIntegrationTests.test_isolated_tcp_gateway_auth_boundary_and_control_lifecycle",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_service.H06ServicePrepareTests.test_prepare_accepts_explicit_local_authentication_binding",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_service.H06ServicePrepareTests.test_prepare_rejects_binding_deviations_before_any_listener",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_session.H06SessionTests.test_authentication_consumes_ticket_and_10200_is_decode_only_boundary",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_session.H06SessionTests.test_connection_kind_and_order_are_strict",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_session.H06SessionTests.test_failed_ticket_binding_or_version_validation_does_not_consume_ticket",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_session.H06SessionTests.test_gateway_issues_explicit_local_ticket_and_safe_event_metadata",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_session.H06SessionTests.test_gateway_mode_observes_game_auth_without_reply_or_ticket_consumption",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_session.H06SessionTests.test_gateway_rejects_wrong_local_identity_and_channel_or_app",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_session.H06SessionTests.test_gateway_stage_needs_no_future_authentication_identity_fields",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_session.H06SessionTests.test_initial_header_prefix_is_exact_and_no_echo_is_inferred",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_session.H06SessionTests.test_non_loopback_game_endpoint_is_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_session.H06SessionTests.test_optional_versions_must_be_present_without_defaulting",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_session.H06SessionTests.test_replayed_ticket_is_rejected_after_single_consumption",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_session.H06SessionTests.test_ticket_expires_at_sixty_seconds",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_session.H06SessionTests.test_ticket_ttl_cannot_exceed_sixty_seconds",
+      "result": "passed"
+    },
+    {
+      "test": "test_h06_session.H06SessionTests.test_uint64_user_id_above_signed_boundary_is_preserved",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract.BundleInputTests.test_empty_input_hash_mismatch_and_input_budget_fail_closed",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract.BundleInputTests.test_regular_file_read_accepts_stable_path_and_handle_identity",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract.BundleInputTests.test_unityfs_charge_budget_rejects_before_data_block_decompression",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract.BundleInputTests.test_unityfs_unknown_flags_and_declared_length_mismatch_are_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract.LzmaBoundaryTests.test_lzma_ratio_and_dictionary_caps_are_checked",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract.LzmaBoundaryTests.test_lzma_requires_exact_output_and_rejects_trailing_data",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract.SerializedFileBoundaryTests.test_object_range_past_serialized_file_and_ambiguous_tree_are_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract.SerializedFileBoundaryTests.test_small_valid_textasset_tree_and_payload_are_decoded_as_bytes",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.BytecodeReaderTests.test_constant_table_float_uses_two_ordinary_ulebs",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.BytecodeReaderTests.test_instruction_budget_is_checked_before_reading_code",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.BytecodeReaderTests.test_tagged_uleb33_masks_first_payload_and_reads_128",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.BytecodeReaderTests.test_truncated_dump_is_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.BytecodeReaderTests.test_unknown_opcode_is_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.BytecodeReaderTests.test_wrong_dump_flags_are_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_aggregate_budgets_fail_during_preparation",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_all_message_names_are_module_qualified_and_defaults_are_preserved",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_all_static_table_nodes_must_be_registered",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_asset_location_entry_alias_is_emitted_as_source_entry",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_asset_location_must_not_leak_absolute_paths",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_asset_location_numeric_types_and_ranges_are_checked",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_asset_location_requires_complete_typed_source_identity",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_constructed_orphan_descriptor_fails",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_duplicate_field_descriptor_alias_is_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_duplicate_short_names_keep_module_identity",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_external_reference_is_closed_and_uses_target_canonical_name",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_lookup_child_must_have_a_unique_container_entry",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_lua_table_default_must_be_empty_unerased_and_repeated",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_mixed_and_multilevel_lookup_helpers_are_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_module_import_must_resolve",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_nil_erased_pseudoempty_lookup_child_is_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_no_legacy_bare_alias_is_created",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_output_is_deterministic",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_provably_unused_empty_lookup_child_is_reported_with_provenance",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_repeated_empty_lua_table_default_is_tagged_and_source_located",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_unknown_descriptor_type_fails_closed",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_unreachable_plain_table_fails_closed",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_unread_field_alias_entry_is_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_unread_nonempty_lookup_entry_is_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.SchemaIrTests.test_unresolved_symbol_cannot_be_exported",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.StaticVmTests.test_gset_register_must_be_inside_frame",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.StaticVmTests.test_nil_table_assignment_removes_presence",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.StaticVmTests.test_static_table_reads_are_recorded_separately_from_writes",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.StaticVmTests.test_tsetb_preserves_lua_integer_key",
+      "result": "passed"
+    },
+    {
+      "test": "test_static_protocol.StaticVmTests.test_unknown_opcode_semantics_fail_closed",
+      "result": "passed"
+    },
+    {
+      "test": "test_capture_evidence.PcapNGBoundaryTests.test_invalid_block_length_and_truncated_block_are_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_capture_evidence.PcapNGBoundaryTests.test_packet_capture_length_overrun_is_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_capture_evidence.PcapNGBoundaryTests.test_packet_interface_out_of_range_is_counted",
+      "result": "passed"
+    },
+    {
+      "test": "test_capture_evidence.PcapNGBoundaryTests.test_repeated_local_interface_id_across_sections_is_scoped",
+      "result": "passed"
+    },
+    {
+      "test": "test_capture_evidence.SyntheticCaptureIntegrationTests.test_auxiliary_http_overlap_is_reported_without_blocking_protocol_validation",
+      "result": "passed"
+    },
+    {
+      "test": "test_capture_evidence.SyntheticCaptureIntegrationTests.test_capture_truncation_invalidates_otherwise_matching_frame",
+      "result": "passed"
+    },
+    {
+      "test": "test_capture_evidence.SyntheticCaptureIntegrationTests.test_cli_requires_hashes_and_writes_only_metadata_to_new_directory",
+      "result": "passed"
+    },
+    {
+      "test": "test_capture_evidence.SyntheticCaptureIntegrationTests.test_conflicting_late_overlap_keeps_candidate_but_fails_completeness",
+      "result": "passed"
+    },
+    {
+      "test": "test_capture_evidence.SyntheticCaptureIntegrationTests.test_cross_interface_tcp_retransmission_is_deduplicated",
+      "result": "passed"
+    },
+    {
+      "test": "test_capture_evidence.SyntheticCaptureIntegrationTests.test_ip_fragment_is_counted_as_rejected_and_cannot_pass",
+      "result": "passed"
+    },
+    {
+      "test": "test_capture_evidence.SyntheticCaptureIntegrationTests.test_protocol_candidate_reassembly_caps_block_otherwise_matching_report",
+      "result": "passed"
+    },
+    {
+      "test": "test_capture_evidence.SyntheticCaptureIntegrationTests.test_protocol_header_split_across_out_of_order_tcp_segments_is_selected",
+      "result": "passed"
+    },
+    {
+      "test": "test_capture_evidence.SyntheticCaptureIntegrationTests.test_sequence_gap_retains_candidate_and_reports_remaining_bytes",
+      "result": "passed"
+    },
+    {
+      "test": "test_capture_evidence.SyntheticCaptureIntegrationTests.test_zlib_looking_unflagged_protobuf_remains_raw_and_schema_matches",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_10042_versions_parse_raw_body_even_with_zlib_looking_prefix",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_bounded_zlib_rejects_expansion_bomb_and_trailing_data",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_compression_flag_controls_body_view_without_fallback",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_empty_body_is_not_promoted_past_required_omissions",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_invalid_utf8_schema_string_is_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_per_frame_field_cap",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_per_frame_input_byte_cap",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_real_schema_hash_and_limits",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_recursive_depth_cap",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_recursive_nested_and_packed_repeated_fields",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_repeated_message_instances_keep_required_presence_separate",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_repeated_packable_unpacked_form_is_accepted",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_repeated_singular_message_occurrences_merge_required_presence",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_schema_loader_rejects_duplicate_keys_depth_and_size",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_schema_loader_rejects_invalid_utf8",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_unknown_field_number_is_preserved_without_value",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_wire_mismatch_and_required_omission_are_separate",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_wire_shape_accepts_more_than_legacy_ten_thousand_field_gate",
+      "result": "passed"
+    },
+    {
+      "test": "test_current_schema_match.CurrentSchemaMatchTests.test_wire_shape_stops_at_shared_hundred_thousand_field_cap",
+      "result": "passed"
+    },
+    {
+      "test": "test_official_region_sample.OfficialRegionShapeTests.test_query_does_not_match_unrelated_identity",
+      "result": "passed"
+    },
+    {
+      "test": "test_official_region_sample.OfficialRegionShapeTests.test_shapes_and_cross_reference_without_values",
+      "result": "passed"
+    },
+    {
+      "test": "test_official_region_sample.OfficialRegionShapeTests.test_unknown_zone_field_requires_review",
+      "result": "passed"
+    },
+    {
+      "test": "test_environment_contract.PythonEnvironmentContractTests.test_control_framing_evidence_and_validation_imports_are_stdlib_only",
+      "result": "passed"
+    },
+    {
+      "test": "test_environment_contract.PythonEnvironmentContractTests.test_current_venv_matches_the_locked_runtime_and_imports",
+      "result": "passed"
+    },
+    {
+      "test": "test_environment_contract.PythonEnvironmentContractTests.test_direct_input_is_limited_to_the_static_extractor_imports",
+      "result": "passed"
+    },
+    {
+      "test": "test_environment_contract.PythonEnvironmentContractTests.test_every_locked_distribution_is_exactly_pinned_and_hashed",
+      "result": "passed"
+    },
+    {
+      "test": "test_environment_contract.PythonEnvironmentContractTests.test_isolated_python_ignores_pythonpath_user_site_and_pythonhome",
+      "result": "passed"
+    },
+    {
+      "test": "test_environment_contract.PythonEnvironmentContractTests.test_static_extractor_wrapper_requires_isolated_mode",
+      "result": "passed"
+    },
+    {
+      "test": "test_environment_contract.PythonEnvironmentContractTests.test_static_recovery_uses_only_its_two_declared_external_packages",
+      "result": "passed"
+    },
+    {
+      "test": "test_build_sdk_resource_response.BuildSdkResourceResponseTests.test_only_resource_download_url_changes",
+      "result": "passed"
+    },
+    {
+      "test": "test_build_sdk_resource_response.BuildSdkResourceResponseTests.test_rejects_invalid_ports",
+      "result": "passed"
+    },
+    {
+      "test": "test_build_sdk_resource_response.BuildSdkResourceResponseTests.test_rejects_response_hash_mismatch_and_invalid_sdk_semantics",
+      "result": "passed"
+    },
+    {
+      "test": "test_client_snapshot.ClientSnapshotTests.test_directory_comparison_ignores_only_provider_dependent_size",
+      "result": "passed"
+    },
+    {
+      "test": "test_client_snapshot.ClientSnapshotTests.test_directory_entry_membership_change_during_scan_fails_closed",
+      "result": "passed"
+    },
+    {
+      "test": "test_client_snapshot.ClientSnapshotTests.test_file_limit_fails_closed",
+      "result": "passed"
+    },
+    {
+      "test": "test_client_snapshot.ClientSnapshotTests.test_hardlinked_file_is_rejected",
+      "result": "passed"
+    },
+    {
+      "test": "test_client_snapshot.ClientSnapshotTests.test_ordinary_clone_preserves_files_and_empty_directories",
+      "result": "passed"
+    },
+    {
+      "test": "test_client_snapshot.ClientSnapshotTests.test_path_handle_comparison_normalizes_only_windows_execute_bits_and_ctime",
+      "result": "passed"
+    },
+    {
+      "test": "test_client_snapshot.ClientSnapshotTests.test_reparse_entry_is_recorded_and_never_followed",
+      "result": "passed"
+    },
+    {
+      "test": "test_client_snapshot.ClientSnapshotTests.test_same_handle_comparison_keeps_creation_time_stable",
+      "result": "passed"
+    },
+    {
+      "test": "test_client_snapshot.ClientSnapshotTests.test_source_comparison_ignores_access_time_but_checks_identity_and_content",
+      "result": "passed"
+    },
+    {
+      "test": "test_client_snapshot.ClientSnapshotTests.test_source_tampering_after_snapshot_stops_copy",
+      "result": "passed"
+    },
+    {
+      "test": "test_client_snapshot.ClientSnapshotTests.test_traversal_error_is_retained_and_makes_snapshot_incomplete",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract_sdk_update_sample.ExtractSdkUpdateSampleTests.test_capture_flags_require_real_booleans_and_exact_capture_identity",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract_sdk_update_sample.ExtractSdkUpdateSampleTests.test_cli_checks_hashes_and_writes_only_new_output",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract_sdk_update_sample.ExtractSdkUpdateSampleTests.test_cli_rejects_stale_source_hash_before_output_creation",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract_sdk_update_sample.ExtractSdkUpdateSampleTests.test_extracts_exact_response_line_and_redacts_private_values",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract_sdk_update_sample.ExtractSdkUpdateSampleTests.test_rejects_boolean_in_numeric_response_fields",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract_sdk_update_sample.ExtractSdkUpdateSampleTests.test_rejects_duplicate_callback_keys_and_boolean_numeric_callback_data",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract_sdk_update_sample.ExtractSdkUpdateSampleTests.test_rejects_duplicate_keys_nonfinite_values_and_multiple_pairs",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract_sdk_update_sample.ExtractSdkUpdateSampleTests.test_rejects_info_mismatch_failed_callback_and_callbacks_beyond_window",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract_sdk_update_sample.ExtractSdkUpdateSampleTests.test_rejects_legacy_items_wrapper",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract_sdk_update_sample.ExtractSdkUpdateSampleTests.test_rejects_log_utf8_and_byte_limit",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract_sdk_update_sample.ExtractSdkUpdateSampleTests.test_rejects_stale_tuple_and_reversed_items",
+      "result": "passed"
+    },
+    {
+      "test": "test_extract_sdk_update_sample.ExtractSdkUpdateSampleTests.test_unrelated_duplicate_account_json_is_ignored",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_captcha_page.LocalCaptchaPageTests.test_invalid_queries_never_send_results_or_echo_query_values",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_captcha_page.LocalCaptchaPageTests.test_missing_native_callback_keeps_preview_disabled",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_captcha_page.LocalCaptchaPageTests.test_native_exception_is_fixed_and_does_not_reenable_continue",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_captcha_page.LocalCaptchaPageTests.test_preview_has_no_client_callback",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_captcha_page.LocalCaptchaPageTests.test_valid_query_sends_one_synthetic_geetest_result",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_mix_identity.LocalMixIdentityTests.test_default_factory_generates_fresh_values_and_round_trips_canonically",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_mix_identity.LocalMixIdentityTests.test_factory_accepts_int64_boundary_ids_and_binds_ten_digit_suffix",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_mix_identity.LocalMixIdentityTests.test_factory_rejects_bad_clock_id_token_and_uuid_values",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_mix_identity.LocalMixIdentityTests.test_injected_factories_produce_exact_nine_key_envelope",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_mix_identity.LocalMixIdentityTests.test_parse_rejects_duplicate_keys_bom_bad_utf8_nonfinite_and_oversize",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_mix_identity.LocalMixIdentityTests.test_parse_rejects_wrong_schema_types_bounds_and_token_binding",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_mix_identity.LocalMixIdentityTests.test_parse_requires_matching_expected_seed_id_and_hash",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_mix_identity.LocalMixIdentityTests.test_response_has_exact_typed_shape_and_keeps_sdk_and_mix_ids_distinct",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_mix_identity.LocalMixIdentityTests.test_response_rejects_foreign_sdk_seed_reference",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_mix_identity.LocalMixIdentityTests.test_v2_rejects_legacy_v1_and_all_int32_compatible_mix_ids",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_mix_identity.LocalMixIdentityTests.test_value_object_is_immutable_and_repr_hides_identity_and_token",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_sdk_cache_seed.LocalSdkCacheSeedTests.test_cache_object_has_two_preferences_and_exact_typed_account",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_sdk_cache_seed.LocalSdkCacheSeedTests.test_cli_create_new_writes_one_local_artifact_and_prints_no_credentials",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_sdk_cache_seed.LocalSdkCacheSeedTests.test_cli_refuses_out_of_scope_paths_and_has_no_identity_override_options",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_sdk_cache_seed.LocalSdkCacheSeedTests.test_factories_make_exact_seed_envelope",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_sdk_cache_seed.LocalSdkCacheSeedTests.test_generated_seed_enforces_timestamp_and_identifier_bounds",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_sdk_cache_seed.LocalSdkCacheSeedTests.test_generates_fresh_identity_and_binds_token_to_it",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_sdk_cache_seed.LocalSdkCacheSeedTests.test_parse_seed_rejects_duplicate_keys_bom_bad_utf8_constants_and_oversize",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_sdk_cache_seed.LocalSdkCacheSeedTests.test_rejects_invalid_token_and_seed_id_factories",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_sdk_cache_seed.LocalSdkCacheSeedTests.test_serializers_are_canonical_utf8_and_round_trip",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_sdk_cache_seed.LocalSdkCacheSeedTests.test_validation_rejects_extra_keys_official_looking_values_and_mismatches",
+      "result": "passed"
+    },
+    {
+      "test": "test_local_sdk_cache_seed.LocalSdkCacheSeedTests.test_value_object_is_immutable_and_repr_hides_all_identity_values",
+      "result": "passed"
+    }
+  ],
+  "not_executed_groups": [],
+  "provenance": {
+    "format_version": 1,
+    "baseline_commit": "be2d9a45efe411761a0da1bdb90788c969b89fb9",
+    "workspace_dirty": true,
+    "source_sha256": {
+      ".gitattributes": "fafc42e81d516e3cc2e50f80b3cfa576c8f120cb9c4c7573ba93723b0ad76cb4",
+      ".github/workflows/p0-validation.yml": "99476b6e8759f649f6c1e012496f5930e584465d23bfae9eb1ee5283e78600d9",
+      "desktop/package-lock.json": "622443c0f5bd7e43cf134e10dc8f01ef7d5c927bc27d9e557dbbaf9f7e848877",
+      "desktop/package.json": "0039a31a4e535891577a2d1cc5f18b940cdeae6e8f15c4b3c0fd318a0ea33488",
+      "desktop/scripts/build.mjs": "4eb7f503409ba011e6c1064cd1055bb14b7f43a54e558425bbd95d410963c821",
+      "desktop/scripts/compatibility-check.mjs": "c0b35756c1788e50c9b7447265bcb695f5f9571b2f22a762eca2167af119a91a",
+      "desktop/scripts/inventory-client.mjs": "39c5c356694e09f5a702ad7154cb58778a67b773caa5b845c821678a3a9d51d9",
+      "desktop/scripts/launch.mjs": "ad01b84f358d5b7c16102649a892b47c61ea3525f9c2aeef878b0bd97a17b6d8",
+      "desktop/scripts/package.mjs": "0a1edf77ee63a89df29f481e81bb151df2c5e3b80926b0dbfcd548257f295ca8",
+      "desktop/scripts/python-smoke.mjs": "552653a00ea94d64e7952e4421578e9971dee47f425b4fb09ff5375b876f28e7",
+      "desktop/scripts/ui-smoke.mjs": "b5eb4fb38e1388c3bb628b975182ae57400b2bb2be1874d51ad026a754ee956d",
+      "desktop/src/main/compatibility-cli.ts": "8c6991a8f884d34af2f1c8e42d60630345d7973536284b7cea346878a1cae67b",
+      "desktop/src/main/main.ts": "fec635e4133c86672de60ee27b41f443d581f9a85867bc8f06b95344df3d8648",
+      "desktop/src/main/python-supervisor.ts": "de3eee21c9236ca3f9b0eb57e644328b9ad724e3b5a5b8352b7eb92d2c4a2f99",
+      "desktop/src/main/security.ts": "640220aba36559c37df4bf6600444b5ff1fd8341b5755b3c866600592ef5defa",
+      "desktop/src/main/service-supervisor.ts": "2a7cf432bd0a56a05ca4c874d904873488dc4a3990880e88f67ddeb3761424c7",
+      "desktop/src/main/smoke-fixtures.ts": "74bbd08f67f3c4cbe9b67c2d3a46ed59df8b13bba47b3c3afe23c5637c9a92a0",
+      "desktop/src/main/smoke.ts": "2331bcc562e4b4d64839f2552f6b0c34807c73e436f56b6f2427f0952783de0e",
+      "desktop/src/preload/preload.ts": "0193a506f98674db5bf221eee6463e89e878aa5e87be00a50f63fb43f2fd8f1c",
+      "desktop/src/renderer/api/desktop.ts": "e66b23c90999f5fe2aaf60630aa3c3c1ab211222c6a498db5eda38ebb581193b",
+      "desktop/src/renderer/App.vue": "7280f80358b87fea4e1eb052d62b89b59124b2d3b04623a7cda0f3923d5321db",
+      "desktop/src/renderer/demo/ComponentDemo.vue": "36b03661bc0cbef4065fe424c0c9fa4c7a1f29305335ad2afebd252656e93f4d",
+      "desktop/src/renderer/env.d.ts": "306a9d09085c932bd73bb74056efc84489d622ee9b3b8199c43fdd9d70fa4bb6",
+      "desktop/src/renderer/FoundationView.vue": "debc669cd12a7b8ac4cd7601b9638962ad033cf9e1f9b55cbc625318afee3d5b",
+      "desktop/src/renderer/index.html": "589606213f5c860929ad11849b59f040d74fc8c86d3371cd3b9ca5994be763a4",
+      "desktop/src/renderer/main.ts": "15a0773bb7d98bbc1eb28ca8dbb7a7e574033d5c1b2afb90a91b11cd6d2ccdb1",
+      "desktop/src/renderer/ui/ApBadge.vue": "fc5d61299079f6daa87af7e16535592fb2cf90ecba8ba3da9318932e3ee09753",
+      "desktop/src/renderer/ui/ApButton.vue": "d694f644d872b32349eea698030c24c15d12f78f7680cdfdaf0f94187afaec9d",
+      "desktop/src/renderer/ui/ApCard.vue": "efdc94cad42b7aeba537cf316bacc2e05cc0115e4d345aedcf1c322539af36f1",
+      "desktop/src/renderer/ui/ApEmptyState.vue": "e73856b0a6179d6585abc89434b12dfcb2c5a1fe32081f25a37ec9b128bafad5",
+      "desktop/src/renderer/ui/ApInput.vue": "f3fff58a7e083d11a50f32b301a48ce08fd53ead413ce38fc26df435f7cbc221",
+      "desktop/src/renderer/ui/ApNotice.vue": "5ac51547eb3807e3054a7ee584b46d1b65a0a92cb6ef1788ae4726ea11b84d86",
+      "desktop/src/renderer/ui/ApShell.vue": "43ee1657d9d23c5f7fa2b1a704e60ebed42c7881a57733b9219607e1836b32f7",
+      "desktop/src/renderer/ui/ApTabs.vue": "07033c15dcb8f33839f5962218f43cf432e06f7ed969724a5858c93e7564e967",
+      "desktop/src/renderer/ui/index.ts": "6b65aac4b664360b1e0283c839e681685510aca552c4650fdd51d9ffba351c61",
+      "desktop/src/renderer/ui/vuetify.ts": "7dfcdd41f079309e648052e8eed7a20d88be79ad886c1c95aae606f2215372f6",
+      "desktop/src/service/compatibility/errors.ts": "296aab8e3e53ea4128b3b6897f696fb2dc1162e4794443df830e520e117dc7af",
+      "desktop/src/service/compatibility/index.ts": "790b933c2da1ca9cf2e05307cd5cb656b16a7760311bfaf5f7f068f6b78db8fa",
+      "desktop/src/service/compatibility/json.ts": "3f8dd5b0e77e163f77a55c2481c0e7e7b6838654704c97e8de706b529fadda69",
+      "desktop/src/service/compatibility/manifest.ts": "1186790f24b65fb76cc65df54445652147e29fe6459a731f1e9be40faeb01034",
+      "desktop/src/service/compatibility/schema.ts": "569645da1f3605bf9e1dbecf5c2b571eb414d2505fa131aeec137373f207579b",
+      "desktop/src/service/import/client-inventory.ts": "6f83369c756fbf66c365a5d571b2f696de1809ae0017565ae75b570bbf3b94a7",
+      "desktop/src/service/import/inventory-cli.ts": "9a38681e32f1d5a9ea69bf423a829741fffac09108d1f44d180d4cf5143e48d5",
+      "desktop/src/service/worker.ts": "bb8a77a5c44405131ddb4d515669555352da5173f942028ee62098d9c1be9812",
+      "desktop/src/shared/client-contracts.ts": "d7b1d6e25eeb16731b0b29edce6e373b9cef1dfcca374b47da24c00289ba52f7",
+      "desktop/src/shared/client-validation.ts": "b675951e6890aae28d82b4a88836308a0bec5ed5060cfc5616709c55249261f3",
+      "desktop/src/shared/contracts.ts": "5168c9759c6133c24a5878dac77ff9749f589f7bb88d8135f877052922537d7b",
+      "desktop/src/shared/python-contracts.ts": "8bab986163adfff9432f4808dc8f6e3c080fa88d3d9b81b79f788a4dad07d9c5",
+      "desktop/src/shared/validation.ts": "7edc5551f0d55837e7fc7f53acc8a7bdd13c07acae37dcc834ba6638748496df",
+      "desktop/tests/client-inventory.test.ts": "3906f5ab57b436acf793d879ac4c1f804e413e5dcdf2584052ffb0e30dff8237",
+      "desktop/tests/compatibility.test.ts": "8a75bce36b12b62a32d8275ea665be02aefe42aee2ab7753f78d9c22b3839631",
+      "desktop/tests/lifecycle.test.ts": "5847911326e228f51533df7e5a49b977254b159a72717567948a2ffc3198e9f7",
+      "desktop/tests/python-supervisor.test.ts": "d18d09764f63e8ea7cbcd0f46163f55dc8da244676ebf645c335245667c5aaf0",
+      "desktop/tests/security.test.ts": "d8f70613039c9c11c67fb1383cfbfeb16745498117c5c87c35389c57407d3ae8",
+      "desktop/THIRD_PARTY_NOTICES.txt": "cf613582d85287705e2aceb8292f99d090ff0f5755e444519720d346d86ebf85",
+      "desktop/tsconfig.node.json": "c79bcae26fc7cc666cd99715a4cff6e57cbc00efb0d4642b05d36bd80dc53ea5",
+      "desktop/tsconfig.renderer.json": "e02567eccd590059481fc05ddb08f56da4181828c6bf8bf119e609259df854be",
+      "desktop/vite.config.ts": "8e068426db10044125d22e322454b42e32981ca7273fd7233e488582eb40d8b9",
+      "desktop/vitest.config.ts": "9c7b1b4007bbd1f89386dec464b4db454a7b1bb0de02c744e8e3a87b83bdf66d",
+      "LICENSE": "9cb27192b3dfe4f960f513184b8197503b52a46026399a36afbdd4ed407c77c2",
+      "tests/controlled_service/test_controlled_service.py": "cb93eae0c588fd5fe9923d7cd62ddfece460453868bae44b9e7138549336de3b",
+      "tests/controlled_service/test_phase_runtime.py": "926b29afe8aa2e35496878cf6d242e5af141ae0df51173492ba2dd0cd930f74d",
+      "tests/evidence/test_capture_evidence.py": "f2677d72b9192d5ba6b52bd1d52f6b9c4bb65fb4ef02d7fce829352e46bab300",
+      "tests/evidence/test_current_schema_match.py": "874013ed8e60818febe0834179a6f4c663402869e671b9df3fe5243884c9ddad",
+      "tests/evidence/test_official_region_sample.py": "a14bc2af490ff0209eff021ae868030a2f3ecec558306109885ae9d4e2aafc48",
+      "tests/lab/test_build_sdk_resource_response.py": "5cc6720acf3c4eb7396a561347b8b507c7d2ffcea9b5e6e9ef508bce1631f5bb",
+      "tests/lab/test_client_snapshot.py": "8d2ab392ba4f49630252039adad0b2c408d8d23999a5251ac39772fe55e82c15",
+      "tests/lab/test_extract_sdk_update_sample.py": "e2832729ae0e4fcc67e4b1333ecdde0bab1a23d9f3295025e097a3baf099bbdc",
+      "tests/lab/test_local_captcha_page.py": "70c47790415695da5862cb64715b76fe644ec9e9dc69ae15c52e8aed87999e1e",
+      "tests/lab/test_local_mix_identity.py": "116b318c2ecddbeff0792c183096ba5fc68cd9cce859b8fa537faf0bd171f03e",
+      "tests/lab/test_local_sdk_cache_seed.py": "c0ae87408a9b17b644ae2240e8c9f7629dd99b03befe1b5cb06385c9bc5067ba",
+      "tests/network/test_codec.py": "3e389c6ddd912efed3e6a1a875ba0055cb170baaab3c20fcdec97feb8d598b21",
+      "tests/network/test_framing.py": "9211e7abd59c5a1e54541d643cac75fcb14093989b26580fb29c8fbd2334acb8",
+      "tests/network/test_h05_proxy_probe.py": "756f5cf99af80ede855d28aa4c8da0ec35102ed079270a0a3723b1de094608ca",
+      "tests/network/test_h05_request_rejection_diagnostics.py": "9a9f9d20932cb929efe92c4f7f7132a24d0a0ce04e646acc8db6610bf9757882",
+      "tests/network/test_h05_sdk_burst.py": "4118a57d0911af8e37a131c3c5e74438d6716347176be7a48b1df9b6ff1b3966",
+      "tests/network/test_h05_tls_base_probe.py": "418fdc0d98683d9e4bea3d7e36b70ec7ee42aeffb9b7f08316508db53d344820",
+      "tests/network/test_h05_tls_captcha_bridge.py": "f18a86d32ba7ab4745f0a6f5033fd5bc3729b5e7b894bd4d2774ffc31b484f64",
+      "tests/network/test_h05_tls_mix_login.py": "723517b8f810becfaf190c3992b182d8ff0197bc31691e615a558c9952dabefe",
+      "tests/network/test_h05_tls_resources_probe.py": "a5cb6b8e43e45f128d216a3d70090f112b79b7f9850449a2282a75974e9b8c9a",
+      "tests/network/test_h05_tls_startup_probe.py": "2bef465143be2365afd2b318d137b2ae1956abb9a77647f10106eda20e4a475a",
+      "tests/network/test_h05_tls_token_login.py": "6338b44be57f999bb8ab4237e7cd9a1708df24d8d5977e5d157e5f849aee8448",
+      "tests/network/test_h05_tls_token_probe.py": "553b5792463012c70ed56f6e40bb5076698e6f2d666169dd192174f6807d6f14",
+      "tests/network/test_h06_local_login.py": "b8aa76876e858d50d38a1c19a3e408fc65ea4d35f802f7a5409824759a4e5a69",
+      "tests/network/test_h06_service.py": "fb1369de351aefb30e3aef01bf78841f096a00c0c761da2652a814415f395d4e",
+      "tests/network/test_h06_session.py": "3cabd339b9aa7fe2fb10f627c007295c87e35879789f1795a2454b29251aad50",
+      "tests/python_environment/test_environment_contract.py": "91ec2e227369abb04934b2000c33bc831dfa76c092727d392f45cb28657f04ea",
+      "tests/static_protocol/test_extract.py": "8d35c472fee710dea2c5b89d8c1175e8830413a93e157166d34d0b0c4769e463",
+      "tests/static_protocol/test_static_protocol.py": "0c35f9f6c485d1c508ff8f1f08125d1c3ca21e2e25539d33dac56c3178db5d58",
+      "tools/evidence/analyze_official_startup.py": "ff9e2518ed3b044cf5b2c36bcce97e4e173e96803d3a0534f610d5b087dd5166",
+      "tools/evidence/check_current_codec.py": "5af7e49e639afb66a9d82e1a63c60681352900a8055345b46b12eaeac47c198d",
+      "tools/evidence/check_official_sample_acl.ps1": "f98934f32dce7cd036d1b777da1f84a58810d726d1a84b9de3a7281c80744047",
+      "tools/evidence/current_schema_match.py": "06a761169ac74698ae3b180ead46e663c1234d1fa5126ae31731df0865136d4b",
+      "tools/evidence/extract_official_password_sample.py": "5b8caaff8cc85df452f11cc65d7d23d44406988887dd705710f5d4834c48f8ee",
+      "tools/evidence/extract_official_region_sample.py": "6525d586c800105e6ad4e967b130f9a8ff1c9121e368f38798faf658b572e229",
+      "tools/evidence/extract_sdk_update_sample.py": "b9f8a7110d0e76c615d08a1167f383ecd5c7a0cbe8bf2a637e7ae9814cc66495",
+      "tools/evidence/inspect_official_sdk_cache_shape.ps1": "d839a84b4e40c1804b6d3940d83f6db656f697c81de782a1aa212015bd09eb90",
+      "tools/lab/build_captcha_client_plan.py": "79a35aead03da5217edca8a536d0aababba622ee3a796d880555bc3bbe676b05",
+      "tools/lab/build_local_mix_identity.py": "7a9eaf411dea46546f48c27652dacbc8d0ce2f731917f6a5f44542593fc74474",
+      "tools/lab/build_local_sdk_cache_seed.py": "cc8b9b4c587fc4f18f92b1081596953c74955ab882a7e1a3ae84aadcfaf52863",
+      "tools/lab/build_sdk_resource_response.py": "7b8178947c07dd7d30c7f9fa0170a6d186127b50ac5d3d73dee56415af306d36",
+      "tools/lab/client-captcha-certificate-trust.ps1": "9ab7ef9fcf2f66947c6ddb38219df918566acbc378bf39ed9c24c3fda3084322",
+      "tools/lab/client-certificate-trust.ps1": "86cc5b707916d7659e68c26013a419d29205656caf1eeaad0351364598f54e3d",
+      "tools/lab/client-network-guard.ps1": "ca11f69ce4e0c942e09c222673508674f00fe9c454f430ab353b0ff469be5979",
+      "tools/lab/client-startup-certificate-trust.ps1": "c6a89da3a28bf48ca1152a87c8fc7e27ecc4eb5558fec9cc1c0effa646cb81bb",
+      "tools/lab/client_snapshot.py": "6a34ea0430712b7c1893c8825de25565bdf7b52327a6a77e13d853eea2e93158",
+      "tools/lab/initialize-client-sdk-cache.ps1": "b4235180eb50ace9ee9c359a9cacb5119b1978cff29cef2936c24b230e8d111e",
+      "tools/lab/inspect-client-sdk-cache-state.ps1": "28b5ab5058b992b86c41854870590d9ea564f15d49ac43b0b3112ea9008bff84",
+      "tools/lab/inspect-client-sdk-profile.ps1": "239bf6d1179f92711c47a2755f586eef08e2f250fef637b29145a6a8c5cf4b66",
+      "tools/lab/prepare-client-user.ps1": "fb3704a7471d2f0e34c84e6294007a0307817d48e81bb72477270e4c3af37a8c",
+      "tools/lab/restore-client-sdk-cache.ps1": "a4cb9fe95b142740d1fe6576e4afa5ead8f98c2304f746b09dec1188af1b62fa",
+      "tools/lab/run_sdk_captcha_probe.py": "b30bfab30e8a5a1615eb91a83f6fc2284e38f10b1e2d2e716b95597ffb08aac2",
+      "tools/lab/run_sdk_gateway_login.py": "2c876d05e7e2032517fb1e5e95e1506809c0e5771246d996a412133cd24c0d82",
+      "tools/lab/run_sdk_mix_login.py": "c7687cbe54c183054558aff78c37a2b085b06befa4ceeea9819fbbe80825ef36",
+      "tools/lab/run_sdk_resources_probe.py": "a8c0cb175249392a878d7a1906699f5d5485c0ea406fe248947423921946b2ce",
+      "tools/lab/run_sdk_route_probe.py": "542ddf997d4aaa92000513cd08c77d490fee937cd2842e619448ef970a448eb7",
+      "tools/lab/run_sdk_startup_probe.py": "9eb74bd712dfbb5bb360ba06315a7c4d2ee5b8861f60318d5b8b48ab7020d325",
+      "tools/lab/run_sdk_token_login.py": "5faa81efaf98072ebb1484a0b15b6fd58972b289928cbb027bf7398cc8499791",
+      "tools/lab/run_sdk_token_probe.py": "f19d1e1e6ac75e06270c2cc7222156512264ac11528338d403e85ed7c97eed87",
+      "tools/lab/start-client-captcha-observation.ps1": "9c6a9c7102353c9d83473300f5c288c12dafb7ed29c3d965ccb10391e66117e2",
+      "tools/lab/start-client-gateway-login.ps1": "8827fd99efe3387de66dcac3f876b55ed5ef1204b66123cd27ccb3159f9790b9",
+      "tools/lab/start-client-mix-login.ps1": "250c932144b2a070738b85b8ac630659779025d1762c6053d1338650d87c6b5c",
+      "tools/lab/start-client-observation.ps1": "4fc1c98077216e2226b4333d179b5fccaf95db025c96e67ba3cb3d0a3c4c2cbc",
+      "tools/lab/start-client-resources-observation.ps1": "2921704f6e25f9cd03cd0b3de8a277e0dff34b27610f0b403d7b7b7eee15620f",
+      "tools/lab/start-client-startup-observation.ps1": "e1dd716826c35c9e262a15b75efe754cb0fda5a915a73f864d69e92203ac7469",
+      "tools/lab/start-client-token-login.ps1": "7838be91c02990b55c905bd7e7270e9ae04486a5975c9292a7a46b7219299f3f",
+      "tools/lab/start-client-token-observation.ps1": "c7585dc5604cac9cd8924fb546e34b7cc03f908c2203d229154d3d497e621531",
+      "tools/lab/start-official-sdk-sample.ps1": "43a2b01ca34213d7c66e8e595036ff19789cf1c64b9227d44e1d9401eacbc995",
+      "tools/python/requirements-win-cp314-x64.lock": "d38f3b944957676e00b57a817aded2d9009b88c93ef6f9b4998b60b0bc3919cb",
+      "tools/python/requirements.in": "a3a874188c68ec6bebf04119f8190881b2a58d08a526ae73b85fd596b38c9f63",
+      "tools/python/run-static-extract.py": "ee8b58446cff8237805c2c46951f5eee2aefa3a316f759541df9ef7b250dd0bc",
+      "tools/python/verify-environment.ps1": "1a873aacc346089e2ab534f5d25b01bb8110449e497308af513d463f25e5f2fd",
+      "tools/research/current_client_static.py": "0cbbd9ccef44ff645658df751223e81d31e50e283f08aca934045580e400f4f1",
+      "tools/research/read_public_sdk_captcha.py": "ad7b0ab2186c9f515b221a05431c6eef48f9d7bae26f4d1392f056fc115d14e9",
+      "tools/research/read_public_sdk_update.py": "9794fdc5b3c95a6b453b91ad823c38ea7b4f5c45e52175ba7faa89e343f353e1",
+      "tools/runtime/build_phase_manifest.py": "48fe001056c3ac316258d09c41f694812352f90c7e2e8f1ef39d0445ba6ab89d",
+      "tools/validation/bind_desktop_report.py": "6f0a56d4ab392d1111d795628850c3d3e2f0e12f2c0592893a52b4922fc9848e",
+      "tools/validation/check_phase_bootstrap.py": "ab70f5f0a969457c1c5b786c69cb47f13a799f3ba4b9efaec25e8378e7faec85",
+      "tools/validation/check_sdk_route_health.ps1": "104ac5e04c18755e09de1985daed10675ed6498312ecf3b1262cfae871cc032c",
+      "tools/validation/check_stage_artifact_binding.py": "7ff2d924aadd472c861705a6c69182c4c5a66597242ec3218886b2d05c37a203",
+      "tools/validation/provenance.py": "b5d3bb45879165becf4d784ff3a8d3a3a1e79ed507125eb24bcc3914dd79c3b9",
+      "tools/validation/run_python_tests.py": "377ca3b10fe4d057d7d826ef29d3f3e142ef6e642800a1505e1d6769fd2308c2",
+      "tools/validation/test_client_captcha_certificate_trust.ps1": "b506e6bf89af198b87144082ee76d2ba60ded531361438fd4ccc2143b13736ac",
+      "tools/validation/test_client_captcha_observation.ps1": "34d7974591d4b629ccb67bc01175533c0db175421a1f047d97172268588ffd18",
+      "tools/validation/test_client_certificate_trust.ps1": "38931db93cd4175f4162c6b13bf551f9631c1229bdb938418cd508ec9d26a347",
+      "tools/validation/test_client_gateway_login.ps1": "1fffc73e10f9bbad2fc847ca6780b90189e5c56e07cea5dcaa77860ca781c927",
+      "tools/validation/test_client_mix_login.ps1": "ab6c33c1da097dd1896c73590183297bc128191d382dcf0cad71c1122d23651c",
+      "tools/validation/test_client_network_guard.ps1": "fe8f27511b579d567b1bed8fcbe44cf6b7965d1807db6671cc36e22c2a886248",
+      "tools/validation/test_client_observation_helper.ps1": "011cf84e6fef4dbb1a1dd2aeda0c3b68d513dd37b74a96c9091066374e42ef88",
+      "tools/validation/test_client_resources_observation.ps1": "3ec146646bd228fe7a0ca24ca03c9c1c46a9e956392440a35907767f8cc36d92",
+      "tools/validation/test_client_sdk_cache_initializer.ps1": "b605c111d1da08136e497c35732de6e36bf300b1ee0ef7805858195420266921",
+      "tools/validation/test_client_sdk_cache_restore.ps1": "7e940acfcaa0bd823c5c17ad8080e52bc51d6833d5caf586f119a86683d10e06",
+      "tools/validation/test_client_sdk_cache_state.ps1": "9b3e7efdb0ef5e4416e18771fa6d7d0af310d68925abc0707e63c0a187c199d3",
+      "tools/validation/test_client_sdk_profile_inventory.ps1": "c0aa8c752e2ac2fe0a4f1a4c1bd2f021b5dc746d4c974f68f23ab42c3371e7cf",
+      "tools/validation/test_client_startup_certificate_trust.ps1": "fefa614fd5ddaeb1440d64f8553be1af9890368df1622f3c7dcdffc9d1a91951",
+      "tools/validation/test_client_startup_observation.ps1": "f50689a17b7c76dae90b742ccaf1ce71cc6375dc7ead4cfe0c0841dcf38ed1dc",
+      "tools/validation/test_client_token_login.ps1": "2eb3bb81c889691d5449fedbe1ba8542bb31ebd4954fc26c7ecceab355971cd0",
+      "tools/validation/test_client_token_observation.ps1": "3d3e7965ae33aa84493ad557001f3f7e9f58a5fef2a61bc24a4f77bdbf5d23db",
+      "tools/validation/test_official_sdk_cache_shape.ps1": "d4a457097d026640c8dc1d79f0c385b329a42d824cd813bf1213d246486a075c",
+      "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+      "v5_server/bootstrap/__init__.py": "a38381c7e7bf07b543335f67630ea8a5b059ed2af3028d7a600b2d3c80e19fa1",
+      "v5_server/bootstrap/controlled_service.py": "718c548b0f48bcab231050f9e9e0a5515feff0da687ee975e4c2e3f68ecd6b4d",
+      "v5_server/bootstrap/phase_runtime.py": "68e3712177504f6d4e69e15f76e9091414584024c461868f4ee62a306093915a",
+      "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+      "v5_server/business/assets/local-captcha.html": "65ea16833570cec2e6a9b687ef078804aa496447ad3e5dca6354cc8f5fc1d0fa",
+      "v5_server/business/h05_proxy_probe.py": "257c7997e9b0c70d4b15fa2294a6cf7c47b862ca77754555cab72f47cbcba525",
+      "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+      "v5_server/business/h05_tls_captcha_bridge.py": "db36ac3a56ed953a0e5c5f0afd41f24d860bc511c89529ad711383a61c270aae",
+      "v5_server/business/h05_tls_mix_login.py": "1aae564ad9b2ae0c770b8c06bede4838e833e76ef51ebcfa75ed561645551dc3",
+      "v5_server/business/h05_tls_resources_probe.py": "e105ae24576fcf0967c8274f13612fc47814613f8255b5611d68f596e4b190ef",
+      "v5_server/business/h05_tls_startup_probe.py": "719aa48f58a72c12a5a9d751d7ad5046db933c569fc9ae72713995b89f9345af",
+      "v5_server/business/h05_tls_token_login.py": "785b3a0d3d02a9994bfcd4e88248363b036af9466c957532bc3a61909ff02f8a",
+      "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac",
+      "v5_server/business/h06_local_login.py": "359916abe8181d224e15d11e1a8d8cc16f1c348c119a31c6bed9f03c578a3912",
+      "v5_server/business/h06_service.py": "98bc4b37c02f23f34db8b2777d98b6666e0fb0066e1e8ab9556c636be5a3024b",
+      "v5_server/business/h06_session.py": "13ec5d067f1f4ee0a6804d35bf05e95f0472a9522716294816cf53ef46b7ebfa",
+      "v5_server/business/local_mix_identity.py": "35b6f044edeef382269442d6dc3cabe2e99587ad00500e50d6d1a4c1f136255a",
+      "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+      "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+      "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+      "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+      "v5_server/tools/static_protocol/__init__.py": "fb14b76de212d386a29efdebf8f3d32af859344ccb1831fd3d58bc0614fe731c",
+      "v5_server/tools/static_protocol/bundle.py": "58c02acf9d3197340118233b068f95dfe011545a91a7da109b03247407e9c32e",
+      "v5_server/tools/static_protocol/bytecode.py": "61a2ad5b3ae3d5c3a7db7877e303b3218add5277fa188360602e86f004d5ec67",
+      "v5_server/tools/static_protocol/cli.py": "c1bbd6a8230b932b07cdb3c2e3bdcf1b7288fba655d782677e925669b46496ad",
+      "v5_server/tools/static_protocol/extract.py": "29ec71c3ef32e33d8889f9d906d628cc32177716533a26eaa194ca280ce2a0a4",
+      "v5_server/tools/static_protocol/schema_ir.py": "ef4638df639bd696775db30acd7e6a27da2abd1c4b4707d0763392aec8a1962c",
+      "v5_server/tools/static_protocol/static_vm.py": "19739c0af44bc5469931e34165e348a4d5789270a4819522d39a0bf653b082da"
+    },
+    "environment": {
+      "os": "Windows",
+      "os_release": "11",
+      "architecture": "AMD64",
+      "python": "3.14.6",
+      "implementation": "CPython",
+      "isolated": true,
+      "interpreter_sha256": "199ce15a9f0d4f9522edba59338e4879d28cf61f88e377b8164bcb716275ed22",
+      "runtime_distribution_sha256": "75afa83f93b284d19040e24bc440ab741c09582c0d5310504d607a4e08c3dbaf",
+      "dependency_lock_sha256": "d38f3b944957676e00b57a817aded2d9009b88c93ef6f9b4998b60b0bc3919cb",
+      "installed_key_package_versions": {
+        "pip": "26.1.2",
+        "UnityPy": "1.25.2",
+        "lz4": "4.4.5"
+      }
+    },
+    "privacy": "Repository-relative source paths and allowlisted metadata only; no credentials, payloads or environment values."
+  }
+}

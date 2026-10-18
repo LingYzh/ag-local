@@ -1,0 +1,38 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-12T13:57:31.937184+00:00",
+  "evidence_kind": "official_password_captcha_sample_preparation_only",
+  "passed": true,
+  "source_sha256": "43a2b01ca34213d7c66e8e595036ff19789cf1c64b9227d44e1d9401eacbc995",
+  "source_is_ascii": true,
+  "runs": [
+    {
+      "run_id": "8bfe9263-b44c-43a5-96a0-eee58633eee8",
+      "powershell": "5.1.26100.9168",
+      "preview_exit_code": 0,
+      "prepare_only_exit_code": 0,
+      "capture_json_sha256": "2db1fbe4d482ee30a7882179f5f487a031d7ae6d61d748123eb9333b6f37f832",
+      "client_started": false,
+      "purpose": "password-captcha",
+      "critical_inputs_verified": 5
+    },
+    {
+      "run_id": "0feeae53-b6e4-4dab-ab14-9eecc4507b0f",
+      "powershell": "7.6.5",
+      "preview_exit_code": 0,
+      "prepare_only_exit_code": 0,
+      "capture_json_sha256": "780d75541cbedfd0cff4eed90cf64df2539a4a9da5745ca8d9958ee46ed95618",
+      "client_started": false,
+      "purpose": "password-captcha",
+      "critical_inputs_verified": 5
+    }
+  ],
+  "prior_startup_source_snapshot_sha256": "7afea56a04e70ecf686059112a17bdde4cca7d434e0a2d155f319e93a9397e92",
+  "manual_normal_account_login_authorized_by_user": true,
+  "account_operations_automated": false,
+  "client_started": false,
+  "captcha_success_contract_recovered": false,
+  "laboratory_acceptance": false,
+  "network_or_trust_changes": false,
+  "raw_identity_or_credentials_exported": false
+}

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
-import { VTab, VTabs } from 'vuetify/components'
+import { UTabs } from '@lingyzh/ui'
 
 export interface ApTabItem {
     id: string
@@ -26,16 +26,14 @@ const selectedId = computed({
     set: (value: string) => emit('update:modelValue', value),
 })
 
-const selectedTab = computed(() => {
-    return props.items.find((item) => item.id === selectedId.value) ?? props.items[0]
+const libraryItems = computed(() => {
+    return props.items.map((item) => ({
+        value: item.id,
+        text: item.label,
+    }))
 })
 
 const componentId = `ap-tabs-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
-const panelId = `${componentId}-panel`
-
-function tabId(id: string) {
-    return `${componentId}-tab-${encodeURIComponent(id)}`
-}
 
 defineSlots<{
     default(props: { activeId: string }): unknown
@@ -44,32 +42,20 @@ defineSlots<{
 
 <template>
     <div class="ap-tabs">
-        <VTabs
+        <UTabs
             v-model="selectedId"
-            color="primary"
+            :items="libraryItems"
+            :id-prefix="componentId"
+            :mandatory="props.items.length ? 'force' : false"
+            activation="manual"
             density="comfortable"
             :aria-label="props.label"
         >
-            <VTab
-                v-for="item in items"
-                :key="item.id"
-                :id="tabId(item.id)"
-                :aria-controls="panelId"
-                :value="item.id"
-            >
-                {{ item.label }}
-            </VTab>
-        </VTabs>
-        <div
-            v-if="$slots.default && selectedTab"
-            class="ap-tabs__panel"
-            :id="panelId"
-            role="tabpanel"
-            tabindex="0"
-            :aria-label="selectedTab.label"
-            :aria-labelledby="tabId(selectedTab.id)"
-        >
-            <slot :active-id="selectedTab.id" />
-        </div>
+            <template #item="{ item }">
+                <div v-if="String(item.value) === selectedId" class="ap-tabs__panel">
+                    <slot :active-id="String(item.value)" />
+                </div>
+            </template>
+        </UTabs>
     </div>
 </template>

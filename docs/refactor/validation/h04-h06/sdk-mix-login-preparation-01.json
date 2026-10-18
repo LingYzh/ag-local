@@ -1,0 +1,230 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T12:43:46.239716+00:00",
+  "status": "local_mix_stage_validated_native_trial_pending",
+  "source_sha256": {
+    "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+    "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+    "v5_server/business/h06_session.py": "2507022b427726a7f778dbdf8ceca668530080da5c75e36aefca7d72244c0c46",
+    "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+    "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+    "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+    "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+    "v5_server/business/h05_tls_resources_probe.py": "e4d3b65c94b47ac0fcc7febb698e50e65cf16cfe3598812b634d6f88c555e947",
+    "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+    "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac",
+    "v5_server/business/h05_tls_token_login.py": "785b3a0d3d02a9994bfcd4e88248363b036af9466c957532bc3a61909ff02f8a",
+    "v5_server/business/local_mix_identity.py": "68ab98fb899335c27cfcaffffb3d767b0e94c66180415897b0c498899bcb1afd",
+    "v5_server/business/h05_tls_mix_login.py": "88658dad17b819ae7f0604f6877eae4af246855a6d95a2b3d6c95641727198e1",
+    "tools/lab/run_sdk_mix_login.py": "c7687cbe54c183054558aff78c37a2b085b06befa4ceeea9819fbbe80825ef36",
+    "tools/lab/build_local_mix_identity.py": "e80c5f223dcdf486499c733fc1024fa60e9df1fa175fecc36f4e983cf5ed0037",
+    "tools/lab/start-client-mix-login.ps1": "091847336cdf47b2394936b44ab08955eb75720474de0783990b0fc8b558f134",
+    "tools/validation/test_client_mix_login.ps1": "5a9c0b79469b76c2c2d3fda9c0e85cf1a740d6759df98a5fb980f2ae8b6948da",
+    "tests/network/test_h05_tls_mix_login.py": "1635fe8f5c6103bbc3d99551dd7492810c3aaa9ab7d74a82117a71158cb973ee",
+    "tools/lab/restore-client-sdk-cache.ps1": "a4cb9fe95b142740d1fe6576e4afa5ead8f98c2304f746b09dec1188af1b62fa",
+    "tools/validation/test_client_sdk_cache_restore.ps1": "7e940acfcaa0bd823c5c17ad8080e52bc51d6833d5caf586f119a86683d10e06",
+    "tools/lab/initialize-client-sdk-cache.ps1": "b4235180eb50ace9ee9c359a9cacb5119b1978cff29cef2936c24b230e8d111e"
+  },
+  "python_regression": {
+    "report": "docs/refactor/validation/h04-h06/sdk-mix-login-python-regression-02.json",
+    "sha256": "21ec120f1db3a6745a797e6bc0fc68fa8977bde3f56358fec6c0c7c1f75bbee3",
+    "run": 295,
+    "passed": 294,
+    "skipped": 1
+  },
+  "powershell_synthetic_validation": [
+    {
+      "shell": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "exit_code": 0,
+      "synthetic_cases_passed": 189
+    },
+    {
+      "shell": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "exit_code": 0,
+      "synthetic_cases_passed": 189
+    }
+  ],
+  "real_controlled_process_selftest": {
+    "format_version": 1,
+    "instance": "1cfdefe6-05f8-4040-8d06-94aae8affca3",
+    "manifest_sha256": "e4bbc09c11523c646f4a5a882998b6da41bc091f53fec33afc4bd93c860d2b77",
+    "recorded_utc": "2026-10-16T12:37:09.029677+00:00",
+    "source_sha256": "c7687cbe54c183054558aff78c37a2b085b06befa4ceeea9819fbbe80825ef36",
+    "port": 18183,
+    "ttl_seconds": 900,
+    "synthetic_self_test": true,
+    "client_started": false,
+    "sdk_passed": false,
+    "business_passed": false,
+    "business_acceptance": false,
+    "hall_passed": false,
+    "forced_termination": false,
+    "mode": "tls-mix-login",
+    "local_seed_id": "2ae8ca00-628e-4eee-b2d7-81dc17fb33e8",
+    "local_sdk_cache_seed_sha256": "cdb21a6e8d27f1de4849db5b7667a953329855106410a3c06674e93d03ac614d",
+    "sdk_token_response_sha256": "d41ebac1ecca8dbd49b9fa443018aa7277b1214854d4a446af98d14e263e769f",
+    "local_mix_identity_sha256": "fd464096ad05c993f877b8efb3a2e23f9e7558588da00f8e61a3764dc4095f9f",
+    "mix_passed": false,
+    "startup_admission_and_health_passed": true,
+    "synthetic_two_role_tls_gets_passed": true,
+    "synthetic_full_and_range_index_hashes_passed": true,
+    "unavailable_voice_manifest_404_passed": true,
+    "synthetic_token_form_login_passed": true,
+    "synthetic_token_response_sha256": "d41ebac1ecca8dbd49b9fa443018aa7277b1214854d4a446af98d14e263e769f",
+    "synthetic_public_policy_config_passed": true,
+    "synthetic_public_policy_response_sha256": "7fd7669d816778b1100fd789815c396fef8667ea8003b39afe05537a17604037",
+    "synthetic_invalid_policy_requests_always_400": true,
+    "synthetic_invalid_policy_request_count": 7,
+    "synthetic_invalid_token_request_count": 8,
+    "synthetic_invalid_token_requests_always_400": true,
+    "synthetic_local_mix_profile_passed": true,
+    "synthetic_local_mix_response_sha256": "c9b0fe55d7f41df867ca52f30783fb7131500492ffb236d1d3964ba8eb0a1f7d",
+    "synthetic_mix_login_request_count": 16,
+    "synthetic_invalid_mix_request_count": 15,
+    "synthetic_invalid_mix_requests_always_400": true,
+    "server_selection_remains_404": true,
+    "graceful_shutdown_exit_code": 0,
+    "listener_closed_by_exclusive_bind": true,
+    "service_stderr_bytes": 0,
+    "token_logs_contain_metadata_only": true,
+    "mix_logs_contain_metadata_only": true,
+    "passed": true,
+    "private_identity_verified": true,
+    "shutdown_requested": true
+  },
+  "selftest_receipt_sha256": "2c3f9bafa8832f5e832d9c141b6bad1265b1110e0cf2994bf4ffd82588e8288a",
+  "negative_admission": {
+    "format_version": 1,
+    "passed": true,
+    "cases": [
+      {
+        "case": "entry",
+        "exit_code": 1,
+        "event": "admission_failed",
+        "code": "FILE_HASH_MISMATCH",
+        "ready_emitted": false,
+        "listener_absent_by_exclusive_bind": true,
+        "manifest_sha256": "8850013b01e038cd0ad599a6e49658ff2477c6c5c1370cf5a1055a8622149ac6"
+      },
+      {
+        "case": "dependency",
+        "exit_code": 1,
+        "event": "admission_failed",
+        "code": "FILE_HASH_MISMATCH",
+        "ready_emitted": false,
+        "listener_absent_by_exclusive_bind": true,
+        "manifest_sha256": "250cd064a7daa196a1fb7f3c4dffc8b9de9443766329e43d1d570d611acbd36f"
+      },
+      {
+        "case": "seed",
+        "exit_code": 1,
+        "event": "admission_failed",
+        "code": "FILE_HASH_MISMATCH",
+        "ready_emitted": false,
+        "listener_absent_by_exclusive_bind": true,
+        "manifest_sha256": "6662eb3d9603de08de1e2782c219f7a818bb3d3ccf39b9839c12152976529fda"
+      },
+      {
+        "case": "configuration",
+        "exit_code": 1,
+        "event": "admission_failed",
+        "code": "FILE_HASH_MISMATCH",
+        "ready_emitted": false,
+        "listener_absent_by_exclusive_bind": true,
+        "manifest_sha256": "67fcbff933696a42350696b4ddc03aeac412f456b70eb200ec8295979947d01d"
+      },
+      {
+        "case": "token-response",
+        "exit_code": 1,
+        "event": "admission_failed",
+        "code": "FILE_HASH_MISMATCH",
+        "ready_emitted": false,
+        "listener_absent_by_exclusive_bind": true,
+        "manifest_sha256": "5f2c79d405bb872deec183e06d8a633be0536d6a8b8e2fd21c0652bd824c364a"
+      },
+      {
+        "case": "mix-identity",
+        "exit_code": 1,
+        "event": "admission_failed",
+        "code": "FILE_HASH_MISMATCH",
+        "ready_emitted": false,
+        "listener_absent_by_exclusive_bind": true,
+        "manifest_sha256": "684e2bfa5625593bbb133aac272fc1b0a7e406b5e6778f2ca0642b680becede9"
+      },
+      {
+        "case": "environment",
+        "exit_code": 1,
+        "event": "admission_failed",
+        "code": "ENVIRONMENT_MISMATCH",
+        "ready_emitted": false,
+        "listener_absent_by_exclusive_bind": true,
+        "manifest_sha256": "e4bbc09c11523c646f4a5a882998b6da41bc091f53fec33afc4bd93c860d2b77"
+      },
+      {
+        "case": "search-path",
+        "exit_code": 1,
+        "event": "admission_failed",
+        "code": "MODULE_PATH_MISMATCH",
+        "ready_emitted": false,
+        "listener_absent_by_exclusive_bind": true,
+        "manifest_sha256": "78b925971b2a9b393119978c44d51ce88294d411b9ac5e175fcd1d2d85b5313e"
+      },
+      {
+        "case": "rebound-foreign-profile",
+        "exit_code": 1,
+        "event": "phase_rejected",
+        "code": "h05-token-response-policy",
+        "ready_emitted": false,
+        "listener_absent_by_exclusive_bind": true,
+        "manifest_sha256": "9b556dbc5de6a26b20a0521f3ba1a5a943b355c2ed8312c768cf19564de57edf"
+      },
+      {
+        "case": "rebound-foreign-mix-seed",
+        "exit_code": 1,
+        "event": "phase_rejected",
+        "code": "h05-local-mix-identity-invalid",
+        "ready_emitted": false,
+        "listener_absent_by_exclusive_bind": true,
+        "manifest_sha256": "d298d26f45f9beed02bba2e4820b0de00d8e9e29a79a25f1101bc10bb59a3a67"
+      },
+      {
+        "case": "rebound-mix-token-suffix",
+        "exit_code": 1,
+        "event": "phase_rejected",
+        "code": "h05-local-mix-identity-invalid",
+        "ready_emitted": false,
+        "listener_absent_by_exclusive_bind": true,
+        "manifest_sha256": "34d4c5efcd3d0d8543b3b78e6c70b75a2d2b4a800433dbd76953860256a387df"
+      },
+      {
+        "case": "rebound-mix-origin",
+        "exit_code": 1,
+        "event": "phase_rejected",
+        "code": "h05-local-mix-identity-invalid",
+        "ready_emitted": false,
+        "listener_absent_by_exclusive_bind": true,
+        "manifest_sha256": "cc415f00450c58d5d0e5ca4b5482b5ec90f25d150d8fc1354ad8305870145079"
+      }
+    ],
+    "client_started": false,
+    "sources_unchanged": true,
+    "baseline_manifest_sha256": "e4bbc09c11523c646f4a5a882998b6da41bc091f53fec33afc4bd93c860d2b77"
+  },
+  "negative_receipt_sha256": "e711d1e28affa968529e367d872b84636a92e02a553da13e9d95979d8c9c0bc9",
+  "handler_count": 10,
+  "artifact_role_count": 11,
+  "module_count": 13,
+  "config_health_field_count": 11,
+  "plan_field_count": 25,
+  "identity_generation_receipt_sha256": "2ed2459d81698255bb9a244695d179c31afefa4556417d03c091bdf3e7b770c1",
+  "native_sdk_acceptance_evidence_sha256": "c83f91d0eee158fde0be77192ec1133936765442c7756d701abff65a4c5d646c",
+  "actual_restore_completed_evidence_sha256": "e7af48a4cf1b69fc5828a84a0cd0a4a7eb9cd9e0c7da88ec9fc7d439d2258d98",
+  "native_mix_acceptance_confirmed": false,
+  "h05_complete": false,
+  "h06_passed": false,
+  "limitations": [
+    "Wire full-wrapper equality and local Mix response policy remain native trial candidates.",
+    "Application ID and signature receive format checks only, not authentication.",
+    "Server selection remains HTTP404; gateway, authentication, initialization and hall are disabled."
+  ]
+}

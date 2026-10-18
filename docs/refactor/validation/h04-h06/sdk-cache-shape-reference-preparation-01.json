@@ -1,0 +1,44 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-14T14:21:06.837479+00:00",
+  "status": "prepared_for_user_scope_decision_not_executed",
+  "source_sha256": {
+    "tools/evidence/inspect_official_sdk_cache_shape.ps1": "d839a84b4e40c1804b6d3940d83f6db656f697c81de782a1aa212015bd09eb90",
+    "tools/validation/test_official_sdk_cache_shape.ps1": "d4a457097d026640c8dc1d79f0c385b329a42d824cd813bf1213d246486a075c"
+  },
+  "source_unchanged_during_checks": true,
+  "shell_runs": [
+    {
+      "shell_version": "5.1.26100.9168",
+      "preview_passed": true,
+      "source_hash_verified": true,
+      "synthetic_ast_and_native_smoke_cases_passed": 14,
+      "validation_exit_code": 0,
+      "inspect_invoked": false,
+      "profile_cache_read": false,
+      "sdk_registry_cache_read": false,
+      "native_smoke_scope": "public HKLM OS ProductName only; value not emitted",
+      "test_stdout_sha256": "3e32b34a1d982a04f41d5fc568c71428852b069383517972e0439a7a99b62fb7"
+    },
+    {
+      "shell_version": "7.6.6",
+      "preview_passed": true,
+      "source_hash_verified": true,
+      "synthetic_ast_and_native_smoke_cases_passed": 14,
+      "validation_exit_code": 0,
+      "inspect_invoked": false,
+      "profile_cache_read": false,
+      "sdk_registry_cache_read": false,
+      "native_smoke_scope": "public HKLM OS ProductName only; value not emitted",
+      "test_stdout_sha256": "3e32b34a1d982a04f41d5fc568c71428852b069383517972e0439a7a99b62fb7"
+    }
+  ],
+  "inspect_invoked": false,
+  "sdk_cache_contents_read": false,
+  "user_scope_decision_received": false,
+  "privacy_verified_with_synthetic_values": true,
+  "limits": [
+    "Synthetic checks and Preview do not establish normal cache schema or loader behavior.",
+    "No real cache read or real output ACL creation has been performed."
+  ]
+}

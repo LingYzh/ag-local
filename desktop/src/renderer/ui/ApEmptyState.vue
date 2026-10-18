@@ -1,23 +1,23 @@
 <script setup lang="ts">
-import { VEmptyState } from 'vuetify/components'
+import { UEmptyState } from '@lingyzh/ui'
 
 interface Props {
     title: string
     description?: string
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
 </script>
 
 <template>
-    <VEmptyState
+    <UEmptyState
         class="ap-empty-state"
-        :title="title"
-        :text="description"
+        :title="props.title"
+        :text="props.description"
         aria-live="polite"
     >
         <template v-if="$slots.default" #actions>
             <slot />
         </template>
-    </VEmptyState>
+    </UEmptyState>
 </template>

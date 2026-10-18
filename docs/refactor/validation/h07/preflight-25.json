@@ -1,0 +1,20 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-18T06:49:18.108011+00:00",
+  "status": "role_detail_batch_bound_native_acceptance_pending",
+  "instance": "2f1bc66a-66b9-463d-aad6-78e069e4c8fa",
+  "manifest_sha256": "fb343c15a071f15dc85631a1cf95e09182ce87f6b59d8ac3e15954434ff25281",
+  "powershell_5_actual_preview_passed": true,
+  "powershell_7_actual_preview_passed": true,
+  "network_guard_owned_rules_verified": 3,
+  "actual_save_format": 7,
+  "actual_save_revision": 46,
+  "actual_save_sha256": "690ec82bbd0412681ca3e4217a8828cfc110d714773af31be3fe52651ee72775",
+  "sdk_cache_and_ownership_changed": false,
+  "client_started_by_root": false,
+  "conservative_expiry_utc_plus_8": "2026-10-18T15:14:13.761815+08:00",
+  "native_acceptance": false,
+  "h07_passed": false,
+  "h08_passed": false,
+  "g1_passed": false
+}

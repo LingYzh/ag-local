@@ -1,8 +1,10 @@
-# Alpha Persei 桌面底座
+# Masurca Regulus 桌面应用
 
-本工程已迁入独立的 `ag-local` 仓库，采用 Vue 3 + Electron + TypeScript。首轮交付包含桌面壳、Vuetify 组件预览、独立 TS 诊断服务和只读制品检查；另有当前客户端只读识别，以及受控 Python 兼容进程的命令行探针。登录、大厅、存档和游戏网络业务尚未接入。
+2026-10-19：G1 已按当前大厅范围收口。桌面新增独立“启动客户端”入口，开服不会自动启动游戏；Windows 凭据由系统窗口处理，游戏运行时先正常退出再关闭管理器。最终包 19 项基础／30 项真实服务控制、113 项单元测试及双 PowerShell 验证通过；新按钮的原生凭据／游戏启动试跑待用户完成。[本轮交付](../docs/refactor/h08-client-launch.md)与[操作步骤](../docs/refactor/h08-desktop-operation.md)。
 
-当前路线是先由新桌面壳管理隔离的 Python 兼容服务，通过当前客户端的大厅 G1 后再迁移 TS 业务服务。现有界面的启动按钮仍启动 TS 诊断服务；Python 控制入口尚未接到界面，也不是游戏服务。当前没有 G0/G1 通过结论，细节见 [业务准备进度](../docs/refactor/business-progress.md) 和 [大厅契约证据](../docs/refactor/hall-contract.md)。
+本工程位于独立 `ag-local` 仓库，产品名为 **Masurca Regulus**，采用 Vue 3 + Electron + TypeScript 与 `@lingyzh/ui@0.6.4`。保留法式配色、专用左侧列表和左右独立滚动；组件参考复用库内文档与 demo。服务总览管理经过准入校验的隔离 Python 服务，材料页保留独立只读检查。
+
+H07 已在真实客户端验证可见大厅、多个模型、赠礼和持久化；关系网剧情尚未实现，相关进度见 [业务准备进度](../docs/refactor/business-progress.md) 和 [大厅契约证据](../docs/refactor/hall-contract.md)。材料页的 bundle 角色规则和历史独立 CLI 兼容进程探针仍保留，和服务总览的本地游戏服务控制互相独立。
 
 当前 scripts 的静态恢复已生成 3,061 条限定名消息、6,889 个字段和 1,368 个闭合消息引用；两次结果一致，桌面 schema loader 验证通过。恢复方法、候选路径与边界见 [静态协议恢复](../docs/refactor/static-protocol-recovery.md)。官方登录抓包已留在本机离线分析，原始 payload 不进入仓库。
 
@@ -16,9 +18,13 @@ npm run runtime:install
 npm run dev
 ```
 
+在仓库根目录运行 `Start-Masurca-Regulus.bat` 可启动已校验的最新 Windows 包。它会校验可执行文件、ASAR 和外置运行时配置的摘要，然后打开桌面界面；默认不开启本地游戏服务。桌面应用仍需要本机 `D:\ag-local` 工作区、绑定的 profile、Python 解释器及准入制品，因此这个包不是可脱离该本机环境运行的完整游戏发行包。`Start-Local-Service.bat` 保留为命令行服务入口；桌面和 CLI 共用独占锁，同一时刻只有一个入口能持有服务。
+
 `runtime:install` 显式下载锁定的 Electron；不能依赖本机 npm 的生命周期脚本许可配置。`dev` 先执行类型检查并构建，再打开实际 Electron 窗口；界面修改后重新运行此命令。单独调整组件时使用 `npm run dev:ui`，浏览器预览默认显示组件 demo。
 
-界面沿用 Vuetify 原生 light/dark 主题、颜色和组件外观。公共组件及样式先在 `src/renderer/ui` 与 `demo` 修改和验收，再供功能界面使用。
+界面采用暖纸色、深墨色和酒红操作色的法式编辑风格，浅色／深色语义 tokens 通过 `@lingyzh/ui` 的主题配置提供。左侧使用 `UList` / `UListItem`；导航和右侧内容分别滚动。组件参考直接装载包内 `@lingyzh/ui/preview`，无需维护第二份通用文档。公共组件及样式先在 `src/renderer/ui` 与服务台预览修改和验收，再供功能界面使用；见 [换库与视觉验收](../docs/refactor/h08-lingyzh-ui-migration.md)。
+
+本机忽略文件 `desktop/runtime.local.json` 仅包含 `version`、`profilePath`、`profileSha256`、`entryPoint` 四个字段。主进程在启动服务前校验该配置、profile、Python 解释器、固定入口、完整准入制品、绑定清单和存档摘要。打包时 `resources/local-runtime.json` 位于 ASAR 外，仍只适用于准备好的本机工作区，不携带账号令牌、私钥或存档正文。
 
 ## 验证与打包
 
@@ -26,19 +32,23 @@ npm run dev
 npm run check
 npm test
 npm run smoke:ui
+npm run smoke:console
 npm run smoke
+npm run smoke:local-service
 npm run package
 npm run smoke:package
 ```
 
 - `check`：Vue 与 Node 两侧 strict TypeScript 检查。
-- `test`：协议、清单、路径边界与服务生命周期单测。
+- `test`：协议、清单、路径边界与服务生命周期单测。基础 Electron smoke 保持 19 项；当前 TypeScript 全套为 85 项通过、1 项权限限制 skip，Python 关联用例 44 项通过。
 - `smoke:ui`：真实构建产物的 Chrome 检查，覆盖 1280 / 960 / 390 宽度、浅深主题、输入、页签和键盘焦点。测试直接从磁盘响应浏览器请求，不经过本机杀毒软件改写的 HTTP 传输。
-- `smoke`：隐藏 Electron 窗口中的端到端验证，使用独立的 QA profile、离屏渲染、只读 fixture 与自己创建的服务实例。崩溃注入仅在两次私有响应验证实例身份后执行。
+- `smoke:console`：检查服务总览组件和控制交互。
+- `smoke`：隐藏 Electron 窗口中的端到端基础验证，使用独立 QA profile、离屏渲染、只读 fixture 与测试服务实例。崩溃注入仅在两次私有响应验证实例身份后执行。
+- `smoke:local-service`：执行桌面本地游戏服务的真实按钮／IPC检查；第二次开服后直接退出应用，父启动器再核对两个controller正常退出和存档字节。底层入口为 `node scripts/launch.mjs --local-game-smoke`，可加 `--packaged` 检查便携包路径。该检查不替代大厅或原生重登验收。
 - `package`：创建 Windows x64 便携目录、ASAR 和许可证副本；不制作安装器、不签名、不发布。每次使用新的 `out/portable-*`，实际路径和 ASAR SHA-256 写入 `out/latest-package.json`。
 - `smoke:package`：启动最新便携包，从仓库根目录工作目录验证，确认不依赖 npm 开发环境或当前目录寻找制品。
 - `inventory:client`：只读识别指定客户端目录。完整报告只写入明确指定、位于客户端目录之外且尚不存在的绝对路径。
-- `preflight:python`：核对 Python 可执行文件 SHA-256 和完整准入制品包，再两次启动受控 Python 兼容进程，检查私有身份、状态、关闭确认和正常退出；报告写到制品目录之外的新文件。
+- `preflight:python`：历史独立兼容进程探针，核对 Python 可执行文件 SHA-256 和完整准入制品包，再启动受控进程检查私有身份、状态、关闭确认和正常退出；报告写到制品目录之外的新文件。它不控制桌面服务总览中的真实本地游戏服务。
 - `smoke:python`：使用合成的十类制品 fixture 验证两次 Python 启停及不同实例身份，不连接真实游戏。
 
 示例参数须替换为实际绝对路径；不要覆盖既有报告：
@@ -49,22 +59,24 @@ npm run smoke:package
 
 临时 QA 输出在 `qa/`，打包产物在 `out/`，两者均被 Git 忽略。已记录的视觉与验证结果在 `../docs/refactor/`。
 
+G1 的两轮原生大厅、重登和服务重启持久化已按用户确认收口；本轮新增按钮仍单独等待原生交互验收。当前包的 168 个 dist 文件和 25 个源码映射条目均已核对，见本轮交付记录。
+
 ## 模块边界
 
 | 模块 | 职责 |
 | --- | --- |
-| `src/renderer` | Vue 界面，通过八个语义 bridge 方法访问底座 |
-| `src/renderer/ui`、`demo` | Vuetify 薄包装、间距尺寸 tokens、真实组件预览 |
+| `src/renderer` | Vue 界面，通过窄 IPC bridge 控制服务并检查材料 |
+| `src/renderer/ui`、`demo` | 项目语义 tokens、可复用组件和真实组件预览 |
 | `src/preload` | sandbox 下的窄 `contextBridge`，不暴露通用 IPC 或文件 API |
-| `src/main` | 窗口、调用来源校验、原生目录选择、TS 诊断服务所有权；另含 Python 兼容进程监督器 |
+| `src/main` | 窗口、调用来源校验、本机配置准入、Python controller 所有权与原生目录选择 |
 | `src/shared` | 请求、响应、错误和状态的 TS 契约与入参校验 |
-| `src/service` | utility process 中的独立诊断服务与纯 TS 校验器 |
+| `src/service` | 独立诊断服务与纯 TS 校验器；不拥有本地游戏服务生命周期 |
 
-Electron 窗口启用 context isolation、sandbox、web security，关闭 Node integration；拒绝外部资源、导航、弹窗、webview 和权限请求。界面只能调用 `getEnvironment / getStatus / startService / stopService / chooseBundle / inspectBundle / chooseClient / inspectClient`，目录由主进程选择。
+Electron 窗口启用 context isolation、sandbox、web security，关闭 Node integration；拒绝外部资源、导航、弹窗、webview 和权限请求。界面通过 15 个窄 IPC 方法访问主进程，覆盖诊断、本地游戏服务控制与独立客户端状态／启动；已移除直接复制终端启动命令的入口。renderer 不能传入 profile 路径或任意命令。
 
-服务每次创建使用新的 UUID 和私有父子通道，完成版本与身份握手才进入 READY。关闭等待启动结束，再排空检查、确认关闭并观察退出；超时保留所有权并明确失败。不会按 PID、进程名或端口扫描终止程序。READY 表示诊断通道可用，`businessReady` 本阶段始终为 `false`。
+服务总览启动前由主进程校验外置配置及完整运行绑定，再通过私有 stdin/stdout 管道启动固定 Python controller。机器协议包含版本、owner UUID、request UUID 和 status/shutdown 两种命令；controller 在启动阶段完成模块、运行时、制品、环境、监听、客户端绑定和 Preview 准入。READY 后主进程再次核对 status。停止服务会等待 phase 正常关闭、监听释放、controller 正常退出和报告写入；协议或关闭失败保留失败状态，不通过 PID、进程名或端口猜测所有权。
 
-Python 兼容监督器通过私有标准输入/输出管道直接启动受控入口，要求显式 Python SHA-256 和完整准入制品包。它只验证兼容制品与进程生命周期；受控入口不导入旧游戏服务、不监听游戏端口、不读写存档。界面当前没有 Python 启动按钮，`startService` 仍指向 TS 诊断服务。
+`businessReady` 与 `hallPassed` 在当前阶段保持为 `false`。READY 仅表示本地服务通过准入并运行，不代表客户端已进入大厅、业务测试通过或 H08 / G1 已完成。客户端由独立按钮启动；普通界面不显示账号令牌、原始协议正文或存档正文。历史 G1 结论与 READY 状态分开记录。
 
 ## 制品检查输入
 
@@ -91,10 +103,10 @@ Python 兼容监督器通过私有标准输入/输出管道直接启动受控入
 
 齐全判定要求十种 role：`schema / protocol_overlay / runtime_lock / content / seed / login_plan / client_exe / client_sdk / client_index / client_scripts`。每项均流式核验 SHA-256；schema 还校验 JSON 重复键、规范消息全名冲突、字段编号/名称冲突、字段类型、label 和 message 引用闭包，保留限定消息名及字段的 enum 类型/ref，并冻结注册表。当前注册表尚不承载完整来源映射、默认值或枚举取值范围；这些原始元数据应保存在 schema 制品中。全量哈希通过也只说明清单齐全；`declaredHallPassed` 仅反映清单声明，不能替代实际业务测试。
 
-纯 Python 的当前观测 TCP 分帧已实现并离线核验；桌面服务尚未接入该游戏网络模块，protobuf 业务编解码、数据库内容语义检查及存档迁移仍待实现。清单最大 1 MiB、schema 最大 32 MiB；服务单次请求默认 5 秒超时。检查是文件系统的只读快照，导入期间应保持制品不变；后续运行制品的固定与事务发布属于下一阶段。
+桌面服务现已启动已批准的 Python 初始化阶段，并监听本机 SDK、gateway 和 authentication 接口；TypeScript 侧独立恢复的 TCP 分帧工具仍用于离线检查，没有作为桌面服务的数据通路。bundle 检查继续只读核验清单和十种 role，不会因为摘要齐全就声明大厅通过。protobuf 完整业务编解码、更多业务阶段和存档迁移仍待后续实现。清单最大 1 MiB、schema 最大 32 MiB；文件检查使用只读快照，导入期间应保持制品不变。
 
 ## 锁定版本
 
-Vue 3.5.43、Vuetify 4.2.4、Electron 44.7.0、TypeScript 5.9.3、Vite 8.3.4。依赖使用精确版本和 `package-lock.json`。构建机 Node 版本与 Electron 内置 Node 版本分开；界面展示运行进程的实际版本。
+Vue 3.5.43、@lingyzh/ui 0.6.4、Electron 44.7.0、TypeScript 5.9.3、Vite 8.3.4。依赖使用精确版本和 `package-lock.json`。构建机 Node 版本与 Electron 内置 Node 版本分开；界面展示运行进程的实际版本。
 
-原安装与旧项目仅作基线参考。详细边界见 `../docs/refactor/foundation-scope.md`，安装目录审计见 `installed-baseline.md`。更新 Vue/Vuetify 版本时同步更新 `THIRD_PARTY_NOTICES.txt`；Electron 自带许可证随便携包保留。
+原安装与旧项目仅作基线参考。详细边界见 `../docs/refactor/foundation-scope.md`，安装目录审计见 `installed-baseline.md`。打包会从锁定的生产依赖重建 `THIRD_PARTY_NOTICES.txt`，缺少正文即停止；Electron 自带许可证随便携包保留。

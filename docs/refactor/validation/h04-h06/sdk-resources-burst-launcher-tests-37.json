@@ -1,0 +1,50 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-12T12:30:55.784142+00:00",
+  "passed": true,
+  "evidence_kind": "resource_diagnostic_live_readiness",
+  "runs": [
+    {
+      "powershell": "5.1.26100.9168",
+      "cases": 37,
+      "exit_code": 0,
+      "output_sha256": "bc73cc972035999cdd93d8d27e7160360f30189232c2c1434a848fec600e938f"
+    },
+    {
+      "powershell": "7.6.5",
+      "cases": 37,
+      "exit_code": 0,
+      "output_sha256": "bc73cc972035999cdd93d8d27e7160360f30189232c2c1434a848fec600e938f"
+    }
+  ],
+  "instance": "891b17cb-b35c-4f9a-97f6-70052b06a967",
+  "manifest_sha256": "9a7092b23e2790350e581ee5c9e2474d9dc3832d02be505b2bad7edf87eda85a",
+  "client_plan_sha256": "36eb7c4771fffc34b1c6e58c155afc27653a4c557db1c94c313da96a9b294fd6",
+  "previous_closed_plan_preserved_sha256": "6c192e7198598b3f55e7f96847f89a6ca153cad716b2d1b5e06f2088149f4239",
+  "source_sha256": {
+    "tools/lab/start-client-resources-observation.ps1": "2921704f6e25f9cd03cd0b3de8a277e0dff34b27610f0b403d7b7b7eee15620f",
+    "tools/validation/test_client_resources_observation.ps1": "3ec146646bd228fe7a0ca24ca03c9c1c46a9e956392440a35907767f8cc36d92",
+    "tools/lab/run_sdk_resources_probe.py": "a8c0cb175249392a878d7a1906699f5d5485c0ea406fe248947423921946b2ce"
+  },
+  "module_sha256": {
+    "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+    "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+    "v5_server/business/h06_session.py": "2507022b427726a7f778dbdf8ceca668530080da5c75e36aefca7d72244c0c46",
+    "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+    "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+    "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+    "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+    "v5_server/business/h05_tls_startup_probe.py": "719aa48f58a72c12a5a9d751d7ad5046db933c569fc9ae72713995b89f9345af",
+    "v5_server/business/h05_tls_resources_probe.py": "7d92ddc5052d489d3ef8083d2f5bf86904e1c629643e76a448771714877468ce"
+  },
+  "wire_rejection_diagnostics_enabled": true,
+  "sdk_route_or_identity_acceptance_changed": false,
+  "resource_connection_limit": 8,
+  "certificate_store_changed": false,
+  "network_settings_changed": false,
+  "client_started": false,
+  "h06_10039_attempted": false,
+  "h06_10043_attempted": false,
+  "hall_passed": false,
+  "privacy": "No request headers, query values, payload, device metadata, key, SID or credential exported."
+}

@@ -1,0 +1,31 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-14T15:14:26.552788+00:00",
+  "status": "local_sdk_cache_created_and_helper_verified_client_consumption_not_observed",
+  "run_id": "sdk-cache-0922c334-82be-4e58-a335-8f9809e313a2",
+  "input_sha256": {
+    "helper-status.json": "e772db1abec3c141cc5eff0ab2cad9fd477d963c2191902df5ceaff41ba422b6",
+    "result.json": "07a734f8646d14978c0fb3b1a101887eaca98e4f2960b4d7fa6befe637dbdd0c",
+    "SDK-cache-ownership.json": "f86f76b83be70ece658d991dbf99c565d2d4a9521724cf8223791bdb2c1ecc7a"
+  },
+  "helper_exit_code": 0,
+  "failure_records_absent": true,
+  "actual_lab_sid_matches_provisioned_owner": true,
+  "actual_profile_matches_lab_contract": true,
+  "created_new_file": true,
+  "local_seed_id": "2ae8ca00-628e-4eee-b2d7-81dc17fb33e8",
+  "local_seed_sha256": "cdb21a6e8d27f1de4849db5b7667a953329855106410a3c06674e93d03ac614d",
+  "tool_sha256": "b4235180eb50ace9ee9c359a9cacb5119b1978cff29cef2936c24b230e8d111e",
+  "tool_matches_validated_and_current_source": true,
+  "recorded_cache_hash_matches_generated_payload": true,
+  "actual_cache_verified_by_apply_helper": true,
+  "root_directly_read_lab_profile": false,
+  "official_values_copied": false,
+  "client_started": false,
+  "sdk_acceptance_confirmed": false,
+  "h06_passed": false,
+  "limitations": [
+    "Root checks bound receipts; a new Verify under the actual lab token is mandatory immediately before client launch.",
+    "File creation and verification do not prove SDK cache consumption or local identity acceptance."
+  ]
+}

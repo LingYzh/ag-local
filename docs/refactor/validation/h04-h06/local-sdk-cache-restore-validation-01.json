@@ -1,0 +1,71 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T11:57:33.906597+00:00",
+  "status": "source_previews_and_synthetic_restore_tests_passed",
+  "sources_sha256": {
+    "tools/lab/restore-client-sdk-cache.ps1": "3236512c81304dedd924153b7ad33cee49974aa84da1a25d0b80ba791075da1a",
+    "tools/validation/test_client_sdk_cache_restore.ps1": "bd493caede3521e81297b309431e2449e5e4b02b6c20014242177b2a4b285dbc",
+    "tools/lab/inspect-client-sdk-cache-state.ps1": "28b5ab5058b992b86c41854870590d9ea564f15d49ac43b0b3112ea9008bff84",
+    "tools/lab/initialize-client-sdk-cache.ps1": "b4235180eb50ace9ee9c359a9cacb5119b1978cff29cef2936c24b230e8d111e"
+  },
+  "checks": [
+    {
+      "shell": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "version": "5.1.26100.9168",
+      "preview": {
+        "format_version": 1,
+        "mode": "Preview",
+        "inspector_sha256": "28b5ab5058b992b86c41854870590d9ea564f15d49ac43b0b3112ea9008bff84",
+        "frozen_initializer_sha256": "b4235180eb50ace9ee9c359a9cacb5119b1978cff29cef2936c24b230e8d111e",
+        "frozen_helper_ast_valid": true,
+        "inspection_evidence_read": false,
+        "lab_owner_read": false,
+        "seed_read": false,
+        "profile_cache_read": false,
+        "registry_read": false,
+        "registry_written": false,
+        "cache_written": false,
+        "client_started": false,
+        "sdk_acceptance_confirmed": false
+      },
+      "synthetic_restore_assertions_passed": 200,
+      "unchanged_launcher_assertions_passed": 135
+    },
+    {
+      "shell": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "version": "7.6.6",
+      "preview": {
+        "format_version": 1,
+        "mode": "Preview",
+        "inspector_sha256": "28b5ab5058b992b86c41854870590d9ea564f15d49ac43b0b3112ea9008bff84",
+        "frozen_initializer_sha256": "b4235180eb50ace9ee9c359a9cacb5119b1978cff29cef2936c24b230e8d111e",
+        "frozen_helper_ast_valid": true,
+        "inspection_evidence_read": false,
+        "lab_owner_read": false,
+        "seed_read": false,
+        "profile_cache_read": false,
+        "registry_read": false,
+        "registry_written": false,
+        "cache_written": false,
+        "client_started": false,
+        "sdk_acceptance_confirmed": false
+      },
+      "synthetic_restore_assertions_passed": 200,
+      "unchanged_launcher_assertions_passed": 135
+    }
+  ],
+  "sources_unchanged": true,
+  "actual_lab_restore_executed": false,
+  "actual_profile_read": false,
+  "actual_cache_written": false,
+  "ownership_receipt_written": false,
+  "registry_written": false,
+  "client_started": false,
+  "synthetic_atomic_replace_and_backup_exercised": true,
+  "inspection_receipt_sha256": "57031051b7bf5333c02ca3a90145b3d4a452c6def3a9eb1a97df16579eab728a",
+  "limitations": [
+    "Real restore requires the actual lab credential and exact inspected bytes.",
+    "The original ownership receipt and launcher Verify remain mandatory.",
+    "Synthetic restoration does not prove Mix or H06 acceptance."
+  ]
+}

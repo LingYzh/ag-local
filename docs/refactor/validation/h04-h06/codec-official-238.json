@@ -1,0 +1,2075 @@
+{
+  "format_version": 1,
+  "offline_only": true,
+  "client_executed": false,
+  "business_acceptance": false,
+  "input_sha256": "e1218b5dcff6d89578fcc7f8d47df0932f3c02f37d207fb0a6a43b3d0f8449db",
+  "schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+  "deduplicated_connections": 2,
+  "frames": 238,
+  "directions": {
+    "client-to-server": 18,
+    "server-to-client": 220
+  },
+  "semantic_roundtrips": 238,
+  "header_observations": [
+    {
+      "connection": 1,
+      "direction": "client-to-server",
+      "command": 10038,
+      "index": 0,
+      "server_index": 0,
+      "marker": 8,
+      "application_context": {
+        "channel_id": 9,
+        "app_id": "bd2fc85f8ecd35fd13deec46560bb36a",
+        "platform_type": 3
+      }
+    },
+    {
+      "connection": 1,
+      "direction": "server-to-client",
+      "command": 10039,
+      "index": 0,
+      "server_index": 0,
+      "compress": 0,
+      "result_code": 0
+    },
+    {
+      "connection": 2,
+      "direction": "client-to-server",
+      "command": 10042,
+      "index": 0,
+      "server_index": 0,
+      "marker": 8,
+      "application_context": {
+        "channel_id": 9,
+        "platform_type": 3,
+        "client_vs": "307",
+        "resource_vs": "321",
+        "type": 0
+      }
+    },
+    {
+      "connection": 2,
+      "direction": "client-to-server",
+      "command": 10200,
+      "index": 0,
+      "server_index": 0,
+      "marker": 8
+    },
+    {
+      "connection": 2,
+      "direction": "client-to-server",
+      "command": 19036,
+      "index": 0,
+      "server_index": 195,
+      "marker": 7
+    },
+    {
+      "connection": 2,
+      "direction": "client-to-server",
+      "command": 32132,
+      "index": 0,
+      "server_index": 196,
+      "marker": 7
+    },
+    {
+      "connection": 2,
+      "direction": "client-to-server",
+      "command": 10050,
+      "index": 0,
+      "server_index": 196,
+      "marker": 8
+    },
+    {
+      "connection": 2,
+      "direction": "client-to-server",
+      "command": 27012,
+      "index": 0,
+      "server_index": 196,
+      "marker": 7
+    },
+    {
+      "connection": 2,
+      "direction": "client-to-server",
+      "command": 11010,
+      "index": 1,
+      "server_index": 198,
+      "marker": 8
+    },
+    {
+      "connection": 2,
+      "direction": "client-to-server",
+      "command": 34024,
+      "index": 2,
+      "server_index": 201,
+      "marker": 8
+    },
+    {
+      "connection": 2,
+      "direction": "client-to-server",
+      "command": 11010,
+      "index": 3,
+      "server_index": 203,
+      "marker": 8
+    },
+    {
+      "connection": 2,
+      "direction": "client-to-server",
+      "command": 10050,
+      "index": 0,
+      "server_index": 205,
+      "marker": 8
+    },
+    {
+      "connection": 2,
+      "direction": "client-to-server",
+      "command": 38014,
+      "index": 0,
+      "server_index": 205,
+      "marker": 7
+    },
+    {
+      "connection": 2,
+      "direction": "client-to-server",
+      "command": 10050,
+      "index": 0,
+      "server_index": 205,
+      "marker": 8
+    },
+    {
+      "connection": 2,
+      "direction": "client-to-server",
+      "command": 38014,
+      "index": 0,
+      "server_index": 205,
+      "marker": 7
+    },
+    {
+      "connection": 2,
+      "direction": "client-to-server",
+      "command": 10700,
+      "index": 4,
+      "server_index": 205,
+      "marker": 8
+    },
+    {
+      "connection": 2,
+      "direction": "client-to-server",
+      "command": 10050,
+      "index": 0,
+      "server_index": 206,
+      "marker": 8
+    },
+    {
+      "connection": 2,
+      "direction": "client-to-server",
+      "command": 38014,
+      "index": 0,
+      "server_index": 206,
+      "marker": 7
+    },
+    {
+      "connection": 2,
+      "direction": "client-to-server",
+      "command": 10050,
+      "index": 0,
+      "server_index": 206,
+      "marker": 8
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 10043,
+      "index": 0,
+      "server_index": 0,
+      "compress": 0,
+      "result_code": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 23015,
+      "index": 0,
+      "server_index": 1,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 10503,
+      "index": 0,
+      "server_index": 2,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 23009,
+      "index": 0,
+      "server_index": 3,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 12099,
+      "index": 0,
+      "server_index": 4,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 10600,
+      "index": 0,
+      "server_index": 5,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 40035,
+      "index": 0,
+      "server_index": 6,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 12009,
+      "index": 0,
+      "server_index": 7,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 12001,
+      "index": 0,
+      "server_index": 8,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 12119,
+      "index": 0,
+      "server_index": 9,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 12011,
+      "index": 0,
+      "server_index": 10,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 12111,
+      "index": 0,
+      "server_index": 11,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 12019,
+      "index": 0,
+      "server_index": 12,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 40021,
+      "index": 0,
+      "server_index": 13,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 40033,
+      "index": 0,
+      "server_index": 14,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 40023,
+      "index": 0,
+      "server_index": 15,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 56001,
+      "index": 0,
+      "server_index": 16,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 12089,
+      "index": 0,
+      "server_index": 17,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 12029,
+      "index": 0,
+      "server_index": 18,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 12039,
+      "index": 0,
+      "server_index": 19,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 12045,
+      "index": 0,
+      "server_index": 20,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 12097,
+      "index": 0,
+      "server_index": 21,
+      "compress": 1
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 28837,
+      "index": 0,
+      "server_index": 22,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 12123,
+      "index": 0,
+      "server_index": 23,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 40031,
+      "index": 0,
+      "server_index": 24,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68155,
+      "index": 0,
+      "server_index": 25,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 12033,
+      "index": 0,
+      "server_index": 26,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 17009,
+      "index": 0,
+      "server_index": 27,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 17007,
+      "index": 0,
+      "server_index": 28,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 15009,
+      "index": 0,
+      "server_index": 29,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 15007,
+      "index": 0,
+      "server_index": 30,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 13009,
+      "index": 0,
+      "server_index": 31,
+      "compress": 1
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 13057,
+      "index": 0,
+      "server_index": 32,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 14009,
+      "index": 0,
+      "server_index": 33,
+      "compress": 1
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 73005,
+      "index": 0,
+      "server_index": 34,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 73007,
+      "index": 0,
+      "server_index": 35,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24009,
+      "index": 0,
+      "server_index": 36,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24009,
+      "index": 0,
+      "server_index": 37,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24009,
+      "index": 0,
+      "server_index": 38,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24009,
+      "index": 0,
+      "server_index": 39,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24009,
+      "index": 0,
+      "server_index": 40,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24009,
+      "index": 0,
+      "server_index": 41,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24009,
+      "index": 0,
+      "server_index": 42,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24009,
+      "index": 0,
+      "server_index": 43,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24009,
+      "index": 0,
+      "server_index": 44,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24009,
+      "index": 0,
+      "server_index": 45,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24009,
+      "index": 0,
+      "server_index": 46,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24009,
+      "index": 0,
+      "server_index": 47,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24009,
+      "index": 0,
+      "server_index": 48,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24009,
+      "index": 0,
+      "server_index": 49,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24017,
+      "index": 0,
+      "server_index": 50,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24029,
+      "index": 0,
+      "server_index": 51,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24043,
+      "index": 0,
+      "server_index": 52,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24045,
+      "index": 0,
+      "server_index": 53,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24061,
+      "index": 0,
+      "server_index": 54,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 25009,
+      "index": 0,
+      "server_index": 55,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 42001,
+      "index": 0,
+      "server_index": 56,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 25009,
+      "index": 0,
+      "server_index": 57,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 43001,
+      "index": 0,
+      "server_index": 58,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 25009,
+      "index": 0,
+      "server_index": 59,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 47001,
+      "index": 0,
+      "server_index": 60,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 47003,
+      "index": 0,
+      "server_index": 61,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 20007,
+      "index": 0,
+      "server_index": 62,
+      "compress": 1
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 20009,
+      "index": 0,
+      "server_index": 63,
+      "compress": 1
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 30001,
+      "index": 0,
+      "server_index": 64,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 30017,
+      "index": 0,
+      "server_index": 65,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 30099,
+      "index": 0,
+      "server_index": 66,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 32009,
+      "index": 0,
+      "server_index": 67,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 32011,
+      "index": 0,
+      "server_index": 68,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 16015,
+      "index": 0,
+      "server_index": 69,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 28001,
+      "index": 0,
+      "server_index": 70,
+      "compress": 1
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 28019,
+      "index": 0,
+      "server_index": 71,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 54201,
+      "index": 0,
+      "server_index": 72,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 37101,
+      "index": 0,
+      "server_index": 73,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 41001,
+      "index": 0,
+      "server_index": 74,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 46011,
+      "index": 0,
+      "server_index": 75,
+      "compress": 1
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 48001,
+      "index": 0,
+      "server_index": 76,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 48003,
+      "index": 0,
+      "server_index": 77,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 49023,
+      "index": 0,
+      "server_index": 78,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 49001,
+      "index": 0,
+      "server_index": 79,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 50001,
+      "index": 0,
+      "server_index": 80,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 51001,
+      "index": 0,
+      "server_index": 81,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 34007,
+      "index": 0,
+      "server_index": 82,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 34021,
+      "index": 0,
+      "server_index": 83,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 53001,
+      "index": 0,
+      "server_index": 84,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 34023,
+      "index": 0,
+      "server_index": 85,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 34101,
+      "index": 0,
+      "server_index": 86,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 34031,
+      "index": 0,
+      "server_index": 87,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 52001,
+      "index": 0,
+      "server_index": 88,
+      "compress": 1
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 52021,
+      "index": 0,
+      "server_index": 89,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 52025,
+      "index": 0,
+      "server_index": 90,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 11001,
+      "index": 0,
+      "server_index": 91,
+      "compress": 1
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 44021,
+      "index": 0,
+      "server_index": 92,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 44023,
+      "index": 0,
+      "server_index": 93,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 16015,
+      "index": 0,
+      "server_index": 94,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 24051,
+      "index": 0,
+      "server_index": 95,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 89201,
+      "index": 0,
+      "server_index": 96,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 89207,
+      "index": 0,
+      "server_index": 97,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 89421,
+      "index": 0,
+      "server_index": 98,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68151,
+      "index": 0,
+      "server_index": 99,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 58173,
+      "index": 0,
+      "server_index": 100,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68151,
+      "index": 0,
+      "server_index": 101,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 83124,
+      "index": 0,
+      "server_index": 102,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 83401,
+      "index": 0,
+      "server_index": 103,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 89011,
+      "index": 0,
+      "server_index": 104,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 86035,
+      "index": 0,
+      "server_index": 105,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 86037,
+      "index": 0,
+      "server_index": 106,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68151,
+      "index": 0,
+      "server_index": 107,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68151,
+      "index": 0,
+      "server_index": 108,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 75009,
+      "index": 0,
+      "server_index": 109,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68161,
+      "index": 0,
+      "server_index": 110,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 88305,
+      "index": 0,
+      "server_index": 111,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 88029,
+      "index": 0,
+      "server_index": 112,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 83021,
+      "index": 0,
+      "server_index": 113,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 35011,
+      "index": 0,
+      "server_index": 114,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68161,
+      "index": 0,
+      "server_index": 115,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 45201,
+      "index": 0,
+      "server_index": 116,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 83020,
+      "index": 0,
+      "server_index": 117,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 89701,
+      "index": 0,
+      "server_index": 118,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 16015,
+      "index": 0,
+      "server_index": 119,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68161,
+      "index": 0,
+      "server_index": 120,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 89401,
+      "index": 0,
+      "server_index": 121,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68161,
+      "index": 0,
+      "server_index": 122,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 11013,
+      "index": 0,
+      "server_index": 123,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68151,
+      "index": 0,
+      "server_index": 124,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 11071,
+      "index": 0,
+      "server_index": 125,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68161,
+      "index": 0,
+      "server_index": 126,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 16015,
+      "index": 0,
+      "server_index": 127,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 83026,
+      "index": 0,
+      "server_index": 128,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 88315,
+      "index": 0,
+      "server_index": 129,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68151,
+      "index": 0,
+      "server_index": 130,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 89601,
+      "index": 0,
+      "server_index": 131,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 83016,
+      "index": 0,
+      "server_index": 132,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 64031,
+      "index": 0,
+      "server_index": 133,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68151,
+      "index": 0,
+      "server_index": 134,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 16015,
+      "index": 0,
+      "server_index": 135,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 84331,
+      "index": 0,
+      "server_index": 136,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 79601,
+      "index": 0,
+      "server_index": 137,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 64031,
+      "index": 0,
+      "server_index": 138,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 44019,
+      "index": 0,
+      "server_index": 139,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 44007,
+      "index": 0,
+      "server_index": 140,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 44009,
+      "index": 0,
+      "server_index": 141,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68151,
+      "index": 0,
+      "server_index": 142,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68171,
+      "index": 0,
+      "server_index": 143,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 60201,
+      "index": 0,
+      "server_index": 144,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68151,
+      "index": 0,
+      "server_index": 145,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 89801,
+      "index": 0,
+      "server_index": 146,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68161,
+      "index": 0,
+      "server_index": 147,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 88309,
+      "index": 0,
+      "server_index": 148,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 16015,
+      "index": 0,
+      "server_index": 149,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68181,
+      "index": 0,
+      "server_index": 150,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 60201,
+      "index": 0,
+      "server_index": 151,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 11015,
+      "index": 0,
+      "server_index": 152,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68151,
+      "index": 0,
+      "server_index": 153,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 16015,
+      "index": 0,
+      "server_index": 154,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 68151,
+      "index": 0,
+      "server_index": 155,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 59001,
+      "index": 0,
+      "server_index": 156,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 31977,
+      "index": 0,
+      "server_index": 157,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 31207,
+      "index": 0,
+      "server_index": 158,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 58001,
+      "index": 0,
+      "server_index": 159,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 58063,
+      "index": 0,
+      "server_index": 160,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 12023,
+      "index": 0,
+      "server_index": 161,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 21001,
+      "index": 0,
+      "server_index": 162,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 63005,
+      "index": 0,
+      "server_index": 163,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 55001,
+      "index": 0,
+      "server_index": 164,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 18001,
+      "index": 0,
+      "server_index": 165,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 67001,
+      "index": 0,
+      "server_index": 166,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 73001,
+      "index": 0,
+      "server_index": 167,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 80115,
+      "index": 0,
+      "server_index": 168,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 17021,
+      "index": 0,
+      "server_index": 169,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 81001,
+      "index": 0,
+      "server_index": 170,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 61047,
+      "index": 0,
+      "server_index": 171,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 58169,
+      "index": 0,
+      "server_index": 172,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 58191,
+      "index": 0,
+      "server_index": 173,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 58189,
+      "index": 0,
+      "server_index": 174,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 85035,
+      "index": 0,
+      "server_index": 175,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 85101,
+      "index": 0,
+      "server_index": 176,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 85105,
+      "index": 0,
+      "server_index": 177,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 58195,
+      "index": 0,
+      "server_index": 178,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 58203,
+      "index": 0,
+      "server_index": 179,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 75017,
+      "index": 0,
+      "server_index": 180,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 28801,
+      "index": 0,
+      "server_index": 181,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 60105,
+      "index": 0,
+      "server_index": 182,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 60107,
+      "index": 0,
+      "server_index": 183,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 62019,
+      "index": 0,
+      "server_index": 184,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 89021,
+      "index": 0,
+      "server_index": 185,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 17027,
+      "index": 0,
+      "server_index": 186,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 17033,
+      "index": 0,
+      "server_index": 187,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 14201,
+      "index": 0,
+      "server_index": 188,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 14501,
+      "index": 0,
+      "server_index": 189,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 14503,
+      "index": 0,
+      "server_index": 190,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 90007,
+      "index": 0,
+      "server_index": 191,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 90051,
+      "index": 0,
+      "server_index": 192,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 91001,
+      "index": 0,
+      "server_index": 193,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 19029,
+      "index": 0,
+      "server_index": 194,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 19039,
+      "index": 0,
+      "server_index": 195,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 10201,
+      "index": 0,
+      "server_index": 196,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 10051,
+      "index": 0,
+      "server_index": 0,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 27013,
+      "index": 0,
+      "server_index": 197,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 27005,
+      "index": 0,
+      "server_index": 198,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 17023,
+      "index": 1,
+      "server_index": 199,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 53003,
+      "index": 1,
+      "server_index": 200,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 11011,
+      "index": 1,
+      "server_index": 201,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 17023,
+      "index": 2,
+      "server_index": 202,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 34025,
+      "index": 2,
+      "server_index": 203,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 17023,
+      "index": 3,
+      "server_index": 204,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 11011,
+      "index": 3,
+      "server_index": 205,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 10051,
+      "index": 0,
+      "server_index": 0,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 27007,
+      "index": 0,
+      "server_index": 0,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 27007,
+      "index": 0,
+      "server_index": 0,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 27007,
+      "index": 0,
+      "server_index": 0,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 10051,
+      "index": 0,
+      "server_index": 0,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 27007,
+      "index": 0,
+      "server_index": 0,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 10701,
+      "index": 4,
+      "server_index": 206,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 10051,
+      "index": 0,
+      "server_index": 0,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 27007,
+      "index": 0,
+      "server_index": 0,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 27007,
+      "index": 0,
+      "server_index": 0,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 27007,
+      "index": 0,
+      "server_index": 0,
+      "compress": 0
+    },
+    {
+      "connection": 2,
+      "direction": "server-to-client",
+      "command": 10051,
+      "index": 0,
+      "server_index": 0,
+      "compress": 0
+    }
+  ],
+  "provenance": {
+    "format_version": 1,
+    "baseline_commit": "be2d9a45efe411761a0da1bdb90788c969b89fb9",
+    "workspace_dirty": true,
+    "source_sha256": {
+      ".gitattributes": "fafc42e81d516e3cc2e50f80b3cfa576c8f120cb9c4c7573ba93723b0ad76cb4",
+      ".github/workflows/p0-validation.yml": "99476b6e8759f649f6c1e012496f5930e584465d23bfae9eb1ee5283e78600d9",
+      "desktop/package-lock.json": "622443c0f5bd7e43cf134e10dc8f01ef7d5c927bc27d9e557dbbaf9f7e848877",
+      "desktop/package.json": "0039a31a4e535891577a2d1cc5f18b940cdeae6e8f15c4b3c0fd318a0ea33488",
+      "desktop/scripts/build.mjs": "4eb7f503409ba011e6c1064cd1055bb14b7f43a54e558425bbd95d410963c821",
+      "desktop/scripts/compatibility-check.mjs": "c0b35756c1788e50c9b7447265bcb695f5f9571b2f22a762eca2167af119a91a",
+      "desktop/scripts/inventory-client.mjs": "39c5c356694e09f5a702ad7154cb58778a67b773caa5b845c821678a3a9d51d9",
+      "desktop/scripts/launch.mjs": "ad01b84f358d5b7c16102649a892b47c61ea3525f9c2aeef878b0bd97a17b6d8",
+      "desktop/scripts/package.mjs": "0a1edf77ee63a89df29f481e81bb151df2c5e3b80926b0dbfcd548257f295ca8",
+      "desktop/scripts/python-smoke.mjs": "552653a00ea94d64e7952e4421578e9971dee47f425b4fb09ff5375b876f28e7",
+      "desktop/scripts/ui-smoke.mjs": "b5eb4fb38e1388c3bb628b975182ae57400b2bb2be1874d51ad026a754ee956d",
+      "desktop/src/main/compatibility-cli.ts": "8c6991a8f884d34af2f1c8e42d60630345d7973536284b7cea346878a1cae67b",
+      "desktop/src/main/main.ts": "fec635e4133c86672de60ee27b41f443d581f9a85867bc8f06b95344df3d8648",
+      "desktop/src/main/python-supervisor.ts": "de3eee21c9236ca3f9b0eb57e644328b9ad724e3b5a5b8352b7eb92d2c4a2f99",
+      "desktop/src/main/security.ts": "640220aba36559c37df4bf6600444b5ff1fd8341b5755b3c866600592ef5defa",
+      "desktop/src/main/service-supervisor.ts": "2a7cf432bd0a56a05ca4c874d904873488dc4a3990880e88f67ddeb3761424c7",
+      "desktop/src/main/smoke-fixtures.ts": "74bbd08f67f3c4cbe9b67c2d3a46ed59df8b13bba47b3c3afe23c5637c9a92a0",
+      "desktop/src/main/smoke.ts": "2331bcc562e4b4d64839f2552f6b0c34807c73e436f56b6f2427f0952783de0e",
+      "desktop/src/preload/preload.ts": "0193a506f98674db5bf221eee6463e89e878aa5e87be00a50f63fb43f2fd8f1c",
+      "desktop/src/renderer/api/desktop.ts": "e66b23c90999f5fe2aaf60630aa3c3c1ab211222c6a498db5eda38ebb581193b",
+      "desktop/src/renderer/App.vue": "7280f80358b87fea4e1eb052d62b89b59124b2d3b04623a7cda0f3923d5321db",
+      "desktop/src/renderer/demo/ComponentDemo.vue": "36b03661bc0cbef4065fe424c0c9fa4c7a1f29305335ad2afebd252656e93f4d",
+      "desktop/src/renderer/env.d.ts": "306a9d09085c932bd73bb74056efc84489d622ee9b3b8199c43fdd9d70fa4bb6",
+      "desktop/src/renderer/FoundationView.vue": "debc669cd12a7b8ac4cd7601b9638962ad033cf9e1f9b55cbc625318afee3d5b",
+      "desktop/src/renderer/main.ts": "15a0773bb7d98bbc1eb28ca8dbb7a7e574033d5c1b2afb90a91b11cd6d2ccdb1",
+      "desktop/src/renderer/ui/ApBadge.vue": "fc5d61299079f6daa87af7e16535592fb2cf90ecba8ba3da9318932e3ee09753",
+      "desktop/src/renderer/ui/ApButton.vue": "d694f644d872b32349eea698030c24c15d12f78f7680cdfdaf0f94187afaec9d",
+      "desktop/src/renderer/ui/ApCard.vue": "efdc94cad42b7aeba537cf316bacc2e05cc0115e4d345aedcf1c322539af36f1",
+      "desktop/src/renderer/ui/ApEmptyState.vue": "e73856b0a6179d6585abc89434b12dfcb2c5a1fe32081f25a37ec9b128bafad5",
+      "desktop/src/renderer/ui/ApInput.vue": "f3fff58a7e083d11a50f32b301a48ce08fd53ead413ce38fc26df435f7cbc221",
+      "desktop/src/renderer/ui/ApNotice.vue": "5ac51547eb3807e3054a7ee584b46d1b65a0a92cb6ef1788ae4726ea11b84d86",
+      "desktop/src/renderer/ui/ApShell.vue": "43ee1657d9d23c5f7fa2b1a704e60ebed42c7881a57733b9219607e1836b32f7",
+      "desktop/src/renderer/ui/ApTabs.vue": "07033c15dcb8f33839f5962218f43cf432e06f7ed969724a5858c93e7564e967",
+      "desktop/src/renderer/ui/index.ts": "6b65aac4b664360b1e0283c839e681685510aca552c4650fdd51d9ffba351c61",
+      "desktop/src/renderer/ui/vuetify.ts": "7dfcdd41f079309e648052e8eed7a20d88be79ad886c1c95aae606f2215372f6",
+      "desktop/src/service/compatibility/errors.ts": "296aab8e3e53ea4128b3b6897f696fb2dc1162e4794443df830e520e117dc7af",
+      "desktop/src/service/compatibility/index.ts": "790b933c2da1ca9cf2e05307cd5cb656b16a7760311bfaf5f7f068f6b78db8fa",
+      "desktop/src/service/compatibility/json.ts": "3f8dd5b0e77e163f77a55c2481c0e7e7b6838654704c97e8de706b529fadda69",
+      "desktop/src/service/compatibility/manifest.ts": "1186790f24b65fb76cc65df54445652147e29fe6459a731f1e9be40faeb01034",
+      "desktop/src/service/compatibility/schema.ts": "569645da1f3605bf9e1dbecf5c2b571eb414d2505fa131aeec137373f207579b",
+      "desktop/src/service/import/client-inventory.ts": "6f83369c756fbf66c365a5d571b2f696de1809ae0017565ae75b570bbf3b94a7",
+      "desktop/src/service/import/inventory-cli.ts": "9a38681e32f1d5a9ea69bf423a829741fffac09108d1f44d180d4cf5143e48d5",
+      "desktop/src/service/worker.ts": "bb8a77a5c44405131ddb4d515669555352da5173f942028ee62098d9c1be9812",
+      "desktop/src/shared/client-contracts.ts": "d7b1d6e25eeb16731b0b29edce6e373b9cef1dfcca374b47da24c00289ba52f7",
+      "desktop/src/shared/client-validation.ts": "b675951e6890aae28d82b4a88836308a0bec5ed5060cfc5616709c55249261f3",
+      "desktop/src/shared/contracts.ts": "5168c9759c6133c24a5878dac77ff9749f589f7bb88d8135f877052922537d7b",
+      "desktop/src/shared/python-contracts.ts": "8bab986163adfff9432f4808dc8f6e3c080fa88d3d9b81b79f788a4dad07d9c5",
+      "desktop/src/shared/validation.ts": "7edc5551f0d55837e7fc7f53acc8a7bdd13c07acae37dcc834ba6638748496df",
+      "desktop/tests/client-inventory.test.ts": "3906f5ab57b436acf793d879ac4c1f804e413e5dcdf2584052ffb0e30dff8237",
+      "desktop/tests/compatibility.test.ts": "8a75bce36b12b62a32d8275ea665be02aefe42aee2ab7753f78d9c22b3839631",
+      "desktop/tests/lifecycle.test.ts": "5847911326e228f51533df7e5a49b977254b159a72717567948a2ffc3198e9f7",
+      "desktop/tests/python-supervisor.test.ts": "d18d09764f63e8ea7cbcd0f46163f55dc8da244676ebf645c335245667c5aaf0",
+      "desktop/tests/security.test.ts": "d8f70613039c9c11c67fb1383cfbfeb16745498117c5c87c35389c57407d3ae8",
+      "desktop/THIRD_PARTY_NOTICES.txt": "cf613582d85287705e2aceb8292f99d090ff0f5755e444519720d346d86ebf85",
+      "desktop/tsconfig.node.json": "c79bcae26fc7cc666cd99715a4cff6e57cbc00efb0d4642b05d36bd80dc53ea5",
+      "desktop/tsconfig.renderer.json": "e02567eccd590059481fc05ddb08f56da4181828c6bf8bf119e609259df854be",
+      "desktop/vite.config.ts": "8e068426db10044125d22e322454b42e32981ca7273fd7233e488582eb40d8b9",
+      "desktop/vitest.config.ts": "9c7b1b4007bbd1f89386dec464b4db454a7b1bb0de02c744e8e3a87b83bdf66d",
+      "LICENSE": "9cb27192b3dfe4f960f513184b8197503b52a46026399a36afbdd4ed407c77c2",
+      "tests/controlled_service/test_controlled_service.py": "cb93eae0c588fd5fe9923d7cd62ddfece460453868bae44b9e7138549336de3b",
+      "tests/controlled_service/test_phase_runtime.py": "926b29afe8aa2e35496878cf6d242e5af141ae0df51173492ba2dd0cd930f74d",
+      "tests/evidence/test_capture_evidence.py": "f2677d72b9192d5ba6b52bd1d52f6b9c4bb65fb4ef02d7fce829352e46bab300",
+      "tests/evidence/test_current_schema_match.py": "874013ed8e60818febe0834179a6f4c663402869e671b9df3fe5243884c9ddad",
+      "tests/lab/test_client_snapshot.py": "8d2ab392ba4f49630252039adad0b2c408d8d23999a5251ac39772fe55e82c15",
+      "tests/network/test_codec.py": "3e389c6ddd912efed3e6a1a875ba0055cb170baaab3c20fcdec97feb8d598b21",
+      "tests/network/test_framing.py": "9211e7abd59c5a1e54541d643cac75fcb14093989b26580fb29c8fbd2334acb8",
+      "tests/network/test_h06_service.py": "fb1369de351aefb30e3aef01bf78841f096a00c0c761da2652a814415f395d4e",
+      "tests/network/test_h06_session.py": "2dd4e3e2d760abcb870df5a02f9da66468beca61fcf8ff03cf099aa4668cfbcc",
+      "tests/python_environment/test_environment_contract.py": "91ec2e227369abb04934b2000c33bc831dfa76c092727d392f45cb28657f04ea",
+      "tests/static_protocol/test_extract.py": "8d35c472fee710dea2c5b89d8c1175e8830413a93e157166d34d0b0c4769e463",
+      "tests/static_protocol/test_static_protocol.py": "0c35f9f6c485d1c508ff8f1f08125d1c3ca21e2e25539d33dac56c3178db5d58",
+      "tools/evidence/analyze_official_startup.py": "ff9e2518ed3b044cf5b2c36bcce97e4e173e96803d3a0534f610d5b087dd5166",
+      "tools/evidence/check_current_codec.py": "5af7e49e639afb66a9d82e1a63c60681352900a8055345b46b12eaeac47c198d",
+      "tools/evidence/current_schema_match.py": "06a761169ac74698ae3b180ead46e663c1234d1fa5126ae31731df0865136d4b",
+      "tools/lab/client-network-guard.ps1": "e457ea2765b3f34bbcaace843a8f3c784f2f77d472d4d0cd5b4d47a4ac40c310",
+      "tools/lab/client_snapshot.py": "6a34ea0430712b7c1893c8825de25565bdf7b52327a6a77e13d853eea2e93158",
+      "tools/lab/prepare-client-user.ps1": "fb3704a7471d2f0e34c84e6294007a0307817d48e81bb72477270e4c3af37a8c",
+      "tools/lab/start-client-observation.ps1": "5d7ab9b441b6867170a568ad20eb0c5babe919c4712641a16122d3f2e021de38",
+      "tools/python/requirements-win-cp314-x64.lock": "d38f3b944957676e00b57a817aded2d9009b88c93ef6f9b4998b60b0bc3919cb",
+      "tools/python/requirements.in": "a3a874188c68ec6bebf04119f8190881b2a58d08a526ae73b85fd596b38c9f63",
+      "tools/python/run-static-extract.py": "ee8b58446cff8237805c2c46951f5eee2aefa3a316f759541df9ef7b250dd0bc",
+      "tools/python/verify-environment.ps1": "1a873aacc346089e2ab534f5d25b01bb8110449e497308af513d463f25e5f2fd",
+      "tools/research/current_client_static.py": "0cbbd9ccef44ff645658df751223e81d31e50e283f08aca934045580e400f4f1",
+      "tools/runtime/build_phase_manifest.py": "48fe001056c3ac316258d09c41f694812352f90c7e2e8f1ef39d0445ba6ab89d",
+      "tools/validation/bind_desktop_report.py": "6f0a56d4ab392d1111d795628850c3d3e2f0e12f2c0592893a52b4922fc9848e",
+      "tools/validation/check_phase_bootstrap.py": "ab70f5f0a969457c1c5b786c69cb47f13a799f3ba4b9efaec25e8378e7faec85",
+      "tools/validation/provenance.py": "7aa692155a9bf98b70f5acda1d80187231b5d6117d74af3012ec99eb3a09dbd7",
+      "tools/validation/run_python_tests.py": "377ca3b10fe4d057d7d826ef29d3f3e142ef6e642800a1505e1d6769fd2308c2",
+      "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+      "v5_server/bootstrap/__init__.py": "a38381c7e7bf07b543335f67630ea8a5b059ed2af3028d7a600b2d3c80e19fa1",
+      "v5_server/bootstrap/controlled_service.py": "718c548b0f48bcab231050f9e9e0a5515feff0da687ee975e4c2e3f68ecd6b4d",
+      "v5_server/bootstrap/phase_runtime.py": "68e3712177504f6d4e69e15f76e9091414584024c461868f4ee62a306093915a",
+      "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+      "v5_server/business/h06_service.py": "98bc4b37c02f23f34db8b2777d98b6666e0fb0066e1e8ab9556c636be5a3024b",
+      "v5_server/business/h06_session.py": "2507022b427726a7f778dbdf8ceca668530080da5c75e36aefca7d72244c0c46",
+      "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+      "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+      "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+      "v5_server/tools/static_protocol/__init__.py": "fb14b76de212d386a29efdebf8f3d32af859344ccb1831fd3d58bc0614fe731c",
+      "v5_server/tools/static_protocol/bundle.py": "58c02acf9d3197340118233b068f95dfe011545a91a7da109b03247407e9c32e",
+      "v5_server/tools/static_protocol/bytecode.py": "61a2ad5b3ae3d5c3a7db7877e303b3218add5277fa188360602e86f004d5ec67",
+      "v5_server/tools/static_protocol/cli.py": "c1bbd6a8230b932b07cdb3c2e3bdcf1b7288fba655d782677e925669b46496ad",
+      "v5_server/tools/static_protocol/extract.py": "29ec71c3ef32e33d8889f9d906d628cc32177716533a26eaa194ca280ce2a0a4",
+      "v5_server/tools/static_protocol/schema_ir.py": "ef4638df639bd696775db30acd7e6a27da2abd1c4b4707d0763392aec8a1962c",
+      "v5_server/tools/static_protocol/static_vm.py": "19739c0af44bc5469931e34165e348a4d5789270a4819522d39a0bf653b082da"
+    },
+    "environment": {
+      "os": "Windows",
+      "os_release": "11",
+      "architecture": "AMD64",
+      "python": "3.14.6",
+      "implementation": "CPython",
+      "isolated": true,
+      "interpreter_sha256": "199ce15a9f0d4f9522edba59338e4879d28cf61f88e377b8164bcb716275ed22",
+      "runtime_distribution_sha256": "75afa83f93b284d19040e24bc440ab741c09582c0d5310504d607a4e08c3dbaf",
+      "dependency_lock_sha256": "d38f3b944957676e00b57a817aded2d9009b88c93ef6f9b4998b60b0bc3919cb",
+      "installed_key_package_versions": {
+        "pip": "26.1.2",
+        "UnityPy": "1.25.2",
+        "lz4": "4.4.5"
+      }
+    },
+    "privacy": "Repository-relative source paths and allowlisted metadata only; no credentials, payloads or environment values."
+  },
+  "executed_source_sha256": {
+    "tools/evidence/check_current_codec.py": "5af7e49e639afb66a9d82e1a63c60681352900a8055345b46b12eaeac47c198d",
+    "tools/evidence/analyze_official_startup.py": "ff9e2518ed3b044cf5b2c36bcce97e4e173e96803d3a0534f610d5b087dd5166",
+    "tools/evidence/current_schema_match.py": "06a761169ac74698ae3b180ead46e663c1234d1fa5126ae31731df0865136d4b",
+    "tools/validation/provenance.py": "7aa692155a9bf98b70f5acda1d80187231b5d6117d74af3012ec99eb3a09dbd7",
+    "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+    "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd"
+  },
+  "executed_sources_unchanged": true,
+  "privacy": "Header metadata, initial application/version context and 10039/10043 result codes only; no bodies, account identities, timestamps, endpoints or credentials.",
+  "passed": true
+}

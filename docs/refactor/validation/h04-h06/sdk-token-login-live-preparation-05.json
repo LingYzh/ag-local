@@ -1,0 +1,29 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T12:01:35.555677+00:00",
+  "status": "private_mix_shape_diagnostic_live_native_trial_pending",
+  "instance": "b9279d7a-b05f-4f6b-bfc1-b8bcde9247d3",
+  "manifest_sha256": "e5cc56a033bc363a739e6d7373895ce347db89e37a41fc1e4b499d249e02735e",
+  "previous_instance": "f5fa2c9a-e9cb-4ae0-ac57-73f3efd4700d",
+  "mode": "tls-token-login",
+  "address": "127.0.0.1",
+  "port": 18183,
+  "ttl_seconds": 1800,
+  "preparation_receipt_sha256": "9f2bad1a882ab935669bc9a6e33ddcd99630d1c0deefc964565bfa540934b6a7",
+  "source_sha256": {
+    "tools/lab/run_sdk_token_login.py": "5faa81efaf98072ebb1484a0b15b6fd58972b289928cbb027bf7398cc8499791",
+    "tools/lab/start-client-token-login.ps1": "7838be91c02990b55c905bd7e7270e9ae04486a5975c9292a7a46b7219299f3f",
+    "tools/validation/test_client_token_login.ps1": "2eb3bb81c889691d5449fedbe1ba8542bb31ebd4954fc26c7ecceab355971cd0",
+    "v5_server/business/h05_tls_token_login.py": "785b3a0d3d02a9994bfcd4e88248363b036af9466c957532bc3a61909ff02f8a",
+    "tests/network/test_h05_tls_token_login.py": "6338b44be57f999bb8ab4237e7cd9a1708df24d8d5977e5d157e5f849aee8448"
+  },
+  "sdk_token_response_sha256": "d41ebac1ecca8dbd49b9fa443018aa7277b1214854d4a446af98d14e263e769f",
+  "plan_sha256": "dfbf253a67109fb0e33d7bb0a3a34832afb19ea6872a2a8df5d5bf67beccae57",
+  "previous_plan_preserved": true,
+  "copied_artifacts_byte_identical": true,
+  "seed_and_cache_and_ownership_not_modified": true,
+  "certificate_and_system_configuration_not_modified": true,
+  "client_started_by_root": false,
+  "mix_passed": false,
+  "h06_passed": false
+}

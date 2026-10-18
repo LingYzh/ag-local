@@ -1,0 +1,33 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T13:05:12.490331+00:00",
+  "status": "fresh_mix_instance_after_launcher_fix_native_retry_pending",
+  "instance": "3bfcd2a7-121c-45d8-a05c-56b4a6b36317",
+  "manifest_sha256": "77c7c965d1d69f89d87cd8ec7923485769415c4cae71d1f55cb786dcc8a3daa5",
+  "previous_instance": "47b497a8-b333-4475-89e0-0d83a3653738",
+  "previous_instance_closed_exit_code": 0,
+  "previous_listener_released_by_exclusive_bind": true,
+  "previous_controller_receipt_sha256": "8f7621d1a3e31bcfa60bbfc643d177e7e7aaf8c872622c300b3c0298cca1f26c",
+  "launcher_validation_receipt_sha256": "f054a12327609cd68c2826ba2ef50da017b0b562a158df6eecd8e3a3e1f7aee1",
+  "source_sha256": {
+    "tools/lab/start-client-mix-login.ps1": "c6edf8ab97f3b54f2502bffd93f41c3fa243f4989ce5bd8a66ff28535372ea66",
+    "tools/validation/test_client_mix_login.ps1": "a1d7fdd8efa397e076ca7d6d82e522cb84e28d2e844d26a3c6341a72c78082dc"
+  },
+  "mode": "tls-mix-login",
+  "address": "127.0.0.1",
+  "port": 18183,
+  "ttl_seconds": 1800,
+  "plan_sha256": "2c2592c28540b50b2c53521252b4d6f9ad7e965d41fc4b6a0cbcfcf5fa96aba6",
+  "previous_metadata_plan_preserved": true,
+  "runtime_modules_unchanged": true,
+  "handlers_unchanged": true,
+  "local_mix_identity_sha256": "fd464096ad05c993f877b8efb3a2e23f9e7558588da00f8e61a3764dc4095f9f",
+  "local_seed_sha256": "cdb21a6e8d27f1de4849db5b7667a953329855106410a3c06674e93d03ac614d",
+  "ownership_receipt_sha256": "f86f76b83be70ece658d991dbf99c565d2d4a9521724cf8223791bdb2c1ecc7a",
+  "sdk_cache_modified_by_root": false,
+  "restore_again_required": false,
+  "system_configuration_modified": false,
+  "client_started_by_root": false,
+  "native_mix_acceptance_confirmed": false,
+  "h06_passed": false
+}

@@ -1,0 +1,35 @@
+{
+  "format_version": 1,
+  "run_id": "5a5fcd39-29f6-4258-904d-e763bfb85c38",
+  "mode": "Apply",
+  "helper_exit_code": 0,
+  "actual_identity_matches_lab": true,
+  "scope": "AGLocalLab/CurrentUser/Root",
+  "thumbprint": "CC0E6B763480A74BC79F3D416EDA361E267BC1F3",
+  "certificate_sha256": "77f2254742c4be082dcb74c8498b83eb06b832131a2a7e423160284cadf12c29",
+  "private_key_imported": false,
+  "client_started": false,
+  "sid_exported": false,
+  "original_user_root_matches": 0,
+  "local_machine_root_matches": 0,
+  "store_count_verification": "root read-only store query for the pinned thumbprint",
+  "input_sha256": {
+    "helper-status.json": "d69b04e18a364ac07a57913d661a8a00588a879a605c16e4f078fdeb6190f090",
+    "trust-result.json": "9ebd0e49a18ebb98c6877a06a5f98020f4f9d642b6e35f8ec696bf77af5d2924",
+    "trust-ownership.json": "2f3d2340711199565c72ed36cdb6a9cbb60bea8cfde4c79f6345d31583c47403"
+  },
+  "trust_source_sha256": "9ab7ef9fcf2f66947c6ddb38219df918566acbc378bf39ed9c24c3fda3084322",
+  "unchanged_validated_sources": {
+    "v5_server/bootstrap/phase_runtime.py": "68e3712177504f6d4e69e15f76e9091414584024c461868f4ee62a306093915a",
+    "v5_server/business/h05_tls_captcha_bridge.py": "db36ac3a56ed953a0e5c5f0afd41f24d860bc511c89529ad711383a61c270aae",
+    "v5_server/business/h05_tls_resources_probe.py": "e4d3b65c94b47ac0fcc7febb698e50e65cf16cfe3598812b634d6f88c555e947",
+    "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+    "v5_server/business/assets/local-captcha.html": "65ea16833570cec2e6a9b687ef078804aa496447ad3e5dca6354cc8f5fc1d0fa",
+    "tools/runtime/build_phase_manifest.py": "48fe001056c3ac316258d09c41f694812352f90c7e2e8f1ef39d0445ba6ab89d",
+    "tools/lab/run_sdk_captcha_probe.py": "b30bfab30e8a5a1615eb91a83f6fc2284e38f10b1e2d2e716b95597ffb08aac2",
+    "tools/lab/build_captcha_client_plan.py": "79a35aead03da5217edca8a536d0aababba622ee3a796d880555bc3bbe676b05",
+    "tools/lab/start-client-captcha-observation.ps1": "9c6a9c7102353c9d83473300f5c288c12dafb7ed29c3d965ccb10391e66117e2",
+    "tools/lab/client-captcha-certificate-trust.ps1": "9ab7ef9fcf2f66947c6ddb38219df918566acbc378bf39ed9c24c3fda3084322"
+  },
+  "passed": true
+}

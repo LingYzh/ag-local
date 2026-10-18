@@ -1,0 +1,38 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T02:21:43.428800+00:00",
+  "status": "own_account_capture_prepared_waiting_for_user_run",
+  "sampling_source_sha256": "76012ad6df014a6a467da79d76d1df19b92b52f8e2af21b7369b4220526840a6",
+  "ascii_ps51_source": true,
+  "checks": [
+    {
+      "shell": "Windows PowerShell 5.1",
+      "preview_exit_code": 0,
+      "prepare_only_exit_code": 0,
+      "capture_record_sha256": "adce073f4f56d02c266ce6964964af4445d1961fdb6761a855397f21fb6db7e8",
+      "source_copy_verified": true,
+      "private_acl_verified_by_preparation": true,
+      "client_started": false
+    },
+    {
+      "shell": "PowerShell 7",
+      "preview_exit_code": 0,
+      "prepare_only_exit_code": 0,
+      "capture_record_sha256": "2ba20e6899e5c2422ec8de4b8eea242d07ec070184575faac218b713860ec29b",
+      "source_copy_verified": true,
+      "private_acl_verified_by_preparation": true,
+      "client_started": false
+    }
+  ],
+  "capture_filter": "none; use the active network interface",
+  "capture_performed": false,
+  "account_data_imported": false,
+  "existing_official_captures_selected": false,
+  "selected_account_requires_new_capture": true,
+  "preceding_native_observation_sha256": "03e4d6315fea5e8d345c7f89c8ab04f24b74f4a3f9386f98a5c99e33410e1852",
+  "limitations": [
+    "PrepareOnly verifies private directory and source snapshot creation, not native client launch or actual network capture.",
+    "The earlier 378-test Python regression belongs to the preceding runtime source snapshot; only the sampler changed afterward.",
+    "Existing startup-only extraction CLIs do not accept this new purpose automatically; source-bound own-account import remains to be implemented."
+  ]
+}

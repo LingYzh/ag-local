@@ -5,14 +5,31 @@
 }
 
 html,
-body {
+body,
+#app {
     min-width: var(--ap-layout-min-width);
-    min-height: 100%;
+    height: 100%;
     margin: 0;
 }
 
-#app {
-    min-height: 100vh;
+body {
+    overflow: hidden;
+    font-family: var(--ap-console-font-display);
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: default;
 }
 
 .ap-shell {

@@ -1,0 +1,31 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T06:12:13.913151+00:00",
+  "run_id": "initialization-login-d5a1f3ad-8f50-4fe8-8939-5f87df8af016",
+  "status": "launcher_failed_before_client_start",
+  "input_sha256": {
+    "failure.json": "b7d4e8df06fe9b7d68015257f7df10d994164e65eca52b268ddb7abfb49d2693",
+    "parent-failure.json": "5e708dc422ef88a4da431bf7608f353956909f8078cd3484c14f988f16cfebcb",
+    "helper-status.json": "535465a2f3e6c24e2b1d8e87b3aaccbea16e9cdb4696ffafc49f3e1bc9ac0d01"
+  },
+  "failed_launcher_sha256": "e6db3b4b295a1d1986519ca81c804cd30bbe450632520969ff9a38c907d4bac2",
+  "failure": {
+    "format_version": 1,
+    "code": "INITIALIZATION_LOGIN_FAILED",
+    "stage": "static_bindings",
+    "metadata": {
+      "error_category": "PermissionDenied",
+      "exception_hresult": -2147024891,
+      "script_line": 765
+    }
+  },
+  "helper_exit_code": 1,
+  "client_observation_receipt_present": false,
+  "cause": "Isolated client helper inspected a save directory restricted to the service account.",
+  "fix": "Keep immutable config/hash/path checks in both identities; inspect private save directory only from parent service identity. Child still verifies bound service health before client start.",
+  "save_acl_weakened": false,
+  "save_contents_changed": false,
+  "sdk_cache_changed": false,
+  "native_settings_acceptance_passed": false,
+  "h07_passed": false
+}

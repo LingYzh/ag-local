@@ -1,0 +1,21 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T12:43:46.238127+00:00",
+  "status": "generated_single_local_mix_identity_bound_to_existing_sdk_seed",
+  "source_sha256": {
+    "tools/lab/build_local_mix_identity.py": "e80c5f223dcdf486499c733fc1024fa60e9df1fa175fecc36f4e983cf5ed0037",
+    "v5_server/business/local_mix_identity.py": "68ab98fb899335c27cfcaffffb3d767b0e94c66180415897b0c498899bcb1afd",
+    "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671"
+  },
+  "artifact_bytes": 417,
+  "artifact_sha256": "fd464096ad05c993f877b8efb3a2e23f9e7558588da00f8e61a3764dc4095f9f",
+  "sdk_seed_sha256": "cdb21a6e8d27f1de4849db5b7667a953329855106410a3c06674e93d03ac614d",
+  "strict_round_trip_verified": true,
+  "native_callback_matches_candidate_projection": true,
+  "native_callback_evidence_sha256": "c83f91d0eee158fde0be77192ec1133936765442c7756d701abff65a4c5d646c",
+  "official_identity_values_copied": false,
+  "identity_values_exported": false,
+  "sdk_cache_modified": false,
+  "client_started": false,
+  "native_mix_acceptance_confirmed": false
+}

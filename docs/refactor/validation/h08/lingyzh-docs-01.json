@@ -1,0 +1,26 @@
+{
+    "recordedUtc": "2026-10-18T16:10:08.040Z",
+    "passed": true,
+    "library": "@lingyzh/ui",
+    "version": "0.6.4",
+    "scope": "Bundled library docs and live examples; no desktop bridge, game service or actual save.",
+    "checks": [
+        "Library-supplied 0.6.4 docs and dedicated navigation render",
+        "Library docs fit 1440px",
+        "Library docs fit 960px",
+        "Library docs fit 390px",
+        "Library search opens list docs with actual examples",
+        "Built-in example switches between live controls and source",
+        "Built-in docs retain independent content scrolling",
+        "Library docs use the installed French dark theme",
+        "Docs return to the console without leaking the hash route"
+    ],
+    "errors": [],
+    "sourceSha256": {
+        "src/renderer/App.vue": "bc238e324e3b89f35cbb2df327a80153a7797acabc2976d1992495062d86698c",
+        "src/renderer/demo/LibraryDocsView.vue": "bc4c972f7e4b3f195dc59fa0297285913a61eb5506d6d103a5876fd975a0c1de",
+        "src/renderer/main.ts": "8acf068f6f03c62e87c98bd6d173d40911ef845ee18907039a44eabcbbb06acf",
+        "src/renderer/index.html": "4575c91b520bfda57012e2198b2f56b7521ad04ddce902dc95a3adb73abda685",
+        "package-lock.json": "a454dae1dd355f466179fe5ef583413f2f52db203517e32d215ab812df6e6275"
+    }
+}

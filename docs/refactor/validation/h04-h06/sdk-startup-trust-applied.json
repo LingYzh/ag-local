@@ -1,0 +1,19 @@
+{
+  "format_version": 1,
+  "run_id": "fcbeeecb-c57d-494f-9544-7c467679fb60",
+  "mode": "Apply",
+  "approved": true,
+  "applied": true,
+  "verified": true,
+  "actual_sid_matches_test_user": true,
+  "helper_exit_code": 0,
+  "thumbprint": "ECF960484B1E2AC14EA7F9E246C3CCB0BC0A87F6",
+  "certificate_der_sha256": "05d8e56f851b47070f0b6c14f30e78b2843c66f5b9c24951353f8744d6aecdea",
+  "store": "CurrentUser/Root",
+  "client_started": false,
+  "trust_result_sha256": "41ebbf3c40991a55ae2b0d4ee5100421a29d06b6a19eaf1b30f66ca98dedbc1f",
+  "ownership_sha256": "93e5b8fdd6af0808dad0883c74479a03052e50bca23c80bf19472e9af623365b",
+  "tool_sha256": "c6a89da3a28bf48ca1152a87c8fc7e27ecc4eb5558fec9cc1c0effa646cb81bb",
+  "annac_current_user_matching_count": 0,
+  "local_machine_matching_count": 0
+}

@@ -1,0 +1,166 @@
+{
+  "format_version": 1,
+  "captured_utc": "2026-10-11T18:19:15.801Z",
+  "evidence_kind": "official_sdk_success_reference",
+  "scope": {
+    "normal_official_profile": true,
+    "user_reported_login_completed": true,
+    "user_reported_exit_before_main_ui": true,
+    "capture_exit_code_recorded": false,
+    "laboratory_acceptance": false,
+    "h06_evidence": false,
+    "formal_user_reused_in_lab": false
+  },
+  "capture": {
+    "capture_sha256": "afee7e466ad9c7075ba440565cfdc5a65a09b62057847f514e51488cb918f12f",
+    "player_log_bytes": 223217,
+    "player_log_sha256": "e225e4df82cb0df12a01c41704735d941f08da159688f283afa1e47de2e22fbc",
+    "player_log_physical_lf_count": 4874,
+    "source_sha256": "7afea56a04e70ecf686059112a17bdde4cca7d434e0a2d155f319e93a9397e92",
+    "source_sha256_matches_current": true,
+    "current_critical_input_count": 5,
+    "all_current_critical_inputs_match": true,
+    "observational_pid_recorded": true,
+    "raw_log_private": true,
+    "client_started": true,
+    "automatic_termination": false,
+    "network_or_trust_changes": false
+  },
+  "private_directory_acl": {
+    "inheritance_disabled": true,
+    "allow_rule_count": 3,
+    "all_rules_full_control_for_current_user_system_administrators": true,
+    "sid_values_exported": false
+  },
+  "update_info": {
+    "line_numbering": "1-based physical lines split on byte 0x0A",
+    "http_json_line": 1074,
+    "http_body_sha256": "4cd711f941f06c7b4a8c4796625e3e56b16e759939edc6a70493fcbf7d82164b",
+    "http_error_code": "0",
+    "data_count": 2,
+    "items": [
+      {
+        "field_types": {
+          "createDate": "integer",
+          "modifyDate": "integer",
+          "sortWeight": "integer",
+          "type": "string",
+          "version": "string",
+          "versionName": "string",
+          "matchedAppVersion": "string",
+          "forceUpdate": "boolean",
+          "fileSize": "integer",
+          "disDate": "integer",
+          "downloadUrl": "string",
+          "extraData": "string",
+          "platformType": "string",
+          "enableWhiteList": "boolean",
+          "enableFullPub": "boolean",
+          "enableGrayPub": "boolean",
+          "assethash": "string",
+          "batchId": "integer"
+        },
+        "safe_values": {
+          "type": "noInstall",
+          "version": "321",
+          "versionName": "v5.3.1",
+          "matchedAppVersion": "307",
+          "asset_hash_file": "assethash_307_321_a66c600ea8c72f003e03969fdd352250.bytes",
+          "asset_hash_file_matches_current_clone_file": true,
+          "current_clone_file_bytes": 7341633,
+          "current_clone_file_sha256": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda"
+        }
+      },
+      {
+        "field_types": {
+          "createDate": "integer",
+          "modifyDate": "integer",
+          "sortWeight": "integer",
+          "type": "string",
+          "version": "string",
+          "versionName": "string",
+          "forceUpdate": "boolean",
+          "fileSize": "integer",
+          "disDate": "integer",
+          "downloadUrl": "string",
+          "platformType": "string",
+          "enableWhiteList": "boolean",
+          "enableFullPub": "boolean",
+          "enableGrayPub": "boolean",
+          "batchId": "integer"
+        }
+      }
+    ],
+    "callback_json_line": 1080,
+    "callback_code": 0,
+    "callback_type": "UpdateInfoGet",
+    "info1_type": "string",
+    "info2_type": "string",
+    "parsed_callback_field_shapes": {
+      "info1": [
+        "assethash",
+        "batchId",
+        "createDate",
+        "disDate",
+        "downloadUrl",
+        "enableFullPub",
+        "enableGrayPub",
+        "enableWhiteList",
+        "extraData",
+        "fileSize",
+        "forceUpdate",
+        "matchedAppVersion",
+        "modifyDate",
+        "platformType",
+        "sortWeight",
+        "type",
+        "version",
+        "versionName"
+      ],
+      "info2": [
+        "batchId",
+        "createDate",
+        "disDate",
+        "downloadUrl",
+        "enableFullPub",
+        "enableGrayPub",
+        "enableWhiteList",
+        "fileSize",
+        "forceUpdate",
+        "modifyDate",
+        "platformType",
+        "sortWeight",
+        "type",
+        "version",
+        "versionName"
+      ]
+    },
+    "semantic_comparison": {
+      "object_keys_sorted_ordinal": true,
+      "array_order_preserved": true,
+      "info1_equals_http_data_0": true,
+      "info2_equals_http_data_1": true,
+      "reversed_order_matches": false
+    },
+    "canonical_info1_sha256": "c543b5abf95a59b9693a7575ad459dee83394bb47c2f3ac14644dea16eda9ed6",
+    "canonical_info2_sha256": "6c2c741fdfc6fe062aef51c3885ce742624b358dd8d54482c2721af96fbb9006",
+    "http_error_code_type": "string",
+    "callback_json_sha256": "c70ccb6d34d04100dd2bec353d868a4a418d292e4b215b040387a5bfb8802248",
+    "canonical_normalization": "UTF-8 JSON ensure_ascii=false, sorted keys, compact separators, no trailing LF"
+  },
+  "login_and_gateway": {
+    "login_success_observed": true,
+    "identity_fields_present_but_withheld": true,
+    "gateway_data_array_count": 2,
+    "gateway_shape_labels_only": [
+      "server",
+      "gameUserData"
+    ],
+    "gateway_payload_values_exported": false
+  },
+  "export_controls": {
+    "raw_log_exported": false,
+    "account_device_token_signature_headers_app_secret_exported": false,
+    "sdk_gateway_endpoint_values_exported": false
+  }
+}

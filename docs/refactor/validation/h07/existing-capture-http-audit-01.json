@@ -1,0 +1,55 @@
+{
+  "captures": [
+    {
+      "capture": "official-startup-01.pcapng",
+      "sha256": "e1218b5dcff6d89578fcc7f8d47df0932f3c02f37d207fb0a6a43b3d0f8449db",
+      "bytes": 131622688,
+      "sdk_sni_counts": {
+        "open.ys4fun.com": 39,
+        "packaging.ys4fun.com": 3,
+        "prod-api-activity.ys4fun.com": 3,
+        "ta.ys4fun.com": 2,
+        "download-eo.ys4fun.com": 15,
+        "skzy.ys4fun.com": 3
+      },
+      "plaintext_target_route_counts": {},
+      "http_status_counts_all_traffic": {
+        "200": 9,
+        "204": 2
+      },
+      "tshark_exit_code": 0
+    },
+    {
+      "capture": "password-login.pcapng",
+      "sha256": "753d38f7891a120688f7d85c1af43aeba8e21bc8c58b3f275f4bd6f458f40df7",
+      "bytes": 18619712,
+      "sdk_sni_counts": {
+        "prod-api-activity.ys4fun.com": 2,
+        "ta.ys4fun.com": 1,
+        "open.ys4fun.com": 8,
+        "download-eo.ys4fun.com": 10,
+        "webstatic.ys4fun.com": 2
+      },
+      "plaintext_target_route_counts": {},
+      "http_status_counts_all_traffic": {},
+      "tshark_exit_code": 0
+    },
+    {
+      "capture": "own-account-hall.pcapng",
+      "sha256": "b7c9aef770d30634352d2fd40ef7f139377b90fdbeca36c48da1ce6cee8ef3da",
+      "bytes": 27244536,
+      "sdk_sni_counts": {
+        "prod-api-activity.ys4fun.com": 3,
+        "ta.ys4fun.com": 2,
+        "open.ys4fun.com": 12,
+        "download-eo.ys4fun.com": 15
+      },
+      "plaintext_target_route_counts": {},
+      "http_status_counts_all_traffic": {
+        "200": 4
+      },
+      "tshark_exit_code": 0
+    }
+  ],
+  "scope": "Existing captures scanned for plaintext target routes and SDK TLS SNI; encrypted application payloads were not decoded. No keylog supplied."
+}

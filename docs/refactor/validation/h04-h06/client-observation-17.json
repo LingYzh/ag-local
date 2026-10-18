@@ -1,0 +1,105 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T13:15:45.715619+00:00",
+  "status": "strict_local_mix_request_accepted_native_response_rejected_int32_to_int64",
+  "run_id": "mix-login-68f35478-72c0-45ba-8112-f1f8a4126d48",
+  "instance": "3bfcd2a7-121c-45d8-a05c-56b4a6b36317",
+  "manifest_sha256": "77c7c965d1d69f89d87cd8ec7923485769415c4cae71d1f55cb786dcc8a3daa5",
+  "sources_sha256": {
+    "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+    "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+    "v5_server/business/h06_session.py": "2507022b427726a7f778dbdf8ceca668530080da5c75e36aefca7d72244c0c46",
+    "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+    "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+    "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+    "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+    "v5_server/business/h05_tls_resources_probe.py": "e4d3b65c94b47ac0fcc7febb698e50e65cf16cfe3598812b634d6f88c555e947",
+    "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+    "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac",
+    "v5_server/business/h05_tls_token_login.py": "785b3a0d3d02a9994bfcd4e88248363b036af9466c957532bc3a61909ff02f8a",
+    "v5_server/business/local_mix_identity.py": "68ab98fb899335c27cfcaffffb3d767b0e94c66180415897b0c498899bcb1afd",
+    "v5_server/business/h05_tls_mix_login.py": "88658dad17b819ae7f0604f6877eae4af246855a6d95a2b3d6c95641727198e1"
+  },
+  "input_sha256": {
+    "client-observation.json": "7d3b803996e09d82daa7e4a76465b48c2fe39b1dbf7c4c86108e959987933ace",
+    "helper-status.json": "d3f3b30aed411566c329a9e5999e4d68fd70a20b5b1581b1bb7ebd7b95371f03",
+    "cache-verification.json": "b5b636a5c9736727a24afc0758ba05a8dacaddff2f7ed4c6659dad52f93aac2a",
+    "profile-probe.json": "b38f41baae7ef29b1563c098676a5702a30fd6a44570f4a1acf1f773f587fb94",
+    "Player.log": "7662abff2fbef933186c3570949c706859fa15b5822983e2833ca09b5e915964"
+  },
+  "completed_journal_sha256": "e7db3e3c97e87b2e1f5f9e5ff9a44d192fcafcf3a53ddcbc05293d3c273581ca",
+  "controller_receipt_sha256": "a488383fce243362a6d7ff4fd0522bfb33463d4fe3cadf2ff5430c5ea1b8afc2",
+  "launcher_helper_exit_code": 0,
+  "frozen_sdk_cache_verify_passed": true,
+  "critical_client_inputs_verified": 5,
+  "mix_request_shape": {
+    "event": "sdk_mix_login_request_shape",
+    "instance": "3bfcd2a7-121c-45d8-a05c-56b4a6b36317",
+    "connection": 29,
+    "role": "update",
+    "method": "POST",
+    "body_format": "form",
+    "body_bytes": 748,
+    "observation_state": "parsed",
+    "request_contract_matched": true,
+    "contract_rejection_reason": "none",
+    "local_seed_token_matched": true,
+    "local_sdk_user_id_matched": true,
+    "app_id_authenticated": false,
+    "signature_authenticated": false,
+    "response_kind": "local-mix-profile"
+  },
+  "mix_http_status": 200,
+  "client_received_exact_generated_mix_response_line": 3988,
+  "native_parser_exception_line": 3994,
+  "native_parser_source_type": "System.Int32",
+  "native_parser_target_type": "System.Int64",
+  "exception_value_matches_only_local_response_id": true,
+  "integer_reference_receipt_sha256": "d090d50e5a64642ab77a1677dc4a6da55618a3f2b28210cec6b9c72485d89eb2",
+  "native_mix_success_callback_observed": false,
+  "server_queries": [
+    {
+      "line": 4039,
+      "path": "/skzy-activity/gateway/get",
+      "query_keys": [
+        "action",
+        "version"
+      ],
+      "version_307": true,
+      "mix_id_matches_generated_identity": false
+    },
+    {
+      "line": 4057,
+      "path": "/skzy-activity/gateway/get",
+      "query_keys": [
+        "action",
+        "version"
+      ],
+      "version_307": true,
+      "mix_id_matches_generated_identity": false
+    },
+    {
+      "line": 4077,
+      "path": "/skzy-activity/gateway/get",
+      "query_keys": [
+        "action",
+        "version"
+      ],
+      "version_307": true,
+      "mix_id_matches_generated_identity": false
+    }
+  ],
+  "client_closed_by_read_only_inventory": true,
+  "controlled_shutdown_exit_code": 0,
+  "listener_released_by_exclusive_bind": true,
+  "service_stderr_bytes": 0,
+  "native_sdk_channel_acceptance_confirmed": true,
+  "native_mix_acceptance_confirmed": false,
+  "h05_complete": false,
+  "h06_passed": false,
+  "limitations": [
+    "HTTP200 delivery does not prove native SDK/Mix acceptance.",
+    "Server queries still lack MixID; their 404 must not be covered by a success response before the parser failure is resolved.",
+    "The proposed numeric-range correction is evidence-based but remains a native acceptance candidate."
+  ]
+}

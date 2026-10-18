@@ -1,0 +1,59 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-15 17:40:39 UTC",
+  "status": "standalone_public_configuration_route_active_native_contract_pending",
+  "instance": "f5fa2c9a-e9cb-4ae0-ac57-73f3efd4700d",
+  "manifest_sha256": "7b6be53da4ea071edeb338c104c858af68dffad4ccbfada1795f5400c7c875da",
+  "controller_session_id_observation_only": 21909,
+  "mode": "tls-token-login",
+  "ttl_seconds": 1800,
+  "powershell_previews": [
+    {
+      "shell": "Windows PowerShell 5.1",
+      "exit_code": 0,
+      "result": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "token_login_acceptance": false
+      }
+    },
+    {
+      "shell": "PowerShell 7.6.6",
+      "exit_code": 0,
+      "result": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "token_login_acceptance": false
+      }
+    }
+  ],
+  "firewall_read_only_verify": {
+    "passed": true,
+    "exit_code": 0,
+    "owned_rule_count": 3,
+    "changes_made": false
+  },
+  "preparation_report": "sdk-token-login-policy-route-preparation-01.json",
+  "live_report": "sdk-token-login-live-preparation-04.json",
+  "actual_lab_cache_and_certificates_verify_required_before_client": true,
+  "actual_policy_method_and_body_confirmed": false,
+  "client_started_by_root": false,
+  "sdk_cache_written": false,
+  "sdk_login_passed": false,
+  "mix_passed": false,
+  "h06_passed": false,
+  "preparation_receipt_sha256": "7fcdc00218d3af9c71abfba2597a19b9a033b04e55ac78918b500af6c03811d0",
+  "live_receipt_sha256": "eac0bd9cb1a60e5200d9d896b5ecc252151433784c01ff85e44c430e159c751d"
+}

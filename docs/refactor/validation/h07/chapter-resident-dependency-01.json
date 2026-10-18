@@ -1,0 +1,138 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T16:30:00.188579+00:00",
+  "tuple": {
+    "app": 307,
+    "resource": 321,
+    "version": "5.3.1"
+  },
+  "bundle_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+  "sources": {
+    "ChapterResidentTools.lua": {
+      "sha256": "43557c430eb3bd3afda3960ca02432d802888a0b3258d4ad68de0a6f48201fc5",
+      "bytes": 12193,
+      "entry_name": "CAB-win64",
+      "path_id": -7675095581891078655,
+      "object_byte_start": 40556632
+    },
+    "ActivityData.lua": {
+      "sha256": "565e7d3e27c699ac8a5087328b13743038845f1fc870d492bd3145c8f6cfbc96",
+      "bytes": 2128,
+      "entry_name": "CAB-win64",
+      "path_id": -5871271564797961180,
+      "object_byte_start": 83137528
+    },
+    "ActivityConst.lua": {
+      "sha256": "37a1a164f94c758ed31b76b441545dbb034cf644045d96bbb5509ec523a6de2a",
+      "bytes": 14344,
+      "entry_name": "CAB-win64",
+      "path_id": 4347932019855271751,
+      "object_byte_start": 367795400
+    },
+    "ChapterClientCfg.lua": {
+      "sha256": "36cf7522d91b6213ca291b3a0c89a7e8999f97804eaf24a6a598c8127065b281",
+      "bytes": 54432,
+      "entry_name": "CAB-win64",
+      "path_id": 1240977023846899393,
+      "object_byte_start": 279342424
+    },
+    "AssignmentCfg.lua": {
+      "sha256": "732fa4fca90d5422097eac5f947f103dc4c892741d61d869c9dbc6307c097612",
+      "bytes": 1124728,
+      "entry_name": "CAB-win64",
+      "path_id": 3196519944122135563,
+      "object_byte_start": 339403448
+    },
+    "AssignmentCfg2.lua": {
+      "sha256": "476f74d0321b9e45fc905b0c0496430ae32db128cc9e8c6c734ad815e35881fb",
+      "bytes": 250157,
+      "entry_name": "CAB-win64",
+      "path_id": -2643210277130857768,
+      "object_byte_start": 178797824
+    },
+    "TaskData2.lua": {
+      "sha256": "cdb0d0e0c9695ec544eb0d3db8eeb441b5c7d9ad4b87c90345db761169dafb6f",
+      "bytes": 6741,
+      "entry_name": "CAB-win64",
+      "path_id": 4438941297790604964,
+      "object_byte_start": 372563680
+    },
+    "TaskAction.lua": {
+      "sha256": "8f92fd78241a3c5a6cbfbcf4a9a59c4f9a5eb1deed5e8b074cde0ce8bff21e66",
+      "bytes": 6409,
+      "entry_name": "CAB-win64",
+      "path_id": 3664796205857797879,
+      "object_byte_start": 351783888
+    },
+    "ConfigHelper.lua": {
+      "sha256": "c765106d3903daded4c170acc0586d2a3f8410bddf7c3db526aa9aa397ff0319",
+      "bytes": 13394,
+      "entry_name": "CAB-win64",
+      "path_id": 7895909930484357483,
+      "object_byte_start": 470359424
+    }
+  },
+  "native_failure_report_sha256": "87552cd462210c6aee4d3b7f55726ac5cd11d5433d739c4371312561f0145775",
+  "observed_failure": "GetResidentActFinishState nil during GetResidentChapterOpenList sorting in LateInitData",
+  "current_dependency": {
+    "activity_const": "ACTIVITY_WULO_VEHICLE_BALL_MAIN",
+    "activity_id": 4243101,
+    "chapter_id": 5050013,
+    "toggle": 8,
+    "task_index_asset": "AssignmentCfg.lua",
+    "task_row_asset": "AssignmentCfg2.lua",
+    "rows": [
+      {
+        "id": 50101001,
+        "activity_id": 4243101,
+        "need": 1
+      },
+      {
+        "id": 50101002,
+        "activity_id": 4243101,
+        "need": 1
+      },
+      {
+        "id": 50101003,
+        "activity_id": 4243101,
+        "need": 1
+      },
+      {
+        "id": 50101004,
+        "activity_id": 4243101,
+        "need": 1
+      }
+    ],
+    "overlay_evidence": "ConfigHelper.lua proto29 AssignmentCfg @6529,AssignmentCfg2 @6537,setmetatable @6565,__index closure @6581",
+    "consumer_evidence": "ChapterResidentTools.lua proto13 TaskData2.GetTask @5115,CALL @5123,TGETS complete_flag @5127 without nil guard",
+    "guarded_groups_excluded": true
+  },
+  "provider": {
+    "command": 28001,
+    "message": "p28_pb.sc_28001",
+    "send_type": 0,
+    "phase_defaults": {
+      "newbie_phase": 1,
+      "assignment_phase": 1
+    },
+    "fields_per_row": [
+      "id",
+      "progress",
+      "complete_flag",
+      "expired_timestamp"
+    ],
+    "generated_state": {
+      "progress": 0,
+      "complete_flag": 0,
+      "expired_timestamp": 0
+    },
+    "listener_evidence": "TaskAction.lua proto19 TaskNetHandler TDUP @5771; proto0 SCTaskList @26,OnSCTaskList @38; proto3 send_type==0 selects TaskInit @382",
+    "phase_evidence": "TaskData2.lua proto0 TDUP @14 current defaults plotPhase_=1,newbieTaskPhase_=1"
+  },
+  "recording_script_sha256": "d7a112a4f30ef3a000efcce101835f4ab1be3553ec1a0efeb751ee793171a88e",
+  "lua_executed": false,
+  "official_payload_replayed": false,
+  "candidate_only": true,
+  "native_fix_acceptance_confirmed": false,
+  "hall_passed": false
+}

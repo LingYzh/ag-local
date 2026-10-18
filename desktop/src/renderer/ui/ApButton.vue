@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { VBtn } from 'vuetify/components'
+import { UButton } from '@lingyzh/ui'
 
 export type ApButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
@@ -20,28 +20,19 @@ const emit = defineEmits<{
     click: [event: MouseEvent]
 }>()
 
-const color = computed(() => {
-    if (props.variant === 'danger') {
-        return 'error'
+const buttonVariant = computed(() => {
+    const variants: Record<ApButtonVariant, 'flat' | 'outlined' | 'text'> = {
+        primary: 'flat',
+        secondary: 'outlined',
+        ghost: 'text',
+        danger: 'flat',
     }
 
-    if (props.variant === 'secondary') {
-        return 'secondary'
-    }
-
-    return 'primary'
+    return variants[props.variant]
 })
 
-const vuetifyVariant = computed(() => {
-    if (props.variant === 'secondary') {
-        return 'outlined'
-    }
-
-    if (props.variant === 'ghost') {
-        return 'text'
-    }
-
-    return 'flat'
+const color = computed(() => {
+    return props.variant === 'danger' ? 'danger-action' : props.variant === 'ghost' ? 'primary' : props.variant === 'secondary' ? 'secondary' : 'primary'
 })
 
 function handleClick(event: MouseEvent) {
@@ -54,15 +45,34 @@ function handleClick(event: MouseEvent) {
 </script>
 
 <template>
-    <VBtn
+    <UButton
+        class="ap-button"
+        :class="`ap-button--${props.variant}`"
         type="button"
+        :variant="buttonVariant"
         :color="color"
-        :variant="vuetifyVariant"
         :loading="props.busy"
         :disabled="props.disabled || props.busy"
         :aria-busy="props.busy"
         @click="handleClick"
     >
         <slot />
-    </VBtn>
+    </UButton>
 </template>
+
+<style scoped>
+.ap-button.ap-button--primary,
+.ap-button.ap-button--danger {
+    color: #FFFFFF;
+}
+
+.ap-button.ap-button--primary:disabled:not(.is-loading) {
+    background: var(--ap-color-action);
+    color: #FFFFFF;
+}
+
+.ap-button.ap-button--danger:disabled:not(.is-loading) {
+    background: var(--ui-theme-danger-action);
+    color: #FFFFFF;
+}
+</style>

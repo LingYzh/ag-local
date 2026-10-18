@@ -1,0 +1,23 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-15T18:06:29.159545+00:00",
+  "status": "pure_local_model_validated_not_connected_to_runtime",
+  "sources_sha256": {
+    "v5_server/business/local_mix_identity.py": "68ab98fb899335c27cfcaffffb3d767b0e94c66180415897b0c498899bcb1afd",
+    "tests/lab/test_local_mix_identity.py": "0fae556dd5a4deef910e074d7c515325d0778f844d05f72a249a7cbd1b1eae46",
+    "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671"
+  },
+  "python_sha256": "199ce15a9f0d4f9522edba59338e4879d28cf61f88e377b8164bcb716275ed22",
+  "test_command": "-I -B -m unittest discover -s tests/lab -p test_local_mix_identity.py",
+  "tests_run": 9,
+  "tests_passed": 9,
+  "source_unchanged_during_validation": true,
+  "artifact_generated": false,
+  "listener_started": false,
+  "native_mix_acceptance_confirmed": false,
+  "limitations": [
+    "SDK seed SHA provenance remains the caller responsibility.",
+    "Response flags, channel values and expiry are fictional local policy.",
+    "Unknown request field must be recovered and seed identity matched before success handling."
+  ]
+}

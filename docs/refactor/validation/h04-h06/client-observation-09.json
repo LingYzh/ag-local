@@ -1,0 +1,175 @@
+{
+  "format_version": 1,
+  "run_id": "fad2dd2b-892f-452e-ae2d-cd77e026b097",
+  "status": "captcha_request_shape_recovered_sdk_waiting_identity_not_submitted",
+  "input_records": [
+    {
+      "name": "profile-probe.json",
+      "sha256": "87ea2730ce4e7114c1f400636401097c415c36c5387dca7cb168fdf656eaea6a"
+    },
+    {
+      "name": "helper-status.json",
+      "sha256": "18d818a4ea17c9209e1e53093a5f1e929a33f207adea473848992bb16f6b4a86"
+    },
+    {
+      "name": "client-observation.json",
+      "sha256": "ba9c65a426ce7ea483a6bd059dc8aae417bea1e68ce7a3be6435f5052681850e"
+    }
+  ],
+  "player_log": {
+    "bytes": 169530,
+    "sha256": "4f59a76d08680971833a36919a9dbce897b415f661b7fc124f66385ddb9545ce",
+    "physical_lf_count": 4318
+  },
+  "ownership": {
+    "actual_sid_matches_test_user": true,
+    "tested_profile_matches_prior_verification": true,
+    "helper_exit_code": 0,
+    "formal_profile_reused": false
+  },
+  "probe_binding": {
+    "instance": "5ed4319a-2df5-47a8-9637-2d9929d5ab9d",
+    "manifest_sha256": "f84d50a86f402a63b1eef264f61360605d69bba9a3e2cc8e8da706341c462753",
+    "entry": "v5_server.business.h05_tls_resources_probe",
+    "module_sha256": {
+      "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+      "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+      "v5_server/business/h06_session.py": "2507022b427726a7f778dbdf8ceca668530080da5c75e36aefca7d72244c0c46",
+      "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+      "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+      "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+      "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+      "v5_server/business/h05_tls_startup_probe.py": "719aa48f58a72c12a5a9d751d7ad5046db933c569fc9ae72713995b89f9345af",
+      "v5_server/business/h05_tls_resources_probe.py": "2bcfdf9786a0890392258ef09f86e25b68a6cbf7842d5ffc28e3209744036a38"
+    },
+    "module_hashes_match_current_at_recording": true,
+    "base_response_sha256": "5b196d306d21eea522611864434960fdf1f954008b09260fe748bfd1ebd5130b",
+    "update_response_sha256": "39854c9575744de564785f4602ebb447b47934b97a7e621fabd0c27c80b45516",
+    "resource_index_sha256": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda",
+    "completed_journal_sha256": "2448b29cb6f10b69f3a66f025bdd96a19f571cbda8a93e060b8a37669e7535c2"
+  },
+  "actual_certificate_verification": [
+    {
+      "run_id": "3ece981a-3ed4-4a75-94fb-77c5b6b3c752",
+      "verified": true,
+      "actual_sid_matches_test_user": true,
+      "der_sha256": "963f076f38e90d52d01f4970b5af4f6f048a0ac76d1303463976ca171735aa78",
+      "result_sha256": "1ee6fd6048d788e700321939c9dccc0440625cffc326e61f9b0445327c39af92"
+    },
+    {
+      "run_id": "84669963-0dcb-45a5-8631-3a0c4dfcccf6",
+      "verified": true,
+      "actual_sid_matches_test_user": true,
+      "der_sha256": "05d8e56f851b47070f0b6c14f30e78b2843c66f5b9c24951353f8744d6aecdea",
+      "result_sha256": "41315e78a0dea389f943f2989ca082e8808088f75cbdb785c19742ddec5bb891"
+    }
+  ],
+  "critical_inputs": [
+    {
+      "path": "AetherGazer_Data/StreamingAssets/Windows/assethash_307_321_a66c600ea8c72f003e03969fdd352250.bytes",
+      "sha256": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda",
+      "original_and_clone_match": true
+    },
+    {
+      "path": "GameAssembly.dll",
+      "sha256": "03000ddd89ead039434ec71058d03434d9b69f79e654f91633ad4eaf7e6446e7",
+      "original_and_clone_match": true
+    },
+    {
+      "path": "UnityPlayer.dll",
+      "sha256": "5e539ba2b9ec9832b7a1ab4c25933a1471af698fef15b5aadf7cdffd906d0129",
+      "original_and_clone_match": true
+    },
+    {
+      "path": "AetherGazer_Data/il2cpp_data/Metadata/global-metadata.dat",
+      "sha256": "66167ebe4a1d57df7f4ed1241c51bfe63c128eb8b5bac9a70c6d06c0d92c5c5d",
+      "original_and_clone_match": true
+    },
+    {
+      "path": "AetherGazer_Data/StreamingAssets/Windows/f/9/f9468cd00564c3c98e4f819210760be1.ys",
+      "sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+      "original_and_clone_match": true
+    }
+  ],
+  "startup": {
+    "http_response_line": 1080,
+    "callback_line": 1086,
+    "callback_mapping_verified": true,
+    "sdk_initialization_completed_line": 1105,
+    "resource_index_accepted": true,
+    "difference_count": 0,
+    "difference_comparison_line": 1844,
+    "difference_verification_finished_line": 1908
+  },
+  "login_observation": {
+    "user_reported_panel_disabled_after_click": true,
+    "password_click_handler_line": 3845,
+    "captcha_function_line": 3874,
+    "captcha_request_line": 3884,
+    "captcha_sdk_error_line": 3914,
+    "captcha_sdk_error_code": "400",
+    "account_password_request_observed": false,
+    "cause_of_panel_reenable_failure_proven": false
+  },
+  "captcha_request": {
+    "host": "open.ys4fun.com",
+    "path": "/sdk-api/pass/captcha/init",
+    "connection": 31,
+    "method": "POST",
+    "body_format": "form",
+    "observation_state": "parsed",
+    "body_bytes": 118,
+    "fields": [
+      {
+        "name": "appId",
+        "value_type": "string"
+      },
+      {
+        "name": "timestamp",
+        "value_type": "string"
+      },
+      {
+        "name": "nonce",
+        "value_type": "string"
+      },
+      {
+        "name": "signature",
+        "value_type": "string"
+      }
+    ],
+    "unknown_field_count": 0,
+    "account_password_phone_or_device_fields_present": false,
+    "request_values_stored_or_forwarded": false,
+    "shape_event_canonical_sha256": "60528fe65234725bbf8dfebd8657bb9ea89a2bb4cbdc8ececb52d0ff8e73cfc9",
+    "fixed_http_refusal_status": 400,
+    "refusal_reason": "header-content-length",
+    "success_response_contract_recovered": false
+  },
+  "termination": {
+    "client_quit_callback_line": 3947,
+    "client_exit_code_recorded": false,
+    "client_not_running_at_recording": true,
+    "service_shutdown_verified": true,
+    "service_exit_code": 0,
+    "service_listener_released": true,
+    "service_stderr_bytes": 0,
+    "forced_service_termination": false,
+    "controller_report_sha256": "b73a3d28a29701987c3a447524ed17793f0364a4e684f6c2811d9ce0c5bd5c16"
+  },
+  "acceptance": {
+    "sdk_initialization_completed": true,
+    "resource_index_accepted": true,
+    "captcha_request_shape_observed": true,
+    "captcha_success_accepted": false,
+    "sdk_identity_accepted": false,
+    "h06_10039_attempted": false,
+    "h06_10043_attempted": false,
+    "hall_passed": false
+  },
+  "privacy": {
+    "raw_log_exported": false,
+    "account_device_token_signature_values_exported": false,
+    "private_key_or_sid_exported": false,
+    "per_flow_network_isolation_proven": false
+  }
+}

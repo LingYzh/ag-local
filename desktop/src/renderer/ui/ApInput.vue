@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useId } from 'vue'
-import { VTextField } from 'vuetify/components'
+import { UTextField } from '@lingyzh/ui'
 
 interface Props {
     modelValue: string
@@ -10,7 +10,7 @@ interface Props {
     disabled?: boolean
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
     placeholder: '',
     error: '',
     disabled: false,
@@ -28,14 +28,14 @@ function updateValue(value: unknown) {
 </script>
 
 <template>
-    <VTextField
+    <UTextField
         :id="fieldId"
-        :model-value="modelValue"
-        :label="label"
-        :placeholder="placeholder"
-        :error="Boolean(error)"
-        :error-messages="error ? [error] : []"
-        :disabled="disabled"
+        :model-value="props.modelValue"
+        :label="props.label"
+        :placeholder="props.placeholder"
+        :error="Boolean(props.error)"
+        :error-messages="props.error ? [props.error] : undefined"
+        :disabled="props.disabled"
         hide-details="auto"
         variant="outlined"
         density="comfortable"

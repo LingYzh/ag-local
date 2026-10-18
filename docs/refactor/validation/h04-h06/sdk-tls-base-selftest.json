@@ -1,0 +1,70 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-12T01:42:37.615498+08:00",
+  "synthetic_only": true,
+  "passed": true,
+  "mode": "tls-base",
+  "phase": "sdk",
+  "disabled_phases": [
+    "gateway",
+    "authentication",
+    "initialization",
+    "hall"
+  ],
+  "required_roles": [
+    "sdk_probe_config",
+    "tls_certificate_pem",
+    "tls_private_key_pem",
+    "sdk_base_response"
+  ],
+  "manifest_sha256": "86a1f37f92361f3348bd0e74f51a4708b90427652725d0c1e99a505a0086a6c9",
+  "controller_sha256": "542ddf997d4aaa92000513cd08c77d490fee937cd2842e619448ef970a448eb7",
+  "bootstrap_sha256": "68e3712177504f6d4e69e15f76e9091414584024c461868f4ee62a306093915a",
+  "modules": [
+    {
+      "name": "v5_server",
+      "sha256": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8"
+    },
+    {
+      "name": "v5_server.business",
+      "sha256": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122"
+    },
+    {
+      "name": "v5_server.business.h06_session",
+      "sha256": "2507022b427726a7f778dbdf8ceca668530080da5c75e36aefca7d72244c0c46"
+    },
+    {
+      "name": "v5_server.network",
+      "sha256": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37"
+    },
+    {
+      "name": "v5_server.network.codec",
+      "sha256": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102"
+    },
+    {
+      "name": "v5_server.network.framing",
+      "sha256": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd"
+    },
+    {
+      "name": "v5_server.business.h05_tls_base_probe",
+      "sha256": "e8d9240c7ad31e12e93d7406542842fa0872c49362d6f213d495a3d1bad8d5d6"
+    }
+  ],
+  "certificate_der_sha256": "963f076f38e90d52d01f4970b5af4f6f048a0ac76d1303463976ca171735aa78",
+  "base_response_sha256": "5b196d306d21eea522611864434960fdf1f954008b09260fe748bfd1ebd5130b",
+  "startup_admission_and_health_passed": true,
+  "synthetic_tls_and_base_response_passed": true,
+  "private_identity_verified": true,
+  "shutdown_requested": true,
+  "graceful_shutdown_exit_code": 0,
+  "listener_closed": true,
+  "client_started": false,
+  "sdk_passed": false,
+  "hall_passed": false,
+  "forced_termination": false,
+  "limitations": [
+    "Python TLS client with process-local CA data, not native SDK.",
+    "Public configuration snapshot acceptance remains a hypothesis."
+  ],
+  "privacy": "No private key, private artifact hash, account, payload, environment values or private paths."
+}

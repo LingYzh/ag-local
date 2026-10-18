@@ -1,0 +1,22 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-18T04:40:52.240942+00:00",
+  "synthetic_only": true,
+  "command": "pinned Python -I -B tests/network/test_h05_tls_resources_probe.py",
+  "run": 11,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "passed": true,
+  "new_test": "test_prepare_rejects_empty_update_data_with_matching_response_hash",
+  "expected_rejection": "h05-update-response-data",
+  "tls_not_loaded": true,
+  "business_sources_changed": false,
+  "full_regression_repeated": false,
+  "source_sha256": {
+    "tests/network/test_h05_tls_resources_probe.py": "0e7f48ee41c369d3854480dbd90061d5d23d320f9525684aa0718529d9d8aacb",
+    "v5_server/business/h05_tls_resources_probe.py": "4f0ad9d4593482a44a3a5556246b0689c8cdb2a9079c6b67a009d8964802385e",
+    "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+    "v5_server/business/h05_tls_startup_probe.py": "719aa48f58a72c12a5a9d751d7ad5046db933c569fc9ae72713995b89f9345af"
+  }
+}

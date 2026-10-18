@@ -1,0 +1,169 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T03:50:54.941797+00:00",
+  "status": "visible_hall_and_sampled_models_confirmed_residual_requests_remain",
+  "run_id": "initialization-login-39380b48-eaf1-4164-b220-0338ca5c6d70",
+  "instance": "a6debfa8-948b-42eb-94bd-fb9c2def6ec4",
+  "manifest_sha256": "d5aa1da711a934120976907caf7f29bc8944fa695536937c226f22d154cbaa24",
+  "source_sha256": {
+    "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+    "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+    "v5_server/business/h06_session.py": "3f9314eba0cabdc61ac7739f53c5992ad34987363904372b7f94d2aeb389ea11",
+    "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+    "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+    "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+    "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+    "v5_server/business/h05_tls_resources_probe.py": "4f0ad9d4593482a44a3a5556246b0689c8cdb2a9079c6b67a009d8964802385e",
+    "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+    "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac",
+    "v5_server/business/h05_tls_token_login.py": "785b3a0d3d02a9994bfcd4e88248363b036af9466c957532bc3a61909ff02f8a",
+    "v5_server/business/local_mix_identity.py": "35b6f044edeef382269442d6dc3cabe2e99587ad00500e50d6d1a4c1f136255a",
+    "v5_server/business/h05_tls_mix_login.py": "1aae564ad9b2ae0c770b8c06bede4838e833e76ef51ebcfa75ed561645551dc3",
+    "v5_server/business/h06_local_login.py": "e36010c8a6f1e1a2e9833260e9fffebf06c7ab2dce8a4c7c71ab9ce948fe2d57",
+    "v5_server/business/h06_local_voice_login.py": "127755283f8f9ca1c62e748de06731f1861cbaa1561557a089f3d6207262cb38",
+    "v5_server/business/h06_local_authentication.py": "2d854e45199f2f21eccfaf0891fa4b55553036556d4eaa35d02eb67c0a7fbfee",
+    "v5_server/business/h07_initialization.py": "3deb3634cd34faafc8f78666bd81a55597d6020c90013ff5920083404356cda2",
+    "v5_server/business/h07_account_snapshot.py": "4b83b46488b5a032498a07d2a0060706b44476b70b29d97f338bae55ebe63c80",
+    "v5_server/business/h07_local_initialization.py": "d5b075913ed8723f070ec219121bac6f42877235fb2ff449b81ea3b72ee152b7"
+  },
+  "input_sha256": {
+    "Player.log": "67ebd913b9614ea9ae66f236551d35a1566903d13d8bd047cc1ed6e6fdd5564c",
+    "client-observation.json": "6ddc7307871a21df4a9f936c74f44d66afbec8acc737e0a20fea59e5fc49ec76",
+    "helper-status.json": "764f3e7f676c71c6d4db937078af973c69da1dad375d249f93adc2f8c32570f4",
+    "cache-verification.json": "353fec75717d3e8c12dd765182b541064fd52624313c9ff7e367e3c4ac705a0a",
+    "profile-probe.json": "9f44834a1a60c46ddd25ae2da02b0e2e4c6950f6297abca3e24c250f3cb995a2"
+  },
+  "controller_receipt_sha256": "02d34e5783de5a0bdc9fb6c094c42ae769299b4cb1dd9eedfa4434b5953f5551",
+  "completed_journal_sha256": "fe3e79e56090fd3086acfdc6a7b94b3d8b9a3d585c70a73d84274d7797a8a83b",
+  "player_log_marker_counts": {
+    "LuaException:": 0,
+    "NullReferenceException:": 0,
+    "HTTP/1.1 404": 1,
+    "HTTP/1.1 400": 13
+  },
+  "initialization_notification_count": 196,
+  "http_reply_counts": [
+    {
+      "kind": "base",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "kind": "sdk-notice",
+      "status": 400,
+      "count": 1
+    },
+    {
+      "kind": "game-config",
+      "status": 400,
+      "count": 1
+    },
+    {
+      "kind": "update",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "kind": "age-tip",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "kind": "mix-notice",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "kind": "token-login",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "kind": "policy-config",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "kind": "mix-login",
+      "status": 200,
+      "count": 1
+    },
+    {
+      "kind": "server-list",
+      "status": 200,
+      "count": 3
+    }
+  ],
+  "connection_rejections": [
+    {
+      "event": "connection_rejected",
+      "capability": "authentication",
+      "connection_id": 12,
+      "phase": "initialization",
+      "command": 38016,
+      "code": "unsupported-client-command"
+    },
+    {
+      "event": "connection_rejected",
+      "capability": "gateway",
+      "connection_id": 11,
+      "phase": "gateway",
+      "command": 10050,
+      "code": "tcp-io-error",
+      "transport_operation": "read",
+      "state": "gateway_issued",
+      "buffered_bytes": 0
+    }
+  ],
+  "read_timeout_count": 0,
+  "write_timeout_count": 0,
+  "http_rejection_counts": [
+    {
+      "kind": "plain-unclassified",
+      "status": 400,
+      "count": 6
+    },
+    {
+      "kind": "other",
+      "status": 404,
+      "count": 1
+    },
+    {
+      "kind": "activation-log",
+      "status": 400,
+      "count": 1
+    },
+    {
+      "kind": "client-log",
+      "status": 400,
+      "count": 7
+    },
+    {
+      "kind": "game-data-upload",
+      "status": 400,
+      "count": 3
+    }
+  ],
+  "user_observation": {
+    "visible_hall": true,
+    "character_list_opened": true,
+    "several_character_models_visible": true,
+    "all_character_models_tested": false,
+    "client_closed_after_60_seconds": true
+  },
+  "visual_evidence_basis": "user report, not autonomous screenshot verification",
+  "minimal_hall_initialization_passed": true,
+  "all_h07_requirements_passed": false,
+  "persistence_passed": false,
+  "relogin_passed": false,
+  "restart_relogin_passed": false,
+  "closed_cleanly": true,
+  "service_stderr_bytes": 0,
+  "exclusive_bind_verified_listeners": 3,
+  "limitations": [
+    "SDK notice and game-config returned400; age-tip and mix-notice returned200.",
+    "Remaining404 correlated with agreementupdate/getLatest, not yet served in this revision.",
+    "Unknown telemetryPOST rejected.",
+    "Game38016 unsupported; gateway readIOerror is not a proven timeout or proven normal client exit."
+  ]
+}

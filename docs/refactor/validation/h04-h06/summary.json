@@ -1,0 +1,35 @@
+{
+  "format_version": 1,
+  "client_executed": false,
+  "sdk_accepted": false,
+  "local_10039_accepted": false,
+  "local_10043_accepted": false,
+  "hall_passed": false,
+  "clone_report_sha256": "0949b1350967c13e927d73f2281e58723005c9f9906c0081cdb973fbb6f3a55a",
+  "started_utc": "2026-10-11T15:24:28Z",
+  "completed_utc": "2026-10-11T15:42:06Z",
+  "source_stable": true,
+  "destination_matches": true,
+  "file_count": 70800,
+  "bytes": 61012486046,
+  "directories": 563,
+  "manifest_sha256": {
+    "sourceBefore": "15662ffa2bec7c10cb4e9521d3eb26a2cdd62de0ea531a980e8070f333839204",
+    "destinationVerification": "94c1c0623308400675010af6044b98638e84b51743160bfde0b47830b681fef7",
+    "sourceAfter": "92a044dfdfd626f106d24c7589da62cf954f540ab782b16742ce23e3fe36800a"
+  },
+  "tool_source_sha256_recorded_after_clone": "6a34ea0430712b7c1893c8825de25565bdf7b52327a6a77e13d853eea2e93158",
+  "missing_resources": 76,
+  "missing_bytes": 991553023,
+  "python_report_sha256": "7705a85ebc46454bfb46f7090786d5a6c633b29f58ad30e0b29c3091430ec12d",
+  "codec_report_sha256": "51f4160837c8e6d4f42d56702560127d03dfb29e129152bddcbd399fdd9594d5",
+  "bootstrap_report_sha256": "847b50614161493623113341b6748bf701e09602ee93bc0bb09c4660d316a7f2",
+  "clean_snapshot_sources_match_current": true,
+  "no_original_credentials_exported": true,
+  "limitations": [
+    "Clone digests cover regular file contents and directory paths, not NTFS ACLs or ADS.",
+    "Tool source hash was recorded after the offline clone; it is not business startup admission.",
+    "Standard user exists; actual profile and firewall execution remain pending.",
+    "All service exchanges tested here are synthetic; real client acceptance is unexecuted."
+  ]
+}

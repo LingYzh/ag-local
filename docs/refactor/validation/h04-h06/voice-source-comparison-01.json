@@ -1,0 +1,117 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T14:34:09.376448+00:00",
+  "legacy_source_sha256": {
+    "server_net.py": "5463597813d791b6cfca7c4b8344a245fa446a0b099e80716dd5d33ce083e48b",
+    "cdn_proxy.py": "cc2b53101c90e8dae1451e43b589faab953cb47aa6ee00235fdc233c57dcab74",
+    "res_version_manager.py": "8806cbbb45e0b03cfc3ed55abff0609763aa6c855d8e48455abacaa99bca8b2a",
+    "main.py": "61d81a54f640a2b9dd0cc35763d9c3d11fc94eea1e4b09772cc7a311bb3926de",
+    "fetch_manifests.py": "32de2f094b42c7fa00d8b537df0ffa4daac94c6a589751729e9c80b5ac242ff1",
+    "login.py": "33f8e2d7bb0baa90f2a17a6390815561edf46bf8bdf0fa0f277371e52ffb863a"
+  },
+  "legacy_behavior": {
+    "sdk_token_policy": "Accepts token input and returns a synthetic profile; does not itself create isolated client cache.",
+    "mix_identity_policy": "Maps to a fixed local default game identity.",
+    "server_list_policy": "Configured zones or two defaults, plus synthetic existing-role rows; no default_zone_id use in this route.",
+    "resource_policy": "Serve nonempty platform cache first, otherwise fetch and cache upstream when capture/fallback enabled.",
+    "built_in_resource_versions": [
+      "229",
+      "311"
+    ],
+    "absence_of_404_does_not_prove_321_voice_closure": true
+  },
+  "current_native_evidence_sha256": "9215442efdc2bafccfae31d928c8b80bfe491d45f8fe42c5e73a0e0f7d357815",
+  "current_native_10039_accepted": true,
+  "bound_10042_observed": true,
+  "current_10043_disabled_by_design": true,
+  "anonymous_fetch": {
+    "manifest_receipt_sha256": "69f72631d1187fb87e710cbeb8bffb79aa43ae1d327e8d7819f7e5066a04eca3",
+    "indexes_receipt_sha256": "1883d20c0ee5d607421d4ddc125dd2955873d7a66078ad58fb0b81491f300ac3",
+    "host": "download-eo.ys4fun.com",
+    "tls_verification_enabled": true,
+    "redirects_followed": false,
+    "query_cookie_token_signature_device_sent": false,
+    "existing_tun_benchmark_dns_used_without_routing_change": true
+  },
+  "preparation_source_sha256": {
+    "tools/research/fetch_current_voice_manifest.py": "e58b19a807d19555d02aad90390844910a19fc0a366cc2abd7dd7bb62b47a9b7",
+    "tools/research/fetch_current_voice_indexes.py": "544cfe724b616f270914d4678c9f0932a19eab4cf4013807b6e2af9d501eacbb"
+  },
+  "current_voice_files": [
+    {
+      "role": "voice_package_list",
+      "file": "voice_package_list_307_321.bytes",
+      "bytes": 107,
+      "sha256": "91e9b8bac5aaf8ea1de1cd287b2abee261c8023d5e4acf05539f997bc64fabc9",
+      "language": null,
+      "index_entries": null,
+      "version": 30700321,
+      "schema_verified": true
+    },
+    {
+      "role": "voice_hash_ja",
+      "file": "voice_hash_ja_30700321.bytes",
+      "bytes": 52342,
+      "sha256": "6546a6c6e405e22c9e5d068c30b2fe9d4bc543a060108a0900ab55086d4132ee",
+      "language": "ja",
+      "index_entries": 835,
+      "version": 30700321,
+      "schema_verified": true
+    },
+    {
+      "role": "voice_hash_zh",
+      "file": "voice_hash_zh_30700321.bytes",
+      "bytes": 317410,
+      "sha256": "c3785aa94114cbe0b8394fff74ed241136de84ce1bea869a72d62ee4958c3550",
+      "language": "zh",
+      "index_entries": 4922,
+      "version": 30700321,
+      "schema_verified": true
+    }
+  ],
+  "closure_receipt_sha256": "52ba90cc8e0161ce4ab6ae2df13cda0994f4be3b2b0ca7e871ef11ba8d30fb5c",
+  "clone_voice_inventory": [
+    {
+      "language": "ja",
+      "index_sha256": "6546a6c6e405e22c9e5d068c30b2fe9d4bc543a060108a0900ab55086d4132ee",
+      "entries": 835,
+      "current_named_index_present_clone": false,
+      "current_named_index_present_original": false,
+      "existing_files": 0,
+      "missing_files": 835,
+      "wrong_size_files": 0,
+      "verified_md5_files": 0,
+      "wrong_md5_files": 0,
+      "referenced_bytes": 1420721640,
+      "verified_bytes": 0,
+      "all_referenced_paths_plain": true
+    },
+    {
+      "language": "zh",
+      "index_sha256": "c3785aa94114cbe0b8394fff74ed241136de84ce1bea869a72d62ee4958c3550",
+      "entries": 4922,
+      "current_named_index_present_clone": true,
+      "current_named_index_present_original": true,
+      "existing_files": 4766,
+      "missing_files": 156,
+      "wrong_size_files": 0,
+      "verified_md5_files": 4766,
+      "wrong_md5_files": 0,
+      "referenced_bytes": 6749500752,
+      "verified_bytes": 6496598566,
+      "all_referenced_paths_plain": true,
+      "clone_index_matches_official": true,
+      "original_index_matches_official": true
+    }
+  ],
+  "known_chinese_missing_files": 156,
+  "known_chinese_missing_referenced_bytes": 252902186,
+  "all_voice_assets_present": false,
+  "automatic_bulk_voice_download_enabled": false,
+  "client_or_profile_modified": false,
+  "planned_single_trial_change": "Serve only the three pinned current voice metadata files; keep the accepted gateway observation behavior unchanged.",
+  "stop_condition": "Any required missing audio payload request or unexplained voice failure is recorded at that boundary; no old-version substitute, blank-success, or runtime upstream forwarding.",
+  "native_voice_metadata_acceptance_confirmed": false,
+  "h06_passed": false,
+  "hall_passed": false
+}

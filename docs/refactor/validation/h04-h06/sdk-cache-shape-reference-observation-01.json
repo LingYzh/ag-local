@@ -1,0 +1,131 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-14T14:52:45.023963+00:00",
+  "status": "authorized_normal_profile_structure_reference_completed",
+  "run_id": "c87bc98a-4f71-4ddc-9bae-2eda8ffe435b",
+  "user_scope_decision_received": true,
+  "sanitized_shape_output_sha256": "fd50025377a3acfa0f8420f257f5935df4f5e50b3c9d9dc122b1f851c98d5b27",
+  "sanitized_shape_output_bytes": 46570,
+  "tool_source_sha256": "d839a84b4e40c1804b6d3940d83f6db656f697c81de782a1aa212015bd09eb90",
+  "tool_matches_prepared_and_current_source": true,
+  "identity": {
+    "token_sid_verified": true,
+    "profile_list_mapping_verified": true,
+    "profile_known_folder_verified": true,
+    "local_low_known_folder_verified": true
+  },
+  "output_acl_verified": true,
+  "output_acl_categories": [
+    "current_operator",
+    "SYSTEM",
+    "Administrators"
+  ],
+  "profile_entries_examined": 6,
+  "prefs_files_read": 2,
+  "registry_values_examined": 138,
+  "registry_candidate_values": 11,
+  "candidate_file_shapes": [
+    {
+      "kind": "mix_prefs",
+      "shape": {
+        "type": "json",
+        "shape": {
+          "type": "object",
+          "property_count": 5,
+          "unknown_property_count": 0,
+          "fields": {
+            "MIX_TOKEN": {
+              "type": "string",
+              "string_length": 50
+            },
+            "MIX_SUB_ID": {
+              "type": "string",
+              "string_length": 9
+            },
+            "PRIVACY_UPDATE_ID": {
+              "type": "string",
+              "string_length": 1
+            },
+            "MIX_FIRST_INSTALL": {
+              "type": "string",
+              "string_length": 1
+            },
+            "UPDATE_APK_TIME": {
+              "type": "string",
+              "string_length": 13
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "other-sdk-prefs",
+      "shape": {
+        "type": "json",
+        "shape": {
+          "type": "object",
+          "property_count": 2,
+          "unknown_property_count": 0,
+          "fields": {
+            "YS_SDK_TOKEN_KEY": {
+              "type": "string",
+              "string_length": 0
+            },
+            "YS_SDK_ACCOUNT": {
+              "type": "string",
+              "string_length": 171,
+              "encoded_json": {
+                "type": "array",
+                "items_examined": 1,
+                "items_truncated": false,
+                "items": [
+                  {
+                    "type": "object",
+                    "property_count": 6,
+                    "unknown_property_count": 0,
+                    "fields": {
+                      "areaCode": {
+                        "type": "integer"
+                      },
+                      "phone": {
+                        "type": "string",
+                        "string_length": 11
+                      },
+                      "password": {
+                        "type": "string",
+                        "string_length": 8
+                      },
+                      "lastLoginTime": {
+                        "type": "integer"
+                      },
+                      "token": {
+                        "type": "string",
+                        "string_length": 51
+                      },
+                      "isTimeout": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "truncation": {
+    "profile_entries_truncated": false,
+    "registry_values_truncated": false
+  },
+  "credentials_or_scalar_values_emitted": false,
+  "cache_content_hashes_recorded": false,
+  "official_values_copied_to_lab": false,
+  "registry_cache_values_written": false,
+  "sdk_cache_files_written": false,
+  "client_started": false,
+  "loader_consumption_proven": false,
+  "sdk_acceptance_confirmed": false,
+  "limitation": "Serialization structure only; actual cache loading and local token request acceptance require a separate controlled trial."
+}

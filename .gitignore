@@ -67,6 +67,7 @@ Thumbs.db
 # New desktop foundation: generated QA evidence and portable packages
 desktop/qa/
 desktop/out/
+desktop/runtime.local.json
 
 # Local migration audit and preserved generated evidence
 qa/

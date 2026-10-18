@@ -1,0 +1,90 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-11T17:21:04Z",
+  "run_id": "efac80bc-f8a8-41e8-934d-9c4fa29b5a40",
+  "tuple": {
+    "resource_version": 321,
+    "app_version": 307,
+    "display_version": "5.3.1"
+  },
+  "status": "startup_blocked_at_sdk_connect_proxy",
+  "client_execution_count": 2,
+  "ownership": {
+    "initial_game_profile_exists": true,
+    "helper_exit_code": 0,
+    "initial_game_hkcu_exists": true,
+    "sid_matches_previous_validated_test_user": true,
+    "local_low_matches_previous_validated_test_user": true,
+    "profile_matches_previous_validated_test_user": true
+  },
+  "input_records": [
+    {
+      "name": "profile-probe.json",
+      "sha256": "6f64cd42724a98193798c2d271d4eef411413b39474ab253a75058ab73084256"
+    },
+    {
+      "name": "helper-status.json",
+      "sha256": "3494953b72f4206f53ab43302e1c2b18576244481398376265a195d4c2e60db4"
+    },
+    {
+      "name": "client-observation.json",
+      "sha256": "036e4bd55f31062f396f01e909916f064daae436b7664b2fcab810f3b4b267f7"
+    }
+  ],
+  "player_log_sha256": "82afaa1f86d87ad73b3f05db77343ff97f332e73f9a8d8ce22ff9c0acfcb193c",
+  "player_log_stable_during_read": true,
+  "probe_binding": {
+    "manifest_sha256": "3aa41ead6c0023a4c7c4098967f7863bb94670a949a316d30ef404250a94aafd",
+    "entry": "v5_server.business.h05_proxy_probe",
+    "probe_module_path": "D:\\ag-local\\v5_server\\business\\h05_proxy_probe.py",
+    "probe_module_sha256": "257c7997e9b0c70d4b15fa2294a6cf7c47b862ca77754555cab72f47cbcba525",
+    "bootstrap_sha256": "68e3712177504f6d4e69e15f76e9091414584024c461868f4ee62a306093915a",
+    "source_runner_sha256": "4eeb385363ecbd1274f032c3c7648c612ca99e5e379c103b73fce1743e1cb601",
+    "source_runner_sha256_scope": "Post-run source record; not launch-time artifact admission evidence."
+  },
+  "client_route": {
+    "process_environment_proxy_configured": true,
+    "proxy_endpoint_loopback": true
+  },
+  "route_event": {
+    "event": "proxy_route_observed",
+    "target_host": "prod-api-activity.ys4fun.com",
+    "connection": 10,
+    "instance": "cc50c017-6df0-4da7-a36c-7f87776c1b54",
+    "instance_matches_client_observation": true,
+    "client_manifest_sha256_matches_private_manifest": true,
+    "normalization": "UTF-8 compact JSON with object keys sorted alphabetically.",
+    "normalized_sha256": "9c3f62d287894846b2d2de5f7f1baf3aa8ab3a0923455efb676d8da02359c953"
+  },
+  "startup_request": {
+    "response_body_observed": false,
+    "http_method": "unconfirmed",
+    "callback": "GatewayNode.GatewayNewCallback -> OnGateWayInfoGet error",
+    "connect_curl_error": 56,
+    "connect_response_status": 502
+  },
+  "shutdown_observation": {
+    "notify_exe_exit_logged": true,
+    "sdk_uninit_logged": true,
+    "forced_termination_claimed": false
+  },
+  "guard": {
+    "effective_traffic_isolation_proven": false
+  },
+  "acceptance": {
+    "sdk_passed": false,
+    "local_10039_attempted": false,
+    "local_10039_accepted": false,
+    "hall_ready": false,
+    "local_10043_attempted": false,
+    "local_10043_accepted": false
+  },
+  "limitations": [
+    "The fixed-host CONNECT was observed from the real client and Player.log recorded curl error 56 with a CONNECT tunnel failure response of 502; this is not successful SDK data acceptance.",
+    "The service-events JSONL may append status records; only the single matching normalized route event is hashed here.",
+    "The client log does not expose an SDK response body, and the HTTP method remains unconfirmed.",
+    "No WFP or packet capture proves every flow; effective traffic isolation and per-flow firewall behavior remain unproven.",
+    "Local 10039 and 10043 were not attempted; neither local acceptance stage nor hall readiness passed.",
+    "The source runner hash records workspace source after the run and does not prove which launch artifact was admitted."
+  ]
+}

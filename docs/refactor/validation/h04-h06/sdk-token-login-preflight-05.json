@@ -1,0 +1,57 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T12:03:02.537354+00:00",
+  "status": "live_private_mix_shape_diagnostic_ready_cache_restore_and_native_trial_pending",
+  "instance": "b9279d7a-b05f-4f6b-bfc1-b8bcde9247d3",
+  "manifest_sha256": "e5cc56a033bc363a739e6d7373895ce347db89e37a41fc1e4b499d249e02735e",
+  "preparation_receipt_sha256": "0bc993dcfbd3c4d0f3568ed5a19a45a7339edec3eb10ea280c87966fb1309b2a",
+  "powershell_previews": [
+    {
+      "shell": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "exit_code": 0,
+      "preview": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "token_login_acceptance": false
+      }
+    },
+    {
+      "shell": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "exit_code": 0,
+      "preview": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "token_login_acceptance": false
+      }
+    }
+  ],
+  "stdio_status_verified": true,
+  "owned_network_rules_verified_by_ps51": 3,
+  "network_rules_modified": false,
+  "clone_closed_by_read_only_inventory": true,
+  "service_stderr_bytes": 0,
+  "local_seed_sha256": "cdb21a6e8d27f1de4849db5b7667a953329855106410a3c06674e93d03ac614d",
+  "ownership_receipt_sha256": "f86f76b83be70ece658d991dbf99c565d2d4a9521724cf8223791bdb2c1ecc7a",
+  "restore_tool_sha256": "3236512c81304dedd924153b7ad33cee49974aa84da1a25d0b80ba791075da1a",
+  "actual_cache_restore_executed_by_root": false,
+  "actual_profile_read_by_root": false,
+  "client_started_by_root": false,
+  "h06_passed": false,
+  "limitations": [
+    "The local standard user credential must be entered by the user for Restore and TokenLogin.",
+    "Mix remains diagnostic-only and returns HTTP400; no gateway or authentication listener is enabled.",
+    "The controlled instance has a 1800-second lifetime."
+  ]
+}

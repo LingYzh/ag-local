@@ -1,0 +1,56 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T13:04:38.159045+00:00",
+  "status": "same_live_mix_instance_launcher_fixed_native_retry_pending",
+  "instance": "47b497a8-b333-4475-89e0-0d83a3653738",
+  "manifest_sha256": "84036c3e0e1f5c76c4f9d75764fce69b988c950314d20dba508b0ed8085e9313",
+  "launcher_validation_receipt_sha256": "f054a12327609cd68c2826ba2ef50da017b0b562a158df6eecd8e3a3e1f7aee1",
+  "previous_preflight_receipt_sha256": "72e762541557ec31340bca65e91ae93a03d277c9c591bbb643a6ca58b5b6ab0d",
+  "source_sha256": {
+    "tools/lab/start-client-mix-login.ps1": "c6edf8ab97f3b54f2502bffd93f41c3fa243f4989ce5bd8a66ff28535372ea66",
+    "tools/validation/test_client_mix_login.ps1": "a1d7fdd8efa397e076ca7d6d82e522cb84e28d2e844d26a3c6341a72c78082dc"
+  },
+  "powershell_previews": [
+    {
+      "shell": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "preview": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "mix_login_acceptance": false
+      }
+    },
+    {
+      "shell": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "preview": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "mix_login_acceptance": false
+      }
+    }
+  ],
+  "stdio_status_verified": true,
+  "owned_network_rules_verified_by_ps51": 3,
+  "clone_closed_by_read_only_inventory": true,
+  "service_stderr_bytes": 0,
+  "runtime_entry_dependency_environment_and_artifacts_unchanged": true,
+  "seed_mix_identity_plan_and_ownership_unchanged": true,
+  "restore_already_completed_by_user": true,
+  "restore_again_required": false,
+  "root_read_lab_profile_or_started_client": false,
+  "native_mix_acceptance_confirmed": false,
+  "h05_complete": false,
+  "h06_passed": false,
+  "limitation": "The strict frozen SDK cache Verify still executes under the real lab identity before client startup; the user must enter its Windows credential."
+}

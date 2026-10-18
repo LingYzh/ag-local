@@ -1,0 +1,592 @@
+{
+    "format_version": 1,
+    "recorded_utc": "2026-10-18T15:20:16.929Z",
+    "passed": true,
+    "scope": "Current Windows desktop package and owned local Python lifecycle; native client not started.",
+    "product": "Masurca Regulus",
+    "version": "0.1.0",
+    "package": {
+        "platform": "win32",
+        "architecture": "x64",
+        "electron": "44.7.0",
+        "asar_sha256": "7e1dd33bf7a290cbe948875e8e898f6cbbb54c38fa2a5bf2a3efb0bbc4893d3d",
+        "executable_sha256": "c087a853d80f6384641663dd61d118b2b4f46b6d8c29f67b228ac843124d8af0",
+        "runtime_configuration_sha256": "c1d789a155d64d45106f34c6772923180a27d6559c49dd0c1bd083da05eb5c69",
+        "profile_sha256": "d03dcaa6873d27f615366e6de73cf06c5d6d1142e4780bbb456b6357b14f1641",
+        "current_dist_matches_asar": true,
+        "compiled_mapped_source_entries_matched": 24,
+        "build_sha256": {
+            "dist/fixtures/observed/manifest.json": "0959cfaf6ed1ff39ebc2057c95f60f27f9f6430d1803e8780bb09a6612f67f02",
+            "dist/main/main.cjs": "d17679b6408e3b48f071887d1111bd78c6956ee8b50f26f9422669bf986bfc3b",
+            "dist/main/main.cjs.map": "76ae991f57229ef22728c54e408ac24e1d4049d556f1be296810f4ffcfc00945",
+            "dist/preload/preload.cjs": "3428b4a04708e1af3f6d9af4b2cbc8b317056ad5dfbea3cfd5a02ef6c323ec3d",
+            "dist/preload/preload.cjs.map": "49538bbb2c5072e3ce2595acf9f94bb9e80e185614e9089708e79ad23e8e295f",
+            "dist/renderer/assets/index-D2lgs1XY.js": "4b167350d8f2b113567ecb162c6e60337eb4e53e440fefff666c316fe71835c7",
+            "dist/renderer/assets/index-DlRdcQNR.css": "4b2a77764b1e4a9da5aac4e4822897095e7f9e626ed44e08ab8f356f7f09aed7",
+            "dist/renderer/favicon.svg": "d3fae0d6d393cce24796b3ac7c7afc80af7ba20016316d9bac2308fcfbf741e0",
+            "dist/renderer/index.html": "86f6dafe480a4560f57a2312a04da69a2e5ca4106205241cc810a766e95c1696",
+            "dist/service/worker.cjs": "1146ad9d2a44b00b93b28e52ff9894c141cdaca4a7cc055c757e1e2085ca4d33",
+            "dist/service/worker.cjs.map": "b7f790f1d7c5533f34ec0107d1a14da79322f625684c637007725337473c0f35"
+        }
+    },
+    "checks": [
+        "approved configuration and actual save metadata available before startup",
+        "sandbox and fourteen semantic bridge methods",
+        "actual UI action: 启动服务",
+        "actual service ready without claiming native hall acceptance",
+        "independent status over real desktop IPC",
+        "stored progress summary preserved",
+        "actual UI action: 环境与存档",
+        "real environment section rendered",
+        "actual UI action: 服务总览",
+        "actual UI action: 停止服务",
+        "normal stop confirms process exit and releases ownership",
+        "actual UI action: 启动服务",
+        "actual service ready without claiming native hall acceptance",
+        "independent status over real desktop IPC",
+        "stored progress summary preserved",
+        "second instance remains owned until application quit",
+        "full restart creates a new private instance",
+        "actual save bytes unchanged across desktop restart",
+        "application quit will exercise controlled shutdown of a running instance",
+        "application quit stops its running instance through the private lifecycle",
+        "both controller reports confirm exit0, identity and listener release",
+        "actual save bytes remain unchanged after application exit"
+    ],
+    "gui_run_sha256": "8c2fb57b78b9702acbc24688250c0587332ef613ce178fa820cde2acc7c61f37",
+    "application_exit_code": 0,
+    "application_quit_shutdown_verified": true,
+    "service_running_at_closeout": false,
+    "instances": [
+        {
+            "instance_id": "ec137f27-895e-403d-8b88-c9167311fcb4",
+            "manifest_sha256": "aa8826601e91feb9f498ccce584d4a45602e80bfa6becca38b72ff4c0babde23",
+            "controller_report_sha256": "d0ea52d21b0e2f093d3a7b2d4de048133ef97aaa6f2bbc14ae484798c7f123d9"
+        },
+        {
+            "instance_id": "66ce8147-75f9-4121-a857-83e8307f4c0e",
+            "manifest_sha256": "04900dcbe5859e3fc96097fe5b372adcfde9aa621aa51903872d6dc362f7aeaf",
+            "controller_report_sha256": "ae7f92c3c7da77cbd2e31fc031ccbdb0ddcabd274d560c2e152a90cd6b0ab07f"
+        }
+    ],
+    "python": {
+        "passed": 44,
+        "report": "python-control-02.json"
+    },
+    "typescript": {
+        "passed": 85,
+        "skipped": 1,
+        "failed": 0,
+        "raw_report_sha256": "ba53a43a15dde23b481607ba5170e92aacb7ad183ac72cee568c32e52695b98d",
+        "cases": [
+            {
+                "file": "desktop/tests/client-inventory.test.ts",
+                "cases": [
+                    {
+                        "name": "inventoryClient returns a read-only G0 fingerprint and matches the canonical index by content and identity",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inventoryClient reports other version candidates without replacing the content-and-identity match",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inventoryClient reports same-identity candidates with different content as a conflict",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inventoryClient rejects malformed md5 entries",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inventoryClient rejects negative size entries",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inventoryClient rejects out-of-bound size entries",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inventoryClient rejects an index with no scripts64 definition",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inventoryClient rejects path traversal in a logical asset name",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inventoryClient rejects duplicate logical names using Windows case-insensitive comparison",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inventoryClient rejects non-string asset entries and duplicate JSON object keys",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inventoryClient rejects a script file whose size does not match the index",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inventoryClient rejects missing script resources instead of searching another directory",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inventoryClient rejects a scripts path that traverses a directory link",
+                        "status": "passed"
+                    }
+                ]
+            },
+            {
+                "file": "desktop/tests/compatibility.test.ts",
+                "cases": [
+                    {
+                        "name": "inspectBundle keeps observed and incomplete bundles diagnostic only",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inspectBundle rejects placeholder identity values outside observed state",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inspectBundle reports a fully hash-verified closure while keeping businessReady false",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inspectBundle keeps an imported tuple incomplete when required roles are missing",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inspectBundle rejects a bad artifact hash with a stable error code",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inspectBundle rejects unsafe artifact path ../outside.bin",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inspectBundle rejects unsafe artifact path C:\\outside.bin",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inspectBundle rejects unsafe artifact path \\\\server\\share\\file.bin",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inspectBundle rejects unsafe artifact path dir\\..\\file.bin",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inspectBundle rejects unsafe artifact path file.txt:stream",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inspectBundle rejects unsafe artifact path CON.txt",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inspectBundle rejects unsafe artifact path trailing.",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "inspectBundle rejects symlinks that resolve outside the artifact root",
+                        "status": "skipped"
+                    },
+                    {
+                        "name": "inspectBundle rejects directory junction escape without requiring file symlink privileges",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "schema registry validation rejects normalized message-name conflicts",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "schema registry validation rejects duplicate field numbers and names",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "schema registry validation enforces protobuf field-number boundaries",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "schema registry validation rejects missing or unresolved message refs and unknown scalar types",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "schema registry validation accepts zero-field messages and rejects duplicate JSON keys",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "schema registry validation keeps namespace-qualified refs and enum metadata in a frozen registry",
+                        "status": "passed"
+                    }
+                ]
+            },
+            {
+                "file": "desktop/tests/lifecycle.test.ts",
+                "cases": [
+                    {
+                        "name": "ServiceSupervisor lifecycle accepts only a matching diagnostics-ready handshake",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "ServiceSupervisor lifecycle shares concurrent start calls and forks once",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "ServiceSupervisor lifecycle waits for an in-flight start before stopping and rejects new starts while stopping",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "ServiceSupervisor lifecycle waits for the shutdown response and owned child exit",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "ServiceSupervisor lifecycle rejects a forged shutdown success payload without treating it as an acknowledgement",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "ServiceSupervisor lifecycle rejects a malformed bundle report from the worker",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "ServiceSupervisor lifecycle rejects in-flight requests and reports a failed state after an unexpected exit",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "ServiceSupervisor lifecycle retains a timed-out child and ignores messages from its old instance after restart",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "ServiceSupervisor lifecycle preserves an acknowledged shutdown timeout through a retry and late exit, then starts a new instance",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "ServiceSupervisor lifecycle keeps the first control fault when an unacknowledged instance exits with code 0",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "ServiceSupervisor lifecycle keeps the first control fault when an unacknowledged instance exits with code 9",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "ServiceSupervisor lifecycle fails a handshake timeout without discarding ownership or replacing the child",
+                        "status": "passed"
+                    }
+                ]
+            },
+            {
+                "file": "desktop/tests/local-game-supervisor.test.ts",
+                "cases": [
+                    {
+                        "name": "private local game supervisor loads bound save metadata, verifies READY independently, stops normally, and uses fresh identities on restart",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor treats a verified TTL stopped event and normal exit as STOPPED",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor rejects owner identity without accepting readiness",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor rejects phase UUID drift without accepting readiness",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor rejects unknown field without accepting readiness",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor rejects invalid UTF-8 without accepting readiness",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor rejects duplicate JSON key without accepting readiness",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor rejects overlong line without accepting readiness",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor rejects manifest hash drift without accepting readiness",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor rejects profile hash drift without accepting readiness",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor treats nonempty stderr as a fixed failure, withholds its content, and accepts later verified EOF cleanup",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor rejects changed entry binding before spawn",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor rejects changed profile binding before spawn",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor rejects changed runtime binding before spawn",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor rejects a missing external configuration without spawning",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor uses the strict duplicate-key parser for the external configuration",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor rejects an arbitrary QA script even when it exists beside the approved entry",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor rejects concurrent lifecycle operations and keeps timed-out ownership until close",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor serializes a pending status request and waits for startup before controlled quit",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor cooperatively closes its pipe after protocol failure and clears ownership only on child close",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor allows quit after a failed owner reports a matching EOF stop and exits zero, while retaining FAILED",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor does not treat a late stopped event for a different phase identity as cleanup evidence",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor does not accept cleanup evidence before a READY phase identity was established",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor allows quit after an owner reports a legal pre-start failure at prestart-checking and exits with code 1",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor allows quit after an owner reports a legal pre-start failure at prestart-preparing and exits with code 1",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor does not treat a pre-start failure as safe to quit when starting was reached",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor does not treat a pre-start failure as safe to quit when progress was missing",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor does not treat a pre-start failure as safe to quit when exit code 0 followed failure",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor does not treat a pre-start failure as safe to quit when starting arrived after failure",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor does not treat a pre-start failure as safe to quit when stderr followed failure",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private local game supervisor does not treat a pre-start failure as safe to quit when failure code was malformed",
+                        "status": "passed"
+                    }
+                ]
+            },
+            {
+                "file": "desktop/tests/python-supervisor.test.ts",
+                "cases": [
+                    {
+                        "name": "private Python compatibility lifecycle checks the tuple, proves identity repeatedly and requires acknowledgement plus exit",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private Python compatibility lifecycle rejects an observed tuple before creating a child",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private Python compatibility lifecycle rejects a changed runtime fingerprint before creating a child",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private Python compatibility lifecycle rejects a forged handshake and cooperatively closes its own pipe",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private Python compatibility lifecycle rejects a business-ready handshake and cooperatively closes its own pipe",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private Python compatibility lifecycle keeps a timed-out shutdown failed until close, then starts a new UUID cleanly",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "private Python compatibility lifecycle serializes READY status checks and ignores late status and diagnostics after timeout",
+                        "status": "passed"
+                    }
+                ]
+            },
+            {
+                "file": "desktop/tests/security.test.ts",
+                "cases": [
+                    {
+                        "name": "desktop trust boundary accepts only the bundled main frame, preserving hash navigation",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "desktop trust boundary denies external and other local resources",
+                        "status": "passed"
+                    },
+                    {
+                        "name": "desktop trust boundary rejects wrong instances, unknown commands and arbitrary extra fields",
+                        "status": "passed"
+                    }
+                ]
+            }
+        ]
+    },
+    "packaged_foundation": {
+        "passed": 19,
+        "report_sha256": "00b82ada2ff8a7f0bd20a81531fda75fa83b9e78e664416dec560e49c590b280",
+        "checks": [
+            "sandboxed renderer has no Node globals",
+            "bridge exposes fourteen semantic methods",
+            "compatibility view rendered",
+            "production CSP blocks network and embedded frames",
+            "actual Electron environment over IPC",
+            "inspection requires main-process directory selection",
+            "client inventory requires native directory selection",
+            "directory selection button uses semantic IPC",
+            "private child reports diagnostic READY",
+            "observed fixture cannot claim business readiness",
+            "shutdown acknowledges and child exits",
+            "restart creates a fresh identity",
+            "owned child crash detected",
+            "restart after crash",
+            "inspection button renders the real report",
+            "real inventory worker fingerprints synthetic client through the private bridge",
+            "client identification buttons render the real fingerprint report",
+            "UI releases its operation lock",
+            "dark theme text uses the native light foreground"
+        ]
+    },
+    "component_preview": {
+        "passed": 21,
+        "report": "ui-preview-04.json",
+        "sha256": "cd4547d20bc5e193940159bc817d2b08bc593c3e4abf4a36d1b747ddc715c841"
+    },
+    "launchers": {
+        "powershell_5_1_preview_passed": true,
+        "powershell_7_preview_passed": true,
+        "client_started": false
+    },
+    "save": {
+        "format_version": 7,
+        "revision": 92,
+        "transactions": 35,
+        "sha256": "0304f114eb7d560469fe38140aac21c1b87b957c12f0c983f3a529847360d1fd",
+        "unchanged": true
+    },
+    "business_modules": 32,
+    "business_module_bindings_unchanged": true,
+    "input_scope": {
+        "clone_report": "../h04-h06/summary.json",
+        "missing_resources": 76,
+        "missing_resource_report": "../h04-h06/missing-resources-76.json",
+        "missing_report_sha256": "d719ee8cd7fdcbc26a66bc23c38082fcf9328310f34a48a49f7647b43f78f736",
+        "full_resource_closure": false,
+        "untriggered_resource_necessity": "still unknown; original per-resource assessments retained",
+        "latest_historical_native_observation": "../h07/native-observation-20.json"
+    },
+    "source_sha256": {
+        "desktop/src/main/compatibility-cli.ts": "8c6991a8f884d34af2f1c8e42d60630345d7973536284b7cea346878a1cae67b",
+        "desktop/src/main/local-game-config.ts": "2542dc4033bd255917344988c2c8339d6039f82d0637defd5a3efb912bae2ce2",
+        "desktop/src/main/local-game-smoke.ts": "de8c3c37e4926ff51577db3d8697582b3803f062072487a6374b5c7d3c945edb",
+        "desktop/src/main/local-game-supervisor.ts": "a112f7be6404b7512a0050a4a0a151ebbe4cd48c50f8d95808fa33559d8b9e30",
+        "desktop/src/main/main.ts": "b1c6ac9952ff0def13e9be2b9b09d7103ed7d9902d4a9e7e33509d2e4d45fdf1",
+        "desktop/src/main/python-supervisor.ts": "de3eee21c9236ca3f9b0eb57e644328b9ad724e3b5a5b8352b7eb92d2c4a2f99",
+        "desktop/src/main/security.ts": "640220aba36559c37df4bf6600444b5ff1fd8341b5755b3c866600592ef5defa",
+        "desktop/src/main/service-supervisor.ts": "2a7cf432bd0a56a05ca4c874d904873488dc4a3990880e88f67ddeb3761424c7",
+        "desktop/src/main/smoke-fixtures.ts": "74bbd08f67f3c4cbe9b67c2d3a46ed59df8b13bba47b3c3afe23c5637c9a92a0",
+        "desktop/src/main/smoke.ts": "d3363cba51b72d9d2b86df1b3a47ff09cb85c5f585fb9892c92cc1637f17940b",
+        "desktop/src/preload/preload.ts": "5c268941f7acdc395e8a1eef23b7dd7a843905a3975bf575196f18179e4ad186",
+        "desktop/src/renderer/api/desktop.ts": "e66b23c90999f5fe2aaf60630aa3c3c1ab211222c6a498db5eda38ebb581193b",
+        "desktop/src/renderer/App.vue": "26215bd991966648c230baa6805c21823a08cfe1ee68f917993c93af5a40823e",
+        "desktop/src/renderer/demo/ComponentDemo.vue": "0f28e87752caa2a20526e92e982514959965deba2f750651bfe4a0c63f928ab7",
+        "desktop/src/renderer/demo/ServiceConsoleDemo.vue": "21712504ff6ac14f65e8318b64b2ce0719a9b51dc8f164c192423161d8ad5416",
+        "desktop/src/renderer/env.d.ts": "306a9d09085c932bd73bb74056efc84489d622ee9b3b8199c43fdd9d70fa4bb6",
+        "desktop/src/renderer/FoundationView.vue": "8e19b7de6c5f128a78f936c25128ca112f4cdb23dd3d49d30488ca91afaf7234",
+        "desktop/src/renderer/index.html": "188fbd1fac2f7fede386b93ea0cdae71b8c5f370bedd16516a972664fa240d86",
+        "desktop/src/renderer/main.ts": "15a0773bb7d98bbc1eb28ca8dbb7a7e574033d5c1b2afb90a91b11cd6d2ccdb1",
+        "desktop/src/renderer/public/favicon.svg": "d3fae0d6d393cce24796b3ac7c7afc80af7ba20016316d9bac2308fcfbf741e0",
+        "desktop/src/renderer/ServiceView.vue": "9a999515de2838d6a4b2842799f581d627dd4d288f213b5463cc4f8f49f42082",
+        "desktop/src/renderer/ui/ApBadge.vue": "fc5d61299079f6daa87af7e16535592fb2cf90ecba8ba3da9318932e3ee09753",
+        "desktop/src/renderer/ui/ApButton.vue": "3b7f09e23e2c0d356abf62ecbab37bd65f0ca312de4489db674793d533178352",
+        "desktop/src/renderer/ui/ApCard.vue": "efdc94cad42b7aeba537cf316bacc2e05cc0115e4d345aedcf1c322539af36f1",
+        "desktop/src/renderer/ui/ApEmptyState.vue": "e73856b0a6179d6585abc89434b12dfcb2c5a1fe32081f25a37ec9b128bafad5",
+        "desktop/src/renderer/ui/ApEventList.vue": "065549b2f0110873627dfbe55d93ba9e701da7d59d49c7e981d0aeced2a2e385",
+        "desktop/src/renderer/ui/ApIcon.vue": "ef20b2785994be72c81948460614b8a8fd3d857ada3779646c923e91debf315a",
+        "desktop/src/renderer/ui/ApInput.vue": "f3fff58a7e083d11a50f32b301a48ce08fd53ead413ce38fc26df435f7cbc221",
+        "desktop/src/renderer/ui/ApNotice.vue": "5ac51547eb3807e3054a7ee584b46d1b65a0a92cb6ef1788ae4726ea11b84d86",
+        "desktop/src/renderer/ui/ApServiceConsole.vue": "2790af38a22716019791b1103a109af7f696b99a95fc8036dce138f97f8b98ac",
+        "desktop/src/renderer/ui/ApShell.vue": "43ee1657d9d23c5f7fa2b1a704e60ebed42c7881a57733b9219607e1836b32f7",
+        "desktop/src/renderer/ui/ApTabs.vue": "07033c15dcb8f33839f5962218f43cf432e06f7ed969724a5858c93e7564e967",
+        "desktop/src/renderer/ui/base.css": "49411de1cf7338f8c1c3c87a7306a098d9fe79ecb651b08d0c69adfe058f499d",
+        "desktop/src/renderer/ui/index.ts": "399ff0c46871bbcdcb5ac3abbdc4bf2b693d8d6217236de205651ae0cd26ae81",
+        "desktop/src/renderer/ui/tokens.css": "c1e105e19a953ee1c9ff52e64b98966b191bf89ab3b87b71bdd96e165a46092b",
+        "desktop/src/renderer/ui/vuetify.ts": "143f885376cf1cbfcf517787c512c4ae18d66dac74ae077fbb763fe159e87314",
+        "desktop/src/service/compatibility/errors.ts": "296aab8e3e53ea4128b3b6897f696fb2dc1162e4794443df830e520e117dc7af",
+        "desktop/src/service/compatibility/index.ts": "790b933c2da1ca9cf2e05307cd5cb656b16a7760311bfaf5f7f068f6b78db8fa",
+        "desktop/src/service/compatibility/json.ts": "3f8dd5b0e77e163f77a55c2481c0e7e7b6838654704c97e8de706b529fadda69",
+        "desktop/src/service/compatibility/manifest.ts": "1186790f24b65fb76cc65df54445652147e29fe6459a731f1e9be40faeb01034",
+        "desktop/src/service/compatibility/schema.ts": "569645da1f3605bf9e1dbecf5c2b571eb414d2505fa131aeec137373f207579b",
+        "desktop/src/service/import/client-inventory.ts": "6f83369c756fbf66c365a5d571b2f696de1809ae0017565ae75b570bbf3b94a7",
+        "desktop/src/service/import/inventory-cli.ts": "9a38681e32f1d5a9ea69bf423a829741fffac09108d1f44d180d4cf5143e48d5",
+        "desktop/src/service/worker.ts": "bb8a77a5c44405131ddb4d515669555352da5173f942028ee62098d9c1be9812",
+        "desktop/src/shared/client-contracts.ts": "d7b1d6e25eeb16731b0b29edce6e373b9cef1dfcca374b47da24c00289ba52f7",
+        "desktop/src/shared/client-launch.ts": "740fe9b4cfc5dac3eb816e4feb5972e7b80c789482220875bbf915de25590ce9",
+        "desktop/src/shared/client-validation.ts": "b675951e6890aae28d82b4a88836308a0bec5ed5060cfc5616709c55249261f3",
+        "desktop/src/shared/contracts.ts": "9139ba168a57ef298c12fdd3972698e2e577f6d92f6929605db7d192529a67e0",
+        "desktop/src/shared/local-game-contracts.ts": "9d1458f7db5337060a13fcc79d6ecc3500b3ec4d991f00fd8efc4ae602f4c3d1",
+        "desktop/src/shared/python-contracts.ts": "8bab986163adfff9432f4808dc8f6e3c080fa88d3d9b81b79f788a4dad07d9c5",
+        "desktop/src/shared/validation.ts": "7edc5551f0d55837e7fc7f53acc8a7bdd13c07acae37dcc834ba6638748496df",
+        "desktop/scripts/build.mjs": "4eb7f503409ba011e6c1064cd1055bb14b7f43a54e558425bbd95d410963c821",
+        "desktop/scripts/compatibility-check.mjs": "c0b35756c1788e50c9b7447265bcb695f5f9571b2f22a762eca2167af119a91a",
+        "desktop/scripts/inventory-client.mjs": "39c5c356694e09f5a702ad7154cb58778a67b773caa5b845c821678a3a9d51d9",
+        "desktop/scripts/launch.mjs": "b64d19a38d71451459a30fbd8855775a2e8a037c92d390bb4308c887577bf398",
+        "desktop/scripts/package.mjs": "30e66b48955200b96214b81cbf2cfe6e2cb2798162cab83107918d9221d37d48",
+        "desktop/scripts/python-smoke.mjs": "552653a00ea94d64e7952e4421578e9971dee47f425b4fb09ff5375b876f28e7",
+        "desktop/scripts/service-ui-smoke.mjs": "c242920c85019758a57dd7de9d55dab0f0d55b3f8bca2f72d20316287ad7a9a2",
+        "desktop/scripts/ui-smoke.mjs": "440c428befecfdb6ee393e19dd4c06045e4e17cad7dc57fd9ed4072593b72686",
+        "desktop/tests/client-inventory.test.ts": "3906f5ab57b436acf793d879ac4c1f804e413e5dcdf2584052ffb0e30dff8237",
+        "desktop/tests/compatibility.test.ts": "8a75bce36b12b62a32d8275ea665be02aefe42aee2ab7753f78d9c22b3839631",
+        "desktop/tests/lifecycle.test.ts": "5847911326e228f51533df7e5a49b977254b159a72717567948a2ffc3198e9f7",
+        "desktop/tests/local-game-supervisor.test.ts": "850d168671ee9316d515d5deef8703683df6dc9075b8a03325e4d2dd6affb5a9",
+        "desktop/tests/python-supervisor.test.ts": "d18d09764f63e8ea7cbcd0f46163f55dc8da244676ebf645c335245667c5aaf0",
+        "desktop/tests/security.test.ts": "d8f70613039c9c11c67fb1383cfbfeb16745498117c5c87c35389c57407d3ae8",
+        "desktop/package.json": "e2cd583109f72f2c1ddc21c4b407d23c1de41f8bbb0f177b38d6ebc842fbe2b6",
+        "desktop/package-lock.json": "856453ce4e80a80822a080e3fa27b041f3702371c2aa3b2fcd2ff3532e1f5ac9",
+        "tools/lab/run_local_service.py": "fa85a10b3d6d9b8a7047087b2e6dcad842144c2630b94f78b21f96e37d511526",
+        "tools/lab/local_service_binding.py": "f78de7dd539c32269aa7594ae38f3a47c4e4c9079dd55ee47184fd9de7116509",
+        "tools/runtime/build_phase_manifest.py": "8a94957649461f9c70b1bfa499f5b06618db3e786363b15cb6816f21f89b7269",
+        "tools/lab/start-desktop.ps1": "c37212f1c52dd1dd586519f581f7528094b08fb19977a38695ac130d9695ea18",
+        "Start-Masurca-Regulus.bat": "2e85f40c22897109652c148eab4b9bf589456936b395606f039ffc87698cb7f8",
+        "tests/lab/test_desktop_service_control.py": "0f403d7f779c2f8958a6f73c12e6e1f82df2426434a24505e45caa9f4177eb58"
+    },
+    "source_snapshot": "Closeout source hashes; packaged compiled source maps and current dist were independently matched.",
+    "client_started": false,
+    "h07_passed": false,
+    "h08_passed": false,
+    "g1_passed": false,
+    "remaining_acceptance": "Two native client rounds through this desktop, including full service restart, saved appearance/read state and no duplicate rewards."
+}

@@ -1,0 +1,350 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-18T17:06:09+00:00",
+  "passed": true,
+  "g1_passed": true,
+  "scope": "5.3.1 / app 307 / resource 321 native hall, implemented role detail flows and persisted settings/rewards only",
+  "user_acceptance": {
+    "confirmed_by": "user in this conversation",
+    "visible_interactive_hall_and_implemented_flows": "confirmed for both native rounds",
+    "relogin_and_service_restart_persistence": "user confirmed acceptable; no numeric re-comparison requested",
+    "intermittent_login_view_404": "user confirmed it does not block the main flow; retained as unassigned observation",
+    "not_automatically_inferred_from_report_flags": true
+  },
+  "archive_script": {
+    "path": "tools/evidence/record_g1_hall.py",
+    "sha256": "1bf86637957b73ce9d6ead27e195ca3726ec2cbda0c347860c6801d80e138fde",
+    "read_only": true,
+    "starts_services_or_clients": false,
+    "writes_saves": false
+  },
+  "evidence_roots": {
+    "private_profile_and_controller_reports": "qa/h05/local-token-login-20261014-a",
+    "native_client_reports": "<lab-root>/logs/5.3.1-307-321",
+    "isolated_client_clone": "<lab-root>/clients/5.3.1-307-321"
+  },
+  "service_fingerprint": {
+    "profile_sha256": "d03dcaa6873d27f615366e6de73cf06c5d6d1142e4780bbb456b6357b14f1641",
+    "approved_base_manifest": {
+      "path": "qa/h05/local-token-login-20261014-a/initialization-login-live-20261018-j/binding/phase-manifest.json",
+      "declared_sha256": "4c6b0dc5d2b72d25eb805c0f870d945a16e1d2bb7d8d8cea05e764792123cdc9",
+      "current_sha256": "4c6b0dc5d2b72d25eb805c0f870d945a16e1d2bb7d8d8cea05e764792123cdc9",
+      "verified": true
+    },
+    "modules": {
+      "count": 32,
+      "source_fingerprint_sha256": "d3489a694621cd225cf63e6edce6919a966635d6b480e56da0eceba8c2b5a600"
+    },
+    "runtime_summary": {
+      "lock_sha256": "096af65a7424911a9c9e50f46ba941ef419e3f8755e1a1cb9d24557692e55329",
+      "file_count": 3964,
+      "files_fingerprint_sha256": "b4ad7b252269957aa641c218ef71aa6f7c8a25548ed3735ec5d3a0ba4f0e4d05",
+      "executable_sha256": "199ce15a9f0d4f9522edba59338e4879d28cf61f88e377b8164bcb716275ed22"
+    },
+    "launch_files": [
+      {
+        "path": "Start-Local-Service.bat",
+        "sha256": "1151b561896a267cec1818e3ff0ed07aa83b6922647a260922cadbd6e87b9271"
+      },
+      {
+        "path": "tools/lab/local_service_binding.py",
+        "sha256": "f78de7dd539c32269aa7594ae38f3a47c4e4c9079dd55ee47184fd9de7116509"
+      },
+      {
+        "path": "tools/lab/run_local_service.py",
+        "sha256": "fa85a10b3d6d9b8a7047087b2e6dcad842144c2630b94f78b21f96e37d511526"
+      },
+      {
+        "path": "tools/lab/run_sdk_initialization_login.py",
+        "sha256": "62ae7cac43b6c61c4d16f80a5aa45ab24721688a4dae894d1a518bbc55b06872"
+      },
+      {
+        "path": "tools/lab/start-client-initialization-login.ps1",
+        "sha256": "74613773388f6b0b761f7654c8ab071b586479ef83ff6eee2118f9cba4436333"
+      },
+      {
+        "path": "tools/lab/start-local-service.ps1",
+        "sha256": "a145b99b758823c1c46944d9887a66d9793f6acc75d599fa8d4aafcedc407d7b"
+      },
+      {
+        "path": "tools/runtime/build_phase_manifest.py",
+        "sha256": "8a94957649461f9c70b1bfa499f5b06618db3e786363b15cb6816f21f89b7269"
+      }
+    ],
+    "base_artifacts": {
+      "schema": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+      "content_config": "1f2fb1d2cc33fcede72a354147492ba82e82c7cf0d166ed25ff932028c714e55",
+      "seed": "2c5a3c0c576e33160ec2acb10c257f195d7a46db6b1f3671f7ad52ddf15c2cfc",
+      "login_plan": "8babf26518451ab2cfb12e748b14a1621e0c933e1c40f4e4e8b0d6b6b868221d",
+      "settings_store_config": "33c8ac6e303db7fe2e9b8372da52c78b068b7460df5708db9aadc9ee029d1add"
+    },
+    "settings_store_config_sha256": "33c8ac6e303db7fe2e9b8372da52c78b068b7460df5708db9aadc9ee029d1add"
+  },
+  "native_runs": [
+    {
+      "run_id": "0f73f3cc-6d1c-4873-951e-f5398f001df5",
+      "instance": "8dc287e5-3489-41ae-9274-45ebb9416267",
+      "client_started_utc": "2026-10-18T15:29:27.7412209Z",
+      "controller_mode": "desktop",
+      "profile_sha256": "d03dcaa6873d27f615366e6de73cf06c5d6d1142e4780bbb456b6357b14f1641",
+      "service_manifest_sha256": "5aa5b7b15b115e2ed0acb5320dd1119fc06df1baf645821afa5b731d41348554",
+      "probe_manifest_sha256": "5aa5b7b15b115e2ed0acb5320dd1119fc06df1baf645821afa5b731d41348554",
+      "controller_report": {
+        "path": "private-evidence/initialization-login-manual-8dc287e5-3489-41ae-9274-45ebb9416267/controller-report.json",
+        "sha256": "7ae32a04b4ec60de783b9b3226f8464ba188505dfc6ac8e21ea0891adb4cad25",
+        "receipt_sha256": "4eefa1a70e61e89aec3c4903a6bc8c2f8723d55b967b5c1c5a4a4133c91f69d2"
+      },
+      "client_observation": {
+        "path": "lab-logs/5.3.1-307-321/initialization-login-0f73f3cc-6d1c-4873-951e-f5398f001df5/client-observation.json",
+        "sha256": "849fcc7988c9d9ac39f12a7dc56207a63ff14a92d6c4532735e4012c84ae36d4",
+        "helper_status_sha256": "764f3e7f676c71c6d4db937078af973c69da1dad375d249f93adc2f8c32570f4"
+      },
+      "service_event_log": {
+        "path": "private-evidence/initialization-login-manual-8dc287e5-3489-41ae-9274-45ebb9416267/service-events.jsonl",
+        "sha256": "8bb731c8e37786099852789af241a2ae70a14782cda2dae03ab118031f036b13",
+        "line_count": 633
+      },
+      "binding": {
+        "receipt_plan_sha256": "a9662edc5467eaced69baac9a0e27a7177df6da314cab3bd60ed042297822c43",
+        "settings_store_config_sha256": "33c8ac6e303db7fe2e9b8372da52c78b068b7460df5708db9aadc9ee029d1add",
+        "save_revision": 92,
+        "save_sha256": "0304f114eb7d560469fe38140aac21c1b87b957c12f0c983f3a529847360d1fd",
+        "save_unchanged_during_run": true,
+        "module_count": 32,
+        "authentication_handler_count": 39
+      },
+      "client_bindings": {
+        "schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+        "content_config_sha256": "1f2fb1d2cc33fcede72a354147492ba82e82c7cf0d166ed25ff932028c714e55",
+        "seed_sha256": "2c5a3c0c576e33160ec2acb10c257f195d7a46db6b1f3671f7ad52ddf15c2cfc",
+        "login_plan_sha256": "8babf26518451ab2cfb12e748b14a1621e0c933e1c40f4e4e8b0d6b6b868221d"
+      },
+      "shutdown": {
+        "graceful_exit_code": 0,
+        "service_stderr_bytes": 0,
+        "listener_released": true,
+        "forced_termination": false
+      },
+      "checks": {
+        "controller_passed": true,
+        "controller_instance_matches": true,
+        "receipt_hash_matches_controller": true,
+        "receipt_instance_matches": true,
+        "receipt_manifest_matches_controller": true,
+        "client_instance_matches_controller": true,
+        "client_manifest_matches_controller": true,
+        "client_run_id_matches": true,
+        "same_profile": true,
+        "desktop_controller_mode": true,
+        "graceful_exit_zero": true,
+        "no_forced_termination": true,
+        "zero_service_stderr": true,
+        "listener_released": true,
+        "shutdown_requested": true,
+        "original_and_clone_inputs_verified_at_start": true,
+        "network_guard_verified": true,
+        "module_and_handler_counts": true,
+        "settings_store_config_matches_approved_base": true
+      }
+    },
+    {
+      "run_id": "719280db-35f0-4375-9747-4d35f6445acc",
+      "instance": "26f75191-7cb3-4257-ac34-69439ab5e220",
+      "client_started_utc": "2026-10-18T15:37:40.1971103Z",
+      "controller_mode": "desktop",
+      "profile_sha256": "d03dcaa6873d27f615366e6de73cf06c5d6d1142e4780bbb456b6357b14f1641",
+      "service_manifest_sha256": "ebb956d706ec631ddd4a55fbad1295935f8eb32b6a3b9b7fff7f48b600bd3a35",
+      "probe_manifest_sha256": "ebb956d706ec631ddd4a55fbad1295935f8eb32b6a3b9b7fff7f48b600bd3a35",
+      "controller_report": {
+        "path": "private-evidence/initialization-login-manual-26f75191-7cb3-4257-ac34-69439ab5e220/controller-report.json",
+        "sha256": "86cfdf43e699b49335786d9609ee314cd02af6e61ec4f90e583dac88480ba220",
+        "receipt_sha256": "a5328f706acff07c053cdc2d827c56d9f448e90f84e60450858a9299e2bb2edd"
+      },
+      "client_observation": {
+        "path": "lab-logs/5.3.1-307-321/initialization-login-719280db-35f0-4375-9747-4d35f6445acc/client-observation.json",
+        "sha256": "c08c608eec2d2d9c046bd9ce26e4db781f7a4ec7eae26f2fd039720dfb633b79",
+        "helper_status_sha256": "764f3e7f676c71c6d4db937078af973c69da1dad375d249f93adc2f8c32570f4"
+      },
+      "service_event_log": {
+        "path": "private-evidence/initialization-login-manual-26f75191-7cb3-4257-ac34-69439ab5e220/service-events.jsonl",
+        "sha256": "a03985e0b24f6a8645f498520146da82ac3c2e8d0c985c2c4632164ba500f0a0",
+        "line_count": 382
+      },
+      "binding": {
+        "receipt_plan_sha256": "82f0d027421ba6f0b09f3bf89788c6e4880b61f1e4b8e9f80582f53fe4719659",
+        "settings_store_config_sha256": "33c8ac6e303db7fe2e9b8372da52c78b068b7460df5708db9aadc9ee029d1add",
+        "save_revision": 104,
+        "save_sha256": "74bf19b6cafacbadd456ea7262b34c083174532b346260f513b7f92e05e456b7",
+        "save_unchanged_during_run": true,
+        "module_count": 32,
+        "authentication_handler_count": 39
+      },
+      "client_bindings": {
+        "schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+        "content_config_sha256": "1f2fb1d2cc33fcede72a354147492ba82e82c7cf0d166ed25ff932028c714e55",
+        "seed_sha256": "2c5a3c0c576e33160ec2acb10c257f195d7a46db6b1f3671f7ad52ddf15c2cfc",
+        "login_plan_sha256": "8babf26518451ab2cfb12e748b14a1621e0c933e1c40f4e4e8b0d6b6b868221d"
+      },
+      "shutdown": {
+        "graceful_exit_code": 0,
+        "service_stderr_bytes": 0,
+        "listener_released": true,
+        "forced_termination": false
+      },
+      "checks": {
+        "controller_passed": true,
+        "controller_instance_matches": true,
+        "receipt_hash_matches_controller": true,
+        "receipt_instance_matches": true,
+        "receipt_manifest_matches_controller": true,
+        "client_instance_matches_controller": true,
+        "client_manifest_matches_controller": true,
+        "client_run_id_matches": true,
+        "same_profile": true,
+        "desktop_controller_mode": true,
+        "graceful_exit_zero": true,
+        "no_forced_termination": true,
+        "zero_service_stderr": true,
+        "listener_released": true,
+        "shutdown_requested": true,
+        "original_and_clone_inputs_verified_at_start": true,
+        "network_guard_verified": true,
+        "module_and_handler_counts": true,
+        "settings_store_config_matches_approved_base": true
+      }
+    }
+  ],
+  "shared_client_business_bindings": {
+    "schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+    "content_config_sha256": "1f2fb1d2cc33fcede72a354147492ba82e82c7cf0d166ed25ff932028c714e55",
+    "seed_sha256": "2c5a3c0c576e33160ec2acb10c257f195d7a46db6b1f3671f7ad52ddf15c2cfc",
+    "login_plan_sha256": "8babf26518451ab2cfb12e748b14a1621e0c933e1c40f4e4e8b0d6b6b868221d"
+  },
+  "protected_inputs": {
+    "count": 5,
+    "records": [
+      {
+        "name": "assethash_307_321_a66c600ea8c72f003e03969fdd352250.bytes",
+        "recorded_sha256": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda",
+        "current_clone_sha256": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda",
+        "clone_matches": true
+      },
+      {
+        "name": "f9468cd00564c3c98e4f819210760be1.ys",
+        "recorded_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+        "current_clone_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+        "clone_matches": true
+      },
+      {
+        "name": "global-metadata.dat",
+        "recorded_sha256": "66167ebe4a1d57df7f4ed1241c51bfe63c128eb8b5bac9a70c6d06c0d92c5c5d",
+        "current_clone_sha256": "66167ebe4a1d57df7f4ed1241c51bfe63c128eb8b5bac9a70c6d06c0d92c5c5d",
+        "clone_matches": true
+      },
+      {
+        "name": "GameAssembly.dll",
+        "recorded_sha256": "03000ddd89ead039434ec71058d03434d9b69f79e654f91633ad4eaf7e6446e7",
+        "current_clone_sha256": "03000ddd89ead039434ec71058d03434d9b69f79e654f91633ad4eaf7e6446e7",
+        "clone_matches": true
+      },
+      {
+        "name": "UnityPlayer.dll",
+        "recorded_sha256": "5e539ba2b9ec9832b7a1ab4c25933a1471af698fef15b5aadf7cdffd906d0129",
+        "current_clone_sha256": "5e539ba2b9ec9832b7a1ab4c25933a1471af698fef15b5aadf7cdffd906d0129",
+        "clone_matches": true
+      }
+    ],
+    "startup_original_and_clone_verified_both_runs": true,
+    "current_original_root_rechecked": false,
+    "current_clone_root_rechecked": true
+  },
+  "missing_resources": {
+    "report": "docs/refactor/validation/h04-h06/missing-resources-76.json",
+    "report_sha256": "d719ee8cd7fdcbc26a66bc23c38082fcf9328310f34a48a49f7647b43f78f736",
+    "input_report_sha256": "1293780c47c56b24b2d07b72f548de2d04b848aa6f6c49245c335b75b02d350d",
+    "index_sha256": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda",
+    "count": 76,
+    "bytes": 991553023,
+    "phase_assessment": "unknown for startup, SDK and hall for every item",
+    "limitation": "Only resources touched by the confirmed hall flow are covered; no claim that all 76 items are optional or that the full client resource set is complete."
+  },
+  "desktop_package_context": {
+    "contemporaneous_asar_sha256": "7e1dd33bf7a290cbe948875e8e898f6cbbb54c38fa2a5bf2a3efb0bbc4893d3d",
+    "evidence_report": "docs/refactor/validation/h08/desktop-control-01.json",
+    "per_instance_asar_binding": false,
+    "limitation": "Both controller reports record controller_mode=desktop but contain no desktop executable/ASAR hash. This records the package verified in the contemporaneous desktop report without claiming an exact per-instance package receipt.",
+    "later_ui_only_package_sha256": "3439924b116c5a80fed13847f4b0e218ea4252d41afa6316f37992cb274ea971",
+    "later_package_native_round_claimed": false
+  },
+  "error_observations": {
+    "login_view_404": "unassigned; current evidence does not establish an HTTP status line or a service request failure; user confirms main flow unaffected",
+    "static_client_observation_acceptance_flags": "not treated as runtime failure; report fields are statically preset and user acceptance is recorded separately"
+  },
+  "g1_criteria": [
+    {
+      "id": 1,
+      "passed": true,
+      "evidence": [
+        "service_fingerprint",
+        "native_runs",
+        "protected_inputs",
+        "missing_resources"
+      ],
+      "limitation": "Unknown/unreached resources remain unknown; no whole-resource completeness claim."
+    },
+    {
+      "id": 2,
+      "passed": true,
+      "evidence": [
+        "native_runs",
+        "user_acceptance"
+      ],
+      "limitation": "Acceptance is user-confirmed for the implemented scope; static report flags are not used as a substitute."
+    },
+    {
+      "id": 3,
+      "passed": true,
+      "evidence": [
+        "native_runs",
+        "user_acceptance"
+      ],
+      "limitation": "Visible/interactive stable hall is user-confirmed; the intermittent login-view 404 remains unassigned."
+    },
+    {
+      "id": 4,
+      "passed": true,
+      "evidence": [
+        "native_runs",
+        "user_acceptance"
+      ],
+      "limitation": "User confirms persistence; save snapshots advanced from revision 92 to 104, so snapshots are not described as byte-identical."
+    },
+    {
+      "id": 5,
+      "passed": true,
+      "evidence": [
+        "protected_inputs"
+      ],
+      "limitation": "Current isolated clone was rehashed; original and clone were both verified at startup, while current original-root rehash is omitted because the source report stores relative paths only."
+    },
+    {
+      "id": 6,
+      "passed": true,
+      "evidence": [
+        "native_runs",
+        "error_observations"
+      ],
+      "limitation": "404 text is not counted as an HTTP request failure without a parsed status/request association; failures outside hall scope remain out of claim."
+    },
+    {
+      "id": 7,
+      "passed": true,
+      "evidence": [
+        "service_fingerprint",
+        "native_runs",
+        "shared_client_business_bindings"
+      ],
+      "limitation": "Per-instance manifest hashes differ as expected for per-instance bindings; both resolve to the same approved profile/base, with identical module inventory fingerprint and core business artifact hashes."
+    }
+  ]
+}

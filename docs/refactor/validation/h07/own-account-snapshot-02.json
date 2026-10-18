@@ -1,0 +1,60 @@
+{
+  "format_version": 1,
+  "status": "offline_snapshot_prepared",
+  "capture_sha256": "b7c9aef770d30634352d2fd40ef7f139377b90fdbeca36c48da1ce6cee8ef3da",
+  "schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+  "private_snapshot_sha256": "01f50186a2980978472570d74c1ba87fe6751db5886d90bb0c69edf143ddffc5",
+  "capture_metadata_sha256": "a430b0796cc8ae40c0a6d4c502f5f67624a93386b5de56ccbc3397a7e391ae52",
+  "player_log_sha256": "6ed37684441ce2441c381ecbe1a40ba86d8146dd6a87e68d0020dfe43b877f60",
+  "sampler_source_sha256": "76012ad6df014a6a467da79d76d1df19b92b52f8e2af21b7369b4220526840a6",
+  "protected_inputs": [
+    {
+      "role": "client_executable",
+      "sha256": "99a8b1f556afbe881025ba8c771ad6b2680984130232639c137f428918673524"
+    },
+    {
+      "role": "game_assembly",
+      "sha256": "03000ddd89ead039434ec71058d03434d9b69f79e654f91633ad4eaf7e6446e7"
+    },
+    {
+      "role": "unity_player",
+      "sha256": "5e539ba2b9ec9832b7a1ab4c25933a1471af698fef15b5aadf7cdffd906d0129"
+    },
+    {
+      "role": "il2cpp_metadata",
+      "sha256": "66167ebe4a1d57df7f4ed1241c51bfe63c128eb8b5bac9a70c6d06c0d92c5c5d"
+    },
+    {
+      "role": "streaming_asset",
+      "sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019"
+    }
+  ],
+  "private_acl": {
+    "verified": true,
+    "directory_inheritance_protected": true,
+    "allowed_principal_classes": [
+      "current_user",
+      "SYSTEM",
+      "Administrators"
+    ],
+    "directory_ace_count": 3,
+    "capture_json_and_player_log_inherit_same_allowlist": true,
+    "sid_values_exported": false,
+    "reparse_points_found": false
+  },
+  "execution_sources_sha256": {
+    "tools/evidence/prepare_own_account_snapshot.py": "617df6cf465ebea026d5cb55b51a9428cea777f5f9e6af40964904b0512a9f89",
+    "tools/evidence/decode_own_account_capture.py": "e552085b462e1b8558e2a1fe9721cf25eb8b651f906a25f505b681a286bae427",
+    "tools/evidence/own_account_snapshot.py": "bc61de51b82ee43e0f767aadc45fe2b1917aab6c2ca0863e9bec933a0c6e9ab1",
+    "tools/evidence/analyze_official_startup.py": "ff9e2518ed3b044cf5b2c36bcce97e4e173e96803d3a0534f610d5b087dd5166",
+    "tools/evidence/current_schema_match.py": "06a761169ac74698ae3b180ead46e663c1234d1fa5126ae31731df0865136d4b",
+    "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102"
+  },
+  "runtime_imported": false,
+  "official_credentials_used_for_local_auth": false,
+  "hall_passed": false,
+  "initial_business_records_before_marker": 195,
+  "applied_update_count": 7,
+  "unresolved_reasons": {},
+  "state_completeness": "observed_updates_recovered"
+}

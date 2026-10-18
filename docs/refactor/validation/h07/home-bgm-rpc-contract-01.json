@@ -1,0 +1,93 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T17:26:12.806513+00:00",
+  "tuple": {
+    "app": 307,
+    "resource": 321,
+    "version": "5.3.1"
+  },
+  "bundle_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+  "sources": {
+    "IllustratedAction.lua": {
+      "sha256": "5739e6608f7ca46bc0b8c5d5a4a071544cd6d9d3ced4fabcb62ea9868dd28474",
+      "bytes": 6638,
+      "entry_name": "CAB-win64",
+      "path_id": 1542376178222108947,
+      "object_byte_start": 287881256
+    },
+    "IllustratedData.lua": {
+      "sha256": "ba20f7e5b662c3c28388aa2e98a08bc6eb295498e4e1b3258b17f243ee4aa81a",
+      "bytes": 4507,
+      "entry_name": "CAB-win64",
+      "path_id": 5185474260524197598,
+      "object_byte_start": 394410568
+    },
+    "HomeSceneSettingAction.lua": {
+      "sha256": "b9aec34c9c0372dff00067bc0e23b89b617fb3afa0f546a3a8cc84ce90112a56",
+      "bytes": 6252,
+      "entry_name": "CAB-win64",
+      "path_id": -698253114930897591,
+      "object_byte_start": 224243840
+    },
+    "HomeSceneSettingCfg.lua": {
+      "sha256": "bf7a7a876b75624a499e735b85f5ad336d9705383f8a0cf6b7dbf18372017780",
+      "bytes": 29632,
+      "entry_name": "CAB-win64",
+      "path_id": -1264665878258461937,
+      "object_byte_start": 210262384
+    },
+    "MusicRecordCfg.lua": {
+      "sha256": "bc9793b2c63339895e1b5b2a0a6a3fd6178885a3948303e9e60d423dd55ecd27",
+      "bytes": 144437,
+      "entry_name": "CAB-win64",
+      "path_id": -8283525559681749165,
+      "object_byte_start": 23422728
+    }
+  },
+  "schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+  "preceding_native_observation_sha256": "3b72f191ed064a0caf7ec8b5ed866742665467d0320eb145ace25317e1a46084",
+  "success_code_reference_sha256": "bccd6979b57aa5ababbfad7f489d7fdfae4bf224935cb467a3457aabe9d46116",
+  "request": {
+    "command": 12026,
+    "message": "p12_pb.cs_12026",
+    "field": "required uint32 id #1",
+    "candidate_id": 4
+  },
+  "response": {
+    "command": 12027,
+    "message": "p12_pb.sc_12027",
+    "field": "required uint32 result #1",
+    "success_result": 0,
+    "request_index_echoed": true
+  },
+  "source_chain": [
+    "HomeSceneSettingAction proto5 @866..886 sets scene from original32108 request; default_music @1018..1022; QuerySetBgm @1082..1094.",
+    "HomeSceneSettingCfg literal row6000 has default_music4; MusicRecordCfg row4 has ableBGM1.",
+    "IllustratedAction proto30 sends12026 @5268, writes original id @5276, expects12027 @5280 and OnQuerySetBgmBack @5288.",
+    "IllustratedAction proto31 checks isSuccess(result) @5366..5374; SetBgm @5410 reads original request id from B1 @5414.",
+    "When request id equals scene default_music, ISEQV/JMP @5454..5458 skips SettingAction.ChangeHomeSceneSetting @5486..5502; notify SET_BGM_SUCCESS @5506..5526.",
+    "IllustratedData.GetBgm proto26 reads root register10 (UV0x800A); root proto32 KSHORT @3688 initializes it to0; SetBgm proto25 @2941 stores selection."
+  ],
+  "candidate_policy": {
+    "only_after_v3_initialization_and_confirmed_scene6000": true,
+    "accepted_music_id": 4,
+    "initial_selected_bgm_id": 0,
+    "selected_bgm_id_after_reply": 4,
+    "selection_committed_only_after_response_encoding": true,
+    "shared_monotonic_request_index_and_ack_validation": true,
+    "music_unlock_granted": false,
+    "selection_scope": "current authenticated connection",
+    "durable_save_claimed": false,
+    "persistent_files_modified_by_rpc": false
+  },
+  "native_music_request_value_confirmed": false,
+  "limitations": [
+    "Native32108 success pins scene6000; the two-byte12026 body alone does not identify music4.",
+    "Music4 is the current source-chain candidate; runtime acceptance and the independent MainHomeView exception remain unverified.",
+    "Connection-local selection is not persistence across reconnect or server restart; H08 acceptance remains pending."
+  ],
+  "recording_script_sha256": "8c674bb003fb18ed03c8c8959178e9d1467353110faa16d258e226e9d877dbd5",
+  "lua_executed": false,
+  "official_payload_replayed": false,
+  "hall_passed": false
+}

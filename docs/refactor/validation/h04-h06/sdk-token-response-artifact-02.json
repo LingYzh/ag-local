@@ -1,0 +1,39 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-15T17:05:34.151674+00:00",
+  "status": "local_policy_subset_added_native_acceptance_pending",
+  "profile_policy": "local-adult-test-fixture-v2",
+  "response_sha256": "d41ebac1ecca8dbd49b9fa443018aa7277b1214854d4a446af98d14e263e769f",
+  "response_bytes": 748,
+  "data_field_count": 26,
+  "policy_keys": [
+    "enableGameEvent",
+    "indulgeRechargeStatus",
+    "indulgeTimeStatus",
+    "realNameDefResult",
+    "realNameStatus",
+    "realNameTip"
+  ],
+  "policy_field_count": 6,
+  "reference_policy_field_count": 41,
+  "unknown_policy_fields_omitted": 35,
+  "policy_subset_types_match_reference": true,
+  "previous_25_fields_unchanged": true,
+  "identity_still_derived_only_from_local_seed": true,
+  "official_personal_or_policy_values_copied": false,
+  "field_and_enum_source": {
+    "path": "D:/Alpha-Persei-Cluster/v5_server/server_net.py",
+    "sha256": "5463597813d791b6cfca7c4b8344a245fa446a0b099e80716dd5d33ce083e48b",
+    "start_line": 1504
+  },
+  "constructor_sha256": "e30e707bada0bd20c610a413eda22625a3eac125eb25caef9709d36bab98ded7",
+  "old_response_sha256_preserved": "61df965e3f043e0d0984c4c90e9ccddb72bd01df76148078f5cd6a0189df12f3",
+  "lab_response_updated": false,
+  "sdk_cache_written": false,
+  "sdk_login_passed": false,
+  "h06_passed": false,
+  "limits": [
+    "The six source-known fields are an explicit fictional local policy; no unknown fields are filled with placeholders.",
+    "Whether this embedded subset prevents the fallback request is a native client experiment, not a proven contract."
+  ]
+}

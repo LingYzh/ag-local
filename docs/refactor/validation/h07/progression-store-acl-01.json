@@ -1,0 +1,14 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T20:19:46.1503659Z",
+  "passed": true,
+  "store_sha256": "a45dbae1a344af8f41d4f374c72bff4555c20ef598514ab9c6a926e9a3f4a858",
+  "file_inheritance_disabled": false,
+  "parent_inheritance_disabled": true,
+  "file_inherits_protected_private_parent": true,
+  "only_original_user_system_and_administrators_allowed": true,
+  "lab_user_has_no_file_or_parent_rule": true,
+  "note": "Atomic publication creates a new file inheriting the protected private parent. File inheritance flag differs from the pre-migration file; effective private access remains restricted.",
+  "acl_changed_by_this_check": false,
+  "client_started": false
+}

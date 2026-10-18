@@ -1,0 +1,25 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-12T02:00:08.816134+08:00",
+  "source_sha256": "9794fdc5b3c95a6b453b91ad823c38ea7b4f5c45e52175ba7faa89e343f353e1",
+  "url": "https://open.ys4fun.com/mix-sdk-api/pass/game/updateversion/getLatest?platformType=pc&appId=bd2fc85f8ecd35fd13deec46560bb36a&channelId=9",
+  "method": "GET",
+  "credentials_sent": false,
+  "account_or_device_headers_sent": false,
+  "client_parameters_forwarded": false,
+  "signature_sent": false,
+  "redirects_followed": false,
+  "limit_bytes": 2097152,
+  "sdk_client_acceptance_proven": false,
+  "status": 200,
+  "content_type": "application/json",
+  "body_bytes": 63,
+  "body_sha256": "8c471abf420621b32bed354940ed9b6e484f304b31b941572e06f35da1b3325f",
+  "body_shape": {
+    "errorCode": "str",
+    "errorMsg": "str"
+  },
+  "error_code": "50001",
+  "source": "root_single_unsigned_public_configuration_read",
+  "body_exported": false
+}

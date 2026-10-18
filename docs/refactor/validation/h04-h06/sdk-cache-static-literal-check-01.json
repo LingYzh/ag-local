@@ -1,0 +1,35 @@
+{
+  "format_version": 1,
+  "sources": [
+    {
+      "relative_path": "GameAssembly.dll",
+      "bytes": 86529536,
+      "sha256": "03000ddd89ead039434ec71058d03434d9b69f79e654f91633ad4eaf7e6446e7",
+      "clone_matches": true,
+      "ascii_literal_counts": {
+        "ys_mix_prefs": 0,
+        "mix_prefs": 0,
+        "ys_pass": 0,
+        "YS_MIX": 0
+      }
+    },
+    {
+      "relative_path": "AetherGazer_Data/il2cpp_data/Metadata/global-metadata.dat",
+      "bytes": 24408128,
+      "sha256": "66167ebe4a1d57df7f4ed1241c51bfe63c128eb8b5bac9a70c6d06c0d92c5c5d",
+      "clone_matches": true,
+      "ascii_literal_counts": {
+        "ys_mix_prefs": 0,
+        "mix_prefs": 0,
+        "ys_pass": 0,
+        "YS_MIX": 2
+      }
+    }
+  ],
+  "binary_modified": false,
+  "limits": [
+    "Missing plain ASCII literals does not prove that the runtime lacks a cache loader.",
+    "YS_MIX matches in metadata do not provide serialization or read/write behavior."
+  ],
+  "sdk_cache_loader_recovered": false
+}

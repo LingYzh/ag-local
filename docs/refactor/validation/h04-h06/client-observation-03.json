@@ -1,0 +1,166 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-11T18:05:26Z",
+  "run_id": "b0b88212-948f-4fa3-b707-b54a9365acfe",
+  "tuple": {
+    "resource_version": 321,
+    "app_version": 307,
+    "display_version": "5.3.1"
+  },
+  "status": "initialization_stalled_user_force_closed",
+  "client_execution_count": 3,
+  "ownership": {
+    "initial_game_profile_exists": true,
+    "helper_exit_code": 0,
+    "initial_game_hkcu_exists": true,
+    "tested_profile_matches_prior_verification": true,
+    "critical_client_inputs_verified": true
+  },
+  "input_records": [
+    {
+      "name": "profile-probe.json",
+      "sha256": "584c4ac4dc25eb837647c181d26c0875d87a07027a329c2f23547b3be64e6394"
+    },
+    {
+      "name": "helper-status.json",
+      "sha256": "b25c9c440bf0d8fddfb27af2947ee71ab610cc4bf6c95939b69edd139ed5e726"
+    },
+    {
+      "name": "client-observation.json",
+      "sha256": "29933a3a242ae04a02079a402b714e0428a8614c1ad8f816330679ac1b32237b"
+    },
+    {
+      "name": "client-initialization-screen.png",
+      "sha256": "039fe230759ea6a05f6e000240bb15b6840fbbc34e05f44f9483719167db4643"
+    }
+  ],
+  "player_log_sha256": "d3b31c5fa3feca24831535d977f05b3bd5017dbac776ef996a959822c7cd6be2",
+  "player_log_line_count": 501001,
+  "player_log_stable_during_read": true,
+  "screenshot_observation": "The client remained on the initialization screen.",
+  "probe_binding": {
+    "instance": "7bd1116d-b531-47b0-8ee2-063b2da6bbc4",
+    "manifest_sha256": "15e5f598cb654e5fbf48776f995082d89be114b29abb592dfebb91cec32000ee",
+    "manifest_entry": "v5_server.business.h05_tls_base_probe",
+    "manifest_entry_module_sha256": "e8d9240c7ad31e12e93d7406542842fa0872c49362d6f213d495a3d1bad8d5d6",
+    "manifest_bootstrap_sha256": "68e3712177504f6d4e69e15f76e9091414584024c461868f4ee62a306093915a",
+    "base_response_sha256": "5b196d306d21eea522611864434960fdf1f954008b09260fe748bfd1ebd5130b",
+    "entry": "v5_server.business.h05_tls_base_probe",
+    "entry_module_sha256": "e8d9240c7ad31e12e93d7406542842fa0872c49362d6f213d495a3d1bad8d5d6",
+    "bootstrap_sha256": "68e3712177504f6d4e69e15f76e9091414584024c461868f4ee62a306093915a",
+    "module_count": 7,
+    "module_hashes_rechecked_unchanged": true
+  },
+  "certificate_trust": {
+    "verify_run_id": "23f83fda-d0e8-4c72-8d63-873b1e91c3dd",
+    "verified": true,
+    "matches_actual_test_profile": true,
+    "trust_result_sha256": "1ee6fd6048d788e700321939c9dccc0440625cffc326e61f9b0445327c39af92",
+    "certificate_der_sha256": "963f076f38e90d52d01f4970b5af4f6f048a0ac76d1303463976ca171735aa78",
+    "result_sha256": "1ee6fd6048d788e700321939c9dccc0440625cffc326e61f9b0445327c39af92",
+    "thumbprint": "B3D4A7023FDF454E7261EE4420EF96CB69597D9C"
+  },
+  "client_route": {
+    "mode": "process-environment-proxy-probe",
+    "local_probe_instance_bound": true
+  },
+  "client_log_markers": [
+    {
+      "stage": "base_configuration_json_recorded",
+      "line": 195
+    },
+    {
+      "stage": "six_configuration_entries_parsed",
+      "line_start": 210,
+      "line_end": 255
+    },
+    {
+      "stage": "sdk_initialization",
+      "line": 303
+    },
+    {
+      "stage": "notice_get_current_info",
+      "line": 449
+    },
+    {
+      "stage": "game_configuration_get_info",
+      "line": 518
+    },
+    {
+      "stage": "agreement_ui",
+      "line": 562,
+      "accepted_by_user": true
+    },
+    {
+      "stage": "update_version_get_latest",
+      "line": 783
+    },
+    {
+      "stage": "initialization_failure",
+      "line": 873
+    },
+    {
+      "stage": "exception_marker",
+      "line": 903
+    }
+  ],
+  "service_observation": {
+    "journal_snapshot_sha256": "6d9168bb29265b779dc0a9d4c0af8c3c7351e622f3c41e31e30a6454aa22045a",
+    "journal_snapshot_bytes": 2524,
+    "journal_snapshot_modified_utc": "2026-10-11T17:58:17Z",
+    "full_snapshot_hash_rechecked": true,
+    "selected_normalized_event_count": 8,
+    "selected_normalized_event_sha256": "5b5dd8be7c8ab2682264455f0ff299d3860c98a8ef426e41654864e9dd830d0d",
+    "selected_event_normalization": "UTF-8 compact JSONL with LF including final LF; sorted keys connection,event,instance,status; status omitted when absent; connection 10 lifecycle events and connections 11-15 rejection events only.",
+    "connection_10_events": [
+      "connect_received",
+      "tls_established",
+      "sdk_base_response_sent"
+    ],
+    "connections_11_through_15": {
+      "generic_http_status": 400,
+      "event_count": 5,
+      "endpoint_assignment_available": false
+    },
+    "graceful_shutdown_exit_code": 0,
+    "listener_closed": true,
+    "forced_termination": false
+  },
+  "shutdown_observation": {
+    "client_stuck_on_initialization_screen": true,
+    "user_force_closed": true,
+    "normal_exit_observed": false,
+    "client_exit_code": null,
+    "cleanup_logs_present": true,
+    "cleanup_logs_prove_normal_exit": false
+  },
+  "guard": {
+    "effective_traffic_isolation_proven": false
+  },
+  "acceptance": {
+    "base_configuration_accepted": true,
+    "sdk_passed": false,
+    "business_accepted": false,
+    "hall_ready": false,
+    "local_10039_attempted": false,
+    "local_10039_accepted": false,
+    "local_10043_attempted": false,
+    "local_10043_accepted": false
+  },
+  "limitations": [
+    "Only base-configuration acceptance is established; SDK initialization, business acceptance, and hall readiness did not pass.",
+    "The service journal has no host field for connections 11-15, so their generic HTTP 400 responses cannot be assigned to individual endpoints.",
+    "The user force-closed the client and no exit code was recorded; cleanup logging does not establish a normal client exit.",
+    "No WFP or packet capture from this observation proves effective per-flow traffic isolation.",
+    "Real local 10039 and 10043 exchanges were not attempted."
+  ],
+  "player_log_line_count_basis": "1-based physical LF lines; a trailing LF is the final line terminator and does not add a line.",
+  "player_log_line_numbering": "Physical LF lines; Unicode separators are not counted as line endings.",
+  "service_shutdown": {
+    "stderr_bytes": 0,
+    "controller_report_sha256": "b9b7504b71ca785f4bad0a91c73a3c9d35f3a1f925632cdafafd1c6a650bf16a",
+    "graceful_shutdown_exit_code": 0,
+    "listener_closed": true,
+    "forced_termination": false
+  }
+}

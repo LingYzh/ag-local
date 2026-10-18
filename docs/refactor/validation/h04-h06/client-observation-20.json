@@ -1,0 +1,261 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T14:55:42.396026+00:00",
+  "status": "native_voice_metadata_accepted_and_bound_10042_observed_auth_reply_disabled",
+  "run_id": "voice-gateway-login-9e863c17-7552-4f10-a8c1-fce18a6064aa",
+  "instance": "60aeaa71-4150-40f3-9495-2555ccad7286",
+  "manifest_sha256": "055f484354c4ee113140074079e905aacbe5b9835704ff32a9cec791c52f198c",
+  "source_sha256": {
+    "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+    "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+    "v5_server/business/h06_session.py": "13ec5d067f1f4ee0a6804d35bf05e95f0472a9522716294816cf53ef46b7ebfa",
+    "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+    "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+    "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+    "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+    "v5_server/business/h05_tls_resources_probe.py": "5161a7def034073d76ba3e63fbb0ec732ec0f00f9e3e9803ce20b2e0142fbe8b",
+    "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+    "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac",
+    "v5_server/business/h05_tls_token_login.py": "785b3a0d3d02a9994bfcd4e88248363b036af9466c957532bc3a61909ff02f8a",
+    "v5_server/business/local_mix_identity.py": "35b6f044edeef382269442d6dc3cabe2e99587ad00500e50d6d1a4c1f136255a",
+    "v5_server/business/h05_tls_mix_login.py": "1aae564ad9b2ae0c770b8c06bede4838e833e76ef51ebcfa75ed561645551dc3",
+    "v5_server/business/h06_local_login.py": "c7d081706cfb4f71a09bff3d81aecc5fb668e78a3c15f300b81cd8f148bc9389",
+    "v5_server/business/h06_local_voice_login.py": "127755283f8f9ca1c62e748de06731f1861cbaa1561557a089f3d6207262cb38"
+  },
+  "input_sha256": {
+    "client-observation.json": "30db98594f74166b07e166567c8d2482c327c7aea5910ac3cf65c001ca10fdb3",
+    "helper-status.json": "5a3b84dded68f2b06cc26a117fc0965dc5dc60ecc1b916143a5264d9ed9aa530",
+    "cache-verification.json": "a7434b1e2c4063b4a24e44e928d9ebe40059fb95d1d26c38228f40ea0640b679",
+    "profile-probe.json": "c395d46dc94ff83cc01e02596861636a50b5e3b8abb9a4ec165ff09d0fd4419e",
+    "Player.log": "d942f6157c3488969e81cd9f7d6e3a8b1bb52d078184ad1f763512f66b7ea0f0"
+  },
+  "completed_journal_sha256": "bbae1c227531caa10dff9b2d2046009dee0d464148b4ed4637a1ea6e21928ae4",
+  "controller_receipt_sha256": "d766a10834b3bf9e3e64d8b6a26d8761af6fd815e1897e5625adee7ed58dbc53",
+  "helper_exit_code": 0,
+  "launch_cache_verify_passed": true,
+  "critical_inputs_verified": true,
+  "network_guard_verified": true,
+  "local_region_response_200_count": 3,
+  "native_region_accepted": true,
+  "native_10039_acceptance_confirmed": true,
+  "bound_10042_observed": true,
+  "10043_sent": false,
+  "10200_observed": false,
+  "safe_selected_events": [
+    {
+      "event": "sdk_server_list_request_shape",
+      "instance": "60aeaa71-4150-40f3-9495-2555ccad7286",
+      "connection": 36,
+      "role": "base",
+      "request_contract_matched": true,
+      "response_kind": "local-server-list"
+    },
+    {
+      "event": "extension_response_sent",
+      "instance": "60aeaa71-4150-40f3-9495-2555ccad7286",
+      "connection": 36,
+      "role": "base",
+      "request_kind": "server-list",
+      "http_status": 200
+    },
+    {
+      "event": "sdk_server_list_request_shape",
+      "instance": "60aeaa71-4150-40f3-9495-2555ccad7286",
+      "connection": 37,
+      "role": "base",
+      "request_contract_matched": true,
+      "response_kind": "local-server-list"
+    },
+    {
+      "event": "extension_response_sent",
+      "instance": "60aeaa71-4150-40f3-9495-2555ccad7286",
+      "connection": 37,
+      "role": "base",
+      "request_kind": "server-list",
+      "http_status": 200
+    },
+    {
+      "event": "sdk_server_list_request_shape",
+      "instance": "60aeaa71-4150-40f3-9495-2555ccad7286",
+      "connection": 38,
+      "role": "base",
+      "request_contract_matched": true,
+      "response_kind": "local-server-list"
+    },
+    {
+      "event": "extension_response_sent",
+      "instance": "60aeaa71-4150-40f3-9495-2555ccad7286",
+      "connection": 38,
+      "role": "base",
+      "request_kind": "server-list",
+      "http_status": 200
+    },
+    {
+      "event": "phase_request",
+      "instance": "60aeaa71-4150-40f3-9495-2555ccad7286",
+      "capability": "gateway",
+      "phase": "gateway",
+      "command": 10038,
+      "code": "gateway_ticket_issued"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "60aeaa71-4150-40f3-9495-2555ccad7286",
+      "capability": "gateway",
+      "command": 10039
+    },
+    {
+      "event": "phase_request",
+      "instance": "60aeaa71-4150-40f3-9495-2555ccad7286",
+      "capability": "authentication",
+      "phase": "game_observation",
+      "command": 10042,
+      "code": "observed_10042"
+    },
+    {
+      "event": "connection_rejected",
+      "instance": "60aeaa71-4150-40f3-9495-2555ccad7286",
+      "capability": "gateway",
+      "phase": "gateway",
+      "command": 10050,
+      "code": "connection-closed"
+    },
+    {
+      "event": "connection_rejected",
+      "instance": "60aeaa71-4150-40f3-9495-2555ccad7286",
+      "capability": "authentication",
+      "phase": "game_observation",
+      "command": 10050,
+      "code": "connection-closed"
+    }
+  ],
+  "player_log_bytes": 256002,
+  "player_log_line_numbering": "one based physical LF",
+  "player_log_markers": {
+    "10038": [
+      4795,
+      4812
+    ],
+    "10039": [
+      4829
+    ],
+    "10042": [
+      5082
+    ],
+    "10043": [],
+    "10200": [],
+    "40026": [],
+    "404": [
+      1048,
+      3807,
+      3813,
+      3899
+    ],
+    "voice_package_list_307_321.bytes": [
+      1485
+    ],
+    "VoicePackagePrepareNode": [
+      1470,
+      1473,
+      1488,
+      1489,
+      1507,
+      1510
+    ],
+    "HotfixDiffNode": [
+      1593,
+      1610,
+      1627,
+      1644
+    ]
+  },
+  "user_observed_no_zone_picker_and_loading_icon": true,
+  "client_closed_by_read_only_inventory": true,
+  "controlled_shutdown_exit_code": 0,
+  "all_three_listeners_released_by_exclusive_bind": true,
+  "voice_manifest_missing_unresolved": false,
+  "h05_complete": false,
+  "minimal_sdk_entry_accepted": true,
+  "h06_passed": false,
+  "hall_passed": false,
+  "limitations": [
+    "10039 acceptance is established by the subsequent validated10042, not the loading icon or HTTP200.",
+    "A one-row local server list was automatically used; absence of a picker does not show that the region request failed.",
+    "No10043 was sent by design; next authentication acceptance requires a bound10200.",
+    "Later10050 heartbeats were outside this observation-only handler contract and closed their connections.",
+    "Current voice metadata is served; actual audio payload serving is disabled and156 Chinese payload hashes remain missing."
+  ],
+  "voice_metadata_responses": [
+    {
+      "event": "resource_index_response_sent",
+      "instance": "60aeaa71-4150-40f3-9495-2555ccad7286",
+      "connection": 20,
+      "status": 200,
+      "start": 0,
+      "end": 106,
+      "bytes": 107
+    },
+    {
+      "event": "resource_index_response_sent",
+      "instance": "60aeaa71-4150-40f3-9495-2555ccad7286",
+      "connection": 21,
+      "status": 206,
+      "start": 0,
+      "end": 52341,
+      "bytes": 52342
+    },
+    {
+      "event": "resource_index_response_sent",
+      "instance": "60aeaa71-4150-40f3-9495-2555ccad7286",
+      "connection": 22,
+      "status": 206,
+      "start": 0,
+      "end": 317409,
+      "bytes": 317410
+    },
+    {
+      "event": "resource_index_response_sent",
+      "instance": "60aeaa71-4150-40f3-9495-2555ccad7286",
+      "connection": 23,
+      "status": 206,
+      "start": 0,
+      "end": 7341632,
+      "bytes": 7341633
+    },
+    {
+      "event": "resource_index_response_sent",
+      "instance": "60aeaa71-4150-40f3-9495-2555ccad7286",
+      "connection": 27,
+      "status": 206,
+      "start": 0,
+      "end": 317409,
+      "bytes": 317410
+    }
+  ],
+  "user_observed_no_audio_resource_404": true,
+  "native_voice_metadata_acceptance_confirmed": true,
+  "voice_metadata_source_sha256": {
+    "voice_package_list": "91e9b8bac5aaf8ea1de1cd287b2abee261c8023d5e4acf05539f997bc64fabc9",
+    "voice_hash_ja": "6546a6c6e405e22c9e5d068c30b2fe9d4bc543a060108a0900ab55086d4132ee",
+    "voice_hash_zh": "c3785aa94114cbe0b8394fff74ed241136de84ce1bea869a72d62ee4958c3550"
+  },
+  "voice_player_log_anchors": {
+    "#voice# enter VoicePackagePrepareNode.": [
+      1470
+    ],
+    "#voice# exit VoicePackagePrepareNode.": [
+      1507
+    ],
+    "voice_hash_ja_30700321.bytes": [
+      1544
+    ],
+    "voice_hash_zh_30700321.bytes": [
+      1556,
+      2136
+    ]
+  },
+  "audio_payload_serving_enabled": false,
+  "chinese_missing_unique_payload_files": 156,
+  "all_voice_payloads_complete": false,
+  "generic_http_404_absence_claimed": false
+}

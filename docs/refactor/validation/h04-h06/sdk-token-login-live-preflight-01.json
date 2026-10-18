@@ -1,0 +1,57 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-14T16:19:43.922655+00:00",
+  "status": "active_preflight_passed_native_sdk_acceptance_pending",
+  "instance": "83507314-cbce-4809-a832-2ad800102e26",
+  "manifest_sha256": "15f660c9553899da0cae4cd1c3de2d4377b62697ee321dc391f81187e2dfa01c",
+  "mode": "tls-token-login",
+  "powershell_previews": [
+    {
+      "shell": "Windows PowerShell 5.1",
+      "exit_code": 0,
+      "result": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "token_login_acceptance": false
+      }
+    },
+    {
+      "shell": "PowerShell 7.6.6",
+      "exit_code": 0,
+      "result": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "token_login_acceptance": false
+      }
+    }
+  ],
+  "firewall_read_only_verify": {
+    "exit_code": 0,
+    "owned_rule_count": 3,
+    "passed": true,
+    "changes_made": false
+  },
+  "prepared_source_report": "sdk-token-login-preparation-01.json",
+  "live_instance_report": "sdk-token-login-live-preparation-01.json",
+  "actual_lab_cache_verify_required_before_client": true,
+  "actual_lab_certificate_verify_required_before_client": true,
+  "sdk_passed": false,
+  "mix_passed": false,
+  "h06_passed": false,
+  "client_started_by_root": false,
+  "system_configuration_changed": false,
+  "live_instance_receipt_sha256": "429ee50b10c19c0bd1caceee6414a7fe3f76280da87cf817ca5b14d9e946170f",
+  "prepared_source_receipt_sha256": "44ada354189026210b1c41bcf65b1e22177545b7a11bcc2f4ad137967a79930c"
+}

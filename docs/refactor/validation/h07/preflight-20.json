@@ -1,0 +1,30 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-18T03:33:52.858395+00:00",
+  "status": "live_ready_native_acceptance_pending",
+  "instance": "97a6c236-32ff-493e-9298-b21ef8e4f553",
+  "manifest_sha256": "f1551cf0fa9f22e4326cac3b54eb35113d742254b4f7f3029e05b4b2f8334210",
+  "live_preparation_sha256": "eb6e27ddb8084ba7c5d901df4d34d2afc5476c13b35383b0a59b4f91b7beff1d",
+  "plan_sha256": "f4db255f8d6c378a1ef45209d47d053cf744141d7ee69371c9424aa19039e0ad",
+  "settings_store_sha256_before_native_trial": "770eef29129116e0a1ed5f416d9e9e2687d6495a8b6fc6cdd90c8007146f6eb2",
+  "module_count": 23,
+  "artifact_roles": 22,
+  "authentication_handler_count": 29,
+  "plan_field_count": 38,
+  "powershell_previews": [
+    {
+      "shell": "PS5",
+      "passed": true
+    },
+    {
+      "shell": "PS7",
+      "passed": true
+    }
+  ],
+  "network_guard_rules_verified": 3,
+  "client_started_by_root": false,
+  "native_acceptance": false,
+  "h07_passed": false,
+  "hall_passed": false,
+  "conservative_expiry_utc_plus_8": "2026-10-18T11:52:33.623004+08:00"
+}

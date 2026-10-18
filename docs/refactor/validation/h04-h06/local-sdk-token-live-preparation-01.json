@@ -1,0 +1,38 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-14T15:15:58.611298+00:00",
+  "status": "token_request_observation_live_cache_apply_verified",
+  "instance": "9941b6e1-37cf-44bd-8e95-0af56dc85666",
+  "manifest_sha256": "40ec25e7aefb93760870afe7bc70b43b6f4d2eafdef319775000e2a812d88ec0",
+  "mode": "tls-token-probe",
+  "port": 18183,
+  "ttl_seconds": 1800,
+  "controller_session_id_observation_only": 53580,
+  "source_sha256": {
+    "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac",
+    "tests/network/test_h05_tls_token_probe.py": "553b5792463012c70ed56f6e40bb5076698e6f2d666169dd192174f6807d6f14",
+    "tools/lab/run_sdk_token_probe.py": "f19d1e1e6ac75e06270c2cc7222156512264ac11528338d403e85ed7c97eed87",
+    "tools/lab/start-client-token-observation.ps1": "c7585dc5604cac9cd8924fb546e34b7cc03f908c2203d229154d3d497e621531",
+    "tools/validation/test_client_token_observation.ps1": "3d3e7965ae33aa84493ad557001f3f7e9f58a5fef2a61bc24a4f77bdbf5d23db"
+  },
+  "local_seed_id": "2ae8ca00-628e-4eee-b2d7-81dc17fb33e8",
+  "local_seed_sha256": "cdb21a6e8d27f1de4849db5b7667a953329855106410a3c06674e93d03ac614d",
+  "cache_apply_receipt_sha256": "0d342e5bf155d992d7b2aff775be1ed6f058339f03c5ec580b31beeab4ff469f",
+  "plan_sha256": "7fac0e712dd73a61d43bf9304d3dd996199d45a0048cf2f2a23e45a740529aaa",
+  "manifest_copy_byte_identical": true,
+  "config_copy_byte_identical": true,
+  "previous_closed_plan_preserved": true,
+  "actual_startup_ready_observed": true,
+  "stderr_bytes_at_activation": 0,
+  "client_started_by_root": false,
+  "sdk_passed": false,
+  "h06_passed": false,
+  "disabled_phases": [
+    "gateway",
+    "authentication",
+    "initialization",
+    "hall"
+  ],
+  "expected_token_http_status": 400,
+  "token_match_does_not_establish_acceptance": true
+}

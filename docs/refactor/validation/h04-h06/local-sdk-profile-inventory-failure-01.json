@@ -1,0 +1,37 @@
+{
+  "format_version": 1,
+  "run_id": "f1f5c630-2006-48e0-a8ac-b83712ac3771",
+  "status": "identity_preflight_failed_before_inventory",
+  "helper_exit_code": 1,
+  "failure_code": "SDK_PROFILE_INVENTORY_FAILED",
+  "failure_stage": "identity",
+  "input_records": [
+    {
+      "sha256": "f9df065f7023e5e8233a1a23a6070e9a8cd4079aabcdda2b1e1ee379eaf1ade0",
+      "name": "failure.json"
+    },
+    {
+      "sha256": "81b6f280822d6e6ce1665253b2454866edb73b87001d0a1216d8d3e6ad32d09b",
+      "name": "helper-status.json"
+    },
+    {
+      "sha256": "cd70916af8248a69044e0690bcec12caeb12fac159c5618099ca83e8f19d1ba2",
+      "name": "parent-failure.json"
+    }
+  ],
+  "inventory_present": false,
+  "exact_failure_cause_known": false,
+  "original_record_has_detailed_exception_metadata": false,
+  "launch_time_source_hash_recorded": false,
+  "fix": {
+    "raw_failure_messages_recorded": false,
+    "identity_failure_stages_split": true,
+    "original_failure_preserved": true,
+    "compiler_temp_scoped_to_new_run": true,
+    "caller_profile_and_temp_paths_replaced_in_helper_environment": true
+  },
+  "post_fix_validation": "local-sdk-profile-inventory-validation-03.json",
+  "actual_post_fix_inspect_executed": false,
+  "sdk_identity_accepted": false,
+  "h06_passed": false
+}

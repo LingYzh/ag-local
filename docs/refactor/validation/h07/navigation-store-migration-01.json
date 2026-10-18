@@ -1,0 +1,30 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T08:50:56.478258+00:00",
+  "passed": true,
+  "status": "actual_lab_store_offline_v2_to_v3_migrated",
+  "backup_sha256": "53a02d966442bb19cad74a27d76cb36e025f5cb702d08487330b451d4534d57d",
+  "migrated_store_sha256": "8e46d8ecbdabf56d92ffa03c3852149add6e6fea4795a429b7d85197f40db5c4",
+  "settings_config_sha256": "591b7b8fbd0d6900a2022412bb19eaac7b45baa6893a1e49c16415bdf6509de3",
+  "navigation_catalog_sha256": "e825b3449b3d412ff16130684a3b4c4bb41bb327ced37b9a820cb426f5f1f1fe",
+  "revision_before": 17,
+  "revision_after": 17,
+  "checks": {
+    "v2_backup_matches_pre_migration_store": true,
+    "all_previous_fields_and_revision_preserved": true,
+    "new_overlay_maps_empty": true,
+    "display_skins_restored": true,
+    "battle_skins_restored": true,
+    "poster_restored": true,
+    "scene_restored": true,
+    "archive_texts_restored": true,
+    "mail_summary_matches_seed": true,
+    "unchanged_bgm_preserved": true,
+    "seed_unchanged": true
+  },
+  "listeners_opened": false,
+  "client_started": false,
+  "sdk_credentials_changed": false,
+  "native_acceptance": false,
+  "h07_passed": false
+}

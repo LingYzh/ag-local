@@ -1,0 +1,713 @@
+"""Run the approved local game service in a user-owned terminal.
+
+The approval is data, never a script. Each start builds a fresh manifest, checks
+it against the approved runtime, then installs the client binding after owned
+READY/status/HTTP health. Only the existing private control pipe can stop it.
+"""
+from __future__ import annotations
+
+import argparse
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path
+import queue
+import re
+import socket
+import subprocess
+import sys
+import threading
+import time
+import uuid
+
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA_ROOT = Path(r"D:\ag-local-lab\data\5.3.1-307-321")
+PRIVATE_ROOT = ROOT / "qa/h05/local-token-login-20261014-a"
+MAX_PROFILE_BYTES = 128 * 1024
+MAX_MANIFEST_BYTES = 16 * 1024 * 1024
+MAX_STORE_BYTES = 256 * 1024
+MODE = "tls-local-initialization"
+CAPABILITIES = ["authentication", "gateway", "sdk"]
+HEALTH_ROLES = {
+    "local_sdk_cache_seed": "local_sdk_cache_seed_sha256",
+    "sdk_token_response": "sdk_token_response_sha256",
+    "local_mix_identity": "local_mix_identity_sha256",
+    "local_session_config": "local_session_config_sha256",
+    "schema": "schema_sha256",
+    "voice_package_list": "voice_package_list_sha256",
+    "voice_hash_ja": "voice_hash_ja_sha256",
+    "voice_hash_zh": "voice_hash_zh_sha256",
+    "content_config": "content_config_sha256", "seed": "seed_sha256",
+    "login_plan": "login_plan_sha256", "settings_store_config": "settings_store_config_sha256",
+    "navigation_catalog": "navigation_catalog_sha256", "progression_catalog": "progression_catalog_sha256",
+}
+PROFILE_FIELDS = {
+    "format_version", "python", "approved_manifest", "client_plan_template",
+    "launch_files", "guard_hashes", "data_root", "store_path", "ttl_seconds",
+}
+LAUNCH_PATHS = (
+    "tools/lab/run_local_service.py", "tools/lab/local_service_binding.py",
+    "tools/lab/run_sdk_initialization_login.py", "tools/runtime/build_phase_manifest.py",
+    "tools/lab/start-local-service.ps1", "tools/lab/start-client-initialization-login.ps1",
+    "Start-Local-Service.bat",
+)
+DATA_GUARD_NAMES = {
+    "SDK-cache-ownership.json", "local-sdk-cache-seed.json", "local-initialization-session.json",
+    "local-hall-seed-v5.json", "h07-content-config-v5.json", "sdk-initialization-login-config.json",
+}
+_HASH = re.compile(r"[0-9a-f]{64}\Z", re.ASCII)
+_UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\Z", re.ASCII)
+MAX_CONTROL_BYTES = 16 * 1024
+
+
+class ServiceError(RuntimeError):
+    """Fixed metadata only; private inputs never become terminal errors."""
+
+
+def _fail(code):
+    raise ServiceError(code)
+
+
+def _pairs(rows):
+    result = {}
+    for key, value in rows:
+        if key in result:
+            _fail("duplicate-json-key")
+        result[key] = value
+    return result
+
+
+def _json(raw):
+    try:
+        return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=_pairs,
+                          parse_constant=lambda _value: _fail("invalid-json-number"))
+    except (UnicodeError, ValueError, RecursionError):
+        _fail("invalid-json")
+
+
+def _plain(path, *, directory=False):
+    path = Path(path)
+    if (not path.is_absolute() or ".." in path.parts
+            or (os.name == "nt" and str(path).startswith(("\\\\", "//")))):
+        _fail("noncanonical-path")
+    try:
+        for item in (path, *path.parents):
+            metadata = item.lstat()
+            if item.is_symlink() or getattr(metadata, "st_file_attributes", 0) & 0x400:
+                _fail("reparse-path")
+        if path.resolve(strict=True) != path or (not path.is_dir() if directory else not path.is_file()):
+            _fail("noncanonical-path")
+    except OSError:
+        _fail("input-unavailable")
+    return path
+
+
+def _read(path, limit=MAX_MANIFEST_BYTES):
+    path = _plain(path)
+    with path.open("rb") as stream:
+        before = os.fstat(stream.fileno())
+        raw = stream.read(limit + 1)
+        after = os.fstat(stream.fileno())
+    if len(raw) > limit or (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
+        _fail("input-size-or-drift")
+    return raw
+
+
+def _sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+class DesktopControl:
+    """A separate, bounded protocol on this controller's owned parent pipe."""
+
+    def __init__(self, owner, input_stream=None, output_stream=None):
+        if type(owner) is not str or not _UUID.fullmatch(owner):
+            _fail("desktop-owner-invalid")
+        self.owner = owner
+        self.input = input_stream if input_stream is not None else sys.stdin
+        self.output = output_stream if output_stream is not None else sys.stdout
+        self.requests = queue.Queue(maxsize=32)
+        self.closed = False
+        self.error = False
+        self.output_closed = False
+        self._seen = set()
+
+    def start(self):
+        threading.Thread(target=self._read_requests, daemon=True).start()
+
+    def _read_requests(self):
+        try:
+            while True:
+                line = self.input.readline(MAX_CONTROL_BYTES + 1)
+                if not line:
+                    return
+                if not line.endswith("\n") or len(line.encode("utf-8")) > MAX_CONTROL_BYTES:
+                    _fail("desktop-control-invalid")
+                request = _json(line.encode("utf-8"))
+                if (type(request) is not dict
+                        or set(request) != {"version", "ownerId", "requestId", "command"}
+                        or type(request["version"]) is not int or request["version"] != 1
+                        or request["ownerId"] != self.owner
+                        or type(request["requestId"]) is not str
+                        or not _UUID.fullmatch(request["requestId"])
+                        or request["requestId"] in self._seen
+                        or request["command"] not in ("status", "shutdown")
+                        or len(self._seen) >= 8192):
+                    _fail("desktop-control-invalid")
+                self._seen.add(request["requestId"])
+                self.requests.put_nowait(request)
+        except Exception:
+            # No incoming line or parse error is ever copied into output.
+            self.error = True
+        finally:
+            self.closed = True
+
+    def send(self, kind, **payload):
+        if self.output_closed:
+            return False
+        raw = json.dumps({"kind": kind, "version": 1, "ownerId": self.owner, **payload},
+                         ensure_ascii=True, allow_nan=False, separators=(",", ":"))
+        if len(raw.encode("utf-8")) > MAX_CONTROL_BYTES:
+            _fail("desktop-response-too-large")
+        try:
+            self.output.write(raw + "\n")
+            self.output.flush()
+        except (OSError, ValueError):
+            # Losing the parent must request cleanup, never interrupt cleanup.
+            self.output_closed = True
+            self.closed = True
+            return False
+        return True
+
+    def progress(self, stage):
+        if stage not in {"checking", "preparing", "starting", "binding", "stopping"}:
+            _fail("desktop-stage-invalid")
+        self.send("progress", stage=stage, at=datetime.now(timezone.utc).isoformat())
+
+    def check_parent(self):
+        if self.error:
+            _fail("desktop-control-invalid")
+        if self.closed and self.requests.empty():
+            _fail("desktop-parent-closed")
+
+    def respond(self, request_id, snapshot):
+        self.send("response", requestId=request_id, result={"ok": True, "value": snapshot})
+
+
+def _progress(desktop, stage, message):
+    if desktop is None:
+        print(message, flush=True)
+    else:
+        desktop.progress(stage)
+
+
+def _service_snapshot(profile, manifest, binding, instance, started_at, expiry, state):
+    config = _json(_verified(manifest["artifacts"]["settings_store_config"]))
+    store_path = _plain(Path(profile["store_path"]))
+    with store_path.open("rb") as stream:
+        before = os.fstat(stream.fileno())
+        raw = stream.read(MAX_STORE_BYTES + 1)
+        after = os.fstat(stream.fileno())
+    if len(raw) > MAX_STORE_BYTES or (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
+        _fail("store-metadata-drift")
+    store = _json(raw)
+    if (type(store) is not dict or store.get("format_version") != 7
+            or store.get("binding") != config.get("binding")
+            or type(store.get("revision")) is not int or not 0 <= store["revision"] <= 2**53 - 1
+            or type(store.get("role_transactions")) is not list):
+        _fail("store-metadata-invalid")
+    ready = state == "READY"
+    listeners = [{"capability": row["capability"], "address": row["address"],
+                  "port": row["port"], "ready": ready} for row in manifest["listeners"]]
+    return {
+        "state": state, "scope": "local-game", "serviceReady": ready,
+        "businessReady": False, "hallPassed": False, "instanceId": instance,
+        "manifestSha256": binding["sha256"], "profileSha256": profile["_desktop_profile_sha256"],
+        "startedAt": started_at.isoformat(), "expiresAt": expiry.isoformat(),
+        "outputDirectory": manifest["cwd"], "listeners": listeners,
+        "save": {"verified": True, "revision": store["revision"],
+                 "transactionCount": len(store["role_transactions"]),
+                 "updatedAt": datetime.fromtimestamp(before.st_mtime, timezone.utc).isoformat()},
+    }
+
+
+def _verified(spec):
+    if (type(spec) is not dict or set(spec) != {"path", "sha256"}
+            or type(spec["path"]) is not str or type(spec["sha256"]) is not str
+            or not _HASH.fullmatch(spec["sha256"])):
+        _fail("file-binding-invalid")
+    raw = _read(Path(spec["path"]), 512 * 1024 * 1024)
+    if _sha(raw) != spec["sha256"]:
+        _fail("approved-file-changed")
+    return raw
+
+
+def load_profile(path):
+    raw = _read(path, MAX_PROFILE_BYTES)
+    profile = _json(raw)
+    if (type(profile) is not dict or set(profile) != PROFILE_FIELDS
+            or type(profile["format_version"]) is not int or profile["format_version"] != 1
+            or type(profile["ttl_seconds"]) is not int or not 30 <= profile["ttl_seconds"] <= 3600
+            or profile["data_root"] != str(DATA_ROOT)):
+        _fail("profile-contract-invalid")
+    if type(profile["launch_files"]) is not dict or set(profile["launch_files"]) != set(LAUNCH_PATHS):
+        _fail("launch-source-set-invalid")
+    for relative, digest in profile["launch_files"].items():
+        _verified({"path": str(ROOT / relative), "sha256": digest})
+    if Path(profile["python"]["path"]) != Path(sys.executable):
+        _fail("interpreter-origin-invalid")
+    _verified(profile["python"])
+    approved = _json(_verified(profile["approved_manifest"]))
+    if (type(approved) is not dict or approved.get("format_version") != 2
+            or approved.get("entry") != "v5_server.business.h07_local_initialization"
+            or approved.get("phase") != "initialization"):
+        _fail("approved-stage-invalid")
+    if approved.get("runtime", {}).get("executable") != profile["python"]:
+        _fail("approved-runtime-invalid")
+    # Verify source and immutable inputs before importing any project module.
+    for spec in [approved["bootstrap"], *approved["modules"].values(), *approved["artifacts"].values()]:
+        _verified(spec)
+    template_raw = _verified(profile["client_plan_template"])
+    template = _json(template_raw)
+    if type(template) is not dict or len(template) != 38:
+        _fail("client-template-invalid")
+    config = _json(_verified(approved["artifacts"]["settings_store_config"]))
+    if config.get("format_version") != 7 or config.get("path") != profile["store_path"]:
+        _fail("store-config-invalid")
+    store_path = _plain(Path(profile["store_path"]))
+    state = _json(_read(store_path, MAX_STORE_BYTES))
+    if type(state) is not dict or state.get("format_version") != 7 or state.get("binding") != config.get("binding"):
+        _fail("store-binding-invalid")
+    guards = profile["guard_hashes"]
+    if type(guards) is not dict or set(guards) != DATA_GUARD_NAMES:
+        _fail("guard-set-invalid")
+    for name, digest in guards.items():
+        if type(name) is not str or Path(name).name != name:
+            _fail("guard-name-invalid")
+        _verified({"path": str(DATA_ROOT / name), "sha256": digest})
+    _plain(PRIVATE_ROOT, directory=True)
+    return profile, approved, template_raw, _sha(raw)
+
+
+def assert_ports_free(listeners):
+    reservations = []
+    try:
+        for row in listeners:
+            if row.get("address") != "127.0.0.1" or type(row.get("port")) is not int:
+                _fail("listener-invalid")
+            reservation = socket.socket()
+            reservations.append(reservation)
+            if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+                reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            reservation.bind((row["address"], row["port"]))
+    except OSError:
+        _fail("service-port-in-use")
+    finally:
+        for reservation in reservations:
+            reservation.close()
+
+
+@contextmanager
+def owner_lock():
+    path = PRIVATE_ROOT / "manual-service.lock"
+    if path.exists():
+        _plain(path)
+    with path.open("a+b") as stream:
+        stream.seek(0, os.SEEK_END)
+        if not stream.tell():
+            stream.write(b"0")
+            stream.flush()
+        stream.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            _fail("manual-service-already-running")
+        try:
+            yield
+        finally:
+            stream.seek(0)
+            if os.name == "nt":
+                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
+
+
+def build_arguments(profile, approved, template, output):
+    artifacts = approved["artifacts"]
+    roles = {
+        "local_seed": "local_sdk_cache_seed", "token_response": "sdk_token_response",
+        "mix_identity": "local_mix_identity", "session_config": "local_session_config",
+        "certificate": "base_tls_certificate_pem", "private_key": "base_tls_private_key_pem",
+        "base_response": "sdk_base_response", "open_certificate": "open_tls_certificate_pem",
+        "open_private_key": "open_tls_private_key_pem", "update_response": "sdk_update_response",
+        "resource_index": "sdk_resource_index",
+        **{name: name for name in ("schema", "voice_package_list", "voice_hash_ja", "voice_hash_zh",
+                                    "content_config", "seed", "login_plan", "settings_store_config",
+                                    "navigation_catalog", "progression_catalog")},
+    }
+    args = {name: Path(artifacts[role]["path"]) for name, role in roles.items()}
+    for name in ("token_response", "mix_identity", "session_config", "base_response",
+                 "update_response", "resource_index", "content_config", "seed", "login_plan",
+                 "settings_store_config", "navigation_catalog", "progression_catalog"):
+        args[name + "_sha256"] = artifacts[roles[name]]["sha256"]
+    ports = {row["capability"]: row["port"] for row in approved["listeners"]}
+    args.update(python=Path(profile["python"]["path"]), python_sha256=profile["python"]["sha256"],
+                output=output, ttl=profile["ttl_seconds"], mode=MODE, self_test=False,
+                port=ports["sdk"], gateway_port=ports["gateway"], game_port=ports["authentication"],
+                certificate_der_sha256=template["certificate_der_sha256"],
+                open_certificate_der_sha256=template["open_certificate_der_sha256"])
+    return argparse.Namespace(**args)
+
+
+def _write_record(path, value):
+    if path.exists() or path.is_symlink():
+        _plain(path)
+    temporary = path.with_name(path.name + "." + uuid.uuid4().hex + ".tmp")
+    raw = (json.dumps(value, indent=2, ensure_ascii=True, allow_nan=False) + "\n").encode("utf-8")
+    with temporary.open("xb") as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(temporary, path)
+
+
+class OwnedPhase:
+    def __init__(self, manifest, binding, output, instance):
+        self.manifest, self.binding, self.output, self.instance = manifest, binding, output, instance
+        self.process = None
+        self.events = queue.Queue()
+        self.journal = None
+        self.stderr = None
+        self.thread = None
+        self.verified = False
+        self.stopped = False
+
+    def start(self):
+        self.stderr = (self.output / "service-stderr.txt").open("xb")
+        self.journal = (self.output / "service-events.jsonl").open("x", encoding="utf-8")
+        command = [self.manifest["runtime"]["executable"]["path"], "-I", "-S", "-B",
+                   self.manifest["bootstrap"]["path"], "--manifest", self.binding["path"],
+                   "--manifest-sha256", self.binding["sha256"], "--instance-id", self.instance]
+        flags = (subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW) if os.name == "nt" else 0
+        self.process = subprocess.Popen(command, env=self.manifest["environment"], cwd=self.output,
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.stderr,
+            text=True, encoding="utf-8", creationflags=flags)
+        self.thread = threading.Thread(target=self._pump, daemon=True)
+        self.thread.start()
+        self.expect("ready", 120)
+        self.status()
+        self.verified = True
+
+    def _pump(self):
+        try:
+            for line in self.process.stdout:
+                if len(line) > 8192:
+                    self.events.put({"event": "invalid-record"})
+                    return
+                self.journal.write(line)
+                self.journal.flush()
+                value = _json(line.encode("utf-8"))
+                if type(value) is not dict or value.get("instance") != self.instance:
+                    self.events.put({"event": "invalid-record"})
+                    return
+                if value.get("event") in {"ready", "status", "stopped"}:
+                    self.events.put(value)
+        except Exception:
+            self.events.put({"event": "invalid-record"})
+
+    def send(self, command):
+        if self.process is None or self.process.poll() is not None:
+            _fail("owned-process-exited")
+        self.process.stdin.write(json.dumps({"command": command, "instance": self.instance}) + "\n")
+        self.process.stdin.flush()
+
+    def expect(self, name, timeout=15):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            try:
+                value = self.events.get(timeout=min(0.5, max(0.001, deadline - time.monotonic())))
+            except queue.Empty:
+                if self.process.poll() is not None:
+                    _fail("owned-process-exited-before-signal")
+                continue
+            if value.get("event") == "invalid-record" or value.get("instance") != self.instance:
+                _fail("private-lifecycle-identity-invalid")
+            if value.get("event") != name:
+                _fail("private-lifecycle-order-invalid")
+            if name in {"ready", "status"} and (
+                    value.get("manifest_sha256") != self.binding["sha256"] or value.get("mode") != MODE
+                    or value.get("capabilities") != CAPABILITIES
+                    or any(value.get(flag) is not False for flag in
+                           ("sdk_passed", "business_passed", "business_acceptance", "hall_passed"))):
+                _fail("private-lifecycle-contract-invalid")
+            return value
+        _fail("private-lifecycle-timeout")
+
+    def status(self):
+        self.send("status")
+        return self.expect("status")
+
+    def health(self, seed_id):
+        sdk_port = next(row["port"] for row in self.manifest["listeners"] if row["capability"] == "sdk")
+        client = http.client.HTTPConnection("127.0.0.1", sdk_port, timeout=5)
+        try:
+            client.request("GET", "/__ag_local_probe/status", headers={"X-AGLocal-Instance": self.instance})
+            response = client.getresponse()
+            raw = response.read(4097)
+            expected = {
+                "instance": self.instance, "manifest_sha256": self.binding["sha256"], "mode": MODE,
+                "sdk_passed": False, "business_passed": False, "business_acceptance": False,
+                "hall_passed": False, "local_seed_id": seed_id,
+                **{field: self.manifest["artifacts"][role]["sha256"] for role, field in HEALTH_ROLES.items()},
+            }
+            if response.status != 200 or len(raw) > 4096 or _json(raw) != expected:
+                _fail("http-health-identity-invalid")
+        finally:
+            client.close()
+
+    def close(self):
+        if self.process is None:
+            return
+        try:
+            if self.process.poll() is None:
+                # Status is independently checked immediately before shutdown.
+                if self.verified:
+                    self.status()
+                    self.send("shutdown")
+                    self.expect("stopped", 20)
+                    self.stopped = True
+                else:
+                    # Owned pipe EOF is the bootstrap's failure-cleanup protocol.
+                    self.process.stdin.close()
+                self.process.wait(timeout=20)
+            if self.thread is not None:
+                self.thread.join(timeout=3)
+                if self.thread.is_alive():
+                    _fail("private-journal-not-finished")
+            if self.process.returncode != 0 or (self.verified and not self.stopped):
+                _fail("owned-shutdown-failed")
+        finally:
+            if self.process.poll() is not None:
+                for stream in (self.process.stdin, self.process.stdout):
+                    if stream is not None and not stream.closed:
+                        stream.close()
+                if self.journal is not None:
+                    self.journal.close()
+                if self.stderr is not None:
+                    self.stderr.close()
+        if (self.output / "service-stderr.txt").stat().st_size:
+            _fail("service-stderr-not-empty")
+        assert_ports_free(self.manifest["listeners"])
+
+
+def _preview_launcher():
+    script = ROOT / "tools/lab/start-client-initialization-login.ps1"
+    command = [r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "-NoProfile", "-EP", "Bypass",
+               "-File", str(script), "-Mode", "Preview"]
+    result = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8-sig", timeout=60)
+    if result.returncode != 0:
+        _fail("client-launcher-preview-failed")
+    value = _json(result.stdout.encode("utf-8"))
+    if (type(value) is not dict or value.get("mode") != "Preview"
+            or any(value.get(flag) is not True for flag in
+                   ("plan_valid", "static_bindings_verified", "listeners_available", "service_health_verified"))
+            or any(value.get(flag) is not False for flag in ("client_started", "helper_started", "credentials_requested"))):
+        _fail("client-launcher-preview-invalid")
+
+
+def _input_commands(commands):
+    try:
+        for line in sys.stdin:
+            commands.put(line.strip().lower())
+    finally:
+        commands.put("stop")
+
+
+def run(profile_path, check=False, desktop=None):
+    _progress(desktop, "checking", "Checking the approved local startup package...")
+    profile, approved, template_raw, profile_digest = load_profile(profile_path)
+    if desktop is not None:
+        profile["_desktop_profile_sha256"] = profile_digest
+        desktop.check_parent()
+    assert_ports_free(approved["listeners"])
+    if check:
+        # Full runtime set/content checks remain at manifest creation and the
+        # isolated bootstrap before it opens listeners. A read-only Check does
+        # not repeat thousands of filesystem ancestry walks.
+        print("Check passed. Startup files and save binding are valid; all service ports are free. Full runtime verification runs at startup.")
+        return 0
+    sys.path.insert(0, str(ROOT))
+    from tools.lab import run_sdk_initialization_login as controller
+    from tools.lab import local_service_binding as binding_helper
+    with owner_lock():
+        instance = str(uuid.uuid4())
+        output = PRIVATE_ROOT / ("initialization-login-manual-" + instance)
+        args = build_arguments(profile, approved, _json(template_raw), output)
+        controller._validate_module_contract()
+        _progress(desktop, "preparing", "Preparing a new service instance...")
+        prepared = controller._prepare(args, argparse.ArgumentParser())
+        manifest, binding = prepared["manifest"], prepared["binding"]
+        try:
+            binding_helper.validate_prepared_manifest(manifest, approved)
+        finally:
+            prepared["initialization_plan"].close()
+        phase = OwnedPhase(manifest, binding, output, instance)
+        report = {"format_version": 1, "instance": instance, "manifest_sha256": binding["sha256"],
+                  "profile_sha256": profile_digest, "recorded_utc": datetime.now(timezone.utc).isoformat(),
+                  "passed": False, "client_started": False, "forced_termination": False,
+                  "native_acceptance": False, "h07_passed": False, "h08_passed": False, "g1_passed": False}
+        if desktop is not None:
+            report.update(controller_mode="desktop", owner_id=desktop.owner)
+        stop_request = None
+        stop_reason = "command"
+        started_at = None
+        expiry = None
+        try:
+            if desktop is not None:
+                desktop.check_parent()
+            _progress(desktop, "starting", "Starting the verified local service...")
+            phase.start()
+            phase.health(prepared["seed"].seed_id)
+            if desktop is not None:
+                desktop.check_parent()
+                desktop.progress("binding")
+            receipt = binding_helper.install_client_binding(
+                DATA_ROOT, manifest, _read(Path(binding["path"])), instance, template_raw,
+                profile["guard_hashes"], Path(profile["store_path"]))
+            for name, digest in profile["guard_hashes"].items():
+                _verified({"path": str(DATA_ROOT / name), "sha256": digest})
+            _preview_launcher()
+            deadline = time.monotonic() + profile["ttl_seconds"]
+            started_at = datetime.now(timezone.utc)
+            expiry = started_at + timedelta(seconds=profile["ttl_seconds"])
+            report.update(startup_admission_and_health_passed=True, bindings_installed=True,
+                          client_preview_passed=True, private_identity_verified=True,
+                          binding_receipt_sha256=_sha(_read(output / "client-binding-receipt.json")),
+                          ttl_seconds=profile["ttl_seconds"], expires_utc=expiry.isoformat())
+            _write_record(output / "manual-session.json", {**report, "status": "running"})
+            _write_record(PRIVATE_ROOT / "manual-service-current.json",
+                          {**report, "status": "running", "output": str(output)})
+            if desktop is not None:
+                desktop.check_parent()
+                desktop.send("ready", snapshot=_service_snapshot(
+                    profile, manifest, binding, instance, started_at, expiry, "READY"))
+                commands = desktop.requests
+            else:
+                print("Service ready. Keep this terminal open. Type status or stop; Ctrl+C also stops normally.", flush=True)
+                print("Client command: start-client-initialization-login.ps1 -Mode InitializationLogin", flush=True)
+                print("Run directory: " + str(output), flush=True)
+                print("Session expires: " + expiry.astimezone().strftime("%Y-%m-%d %H:%M:%S %z"), flush=True)
+                commands = queue.Queue()
+                threading.Thread(target=_input_commands, args=(commands,), daemon=True).start()
+            try:
+                while time.monotonic() < deadline:
+                    if phase.process.poll() is not None:
+                        _fail("owned-process-exited")
+                    if desktop is not None and desktop.error:
+                        _fail("desktop-control-invalid")
+                    try:
+                        command = commands.get(timeout=max(0.001, min(0.5, deadline - time.monotonic())))
+                    except queue.Empty:
+                        if desktop is not None and desktop.closed:
+                            stop_reason = "eof"
+                            break
+                        continue
+                    if desktop is not None:
+                        if command["command"] == "shutdown":
+                            stop_request = command["requestId"]
+                            break
+                        phase.status()
+                        phase.health(prepared["seed"].seed_id)
+                        desktop.respond(command["requestId"], _service_snapshot(
+                            profile, manifest, binding, instance, started_at, expiry, "READY"))
+                        continue
+                    if command in {"stop", "exit", "quit"}:
+                        break
+                    if command == "status":
+                        phase.status()
+                        phase.health(prepared["seed"].seed_id)
+                        print("Service is running; private instance and HTTP health verified.", flush=True)
+                    elif command:
+                        print("Available commands: status, stop", flush=True)
+                else:
+                    stop_reason = "ttl"
+            except KeyboardInterrupt:
+                if desktop is None:
+                    print("Stopping service normally...", flush=True)
+                else:
+                    stop_reason = "eof"
+            report["passed"] = True
+        except BaseException as error:
+            report["failure_class"] = type(error).__name__
+            if isinstance(error, (ServiceError, binding_helper.BindingError)):
+                report["failure_code"] = str(error)
+            raise
+        finally:
+            try:
+                if desktop is not None:
+                    desktop.progress("stopping")
+                phase.close()
+                report.update(graceful_shutdown_exit_code=0, service_stderr_bytes=0,
+                              listener_closed_by_exclusive_bind=True, private_identity_verified=phase.verified,
+                              shutdown_requested=phase.stopped)
+            except Exception as error:
+                report.update(passed=False, cleanup_failure_class=type(error).__name__)
+                raise
+            finally:
+                _write_record(output / "controller-report.json", report)
+                _write_record(output / "manual-session.json", {**report, "status": "stopped" if phase.stopped else "failed"})
+                _write_record(PRIVATE_ROOT / "manual-service-current.json",
+                              {**report, "status": "stopped" if phase.stopped else "failed", "output": str(output)})
+        if desktop is not None:
+            snapshot = _service_snapshot(profile, manifest, binding, instance, started_at, expiry, "STOPPED")
+            desktop.send("stopped", snapshot=snapshot, reason=stop_reason)
+            if stop_request is not None:
+                desktop.respond(stop_request, snapshot)
+        else:
+            print("Service stopped normally. Saved progress is preserved.", flush=True)
+        return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--profile", required=True, type=Path)
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--desktop-control", metavar="OWNER_UUID")
+    args = parser.parse_args()
+    if args.check and args.desktop_control:
+        parser.error("--check and --desktop-control cannot be combined")
+    desktop = None
+    try:
+        if args.desktop_control:
+            desktop = DesktopControl(args.desktop_control)
+            desktop.start()
+        return run(args.profile, args.check, desktop)
+    except ServiceError as error:
+        if desktop is not None:
+            desktop.send("failure", code=str(error))
+        else:
+            print("Local service unavailable: " + str(error) + ".", file=sys.stderr)
+    except KeyboardInterrupt:
+        if desktop is not None:
+            desktop.send("failure", code="desktop-startup-interrupted")
+        else:
+            print("Startup interrupted; inspect this session's run directory before retrying.", file=sys.stderr)
+    except Exception as error:
+        if desktop is not None:
+            desktop.send("failure", code="desktop-controller-failed")
+        else:
+            print("Local service failed (" + type(error).__name__ + "); inspect the private run directory.", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

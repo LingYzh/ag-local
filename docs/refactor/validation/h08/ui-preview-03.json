@@ -1,0 +1,45 @@
+{
+    "recordedUtc": "2026-10-18T15:04:24.622Z",
+    "passed": true,
+    "scope": "Synthetic component preview only; no desktop bridge, service or actual save.",
+    "checks": [
+        "No horizontal overflow at 1440px",
+        "No horizontal overflow at 1280px",
+        "No horizontal overflow at 960px",
+        "No horizontal overflow at 390px",
+        "Native dark theme toggled",
+        "Client help contains the reviewed absolute command and closes with Escape",
+        "Keyboard focus is available",
+        "Preview state and operation guard: 正在检查",
+        "Preview state and operation guard: 正在启动",
+        "Preview state and operation guard: 正在停止",
+        "Preview state and operation guard: 需要处理",
+        "Preview state and operation guard: 由其他窗口运行",
+        "Preview state and operation guard: 已停止",
+        "Solid button text and icon are white in dark theme",
+        "Solid button text and icon are white in light theme",
+        "Synthetic start transitions through busy states and returns ready",
+        "All four console sections are reachable"
+    ],
+    "screenshots": [
+        "service-console-light-1440.png",
+        "service-console-light-1280.png",
+        "service-console-light-960.png",
+        "service-console-light-390.png",
+        "service-console-dark-1440.png",
+        "service-console-start-dark.png",
+        "service-console-start-light.png"
+    ],
+    "errors": [],
+    "sourceSha256": {
+        "src/renderer/ui/ApServiceConsole.vue": "7058072896a4037ccb8508f31db40a6b5e3d885ee77b397773e2c6c32bb24781",
+        "src/renderer/ui/ApButton.vue": "3b7f09e23e2c0d356abf62ecbab37bd65f0ca312de4489db674793d533178352",
+        "src/renderer/ui/ApIcon.vue": "ef20b2785994be72c81948460614b8a8fd3d857ada3779646c923e91debf315a",
+        "src/renderer/ui/ApEventList.vue": "065549b2f0110873627dfbe55d93ba9e701da7d59d49c7e981d0aeced2a2e385",
+        "src/renderer/demo/ServiceConsoleDemo.vue": "21712504ff6ac14f65e8318b64b2ce0719a9b51dc8f164c192423161d8ad5416",
+        "src/renderer/demo/ComponentDemo.vue": "0f28e87752caa2a20526e92e982514959965deba2f750651bfe4a0c63f928ab7",
+        "src/renderer/ui/tokens.css": "c1e105e19a953ee1c9ff52e64b98966b191bf89ab3b87b71bdd96e165a46092b",
+        "src/renderer/ui/vuetify.ts": "143f885376cf1cbfcf517787c512c4ae18d66dac74ae077fbb763fe159e87314",
+        "src/renderer/main.ts": "15a0773bb7d98bbc1eb28ca8dbb7a7e574033d5c1b2afb90a91b11cd6d2ccdb1"
+    }
+}

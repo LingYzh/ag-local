@@ -1,0 +1,29 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T08:51:55.8794432Z",
+  "passed": true,
+  "artifacts": [
+    {
+      "artifact": "h07-navigation-catalog-v1.json",
+      "sha256": "e825b3449b3d412ff16130684a3b4c4bb41bb327ced37b9a820cb426f5f1f1fe",
+      "data_matches_private": true,
+      "matches_existing_readonly_acl": true,
+      "inheritance_disabled": true,
+      "lab_user_can_read": true,
+      "lab_user_can_write": false
+    },
+    {
+      "artifact": "h07-settings-store-config-v3.json",
+      "sha256": "591b7b8fbd0d6900a2022412bb19eaac7b45baa6893a1e49c16415bdf6509de3",
+      "data_matches_private": true,
+      "matches_existing_readonly_acl": true,
+      "inheritance_disabled": true,
+      "lab_user_can_read": true,
+      "lab_user_can_write": false
+    }
+  ],
+  "private_store_inheritance_disabled": true,
+  "private_store_has_no_lab_user_rule": true,
+  "acl_modified_by_verification": false,
+  "client_started": false
+}

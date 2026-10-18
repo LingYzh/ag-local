@@ -1,0 +1,33 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-11T17:47:47.9120309Z",
+  "passed": true,
+  "client_started": false,
+  "sources": [
+    {
+      "path": "tools/lab/start-client-observation.ps1",
+      "sha256": "4fc1c98077216e2226b4333d179b5fccaf95db025c96e67ba3cb3d0a3c4c2cbc"
+    },
+    {
+      "path": "tools/validation/test_client_observation_helper.ps1",
+      "sha256": "011cf84e6fef4dbb1a1dd2aeda0c3b68d513dd37b74a96c9091066374e42ef88"
+    },
+    {
+      "path": "tools/validation/check_sdk_route_health.ps1",
+      "sha256": "104ac5e04c18755e09de1985daed10675ed6498312ecf3b1262cfae871cc032c"
+    }
+  ],
+  "powershell_versions": [
+    "5.1",
+    "7.6.5"
+  ],
+  "helper_phase_plan_cases_per_version": 19,
+  "live_tls_health_identity_cases_per_version": 3,
+  "critical_original_and_clone_inputs_verified": true,
+  "critical_inputs_count_per_root": 4,
+  "limitations": [
+    "Actual BaseObserve cross-account launch awaits user input.",
+    "No native SDK acceptance proved."
+  ],
+  "privacy": "No credential, SID, private key or payload."
+}

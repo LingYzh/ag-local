@@ -1,0 +1,51 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-15 16:50:27 UTC",
+  "instance": "75b6e0f0-ee0e-447f-9395-454bb96bb6cc",
+  "manifest_sha256": "bb93903325177365a6002b7c653984c27a91bbfa01f0dce278f1de4ea43ed935",
+  "controller_session_id_observation_only": 43742,
+  "source_and_artifact_checks": "sdk-token-login-live-preparation-02.json",
+  "powershell_previews": [
+    {
+      "shell": "Windows PowerShell 5.1",
+      "exit_code": 0,
+      "result": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "token_login_acceptance": false
+      }
+    },
+    {
+      "shell": "PowerShell 7",
+      "exit_code": 0,
+      "result": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "token_login_acceptance": false
+      }
+    }
+  ],
+  "firewall_read_only_verify": {
+    "exit_code": 0,
+    "owned_rule_count": 3,
+    "passed": true,
+    "changes_made": false
+  },
+  "sdk_passed": false,
+  "mix_passed": false,
+  "h06_passed": false,
+  "client_started_by_root": false,
+  "actual_lab_cache_and_certificates_verify_required_at_client_launch": true
+}

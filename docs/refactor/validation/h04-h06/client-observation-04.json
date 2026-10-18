@@ -1,0 +1,153 @@
+{
+  "format_version": 1,
+  "run_id": "4a1f56a5-39c5-4ce6-abb0-e6a3482d6e28",
+  "status": "sdk_initialization_completed_resource_index_download_blocked",
+  "input_records": [
+    {
+      "name": "profile-probe.json",
+      "sha256": "9c28628478c7d35376884d66655ad6ea0e2c651e5d6e338086bd4d98a1876d89"
+    },
+    {
+      "name": "helper-status.json",
+      "sha256": "362f92ac4925b93fcd0e6f16d01988cd80c7cb4e144d1115b9ac0db681c16cbf"
+    },
+    {
+      "name": "client-observation.json",
+      "sha256": "efddabb6e12ac2dac58dea35f9e55efbea3dd5a2bb4aebbeff3dfeabbc58e709"
+    }
+  ],
+  "player_log": {
+    "bytes": 93117,
+    "sha256": "fe7fdb56e4956fd8456ad68f8e92fdc520d7b4bdfa15a3ebad20f4de9931b44a",
+    "physical_lf_count": 2525
+  },
+  "ownership": {
+    "actual_sid_matches_test_user": true,
+    "tested_profile_matches_prior_verification": true,
+    "helper_exit_code": 0,
+    "formal_profile_reused": false
+  },
+  "probe_binding": {
+    "instance": "499f9d51-59e6-414a-814d-2cef3cfc10c8",
+    "manifest_sha256": "909713d0725c032852d6e0eb535be06b32001d9279b579746f0929c2206fa1c8",
+    "entry": "v5_server.business.h05_tls_startup_probe",
+    "module_sha256": {
+      "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+      "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+      "v5_server/business/h06_session.py": "2507022b427726a7f778dbdf8ceca668530080da5c75e36aefca7d72244c0c46",
+      "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+      "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+      "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+      "v5_server/business/h05_tls_base_probe.py": "e8d9240c7ad31e12e93d7406542842fa0872c49362d6f213d495a3d1bad8d5d6",
+      "v5_server/business/h05_tls_startup_probe.py": "719aa48f58a72c12a5a9d751d7ad5046db933c569fc9ae72713995b89f9345af"
+    },
+    "module_hashes_match_current": true,
+    "base_response_sha256": "5b196d306d21eea522611864434960fdf1f954008b09260fe748bfd1ebd5130b",
+    "update_response_sha256": "4cd711f941f06c7b4a8c4796625e3e56b16e759939edc6a70493fcbf7d82164b",
+    "resource_index_sha256": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda",
+    "selected_event_count": 14,
+    "selected_event_canonical_sha256": "410cb1cb23bfeab857b50f6caccb0f0b6607759e95b5f220d864459cf95d700a",
+    "completed_journal_sha256": "080bede94e25c9ac59ff96c4e096858b13fec837033d3f83e4a27ebd8046ecb9"
+  },
+  "actual_certificate_verification": [
+    {
+      "run_id": "85bda038-2632-4b75-a549-01452b642ff2",
+      "mode": "Verify",
+      "verified": true,
+      "actual_sid_matches_test_user": true,
+      "der_sha256": "963f076f38e90d52d01f4970b5af4f6f048a0ac76d1303463976ca171735aa78",
+      "result_sha256": "1ee6fd6048d788e700321939c9dccc0440625cffc326e61f9b0445327c39af92"
+    },
+    {
+      "run_id": "aec0285f-7b2a-4526-abe0-875a4a99aeb7",
+      "mode": "Verify",
+      "verified": true,
+      "actual_sid_matches_test_user": true,
+      "der_sha256": "05d8e56f851b47070f0b6c14f30e78b2843c66f5b9c24951353f8744d6aecdea",
+      "result_sha256": "41315e78a0dea389f943f2989ca082e8808088f75cbdb785c19742ddec5bb891"
+    }
+  ],
+  "startup": {
+    "http_response_line": 1079,
+    "callback_line": 1085,
+    "http_response_hash_matches_admitted_artifact": true,
+    "callback_mapping_verified": true,
+    "callback_json_sha256": "c70ccb6d34d04100dd2bec353d868a4a418d292e4b215b040387a5bfb8802248",
+    "sdk_initialization_completed_line": 1104
+  },
+  "resource_failure": {
+    "voice_manifest_filename": "voice_package_list_307_321.bytes",
+    "voice_first_request_line": 1472,
+    "voice_connect_failed_line": 1494,
+    "voice_error_code": 40026,
+    "user_reported_voice_cancelled": true,
+    "voice_prepare_exit_line": 1850,
+    "required_index_filename": "assethash_307_321_a66c600ea8c72f003e03969fdd352250.bytes",
+    "index_request_line": 1947,
+    "index_connect_failed_line": 1981,
+    "index_error_code": 40022,
+    "download_failure_kind": "CONNECT tunnel failed, response 400",
+    "index_present_original_and_clone": true,
+    "index_bytes": 7341633,
+    "index_sha256": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda",
+    "generic_refusals_assigned_to_specific_resource": false,
+    "voice_manifest_source_not_established": true
+  },
+  "critical_inputs": [
+    {
+      "path": "AetherGazer_Data/StreamingAssets/Windows/assethash_307_321_a66c600ea8c72f003e03969fdd352250.bytes",
+      "sha256": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda",
+      "original_and_clone_match": true
+    },
+    {
+      "path": "GameAssembly.dll",
+      "sha256": "03000ddd89ead039434ec71058d03434d9b69f79e654f91633ad4eaf7e6446e7",
+      "original_and_clone_match": true
+    },
+    {
+      "path": "UnityPlayer.dll",
+      "sha256": "5e539ba2b9ec9832b7a1ab4c25933a1471af698fef15b5aadf7cdffd906d0129",
+      "original_and_clone_match": true
+    },
+    {
+      "path": "AetherGazer_Data/il2cpp_data/Metadata/global-metadata.dat",
+      "sha256": "66167ebe4a1d57df7f4ed1241c51bfe63c128eb8b5bac9a70c6d06c0d92c5c5d",
+      "original_and_clone_match": true
+    },
+    {
+      "path": "AetherGazer_Data/StreamingAssets/Windows/f/9/f9468cd00564c3c98e4f819210760be1.ys",
+      "sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+      "original_and_clone_match": true
+    }
+  ],
+  "termination": {
+    "user_reported_client_exited": true,
+    "client_exit_code_recorded": false,
+    "client_quit_callback_line": 2214,
+    "service_shutdown_verified": true,
+    "service_exit_code": 0,
+    "service_listener_released": true,
+    "service_stderr_bytes": 0,
+    "forced_service_termination": false,
+    "controller_report_sha256": "852c4f40bcc97b3a9a143d44ad9df4cb24e7fbbcc800328ab8b8bcdcc87e66e6"
+  },
+  "acceptance": {
+    "base_configuration_accepted": true,
+    "sdk_version_response_accepted": true,
+    "sdk_initialization_completed": true,
+    "sdk_passed": false,
+    "local_login_ready": false,
+    "h06_10039_attempted": false,
+    "h06_10043_attempted": false,
+    "hall_passed": false
+  },
+  "source_sha256": {
+    "tools/lab/start-client-startup-observation.ps1": "e1dd716826c35c9e262a15b75efe754cb0fda5a915a73f864d69e92203ac7469"
+  },
+  "privacy": {
+    "raw_log_exported": false,
+    "account_device_token_signature_exported": false,
+    "private_key_or_sid_exported": false,
+    "per_flow_network_isolation_proven": false
+  }
+}

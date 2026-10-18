@@ -1,0 +1,35 @@
+{
+  "format_version": 1,
+  "synthetic_only": true,
+  "client_executed": false,
+  "business_acceptance": false,
+  "manifest_sha256": "5106a93458bbc1902ce1f74f4a1262ccf7273d3c1ecc5a57c6e0c99ecda759cb",
+  "source_sha256": {
+    "bootstrap": "68e3712177504f6d4e69e15f76e9091414584024c461868f4ee62a306093915a",
+    "builder": "48fe001056c3ac316258d09c41f694812352f90c7e2e8f1ef39d0445ba6ab89d",
+    "checker": "ab70f5f0a969457c1c5b786c69cb47f13a799f3ba4b9efaec25e8378e7faec85"
+  },
+  "runtime_file_count": 3910,
+  "cases": [
+    {
+      "case": "admit-declared-phase-owned-stop",
+      "passed": true
+    },
+    {
+      "case": "entry-content-changed",
+      "passed": true,
+      "code": "FILE_HASH_MISMATCH"
+    },
+    {
+      "case": "environment-changed",
+      "passed": true,
+      "code": "ENVIRONMENT_MISMATCH"
+    },
+    {
+      "case": "cwd-changed",
+      "passed": true,
+      "code": "CWD_MISMATCH"
+    }
+  ],
+  "passed": true
+}

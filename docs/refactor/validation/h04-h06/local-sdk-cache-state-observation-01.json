@@ -1,0 +1,38 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T11:49:50.963511+00:00",
+  "status": "local_active_token_empty_account_seed_preserved",
+  "run_id": "sdk-cache-state-22b2c3b6-2450-4607-a938-34a416d1c143",
+  "helper_exit_code": 0,
+  "input_sha256": {
+    "state.json": "4d6a482038a695e8046b68d50bbbc2b8bc131c468d2aeed3ecf7d866128d0a51",
+    "helper-status.json": "22c9be8a2794cf0d057c51b12e3b21c5caa388cb7bdd717ce493930e63c09b66"
+  },
+  "inspector_sha256": "28b5ab5058b992b86c41854870590d9ea564f15d49ac43b0b3112ea9008bff84",
+  "initializer_sha256": "b4235180eb50ace9ee9c359a9cacb5119b1978cff29cef2936c24b230e8d111e",
+  "ownership_receipt_sha256": "f86f76b83be70ece658d991dbf99c565d2d4a9521724cf8223791bdb2c1ecc7a",
+  "seed_sha256": "cdb21a6e8d27f1de4849db5b7667a953329855106410a3c06674e93d03ac614d",
+  "actual_lab_identity_verified": true,
+  "clone_closed_before_and_after": true,
+  "cache_bytes": 232,
+  "root_key_count": 2,
+  "unknown_root_keys": 0,
+  "active_token_empty": true,
+  "active_token_foreign_nonempty": false,
+  "account_row_count": 1,
+  "recognized_account_fields": 6,
+  "unknown_account_fields": 0,
+  "account_phone_matches_local_seed": true,
+  "account_password_matches_local_seed": true,
+  "account_token_matches_local_seed": true,
+  "original_cache_reconstructed_from_seed_matches_ownership": true,
+  "inspected_cache_matches_exact_original_with_only_active_token_cleared": true,
+  "cache_written": false,
+  "ownership_receipt_written": false,
+  "client_started": false,
+  "root_directly_read_lab_profile": false,
+  "limitations": [
+    "Inspection describes a closed-client snapshot, not an authorization to adopt arbitrary changed bytes.",
+    "A recovery helper must recheck current bytes, identity, seed and ownership immediately before mutation."
+  ]
+}

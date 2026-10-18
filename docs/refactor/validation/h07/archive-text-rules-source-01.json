@@ -1,0 +1,50 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-18T05:02:53.745936+00:00",
+  "bundle_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+  "source_sha256": {
+    "HeroRecordCfg.lua": "d4dd9c9016b12bf4fc3d7f7a331305f74c6c8e543bf2b5c2d4f06e2f49eaad0c",
+    "GameSetting.lua": "42cad091ec23059971a2450fd9cac870c83ba4bbc6bc9fac65c087d91ec3ed81",
+    "ConditionCfg.lua": "22ab87299cd856bfc7a0fb8e2b447883668ca51a25ba1815f72deb8f103ed580",
+    "GameLevelSetting.lua": "abb05af2e7541892f47d399b9a0ea383a044c3adb2ad52c54399d639ced0a4b6",
+    "HeroConst.lua": "70cd68df51db246fd67c95b02908d6faf7fabf290bdf3b11b18aa83938bee82b",
+    "HeroHeartLinkPage.lua": "22048decc74bbb85fcdf9171b5fcc51d34d95a889777df91ac6e6c4375d49608",
+    "P08Support.lua": "b5c1c80a3408c48b134fd225d9e9c6d3447de26d2145050be7390043658bf65f",
+    "ArchiveData.lua": "64e5b99ab21f0eb609ae9836e6b95ad0912ae579ac54b07c6f9e246c217a8be7",
+    "LvTools.lua": "1acc6c0f655ba265a548bc1ba0c76805aa2cf02e6df5e40a5dd2cb3ddc5310a0",
+    "HeroTools.lua": "7116103716b455f65a77ce0a7a6d9b3157e5c07447425ba148d7d23829ec6d30"
+  },
+  "lua_executed": false,
+  "current_source_verified": true,
+  "entry": "HeroHeartLinkPage.RefreshData prototype5: nonempty heart_chainN; GameSetting.heart_chain_unlock_condition[N]; IsConditionAchieved with heroId=archiveID",
+  "dispatch": "P08Support prototype24 pc312..330, type1012: params[1] <= ArchiveData.GetArchive(HeroTools.GetHeroOntologyID(option.heroId)).lv",
+  "equality_included": true,
+  "level_projection": "ArchiveData prototypes1/26 -> LvTools.LoveExpToLevel prototype7; remaining EXP is consumed when it reaches hero_love_exp",
+  "condition_ids": [
+    3001,
+    3002,
+    3003,
+    3004,
+    3005
+  ],
+  "favor_levels": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "minimum_exp": [
+    0,
+    100,
+    300,
+    600,
+    1000
+  ],
+  "archive_count": 63,
+  "nonempty_text_slot_count": 315,
+  "owned_forms_only": true,
+  "trust_level_used": false,
+  "grant_rewards": false,
+  "save_format_changed": false
+}

@@ -1,0 +1,3016 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T06:43:12.494583+00:00",
+  "scope": "Related role and hall page contracts for one navigation batch; static research is not native acceptance.",
+  "bundle_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+  "schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+  "source_reports": {
+    "qa\\h07\\role-page-request-groups-r3.json": {
+      "sha256": "06faf1b49068dafb3aaaff0133d60cdc7f0be18cd73301754e434d4f0516b7b6"
+    },
+    "qa\\h07\\archive-role-rpc-contracts-r3.json": {
+      "sha256": "185af9aa2f10f87a2af844d657fec1b9e0f114c3da27e31e2c43ec50de88e21e"
+    }
+  },
+  "analysis_source_sha256": {
+    "qa/h07/analyze_role_page_request_groups_r1.py": "800a06065a97b2b89b31293c2e49ffac14ffde85a2b0427f5bba6ad3d716a876",
+    "qa/h07/analyze_archive_role_contracts_r1.py": "86bd59251589c3836870353d56775bbd26b0b770650e99369787ecb002fbd1ee"
+  },
+  "trace_subset_files_scanned": 106,
+  "static_group_item_count": 24,
+  "selected_h07_contracts": [
+    {
+      "request": {
+        "command": 14042,
+        "message": "p14_pb.cs_14042",
+        "direction": "client_to_server",
+        "fields": [
+          {
+            "name": "hero_id",
+            "type": "uint32",
+            "label": "required"
+          }
+        ],
+        "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+      },
+      "reply": {
+        "command": 14043,
+        "message": "p14_pb.sc_14043",
+        "direction": "server_to_client",
+        "fields": [
+          {
+            "name": "result",
+            "type": "uint32",
+            "label": "required"
+          }
+        ],
+        "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+      },
+      "classification": "query",
+      "behavior": "QueryHeroNew sends hero_id; sc_14043 carries only result. The callback checks success and only shows a tip on failure; hero fields must come from initialization/other data.",
+      "request_evidence": {
+        "file": "qa/h07/current-assets-20261016-b/HeroAction.lua.traces.json",
+        "prototype": 89,
+        "function": "QueryHeroNewData",
+        "instructions": [
+          {
+            "pc": 3,
+            "byte_offset": 17602,
+            "opcode": "TGETS",
+            "symbol_or_number": "SendWithLoadingNew"
+          },
+          {
+            "pc": 4,
+            "byte_offset": 17606,
+            "opcode": "KSHORT",
+            "symbol_or_number": 14042
+          },
+          {
+            "pc": 5,
+            "byte_offset": 17610,
+            "opcode": "TDUP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 6,
+            "byte_offset": 17614,
+            "opcode": "TSETS",
+            "symbol_or_number": "hero_id"
+          },
+          {
+            "pc": 7,
+            "byte_offset": 17618,
+            "opcode": "KSHORT",
+            "symbol_or_number": 14043
+          },
+          {
+            "pc": 8,
+            "byte_offset": 17622,
+            "opcode": "UGET",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 9,
+            "byte_offset": 17626,
+            "opcode": "TGETS",
+            "symbol_or_number": "OnHeroNewDataBack"
+          },
+          {
+            "pc": 10,
+            "byte_offset": 17630,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          }
+        ]
+      },
+      "callback_evidence": {
+        "file": "qa/h07/current-assets-20261016-b/HeroAction.lua.traces.json",
+        "prototype": 90,
+        "function": "OnHeroNewDataBack",
+        "instructions": [
+          {
+            "pc": 0,
+            "byte_offset": 17708,
+            "opcode": "GGET",
+            "symbol_or_number": "isSuccess"
+          },
+          {
+            "pc": 1,
+            "byte_offset": 17712,
+            "opcode": "TGETS",
+            "symbol_or_number": "result"
+          },
+          {
+            "pc": 2,
+            "byte_offset": 17716,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 6,
+            "byte_offset": 17732,
+            "opcode": "GGET",
+            "symbol_or_number": "ShowTips"
+          },
+          {
+            "pc": 7,
+            "byte_offset": 17736,
+            "opcode": "TGETS",
+            "symbol_or_number": "result"
+          },
+          {
+            "pc": 8,
+            "byte_offset": 17740,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 9,
+            "byte_offset": 17744,
+            "opcode": "RET0",
+            "symbol_or_number": null
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "command": 14122,
+        "message": "p14_pb.cs_14122",
+        "direction": "client_to_server",
+        "fields": [
+          {
+            "name": "hero_id",
+            "type": "uint32",
+            "label": "required"
+          }
+        ],
+        "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+      },
+      "reply": {
+        "command": 14123,
+        "message": "p14_pb.sc_14123",
+        "direction": "server_to_client",
+        "fields": [
+          {
+            "name": "result",
+            "type": "uint32",
+            "label": "required"
+          },
+          {
+            "name": "value",
+            "type": "uint32",
+            "label": "optional"
+          }
+        ],
+        "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+      },
+      "classification": "query",
+      "behavior": "ReqHeroHeartRate sends hero_id; successful callback forwards value to SpecialAttributesTools.OnReqHeroHeartRate. This is the direct affection/heart-rate read path.",
+      "request_evidence": {
+        "file": "qa/h07/current-assets-20261016-b/HeroAction.lua.traces.json",
+        "prototype": 91,
+        "function": "ReqHeroHeartRate",
+        "instructions": [
+          {
+            "pc": 3,
+            "byte_offset": 17794,
+            "opcode": "TGETS",
+            "symbol_or_number": "SendWithLoadingNew"
+          },
+          {
+            "pc": 4,
+            "byte_offset": 17798,
+            "opcode": "KSHORT",
+            "symbol_or_number": 14122
+          },
+          {
+            "pc": 5,
+            "byte_offset": 17802,
+            "opcode": "TDUP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 6,
+            "byte_offset": 17806,
+            "opcode": "TSETS",
+            "symbol_or_number": "hero_id"
+          },
+          {
+            "pc": 7,
+            "byte_offset": 17810,
+            "opcode": "KSHORT",
+            "symbol_or_number": 14123
+          },
+          {
+            "pc": 8,
+            "byte_offset": 17814,
+            "opcode": "UGET",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 9,
+            "byte_offset": 17818,
+            "opcode": "TGETS",
+            "symbol_or_number": "OnReqHeroHeartRate"
+          },
+          {
+            "pc": 10,
+            "byte_offset": 17822,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          }
+        ]
+      },
+      "callback_evidence": {
+        "file": "qa/h07/current-assets-20261016-b/HeroAction.lua.traces.json",
+        "prototype": 92,
+        "function": "OnReqHeroHeartRate",
+        "instructions": [
+          {
+            "pc": 0,
+            "byte_offset": 17902,
+            "opcode": "GGET",
+            "symbol_or_number": "isSuccess"
+          },
+          {
+            "pc": 1,
+            "byte_offset": 17906,
+            "opcode": "TGETS",
+            "symbol_or_number": "result"
+          },
+          {
+            "pc": 2,
+            "byte_offset": 17910,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 5,
+            "byte_offset": 17922,
+            "opcode": "TGETS",
+            "symbol_or_number": "hero_id"
+          },
+          {
+            "pc": 6,
+            "byte_offset": 17926,
+            "opcode": "GGET",
+            "symbol_or_number": "print"
+          },
+          {
+            "pc": 7,
+            "byte_offset": 17930,
+            "opcode": "KSTR",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 8,
+            "byte_offset": 17934,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 9,
+            "byte_offset": 17938,
+            "opcode": "KSTR",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 10,
+            "byte_offset": 17942,
+            "opcode": "CAT",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 11,
+            "byte_offset": 17946,
+            "opcode": "TGETS",
+            "symbol_or_number": "value"
+          },
+          {
+            "pc": 12,
+            "byte_offset": 17950,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 13,
+            "byte_offset": 17954,
+            "opcode": "GGET",
+            "symbol_or_number": "SpecialAttributesTools"
+          },
+          {
+            "pc": 14,
+            "byte_offset": 17958,
+            "opcode": "TGETS",
+            "symbol_or_number": "OnReqHeroHeartRate"
+          },
+          {
+            "pc": 15,
+            "byte_offset": 17962,
+            "opcode": "TGETS",
+            "symbol_or_number": "value"
+          },
+          {
+            "pc": 16,
+            "byte_offset": 17966,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 18,
+            "byte_offset": 17974,
+            "opcode": "GGET",
+            "symbol_or_number": "ShowTips"
+          },
+          {
+            "pc": 19,
+            "byte_offset": 17978,
+            "opcode": "TGETS",
+            "symbol_or_number": "result"
+          },
+          {
+            "pc": 20,
+            "byte_offset": 17982,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "command": 14102,
+        "message": "p14_pb.cs_14102",
+        "direction": "client_to_server",
+        "fields": [
+          {
+            "name": "archive_id",
+            "type": "uint32",
+            "label": "required"
+          },
+          {
+            "name": "text_list",
+            "type": "uint32",
+            "label": "repeated"
+          }
+        ],
+        "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+      },
+      "reply": {
+        "command": 14103,
+        "message": "p14_pb.sc_14103",
+        "direction": "server_to_client",
+        "fields": [
+          {
+            "name": "result",
+            "type": "uint32",
+            "label": "required"
+          }
+        ],
+        "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+      },
+      "classification": "read-marker",
+      "behavior": "ReadHeartLink calls ArchiveData.SetHeartRead before sending archive_id/text_list. sc_14103 is result-only; callback only checks failure and shows a tip, with no success-side update.",
+      "request_evidence": {
+        "file": "qa/h07/current-assets-20261016-b/HeroAction.lua.traces.json",
+        "prototype": 68,
+        "function": "ReadHeartLink",
+        "instructions": [
+          {
+            "pc": 2,
+            "byte_offset": 12758,
+            "opcode": "TDUP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 3,
+            "byte_offset": 12762,
+            "opcode": "TSETS",
+            "symbol_or_number": "archive_id"
+          },
+          {
+            "pc": 4,
+            "byte_offset": 12766,
+            "opcode": "TSETS",
+            "symbol_or_number": "text_list"
+          },
+          {
+            "pc": 5,
+            "byte_offset": 12770,
+            "opcode": "GGET",
+            "symbol_or_number": "ArchiveData"
+          },
+          {
+            "pc": 6,
+            "byte_offset": 12774,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 7,
+            "byte_offset": 12778,
+            "opcode": "TGETS",
+            "symbol_or_number": "SetHeartRead"
+          },
+          {
+            "pc": 8,
+            "byte_offset": 12782,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 9,
+            "byte_offset": 12786,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 10,
+            "byte_offset": 12790,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 11,
+            "byte_offset": 12794,
+            "opcode": "GGET",
+            "symbol_or_number": "manager"
+          },
+          {
+            "pc": 12,
+            "byte_offset": 12798,
+            "opcode": "TGETS",
+            "symbol_or_number": "net"
+          },
+          {
+            "pc": 13,
+            "byte_offset": 12802,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 14,
+            "byte_offset": 12806,
+            "opcode": "TGETS",
+            "symbol_or_number": "SendWithLoadingNew"
+          },
+          {
+            "pc": 15,
+            "byte_offset": 12810,
+            "opcode": "KSHORT",
+            "symbol_or_number": 14102
+          },
+          {
+            "pc": 16,
+            "byte_offset": 12814,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 17,
+            "byte_offset": 12818,
+            "opcode": "KSHORT",
+            "symbol_or_number": 14103
+          },
+          {
+            "pc": 18,
+            "byte_offset": 12822,
+            "opcode": "UGET",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 19,
+            "byte_offset": 12826,
+            "opcode": "TGETS",
+            "symbol_or_number": "OnReadHeartLink"
+          },
+          {
+            "pc": 20,
+            "byte_offset": 12830,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          }
+        ]
+      },
+      "callback_evidence": {
+        "file": "qa/h07/current-assets-20261016-b/HeroAction.lua.traces.json",
+        "prototype": 69,
+        "function": "OnReadHeartLink",
+        "instructions": [
+          {
+            "pc": 0,
+            "byte_offset": 12944,
+            "opcode": "GGET",
+            "symbol_or_number": "isSuccess"
+          },
+          {
+            "pc": 1,
+            "byte_offset": 12948,
+            "opcode": "TGETS",
+            "symbol_or_number": "result"
+          },
+          {
+            "pc": 2,
+            "byte_offset": 12952,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 3,
+            "byte_offset": 12956,
+            "opcode": "IST",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 4,
+            "byte_offset": 12960,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 5,
+            "byte_offset": 12964,
+            "opcode": "GGET",
+            "symbol_or_number": "ShowTips"
+          },
+          {
+            "pc": 6,
+            "byte_offset": 12968,
+            "opcode": "TGETS",
+            "symbol_or_number": "result"
+          },
+          {
+            "pc": 7,
+            "byte_offset": 12972,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 8,
+            "byte_offset": 12976,
+            "opcode": "RET0",
+            "symbol_or_number": null
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "command": 14104,
+        "message": "p14_pb.cs_14104",
+        "direction": "client_to_server",
+        "fields": [
+          {
+            "name": "archive_id",
+            "type": "uint32",
+            "label": "required"
+          },
+          {
+            "name": "video_list",
+            "type": "uint32",
+            "label": "repeated"
+          }
+        ],
+        "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+      },
+      "reply": {
+        "command": 14105,
+        "message": "p14_pb.sc_14105",
+        "direction": "server_to_client",
+        "fields": [
+          {
+            "name": "result",
+            "type": "uint32",
+            "label": "required"
+          }
+        ],
+        "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+      },
+      "classification": "read-marker",
+      "behavior": "ReadStory calls ArchiveData.SetStoryRead before sending archive_id/video_list, then updates redpoints; callback only checks result and shows a failure tip. The super-heart branch also sets a local marker and calls ArchiveAction.SendViewSuperHeart; its command binding is absent from the extracted trace set.",
+      "request_evidence": {
+        "file": "qa/h07/current-assets-20261016-b/HeroAction.lua.traces.json",
+        "prototype": 66,
+        "function": "ReadStory",
+        "instructions": [
+          {
+            "pc": 0,
+            "byte_offset": 12236,
+            "opcode": "TNEW",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 1,
+            "byte_offset": 12240,
+            "opcode": "TSETB",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 2,
+            "byte_offset": 12244,
+            "opcode": "TDUP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 3,
+            "byte_offset": 12248,
+            "opcode": "TSETS",
+            "symbol_or_number": "archive_id"
+          },
+          {
+            "pc": 4,
+            "byte_offset": 12252,
+            "opcode": "TSETS",
+            "symbol_or_number": "video_list"
+          },
+          {
+            "pc": 5,
+            "byte_offset": 12256,
+            "opcode": "ISNEN",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 6,
+            "byte_offset": 12260,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 7,
+            "byte_offset": 12264,
+            "opcode": "GGET",
+            "symbol_or_number": "ArchiveData"
+          },
+          {
+            "pc": 8,
+            "byte_offset": 12268,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 9,
+            "byte_offset": 12272,
+            "opcode": "TGETS",
+            "symbol_or_number": "SetStoryRead"
+          },
+          {
+            "pc": 10,
+            "byte_offset": 12276,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 11,
+            "byte_offset": 12280,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 12,
+            "byte_offset": 12284,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 13,
+            "byte_offset": 12288,
+            "opcode": "GGET",
+            "symbol_or_number": "manager"
+          },
+          {
+            "pc": 14,
+            "byte_offset": 12292,
+            "opcode": "TGETS",
+            "symbol_or_number": "net"
+          },
+          {
+            "pc": 15,
+            "byte_offset": 12296,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 16,
+            "byte_offset": 12300,
+            "opcode": "TGETS",
+            "symbol_or_number": "SendWithLoadingNew"
+          },
+          {
+            "pc": 17,
+            "byte_offset": 12304,
+            "opcode": "KSHORT",
+            "symbol_or_number": 14104
+          },
+          {
+            "pc": 18,
+            "byte_offset": 12308,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 19,
+            "byte_offset": 12312,
+            "opcode": "KSHORT",
+            "symbol_or_number": 14105
+          },
+          {
+            "pc": 20,
+            "byte_offset": 12316,
+            "opcode": "UGET",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 21,
+            "byte_offset": 12320,
+            "opcode": "TGETS",
+            "symbol_or_number": "OnReadStory"
+          },
+          {
+            "pc": 22,
+            "byte_offset": 12324,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 23,
+            "byte_offset": 12328,
+            "opcode": "UGET",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 24,
+            "byte_offset": 12332,
+            "opcode": "TGETS",
+            "symbol_or_number": "UpdateStoryRedPoint"
+          },
+          {
+            "pc": 25,
+            "byte_offset": 12336,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 27,
+            "byte_offset": 12344,
+            "opcode": "ISNEN",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 29,
+            "byte_offset": 12352,
+            "opcode": "GGET",
+            "symbol_or_number": "ArchiveData"
+          },
+          {
+            "pc": 30,
+            "byte_offset": 12356,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 31,
+            "byte_offset": 12360,
+            "opcode": "TGETS",
+            "symbol_or_number": "SetSuperHeartRead"
+          },
+          {
+            "pc": 32,
+            "byte_offset": 12364,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 33,
+            "byte_offset": 12368,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 34,
+            "byte_offset": 12372,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 35,
+            "byte_offset": 12376,
+            "opcode": "GGET",
+            "symbol_or_number": "ArchiveAction"
+          },
+          {
+            "pc": 36,
+            "byte_offset": 12380,
+            "opcode": "TGETS",
+            "symbol_or_number": "SendViewSuperHeart"
+          },
+          {
+            "pc": 37,
+            "byte_offset": 12384,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 38,
+            "byte_offset": 12388,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 39,
+            "byte_offset": 12392,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 40,
+            "byte_offset": 12396,
+            "opcode": "GGET",
+            "symbol_or_number": "HeroAction"
+          },
+          {
+            "pc": 41,
+            "byte_offset": 12400,
+            "opcode": "TGETS",
+            "symbol_or_number": "UpdateSuperStoryRedPoint"
+          },
+          {
+            "pc": 42,
+            "byte_offset": 12404,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 43,
+            "byte_offset": 12408,
+            "opcode": "GGET",
+            "symbol_or_number": "manager"
+          },
+          {
+            "pc": 44,
+            "byte_offset": 12412,
+            "opcode": "TGETS",
+            "symbol_or_number": "notify"
+          },
+          {
+            "pc": 45,
+            "byte_offset": 12416,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 46,
+            "byte_offset": 12420,
+            "opcode": "TGETS",
+            "symbol_or_number": "Invoke"
+          },
+          {
+            "pc": 47,
+            "byte_offset": 12424,
+            "opcode": "GGET",
+            "symbol_or_number": "UPDATE_HEARTLIST"
+          },
+          {
+            "pc": 48,
+            "byte_offset": 12428,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          }
+        ]
+      },
+      "callback_evidence": {
+        "file": "qa/h07/current-assets-20261016-b/HeroAction.lua.traces.json",
+        "prototype": 67,
+        "function": "OnReadStory",
+        "instructions": [
+          {
+            "pc": 0,
+            "byte_offset": 12679,
+            "opcode": "GGET",
+            "symbol_or_number": "isSuccess"
+          },
+          {
+            "pc": 1,
+            "byte_offset": 12683,
+            "opcode": "TGETS",
+            "symbol_or_number": "result"
+          },
+          {
+            "pc": 2,
+            "byte_offset": 12687,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 3,
+            "byte_offset": 12691,
+            "opcode": "IST",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 4,
+            "byte_offset": 12695,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 5,
+            "byte_offset": 12699,
+            "opcode": "GGET",
+            "symbol_or_number": "ShowTips"
+          },
+          {
+            "pc": 6,
+            "byte_offset": 12703,
+            "opcode": "TGETS",
+            "symbol_or_number": "result"
+          },
+          {
+            "pc": 7,
+            "byte_offset": 12707,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 8,
+            "byte_offset": 12711,
+            "opcode": "RET0",
+            "symbol_or_number": null
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "command": 32044,
+        "message": "p32_pb.cs_32044",
+        "direction": "client_to_server",
+        "fields": [
+          {
+            "name": "role_id",
+            "type": "uint32",
+            "label": "required"
+          }
+        ],
+        "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+      },
+      "reply": {
+        "command": 32045,
+        "message": "p32_pb.sc_32045",
+        "direction": "server_to_client",
+        "fields": [
+          {
+            "name": "result",
+            "type": "uint32",
+            "label": "required"
+          }
+        ],
+        "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+      },
+      "classification": "voice-related-check",
+      "behavior": "CheckHeroVoice sends role_id and receives result only. Success invokes the supplied continuation; failure displays a mapped tip. The trace shows a gate/check, not voice-asset transport.",
+      "request_evidence": {
+        "file": "qa/h07/current-assets-20261016-b/PlayerAction.lua.traces.json",
+        "prototype": 96,
+        "function": "CheckHeroVoice",
+        "instructions": [
+          {
+            "pc": 0,
+            "byte_offset": 12817,
+            "opcode": "GGET",
+            "symbol_or_number": "manager"
+          },
+          {
+            "pc": 1,
+            "byte_offset": 12821,
+            "opcode": "TGETS",
+            "symbol_or_number": "net"
+          },
+          {
+            "pc": 2,
+            "byte_offset": 12825,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 3,
+            "byte_offset": 12829,
+            "opcode": "TGETS",
+            "symbol_or_number": "SendWithLoadingNew"
+          },
+          {
+            "pc": 4,
+            "byte_offset": 12833,
+            "opcode": "KSHORT",
+            "symbol_or_number": 32044
+          },
+          {
+            "pc": 5,
+            "byte_offset": 12837,
+            "opcode": "TDUP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 6,
+            "byte_offset": 12841,
+            "opcode": "TSETS",
+            "symbol_or_number": "role_id"
+          },
+          {
+            "pc": 7,
+            "byte_offset": 12845,
+            "opcode": "KSHORT",
+            "symbol_or_number": 32045
+          },
+          {
+            "pc": 8,
+            "byte_offset": 12849,
+            "opcode": "FNEW",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 9,
+            "byte_offset": 12853,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          }
+        ]
+      },
+      "callback_evidence": {
+        "file": "qa/h07/current-assets-20261016-b/PlayerAction.lua.traces.json",
+        "prototype": 95,
+        "function": null,
+        "instructions": [
+          {
+            "pc": 0,
+            "byte_offset": 12705,
+            "opcode": "GGET",
+            "symbol_or_number": "isSuccess"
+          },
+          {
+            "pc": 1,
+            "byte_offset": 12709,
+            "opcode": "TGETS",
+            "symbol_or_number": "result"
+          },
+          {
+            "pc": 2,
+            "byte_offset": 12713,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 3,
+            "byte_offset": 12717,
+            "opcode": "ISF",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 4,
+            "byte_offset": 12721,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 5,
+            "byte_offset": 12725,
+            "opcode": "UGET",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 6,
+            "byte_offset": 12729,
+            "opcode": "ISF",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 7,
+            "byte_offset": 12733,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 8,
+            "byte_offset": 12737,
+            "opcode": "UGET",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 9,
+            "byte_offset": 12741,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 10,
+            "byte_offset": 12745,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 11,
+            "byte_offset": 12749,
+            "opcode": "GGET",
+            "symbol_or_number": "ShowTips"
+          },
+          {
+            "pc": 12,
+            "byte_offset": 12753,
+            "opcode": "GGET",
+            "symbol_or_number": "GetTips"
+          },
+          {
+            "pc": 13,
+            "byte_offset": 12757,
+            "opcode": "TGETS",
+            "symbol_or_number": "result"
+          },
+          {
+            "pc": 14,
+            "byte_offset": 12761,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 15,
+            "byte_offset": 12765,
+            "opcode": "CALLM",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 16,
+            "byte_offset": 12769,
+            "opcode": "RET0",
+            "symbol_or_number": null
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "command": 32054,
+        "message": "p32_pb.cs_32054",
+        "direction": "client_to_server",
+        "fields": [],
+        "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+      },
+      "reply": {
+        "command": 32055,
+        "message": "p32_pb.sc_32055",
+        "direction": "server_to_client",
+        "fields": [
+          {
+            "name": "result",
+            "type": "uint32",
+            "label": "required"
+          }
+        ],
+        "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+      },
+      "classification": "poster-touch-action",
+      "behavior": "TouchPosterGirl sends an empty request and receives result-only reply. Its callback only handles failure tips; downstream side effects are not visible in this function.",
+      "request_evidence": {
+        "file": "qa/h07/current-assets-20261016-b/PlayerAction.lua.traces.json",
+        "prototype": 37,
+        "function": "TouchPosterGirl",
+        "instructions": [
+          {
+            "pc": 0,
+            "byte_offset": 4083,
+            "opcode": "GGET",
+            "symbol_or_number": "manager"
+          },
+          {
+            "pc": 1,
+            "byte_offset": 4087,
+            "opcode": "TGETS",
+            "symbol_or_number": "net"
+          },
+          {
+            "pc": 2,
+            "byte_offset": 4091,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 3,
+            "byte_offset": 4095,
+            "opcode": "TGETS",
+            "symbol_or_number": "SendWithLoadingNew"
+          },
+          {
+            "pc": 4,
+            "byte_offset": 4099,
+            "opcode": "KSHORT",
+            "symbol_or_number": 32054
+          },
+          {
+            "pc": 5,
+            "byte_offset": 4103,
+            "opcode": "TNEW",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 6,
+            "byte_offset": 4107,
+            "opcode": "KSHORT",
+            "symbol_or_number": 32055
+          },
+          {
+            "pc": 7,
+            "byte_offset": 4111,
+            "opcode": "FNEW",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 8,
+            "byte_offset": 4115,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          }
+        ]
+      },
+      "callback_evidence": {
+        "file": "qa/h07/current-assets-20261016-b/PlayerAction.lua.traces.json",
+        "prototype": 36,
+        "function": null,
+        "instructions": [
+          {
+            "pc": 0,
+            "byte_offset": 4013,
+            "opcode": "GGET",
+            "symbol_or_number": "isSuccess"
+          },
+          {
+            "pc": 1,
+            "byte_offset": 4017,
+            "opcode": "TGETS",
+            "symbol_or_number": "result"
+          },
+          {
+            "pc": 2,
+            "byte_offset": 4021,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 3,
+            "byte_offset": 4025,
+            "opcode": "IST",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 4,
+            "byte_offset": 4029,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 5,
+            "byte_offset": 4033,
+            "opcode": "GGET",
+            "symbol_or_number": "ShowTips"
+          },
+          {
+            "pc": 6,
+            "byte_offset": 4037,
+            "opcode": "TGETS",
+            "symbol_or_number": "result"
+          },
+          {
+            "pc": 7,
+            "byte_offset": 4041,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 8,
+            "byte_offset": 4045,
+            "opcode": "RET0",
+            "symbol_or_number": null
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "command": 14034,
+        "message": "p14_pb.cs_14034",
+        "direction": "client_to_server",
+        "fields": [
+          {
+            "name": "hero_id",
+            "type": "uint32",
+            "label": "required"
+          },
+          {
+            "name": "skin_id",
+            "type": "uint32",
+            "label": "required"
+          }
+        ],
+        "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+      },
+      "reply": {
+        "command": 14035,
+        "message": "p14_pb.sc_14035",
+        "direction": "server_to_client",
+        "fields": [
+          {
+            "name": "result",
+            "type": "uint32",
+            "label": "required"
+          }
+        ],
+        "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+      },
+      "classification": "appearance-mutation",
+      "behavior": "SelectSkin success updates HeroData using_skin and battle skin, then may auto-switch the home match scene and emits HERO_BATTLE_SKIN_CHANGE.",
+      "request_evidence": {
+        "file": "qa/h07/current-assets-20261016-b/HeroAction.lua.traces.json",
+        "prototype": 50,
+        "function": "SelectSkin",
+        "instructions": [
+          {
+            "pc": 3,
+            "byte_offset": 7064,
+            "opcode": "GGET",
+            "symbol_or_number": "manager"
+          },
+          {
+            "pc": 4,
+            "byte_offset": 7068,
+            "opcode": "TGETS",
+            "symbol_or_number": "net"
+          },
+          {
+            "pc": 5,
+            "byte_offset": 7072,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 6,
+            "byte_offset": 7076,
+            "opcode": "TGETS",
+            "symbol_or_number": "SendWithLoadingNew"
+          },
+          {
+            "pc": 7,
+            "byte_offset": 7080,
+            "opcode": "KSHORT",
+            "symbol_or_number": 14034
+          },
+          {
+            "pc": 8,
+            "byte_offset": 7084,
+            "opcode": "TDUP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 9,
+            "byte_offset": 7088,
+            "opcode": "TSETS",
+            "symbol_or_number": "hero_id"
+          },
+          {
+            "pc": 10,
+            "byte_offset": 7092,
+            "opcode": "TSETS",
+            "symbol_or_number": "skin_id"
+          },
+          {
+            "pc": 11,
+            "byte_offset": 7096,
+            "opcode": "KSHORT",
+            "symbol_or_number": 14035
+          },
+          {
+            "pc": 12,
+            "byte_offset": 7100,
+            "opcode": "UGET",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 13,
+            "byte_offset": 7104,
+            "opcode": "TGETS",
+            "symbol_or_number": "OnSelectSkin"
+          },
+          {
+            "pc": 14,
+            "byte_offset": 7108,
+            "opcode": "CALLT",
+            "symbol_or_number": null
+          }
+        ]
+      },
+      "callback_evidence": {
+        "file": "qa/h07/current-assets-20261016-b/HeroAction.lua.traces.json",
+        "prototype": 53,
+        "function": "OnSelectSkin",
+        "instructions": [
+          {
+            "pc": 0,
+            "byte_offset": 7466,
+            "opcode": "GGET",
+            "symbol_or_number": "isSuccess"
+          },
+          {
+            "pc": 1,
+            "byte_offset": 7470,
+            "opcode": "TGETS",
+            "symbol_or_number": "result"
+          },
+          {
+            "pc": 2,
+            "byte_offset": 7474,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 3,
+            "byte_offset": 7478,
+            "opcode": "ISF",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 4,
+            "byte_offset": 7482,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 5,
+            "byte_offset": 7486,
+            "opcode": "GGET",
+            "symbol_or_number": "HeroData"
+          },
+          {
+            "pc": 6,
+            "byte_offset": 7490,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 7,
+            "byte_offset": 7494,
+            "opcode": "TGETS",
+            "symbol_or_number": "SelectSkin"
+          },
+          {
+            "pc": 8,
+            "byte_offset": 7498,
+            "opcode": "TGETS",
+            "symbol_or_number": "hero_id"
+          },
+          {
+            "pc": 9,
+            "byte_offset": 7502,
+            "opcode": "TGETS",
+            "symbol_or_number": "skin_id"
+          },
+          {
+            "pc": 10,
+            "byte_offset": 7506,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 11,
+            "byte_offset": 7510,
+            "opcode": "GGET",
+            "symbol_or_number": "HeroData"
+          },
+          {
+            "pc": 12,
+            "byte_offset": 7514,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 13,
+            "byte_offset": 7518,
+            "opcode": "TGETS",
+            "symbol_or_number": "SetBattleSkin"
+          },
+          {
+            "pc": 14,
+            "byte_offset": 7522,
+            "opcode": "TGETS",
+            "symbol_or_number": "hero_id"
+          },
+          {
+            "pc": 15,
+            "byte_offset": 7526,
+            "opcode": "TGETS",
+            "symbol_or_number": "skin_id"
+          },
+          {
+            "pc": 16,
+            "byte_offset": 7530,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 17,
+            "byte_offset": 7534,
+            "opcode": "GGET",
+            "symbol_or_number": "HomeSceneSettingAction"
+          },
+          {
+            "pc": 18,
+            "byte_offset": 7538,
+            "opcode": "TGETS",
+            "symbol_or_number": "AutoSwitchMatchSkinScene"
+          },
+          {
+            "pc": 19,
+            "byte_offset": 7542,
+            "opcode": "TGETS",
+            "symbol_or_number": "hero_id"
+          },
+          {
+            "pc": 20,
+            "byte_offset": 7546,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 21,
+            "byte_offset": 7550,
+            "opcode": "GGET",
+            "symbol_or_number": "manager"
+          },
+          {
+            "pc": 22,
+            "byte_offset": 7554,
+            "opcode": "TGETS",
+            "symbol_or_number": "notify"
+          },
+          {
+            "pc": 23,
+            "byte_offset": 7558,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 24,
+            "byte_offset": 7562,
+            "opcode": "TGETS",
+            "symbol_or_number": "Invoke"
+          },
+          {
+            "pc": 25,
+            "byte_offset": 7566,
+            "opcode": "GGET",
+            "symbol_or_number": "HERO_BATTLE_SKIN_CHANGE"
+          },
+          {
+            "pc": 26,
+            "byte_offset": 7570,
+            "opcode": "TGETS",
+            "symbol_or_number": "skin_id"
+          },
+          {
+            "pc": 27,
+            "byte_offset": 7574,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 28,
+            "byte_offset": 7578,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 29,
+            "byte_offset": 7582,
+            "opcode": "GGET",
+            "symbol_or_number": "ShowTips"
+          },
+          {
+            "pc": 30,
+            "byte_offset": 7586,
+            "opcode": "TGETS",
+            "symbol_or_number": "result"
+          },
+          {
+            "pc": 31,
+            "byte_offset": 7590,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 32,
+            "byte_offset": 7594,
+            "opcode": "GGET",
+            "symbol_or_number": "manager"
+          },
+          {
+            "pc": 33,
+            "byte_offset": 7598,
+            "opcode": "TGETS",
+            "symbol_or_number": "notify"
+          },
+          {
+            "pc": 34,
+            "byte_offset": 7602,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 35,
+            "byte_offset": 7606,
+            "opcode": "TGETS",
+            "symbol_or_number": "CallUpdateFunc"
+          },
+          {
+            "pc": 36,
+            "byte_offset": 7610,
+            "opcode": "GGET",
+            "symbol_or_number": "HERO_SKIN_SELECT"
+          },
+          {
+            "pc": 37,
+            "byte_offset": 7614,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 38,
+            "byte_offset": 7618,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 39,
+            "byte_offset": 7622,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 40,
+            "byte_offset": 7626,
+            "opcode": "RET0",
+            "symbol_or_number": null
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "command": 32108,
+        "message": "p32_pb.cs_32108",
+        "direction": "client_to_server",
+        "fields": [
+          {
+            "name": "poster_background_id",
+            "type": "uint32",
+            "label": "required"
+          }
+        ],
+        "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+      },
+      "reply": {
+        "command": 32109,
+        "message": "p32_pb.sc_32109",
+        "direction": "server_to_client",
+        "fields": [
+          {
+            "name": "result",
+            "type": "uint32",
+            "label": "required"
+          }
+        ],
+        "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+      },
+      "classification": "home-scene-mutation",
+      "behavior": "SetHomeScene sends poster_background_id. The result callback performs the captured local scene update on success and shows a tip on failure.",
+      "request_evidence": {
+        "file": "qa/h07/current-assets-20261017-h/HomeSceneSettingAction.lua.traces.json",
+        "prototype": 4,
+        "function": "SetHomeScene",
+        "instructions": [
+          {
+            "pc": 0,
+            "byte_offset": 561,
+            "opcode": "ISF",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 1,
+            "byte_offset": 565,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 2,
+            "byte_offset": 569,
+            "opcode": "GGET",
+            "symbol_or_number": "HomeSceneSettingData"
+          },
+          {
+            "pc": 3,
+            "byte_offset": 573,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 4,
+            "byte_offset": 577,
+            "opcode": "TGETS",
+            "symbol_or_number": "GetRealScene"
+          },
+          {
+            "pc": 5,
+            "byte_offset": 581,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 6,
+            "byte_offset": 585,
+            "opcode": "IST",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 7,
+            "byte_offset": 589,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 8,
+            "byte_offset": 593,
+            "opcode": "GGET",
+            "symbol_or_number": "HomeSceneSettingData"
+          },
+          {
+            "pc": 9,
+            "byte_offset": 597,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 10,
+            "byte_offset": 601,
+            "opcode": "TGETS",
+            "symbol_or_number": "GetCurScene"
+          },
+          {
+            "pc": 11,
+            "byte_offset": 605,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 12,
+            "byte_offset": 609,
+            "opcode": "IST",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 13,
+            "byte_offset": 613,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 14,
+            "byte_offset": 617,
+            "opcode": "GGET",
+            "symbol_or_number": "HomeSceneSettingData"
+          },
+          {
+            "pc": 15,
+            "byte_offset": 621,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 16,
+            "byte_offset": 625,
+            "opcode": "TGETS",
+            "symbol_or_number": "GetCurSceneID"
+          },
+          {
+            "pc": 17,
+            "byte_offset": 629,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 18,
+            "byte_offset": 633,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 19,
+            "byte_offset": 637,
+            "opcode": "ISNEV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 20,
+            "byte_offset": 641,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 21,
+            "byte_offset": 645,
+            "opcode": "IST",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 22,
+            "byte_offset": 649,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 23,
+            "byte_offset": 653,
+            "opcode": "RET0",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 24,
+            "byte_offset": 657,
+            "opcode": "TDUP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 25,
+            "byte_offset": 661,
+            "opcode": "TSETS",
+            "symbol_or_number": "poster_background_id"
+          },
+          {
+            "pc": 26,
+            "byte_offset": 665,
+            "opcode": "GGET",
+            "symbol_or_number": "manager"
+          },
+          {
+            "pc": 27,
+            "byte_offset": 669,
+            "opcode": "TGETS",
+            "symbol_or_number": "net"
+          },
+          {
+            "pc": 28,
+            "byte_offset": 673,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 29,
+            "byte_offset": 677,
+            "opcode": "TGETS",
+            "symbol_or_number": "SendWithLoadingNew"
+          },
+          {
+            "pc": 30,
+            "byte_offset": 681,
+            "opcode": "KSHORT",
+            "symbol_or_number": 32108
+          },
+          {
+            "pc": 31,
+            "byte_offset": 685,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 32,
+            "byte_offset": 689,
+            "opcode": "KSHORT",
+            "symbol_or_number": 32109
+          },
+          {
+            "pc": 33,
+            "byte_offset": 693,
+            "opcode": "UGET",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 34,
+            "byte_offset": 697,
+            "opcode": "TGETS",
+            "symbol_or_number": "OnSetHomeScene"
+          },
+          {
+            "pc": 35,
+            "byte_offset": 701,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          }
+        ]
+      },
+      "callback_evidence": {
+        "file": "qa/h07/current-assets-20261017-h/HomeSceneSettingAction.lua.traces.json",
+        "prototype": 6,
+        "function": "OnSetHomeScene",
+        "instructions": [
+          {
+            "pc": 0,
+            "byte_offset": 1646,
+            "opcode": "GGET",
+            "symbol_or_number": "isSuccess"
+          },
+          {
+            "pc": 1,
+            "byte_offset": 1650,
+            "opcode": "TGETS",
+            "symbol_or_number": "result"
+          },
+          {
+            "pc": 2,
+            "byte_offset": 1654,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 3,
+            "byte_offset": 1658,
+            "opcode": "ISF",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 4,
+            "byte_offset": 1662,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 5,
+            "byte_offset": 1666,
+            "opcode": "UGET",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 6,
+            "byte_offset": 1670,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 7,
+            "byte_offset": 1674,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 8,
+            "byte_offset": 1678,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 9,
+            "byte_offset": 1682,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 10,
+            "byte_offset": 1686,
+            "opcode": "GGET",
+            "symbol_or_number": "ShowTips"
+          },
+          {
+            "pc": 11,
+            "byte_offset": 1690,
+            "opcode": "TGETS",
+            "symbol_or_number": "result"
+          },
+          {
+            "pc": 12,
+            "byte_offset": 1694,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "command": 12026,
+        "message": "p12_pb.cs_12026",
+        "direction": "client_to_server",
+        "fields": [
+          {
+            "name": "id",
+            "type": "uint32",
+            "label": "required"
+          }
+        ],
+        "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+      },
+      "reply": {
+        "command": 12027,
+        "message": "p12_pb.sc_12027",
+        "direction": "server_to_client",
+        "fields": [
+          {
+            "name": "result",
+            "type": "uint32",
+            "label": "required"
+          }
+        ],
+        "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+      },
+      "classification": "home-bgm-mutation",
+      "behavior": "QuerySetBgm uses 12026/12027; on success it stores the requested BGM locally and updates home-scene settings when the BGM differs from the scene default.",
+      "request_evidence": {
+        "file": "qa/h07/current-assets-20261017-k/IllustratedAction.lua.traces.json",
+        "prototype": 30,
+        "function": "QuerySetBgm",
+        "instructions": [
+          {
+            "pc": 0,
+            "byte_offset": 5252,
+            "opcode": "GGET",
+            "symbol_or_number": "manager"
+          },
+          {
+            "pc": 1,
+            "byte_offset": 5256,
+            "opcode": "TGETS",
+            "symbol_or_number": "net"
+          },
+          {
+            "pc": 2,
+            "byte_offset": 5260,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 3,
+            "byte_offset": 5264,
+            "opcode": "TGETS",
+            "symbol_or_number": "SendWithLoadingNew"
+          },
+          {
+            "pc": 4,
+            "byte_offset": 5268,
+            "opcode": "KSHORT",
+            "symbol_or_number": 12026
+          },
+          {
+            "pc": 5,
+            "byte_offset": 5272,
+            "opcode": "TDUP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 6,
+            "byte_offset": 5276,
+            "opcode": "TSETS",
+            "symbol_or_number": "id"
+          },
+          {
+            "pc": 7,
+            "byte_offset": 5280,
+            "opcode": "KSHORT",
+            "symbol_or_number": 12027
+          },
+          {
+            "pc": 8,
+            "byte_offset": 5284,
+            "opcode": "UGET",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 9,
+            "byte_offset": 5288,
+            "opcode": "TGETS",
+            "symbol_or_number": "OnQuerySetBgmBack"
+          }
+        ]
+      },
+      "callback_evidence": {
+        "file": "qa/h07/current-assets-20261017-k/IllustratedAction.lua.traces.json",
+        "prototype": 31,
+        "function": "OnQuerySetBgmBack",
+        "instructions": [
+          {
+            "pc": 0,
+            "byte_offset": 5366,
+            "opcode": "GGET",
+            "symbol_or_number": "isSuccess"
+          },
+          {
+            "pc": 1,
+            "byte_offset": 5370,
+            "opcode": "TGETS",
+            "symbol_or_number": "result"
+          },
+          {
+            "pc": 2,
+            "byte_offset": 5374,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 3,
+            "byte_offset": 5378,
+            "opcode": "ISF",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 4,
+            "byte_offset": 5382,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 5,
+            "byte_offset": 5386,
+            "opcode": "GGET",
+            "symbol_or_number": "IllustratedData"
+          },
+          {
+            "pc": 6,
+            "byte_offset": 5390,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 7,
+            "byte_offset": 5394,
+            "opcode": "TGETS",
+            "symbol_or_number": "GetBgm"
+          },
+          {
+            "pc": 8,
+            "byte_offset": 5398,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 9,
+            "byte_offset": 5402,
+            "opcode": "GGET",
+            "symbol_or_number": "IllustratedData"
+          },
+          {
+            "pc": 10,
+            "byte_offset": 5406,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 11,
+            "byte_offset": 5410,
+            "opcode": "TGETS",
+            "symbol_or_number": "SetBgm"
+          },
+          {
+            "pc": 12,
+            "byte_offset": 5414,
+            "opcode": "TGETS",
+            "symbol_or_number": "id"
+          },
+          {
+            "pc": 13,
+            "byte_offset": 5418,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 14,
+            "byte_offset": 5422,
+            "opcode": "GGET",
+            "symbol_or_number": "HomeSceneSettingData"
+          },
+          {
+            "pc": 15,
+            "byte_offset": 5426,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 16,
+            "byte_offset": 5430,
+            "opcode": "TGETS",
+            "symbol_or_number": "GetCurScene"
+          },
+          {
+            "pc": 17,
+            "byte_offset": 5434,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 18,
+            "byte_offset": 5438,
+            "opcode": "GGET",
+            "symbol_or_number": "HomeSceneSettingCfg"
+          },
+          {
+            "pc": 19,
+            "byte_offset": 5442,
+            "opcode": "TGETV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 20,
+            "byte_offset": 5446,
+            "opcode": "TGETS",
+            "symbol_or_number": "default_music"
+          },
+          {
+            "pc": 21,
+            "byte_offset": 5450,
+            "opcode": "TGETS",
+            "symbol_or_number": "id"
+          },
+          {
+            "pc": 22,
+            "byte_offset": 5454,
+            "opcode": "ISEQV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 23,
+            "byte_offset": 5458,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 24,
+            "byte_offset": 5462,
+            "opcode": "ISEQN",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 25,
+            "byte_offset": 5466,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 26,
+            "byte_offset": 5470,
+            "opcode": "GGET",
+            "symbol_or_number": "SettingData"
+          },
+          {
+            "pc": 27,
+            "byte_offset": 5474,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 28,
+            "byte_offset": 5478,
+            "opcode": "TGETS",
+            "symbol_or_number": "GetHomeSceneSettingData"
+          },
+          {
+            "pc": 29,
+            "byte_offset": 5482,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 30,
+            "byte_offset": 5486,
+            "opcode": "GGET",
+            "symbol_or_number": "SettingAction"
+          },
+          {
+            "pc": 31,
+            "byte_offset": 5490,
+            "opcode": "TGETS",
+            "symbol_or_number": "ChangeHomeSceneSetting"
+          },
+          {
+            "pc": 32,
+            "byte_offset": 5494,
+            "opcode": "KSTR",
+            "symbol_or_number": "home_scene_scene_bgm"
+          },
+          {
+            "pc": 33,
+            "byte_offset": 5498,
+            "opcode": "KSHORT",
+            "symbol_or_number": 0
+          },
+          {
+            "pc": 34,
+            "byte_offset": 5502,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 35,
+            "byte_offset": 5506,
+            "opcode": "GGET",
+            "symbol_or_number": "manager"
+          },
+          {
+            "pc": 36,
+            "byte_offset": 5510,
+            "opcode": "TGETS",
+            "symbol_or_number": "notify"
+          },
+          {
+            "pc": 37,
+            "byte_offset": 5514,
+            "opcode": "MOV",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 38,
+            "byte_offset": 5518,
+            "opcode": "TGETS",
+            "symbol_or_number": "CallUpdateFunc"
+          },
+          {
+            "pc": 39,
+            "byte_offset": 5522,
+            "opcode": "GGET",
+            "symbol_or_number": "SET_BGM_SUCCESS"
+          },
+          {
+            "pc": 40,
+            "byte_offset": 5526,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 41,
+            "byte_offset": 5530,
+            "opcode": "JMP",
+            "symbol_or_number": null
+          },
+          {
+            "pc": 42,
+            "byte_offset": 5534,
+            "opcode": "GGET",
+            "symbol_or_number": "ShowTips"
+          },
+          {
+            "pc": 43,
+            "byte_offset": 5538,
+            "opcode": "TGETS",
+            "symbol_or_number": "result"
+          },
+          {
+            "pc": 44,
+            "byte_offset": 5542,
+            "opcode": "CALL",
+            "symbol_or_number": null
+          }
+        ]
+      }
+    }
+  ],
+  "archive_full_bundle_research": {
+    "format_version": 1,
+    "purpose": "Static current-bundle archive RPC and callback evidence; supersedes the earlier trace-subset-only absence finding for 71108/71114. Raw script bytes are analyzed in memory and not written.",
+    "bundle_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+    "schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+    "assets": {
+      "ArchiveData.lua": {
+        "entry": "CAB-win64",
+        "bytes": 6829,
+        "sha256": "64e5b99ab21f0eb609ae9836e6b95ad0912ae579ac54b07c6f9e246c217a8be7",
+        "prototype_count": 37
+      },
+      "HeroData.lua": {
+        "entry": "CAB-win64",
+        "bytes": 11109,
+        "sha256": "d18ac9a3f7856a31fb1cf9dfb3f0ace3ee5de7c3a030b4b2941b0e1dcee4a507",
+        "prototype_count": 63
+      },
+      "ArchiveAction.lua": {
+        "entry": "CAB-win64",
+        "bytes": 8962,
+        "sha256": "f33a6bf774bdc1d21594253b7ae0a9975dfe9ba67a38dbd297f1895472a0c313",
+        "prototype_count": 31
+      }
+    },
+    "commands": {
+      "71108": {
+        "request": {
+          "command": 71108,
+          "message": "p71_pb.cs_71108",
+          "direction": "client_to_server",
+          "fields": [
+            {
+              "name": "hero_id",
+              "number": 1,
+              "type": "uint32",
+              "label": "required"
+            }
+          ],
+          "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+        },
+        "reply": {
+          "command": 71109,
+          "message": "p71_pb.sc_71109",
+          "direction": "server_to_client",
+          "fields": [
+            {
+              "name": "result",
+              "number": 1,
+              "type": "uint32",
+              "label": "required"
+            },
+            {
+              "name": "reward_list",
+              "number": 2,
+              "type": "message",
+              "label": "repeated"
+            }
+          ],
+          "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+        },
+        "caller": {
+          "prototype": 18,
+          "function": "SendViewArchiveStory",
+          "request_pc": 4,
+          "request_byte_offset": 3587,
+          "send_api_pc": 3,
+          "request_fields": [
+            "hero_id"
+          ],
+          "reply_command": 71109,
+          "callback": {
+            "prototype": 17,
+            "function": "anonymous inline callback"
+          }
+        },
+        "inline_callback": {
+          "prototype": 17,
+          "function": "anonymous FNEW callback",
+          "closure_pc": 8,
+          "evidence": [
+            {
+              "pc": 0,
+              "byte_offset": 3270,
+              "opcode": "GGET",
+              "symbol": "isSuccess"
+            },
+            {
+              "pc": 1,
+              "byte_offset": 3274,
+              "opcode": "TGETS",
+              "symbol": "result"
+            },
+            {
+              "pc": 2,
+              "byte_offset": 3278,
+              "opcode": "CALL"
+            },
+            {
+              "pc": 3,
+              "byte_offset": 3282,
+              "opcode": "ISF"
+            },
+            {
+              "pc": 4,
+              "byte_offset": 3286,
+              "opcode": "JMP"
+            },
+            {
+              "pc": 5,
+              "byte_offset": 3290,
+              "opcode": "TGETS",
+              "symbol": "reward_list"
+            },
+            {
+              "pc": 6,
+              "byte_offset": 3294,
+              "opcode": "ISF"
+            },
+            {
+              "pc": 7,
+              "byte_offset": 3298,
+              "opcode": "JMP"
+            },
+            {
+              "pc": 8,
+              "byte_offset": 3302,
+              "opcode": "GGET",
+              "symbol": "getReward2"
+            },
+            {
+              "pc": 9,
+              "byte_offset": 3306,
+              "opcode": "TGETS",
+              "symbol": "reward_list"
+            },
+            {
+              "pc": 10,
+              "byte_offset": 3310,
+              "opcode": "IST"
+            },
+            {
+              "pc": 11,
+              "byte_offset": 3314,
+              "opcode": "JMP"
+            },
+            {
+              "pc": 12,
+              "byte_offset": 3318,
+              "opcode": "TNEW"
+            },
+            {
+              "pc": 13,
+              "byte_offset": 3322,
+              "opcode": "CALL"
+            },
+            {
+              "pc": 14,
+              "byte_offset": 3326,
+              "opcode": "GGET",
+              "symbol": "ArchiveData"
+            },
+            {
+              "pc": 15,
+              "byte_offset": 3330,
+              "opcode": "MOV"
+            },
+            {
+              "pc": 16,
+              "byte_offset": 3334,
+              "opcode": "TGETS",
+              "symbol": "SetArchiveStoryRead"
+            },
+            {
+              "pc": 17,
+              "byte_offset": 3338,
+              "opcode": "UGET"
+            },
+            {
+              "pc": 18,
+              "byte_offset": 3342,
+              "opcode": "UGET"
+            },
+            {
+              "pc": 19,
+              "byte_offset": 3346,
+              "opcode": "CALL"
+            },
+            {
+              "pc": 20,
+              "byte_offset": 3350,
+              "opcode": "JMP"
+            },
+            {
+              "pc": 21,
+              "byte_offset": 3354,
+              "opcode": "GGET",
+              "symbol": "ShowTips"
+            },
+            {
+              "pc": 22,
+              "byte_offset": 3358,
+              "opcode": "TGETS",
+              "symbol": "result"
+            },
+            {
+              "pc": 23,
+              "byte_offset": 3362,
+              "opcode": "CALL"
+            },
+            {
+              "pc": 24,
+              "byte_offset": 3366,
+              "opcode": "GGET",
+              "symbol": "HeroAction"
+            },
+            {
+              "pc": 25,
+              "byte_offset": 3370,
+              "opcode": "TGETS",
+              "symbol": "UpdateSuperStoryRedPoint"
+            },
+            {
+              "pc": 26,
+              "byte_offset": 3374,
+              "opcode": "CALL"
+            },
+            {
+              "pc": 27,
+              "byte_offset": 3378,
+              "opcode": "GGET",
+              "symbol": "manager"
+            },
+            {
+              "pc": 28,
+              "byte_offset": 3382,
+              "opcode": "TGETS",
+              "symbol": "notify"
+            },
+            {
+              "pc": 29,
+              "byte_offset": 3386,
+              "opcode": "MOV"
+            },
+            {
+              "pc": 30,
+              "byte_offset": 3390,
+              "opcode": "TGETS",
+              "symbol": "Invoke"
+            },
+            {
+              "pc": 31,
+              "byte_offset": 3394,
+              "opcode": "GGET",
+              "symbol": "UPDATE_ANDOTE"
+            },
+            {
+              "pc": 32,
+              "byte_offset": 3398,
+              "opcode": "CALL"
+            },
+            {
+              "pc": 33,
+              "byte_offset": 3402,
+              "opcode": "RET0"
+            }
+          ]
+        },
+        "interpretation": "SendViewArchiveStory is a tracked archive-story view/read-completion request. The inline callback gates on result, passes reward_list into getReward2, calls ArchiveData.SetArchiveStoryRead, updates the super-story redpoint, and emits UPDATE_ANDOTE. The response can carry reward data, but this callback alone does not prove inventory was durably granted or consumed."
+      },
+      "71114": {
+        "request": {
+          "command": 71114,
+          "message": "p71_pb.cs_71114",
+          "direction": "client_to_server",
+          "fields": [
+            {
+              "name": "archive_id",
+              "number": 1,
+              "type": "uint32",
+              "label": "required"
+            },
+            {
+              "name": "index",
+              "number": 2,
+              "type": "uint32",
+              "label": "required"
+            }
+          ],
+          "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+        },
+        "reply": {
+          "command": 71115,
+          "message": "p71_pb.sc_71115",
+          "direction": "server_to_client",
+          "fields": [
+            {
+              "name": "result",
+              "number": 1,
+              "type": "uint32",
+              "label": "required"
+            }
+          ],
+          "mapping_evidence": "structural_name_prefix_only_not_runtime_traffic_evidence"
+        },
+        "caller": {
+          "prototype": 19,
+          "function": "SendViewSuperHeart",
+          "request_pc": 4,
+          "request_byte_offset": 3693,
+          "send_api_pc": 3,
+          "request_fields": [
+            "archive_id",
+            "index"
+          ],
+          "reply_command": 71115,
+          "callback": {
+            "function": "OnSendViewSuperHeartBack"
+          }
+        },
+        "callback": {
+          "prototype": 20,
+          "function": "OnSendViewSuperHeartBack",
+          "evidence": [
+            {
+              "pc": 0,
+              "byte_offset": 3821,
+              "opcode": "GGET",
+              "symbol": "isSuccess"
+            },
+            {
+              "pc": 1,
+              "byte_offset": 3825,
+              "opcode": "TGETS",
+              "symbol": "result"
+            },
+            {
+              "pc": 2,
+              "byte_offset": 3829,
+              "opcode": "CALL"
+            },
+            {
+              "pc": 3,
+              "byte_offset": 3833,
+              "opcode": "ISF"
+            },
+            {
+              "pc": 4,
+              "byte_offset": 3837,
+              "opcode": "JMP"
+            },
+            {
+              "pc": 5,
+              "byte_offset": 3841,
+              "opcode": "JMP"
+            },
+            {
+              "pc": 6,
+              "byte_offset": 3845,
+              "opcode": "GGET",
+              "symbol": "ShowTips"
+            },
+            {
+              "pc": 7,
+              "byte_offset": 3849,
+              "opcode": "TGETS",
+              "symbol": "result"
+            },
+            {
+              "pc": 8,
+              "byte_offset": 3853,
+              "opcode": "CALL"
+            },
+            {
+              "pc": 9,
+              "byte_offset": 3857,
+              "opcode": "RET0"
+            }
+          ]
+        },
+        "hero_action_read_story_bridge": {
+          "file": "qa/h07/current-assets-20261016-b/HeroAction.lua.traces.json",
+          "prototype": 66,
+          "function": "ReadStory",
+          "instructions": [
+            {
+              "pc": 27,
+              "byte_offset": 12344,
+              "opcode": "ISNEN",
+              "symbol_or_number": null
+            },
+            {
+              "pc": 28,
+              "byte_offset": 12348,
+              "opcode": "JMP",
+              "symbol_or_number": null
+            },
+            {
+              "pc": 29,
+              "byte_offset": 12352,
+              "opcode": "GGET",
+              "symbol_or_number": "ArchiveData"
+            },
+            {
+              "pc": 30,
+              "byte_offset": 12356,
+              "opcode": "MOV",
+              "symbol_or_number": null
+            },
+            {
+              "pc": 31,
+              "byte_offset": 12360,
+              "opcode": "TGETS",
+              "symbol_or_number": "SetSuperHeartRead"
+            },
+            {
+              "pc": 32,
+              "byte_offset": 12364,
+              "opcode": "MOV",
+              "symbol_or_number": null
+            },
+            {
+              "pc": 33,
+              "byte_offset": 12368,
+              "opcode": "MOV",
+              "symbol_or_number": null
+            },
+            {
+              "pc": 34,
+              "byte_offset": 12372,
+              "opcode": "CALL",
+              "symbol_or_number": null
+            },
+            {
+              "pc": 35,
+              "byte_offset": 12376,
+              "opcode": "GGET",
+              "symbol_or_number": "ArchiveAction"
+            },
+            {
+              "pc": 36,
+              "byte_offset": 12380,
+              "opcode": "TGETS",
+              "symbol_or_number": "SendViewSuperHeart"
+            },
+            {
+              "pc": 37,
+              "byte_offset": 12384,
+              "opcode": "MOV",
+              "symbol_or_number": null
+            },
+            {
+              "pc": 38,
+              "byte_offset": 12388,
+              "opcode": "MOV",
+              "symbol_or_number": null
+            },
+            {
+              "pc": 39,
+              "byte_offset": 12392,
+              "opcode": "CALL",
+              "symbol_or_number": null
+            },
+            {
+              "pc": 40,
+              "byte_offset": 12396,
+              "opcode": "GGET",
+              "symbol_or_number": "HeroAction"
+            },
+            {
+              "pc": 41,
+              "byte_offset": 12400,
+              "opcode": "TGETS",
+              "symbol_or_number": "UpdateSuperStoryRedPoint"
+            },
+            {
+              "pc": 42,
+              "byte_offset": 12404,
+              "opcode": "CALL",
+              "symbol_or_number": null
+            },
+            {
+              "pc": 43,
+              "byte_offset": 12408,
+              "opcode": "GGET",
+              "symbol_or_number": "manager"
+            },
+            {
+              "pc": 44,
+              "byte_offset": 12412,
+              "opcode": "TGETS",
+              "symbol_or_number": "notify"
+            },
+            {
+              "pc": 45,
+              "byte_offset": 12416,
+              "opcode": "MOV",
+              "symbol_or_number": null
+            },
+            {
+              "pc": 46,
+              "byte_offset": 12420,
+              "opcode": "TGETS",
+              "symbol_or_number": "Invoke"
+            },
+            {
+              "pc": 47,
+              "byte_offset": 12424,
+              "opcode": "GGET",
+              "symbol_or_number": "UPDATE_HEARTLIST"
+            },
+            {
+              "pc": 48,
+              "byte_offset": 12428,
+              "opcode": "CALL",
+              "symbol_or_number": null
+            }
+          ]
+        },
+        "interpretation": "SendViewSuperHeart is an archive/super-heart view marker: HeroAction.ReadStory updates the local super-heart read state/redpoint and calls this request. Its callback only displays a failure tip when result is unsuccessful; no reward list or success-side inventory mutation is present."
+      }
+    },
+    "archive_data_helpers": {
+      "SetArchiveStoryRead": {
+        "prototype": 21,
+        "instruction_count": 7,
+        "symbols": [
+          {
+            "pc": 2,
+            "byte_offset": 3652,
+            "symbol": "hero_story_list"
+          },
+          {
+            "pc": 4,
+            "byte_offset": 3660,
+            "symbol": "hero_id"
+          }
+        ]
+      },
+      "IsArchiveStoryRead": {
+        "prototype": 20,
+        "instruction_count": 15,
+        "symbols": [
+          {
+            "pc": 0,
+            "byte_offset": 3534,
+            "symbol": "pairs"
+          },
+          {
+            "pc": 3,
+            "byte_offset": 3546,
+            "symbol": "hero_story_list"
+          },
+          {
+            "pc": 6,
+            "byte_offset": 3558,
+            "symbol": "hero_id"
+          },
+          {
+            "pc": 9,
+            "byte_offset": 3570,
+            "symbol": "is_viewed"
+          }
+        ]
+      },
+      "SetSuperHeartRead": {
+        "prototype": 23,
+        "instruction_count": 7,
+        "symbols": [
+          {
+            "pc": 2,
+            "byte_offset": 3826,
+            "symbol": "super_heart_link_list"
+          },
+          {
+            "pc": 4,
+            "byte_offset": 3834,
+            "symbol": "index"
+          }
+        ]
+      },
+      "IsSuperHeartRead": {
+        "prototype": 22,
+        "instruction_count": 14,
+        "symbols": [
+          {
+            "pc": 2,
+            "byte_offset": 3728,
+            "symbol": "super_heart_link_list"
+          },
+          {
+            "pc": 10,
+            "byte_offset": 3760,
+            "symbol": "super_heart_link_list"
+          },
+          {
+            "pc": 12,
+            "byte_offset": 3768,
+            "symbol": "is_viewed"
+          }
+        ]
+      }
+    },
+    "scope": {
+      "asset_source": "verified pinned current 307/321 UnityFS bundle; ArchiveAction.lua, ArchiveData.lua and HeroData.lua extracted with bounded static parser; Lua not executed",
+      "previously_schema_only_commands_with_callers": [
+        71108,
+        71114
+      ],
+      "limit": "This report establishes current source callsites and client callbacks. It does not prove server persistence, reward grant semantics, or native acceptance for either command."
+    }
+  },
+  "correction": "The earlier 106-trace subset did not include ArchiveAction. Full pinned-bundle extraction confirms actual71108 and71114 callers; a trace-subset miss is not protocol absence.",
+  "implementation_priority": [
+    "Read-only queries whose returned data is established.",
+    "Owned/unlocked read markers with durable state and idempotence.",
+    "Settings and reconnect sequencing verified as one batch."
+  ],
+  "unimplemented_reward_and_consumption_paths_are_not_placeholder_success": true,
+  "new_official_navigation_capture_pending": true,
+  "h07_passed": false
+}

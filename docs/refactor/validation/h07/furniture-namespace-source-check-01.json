@@ -1,0 +1,120 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-18T07:26:05.930424+00:00",
+  "passed": true,
+  "rules_sha256": "ab65ee66e010ddeb13151628449ff92319c638e11e639d9d8d71d943a6ea9e77",
+  "bundle_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+  "furniture_asset_sha256": "6f8b6ba1c60a1c3256e0793a88d49fa822d24230d32f3b6f4ac1b758e4199e5a",
+  "item_asset_sha256": "dcf532198f7eea7f33a5f0d6d5663e1fca9c6efcdfe6350feb9cea3f547f1c09",
+  "hero_rule_count": 27,
+  "distinct_furniture_rewards": 25,
+  "configured_rewards_all_in_furniture_and_not_item_cfg": true,
+  "namespace_derived_from_exact_table_membership": true,
+  "id_prefix_used": false,
+  "furniture_type_rows": [
+    [
+      950007,
+      25
+    ],
+    [
+      950009,
+      25
+    ],
+    [
+      950010,
+      23
+    ],
+    [
+      950013,
+      25
+    ],
+    [
+      950014,
+      24
+    ],
+    [
+      950015,
+      23
+    ],
+    [
+      950016,
+      23
+    ],
+    [
+      950017,
+      25
+    ],
+    [
+      950018,
+      25
+    ],
+    [
+      950019,
+      25
+    ],
+    [
+      950020,
+      25
+    ],
+    [
+      950021,
+      25
+    ],
+    [
+      950022,
+      23
+    ],
+    [
+      950023,
+      23
+    ],
+    [
+      950025,
+      25
+    ],
+    [
+      950026,
+      25
+    ],
+    [
+      950027,
+      25
+    ],
+    [
+      950028,
+      25
+    ],
+    [
+      950029,
+      25
+    ],
+    [
+      950030,
+      25
+    ],
+    [
+      950034,
+      25
+    ],
+    [
+      950036,
+      25
+    ],
+    [
+      950037,
+      25
+    ],
+    [
+      950039,
+      25
+    ],
+    [
+      950043,
+      25
+    ]
+  ],
+  "known_wire_namespace_evidence": "Official 950037 award used 17023.back_home_list; all 25 rewards are in current BackHomeFurniture and absent from ItemCfg.",
+  "raw_account_state_read": false,
+  "lua_executed": false,
+  "service_started": false
+}

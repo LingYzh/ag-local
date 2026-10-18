@@ -1,0 +1,155 @@
+{
+  "format_version": 1,
+  "scope": "read-only static evidence; no account values",
+  "bundle_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+  "asset_sha256": {
+    "GameLevelSetting": {
+      "path": "qa/h07/current-progression-cfg-20261018-a/GameLevelSetting.lua.bytes",
+      "sha256": "abb05af2e7541892f47d399b9a0ea383a044c3adb2ad52c54399d639ced0a4b6"
+    },
+    "LvTools": {
+      "path": "qa/h07/current-assets-20261016-f/LvTools.lua.bytes",
+      "sha256": "1acc6c0f655ba265a548bc1ba0c76805aa2cf02e6df5e40a5dd2cb3ddc5310a0"
+    },
+    "ArchiveData": {
+      "path": "qa/h07/current-archive-contract-20261017-a/ArchiveData.lua.bytes",
+      "sha256": "64e5b99ab21f0eb609ae9836e6b95ad0912ae579ac54b07c6f9e246c217a8be7"
+    },
+    "ArchiveTools": {
+      "path": "qa/h07/current-archive-contract-20261017-a/ArchiveTools.lua.bytes",
+      "sha256": "739a8cca10520c5285804bb274fd274a97095f3e314de90a081d3c80f87854f2"
+    },
+    "HeroConst": {
+      "path": "qa/h07/current-progression-star-20261018-a/HeroConst.lua.bytes",
+      "sha256": "70cd68df51db246fd67c95b02908d6faf7fabf290bdf3b11b18aa83938bee82b"
+    },
+    "GameSetting": {
+      "path": "qa/h07/current-assets-20261016-b/GameSetting.lua.bytes",
+      "sha256": "42cad091ec23059971a2450fd9cac870c83ba4bbc6bc9fac65c087d91ec3ed81"
+    },
+    "WeaponTools": {
+      "path": "qa/h07/current-progression-weapon-20261018-a/WeaponTools.lua.bytes",
+      "sha256": "d5a9a6f237bbed67e1003271952838e7eb1c3c8ff85f214b6c15492701d9e487"
+    },
+    "DefalutHeroDataTemplate": {
+      "path": "qa/h07/current-assets-20261016-e/DefalutHeroDataTemplate.lua.bytes",
+      "sha256": "504b85dbc87e0d4fd2ca28fcfe0d86241b0783ae2528238d027192397c11c998"
+    },
+    "DefalutHeroDataTemplate_trace": {
+      "path": "qa/h07/current-assets-20261016-e/DefalutHeroDataTemplate.lua.traces.json",
+      "sha256": "fa3423b414f442acc1731be6e9fa52720849853449bc6d4930df2461560235b0"
+    },
+    "WeaponTools_trace": {
+      "path": "qa/h07/current-progression-weapon-20261018-a/WeaponTools.lua.traces.json",
+      "sha256": "d69d6d2af048ada62a78a2aa9f19692d89d2c374ab64da0b3910b68294fbbd03"
+    }
+  },
+  "affection": {
+    "table_field": "GameLevelSetting[id].hero_love_exp",
+    "first_rows": {
+      "1": 100,
+      "2": 200,
+      "3": 300,
+      "4": 400,
+      "5": 0
+    },
+    "lua_evidence": [
+      {
+        "asset": "LvTools.lua",
+        "prototype": 7,
+        "method": "LoveExpToLevel",
+        "parameters": 1,
+        "behavior": "Iterates level 1 through HERO_LOVE_LV_MAX+1; reads hero_love_exp per row and accumulates thresholds before selecting level."
+      },
+      {
+        "asset": "ArchiveData.lua",
+        "prototype": 26,
+        "method": "AddExp",
+        "behavior": "Adds delta to archive.exp; calls LvTools.LoveExpToLevel on resulting exp; writes exp and returned level to archive."
+      }
+    ],
+    "derived_thresholds": {
+      "level_2_min_exp": 100,
+      "level_5_min_exp": 1000
+    },
+    "derivation": "Level 2 begins after the level-1 row threshold (100); level 5 begins after cumulative rows 1..4 (100+200+300+400). Inferred from loop and table; no trust-reward or story side effect implied.",
+    "gate_use": "A separate condition that asks for affection level >= 2 or >= 5 should compare the derived level, not treat cumulative exp as the level value."
+  },
+  "relation_weapon_gate": {
+    "lua_evidence": {
+      "asset": "ArchiveTools.lua",
+      "prototype": 0,
+      "method": "CheckRelationUpgradeCondition",
+      "behavior": "weapon condition reads HeroData.GetHeroData(...).weapon_info.level and compares with condition.arg[1]; the condition path consumes level, not weapon exp."
+    },
+    "table_field": "GameLevelSetting[id].weapon_lv_exp_sum",
+    "observed_rows": {
+      "2": 200,
+      "3": 400,
+      "79": 194800,
+      "80": 199800,
+      "81": 0
+    },
+    "interpretation": "Table provides nonzero cumulative thresholds through row 80 and then zero; row 80 is 199800. This supports max-level row 80 and a table-driven exp threshold map, but current WeaponTools/exp-to-level converter and exact equality comparator were not extracted in available QA assets. Do not implement an inferred converter until source proof is available."
+  },
+  "skill_type": {
+    "asset": "HeroConst.lua",
+    "prototype": 0,
+    "field": "HERO_STAR_SKILL_TYPE.SKILL_UP",
+    "value": 2,
+    "evidence": "Nested constant table in LuaJIT GC constants; verified from inert bytecode dump."
+  },
+  "limitations": [
+    "Current GameSetting.lua contains weapon_exp_limit values [20,30,40,50,60] and HeroConst derives WEAPON_LV_MAX from the length of that list; this is distinct from the GameLevelSetting cumulative row-80 threshold. Do not conflate the two caps.",
+    "No global IsConditionAchieved implementation was used; the extracted ConditionTools.lua is not evidence for these gate comparisons.",
+    "WeaponData.lua was not present in the pinned bundle inventory; report covers the client-side current conversion and consumer construction only, not any server-side cap enforcement."
+  ],
+  "favor_level_2_min_exp": 100,
+  "favor_level_5_min_exp": 1000,
+  "weapon_max_level": 60,
+  "current_source_verified": true,
+  "weapon_exp_to_level": {
+    "source_function": {
+      "asset": "WeaponTools.lua",
+      "prototype": 1,
+      "method": "ExpToLv",
+      "parameters": 1
+    },
+    "formula": "Scan i from HeroConst.WEAPON_LV_MAX down to 1; threshold = GameLevelSetting[i].weapon_lv_exp_sum. Skip candidate only when threshold > exp; otherwise return (i, exp - threshold). Thus equality is accepted: threshold <= exp.",
+    "max_level_source": {
+      "asset": "HeroConst.lua",
+      "prototype": 0,
+      "expression": "WEAPON_LV_MAX = GameSetting.weapon_exp_limit.value[#value]",
+      "current_value_array": [
+        20,
+        30,
+        40,
+        50,
+        60
+      ],
+      "derived_max": 60
+    },
+    "current_thresholds": {
+      "level_1": 0,
+      "level_2": 200,
+      "level_60": 99800,
+      "level_61": 104800,
+      "level_80": 199800
+    },
+    "effective_cap": "ExpToLv loops only through level 60; GameLevelSetting rows above 60 exist but are not eligible current weapon levels."
+  },
+  "weapon_info_construction": {
+    "asset": "DefalutHeroDataTemplate.lua",
+    "prototype": 1,
+    "method": "Init",
+    "source_path": "qa/h07/current-assets-20261016-e/DefalutHeroDataTemplate.lua.bytes",
+    "behavior": "Copies hero_base_info.weapon.exp, passes it to WeaponTools.ExpToLv, and assigns the returned level to weapon_info.level; also copies the weapon breakthrough field. ArchiveTools.CheckRelationUpgradeCondition reads weapon_info.level and compares it to condition.arg[1]."
+  },
+  "weapon_breakthrough": {
+    "asset": "WeaponTools.lua",
+    "prototype": 4,
+    "method": "BreakMaterial",
+    "parameters": 1,
+    "behavior": "Returns the empty result for breakthrough input >4; otherwise looks up GameSetting.weapon_break_cost[breakthrough+1]. This establishes supported cost lookup index range 0..4, not a full proof of progression or server-side mutation semantics."
+  }
+}

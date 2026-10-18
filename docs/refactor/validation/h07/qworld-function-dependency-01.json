@@ -1,0 +1,134 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T16:44:04.757692+00:00",
+  "tuple": {
+    "app": 307,
+    "resource": 321,
+    "version": "5.3.1"
+  },
+  "bundle_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+  "sources": {
+    "QWorldData.lua": {
+      "sha256": "4b0b75876d9505677e5ad64caa44bddf99f2389f781b72ba9dc1b9190ec1814a",
+      "bytes": 3248,
+      "entry_name": "CAB-win64",
+      "path_id": -823585972541526892,
+      "object_byte_start": 220078152
+    },
+    "QWorldAction.lua": {
+      "sha256": "d37146ac5107407a41607dc3bd68b2955009488e55bd0fd247200283c890135d",
+      "bytes": 2385,
+      "entry_name": "CAB-win64",
+      "path_id": -3862015681767256009,
+      "object_byte_start": 139944048
+    },
+    "GuideTool.lua": {
+      "sha256": "3038cbdf2a100312e804833761500d4d9a5fb4d04e0d2529656ec3253c167174",
+      "bytes": 13502,
+      "entry_name": "CAB-win64",
+      "path_id": 2606024358354530714,
+      "object_byte_start": 323987272
+    },
+    "GuideBaseCfg.lua": {
+      "sha256": "d4c55011c101d3c0fb9207d52e59e4a460633c7e877293556ef94b7e13e8ce94",
+      "bytes": 96394,
+      "entry_name": "CAB-win64",
+      "path_id": 2706409411430736780,
+      "object_byte_start": 325431168
+    }
+  },
+  "native_failure_report_sha256": "7f12df81bbd958cff7d12d765789f20c804e3124b39ffeba6c18e5353eea44b4",
+  "observed_failure": "GuideTool condition check calls QWorldData.IsUnlockFunction with an uninitialized list during LoginView.AwakeName/PlayOut.",
+  "bytecode_anchors": {
+    "guide_qworld_condition": {
+      "prototype": 6,
+      "byte_offset": 3722,
+      "opcode": "ISNES",
+      "literal": "qworldFunction"
+    },
+    "guide_qworld_call": {
+      "prototype": 6,
+      "byte_offset": 3742,
+      "opcode": "TGETS",
+      "literal": "IsUnlockFunction"
+    },
+    "unlock_list_read": {
+      "prototype": 29,
+      "byte_offset": 2143,
+      "opcode": "TGETS",
+      "literal": "unLockFunctionIdList_"
+    },
+    "unlock_list_consumer": {
+      "prototype": 29,
+      "byte_offset": 2139,
+      "opcode": "TGETS",
+      "literal": "indexof"
+    },
+    "initialization_list_field": {
+      "prototype": 2,
+      "byte_offset": 607,
+      "opcode": "TGETS",
+      "literal": "sys_id_list"
+    },
+    "initialization_list_store": {
+      "prototype": 2,
+      "byte_offset": 623,
+      "opcode": "TSETS",
+      "literal": "unLockFunctionIdList_"
+    },
+    "notification_consumer": {
+      "prototype": 2,
+      "byte_offset": 421,
+      "opcode": "TGETS",
+      "literal": "InitUnlockFunction"
+    }
+  },
+  "guide_condition": {
+    "id": 117,
+    "open_condition": [
+      [
+        "qworldFunction",
+        111010101
+      ],
+      [
+        "uiNameList",
+        [
+          "qworldMainHome"
+        ]
+      ]
+    ],
+    "steps": [
+      11701,
+      11702,
+      11703
+    ],
+    "marked_completed": false
+  },
+  "notification_binding": "QWorldAction.lua proto8 Bind28837 @2236,FNEW @2240 -> handler proto2 InitUnlockFunction @421,CALL @429",
+  "initializer_fallback": "QWorldData.lua proto2 reads sys_id_list @607; IST/JMP @611/615 selects existing list, otherwise TNEW @619; both paths store at @623.",
+  "provider": {
+    "command": 28837,
+    "message": "p28_pb.sc_28837",
+    "schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+    "fields": [
+      {
+        "name": "sys_id_list",
+        "number": 1,
+        "type": "uint32",
+        "label": "repeated"
+      }
+    ],
+    "generated_state": {
+      "sys_id_list": []
+    },
+    "expected_encoded_body_bytes": 0,
+    "functions_unlocked": 0
+  },
+  "recording_script_sha256": "28d90af02b1e923dbb17646ae236f56574881de0eb688289f172540f5b103839",
+  "lua_executed": false,
+  "official_payload_replayed": false,
+  "order_evidence": "Candidate order places the initializer before10201 guide checks; official notification delivery/order is not established.",
+  "candidate_only": true,
+  "native_fix_acceptance_confirmed": false,
+  "hall_passed": false
+}

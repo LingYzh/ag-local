@@ -1,0 +1,53 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-14 15:17:21 UTC",
+  "instance": "9941b6e1-37cf-44bd-8e95-0af56dc85666",
+  "manifest_sha256": "40ec25e7aefb93760870afe7bc70b43b6f4d2eafdef319775000e2a812d88ec0",
+  "source_sha256": {
+    "launcher": "c7585dc5604cac9cd8924fb546e34b7cc03f908c2203d229154d3d497e621531",
+    "initializer": "b4235180eb50ace9ee9c359a9cacb5119b1978cff29cef2936c24b230e8d111e"
+  },
+  "shell_runs": [
+    {
+      "shell": "Windows PowerShell 5.1",
+      "exit_code": 0,
+      "format_version": 1,
+      "mode": "Preview",
+      "plan_valid": true,
+      "static_bindings_verified": true,
+      "service_health_verified": true,
+      "profile_cache_read": false,
+      "credentials_requested": false,
+      "helper_started": false,
+      "client_started": false,
+      "sdk_acceptance_confirmed": false
+    },
+    {
+      "shell": "PowerShell 7",
+      "exit_code": 0,
+      "format_version": 1,
+      "mode": "Preview",
+      "plan_valid": true,
+      "static_bindings_verified": true,
+      "service_health_verified": true,
+      "profile_cache_read": false,
+      "credentials_requested": false,
+      "helper_started": false,
+      "client_started": false,
+      "sdk_acceptance_confirmed": false
+    }
+  ],
+  "network_guard": {
+    "exit_code": 0,
+    "three_owned_active_rules_verified": true,
+    "changes_made": false
+  },
+  "private_status_response_verified": true,
+  "client_started_by_root": false,
+  "sdk_acceptance_confirmed": false,
+  "h06_passed": false,
+  "limits": [
+    "Client-start admission still requires Verify under the actual AGLocalLab token; Preview does not read that user's SDK cache.",
+    "The live controller has a 1800-second TTL; a new instance binding is required after expiry."
+  ]
+}

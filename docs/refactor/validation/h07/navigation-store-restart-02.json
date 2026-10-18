@@ -1,0 +1,29 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T08:50:55.271511+00:00",
+  "passed": true,
+  "controlled_selftest_receipt_sha256": "0057014915992a0104052c98d3b27a1ce9f196f13d9620bc77fe015b174d91ac",
+  "baseline_manifest_sha256": "b3de323be5168a5556d60750399a34e87bd39391ba3b983b55c3a66bd3571c88",
+  "settings_config_sha256": "183163422534fcad1f8062b13878f63707dfc357e610abdf77ec3a59595648b9",
+  "selftest_store_sha256": "bfccbc34ede3eb431580f579f94623c9099f7b3656612a240433d9efeac9d7be",
+  "checks": {
+    "display_skin_overlay_restored": true,
+    "battle_skin_overlay_restored": true,
+    "poster_overlay_restored": true,
+    "scene_overlay_restored": true,
+    "bgm_overlay_restored": true,
+    "archive_texts_restored": true,
+    "favorite_overlay_reconstructed": true,
+    "mail_read_state_restored": true,
+    "collection_cancel_preserved": true,
+    "collection_list_empty_after_cancel": true,
+    "reopen_did_not_write_save": true,
+    "bound_seed_unchanged": true
+  },
+  "separate_process_from_writer": true,
+  "favorite_add_and_cancel_roundtrip_not_native": true,
+  "client_started": false,
+  "actual_user_lab_store_accessed": false,
+  "native_acceptance": false,
+  "h07_passed": false
+}

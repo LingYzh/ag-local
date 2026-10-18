@@ -1,0 +1,49 @@
+{
+  "format_version": 1,
+  "passed": true,
+  "records": [
+    {
+      "role": "master",
+      "name": "h07-content-config-v5.json",
+      "sha256": "1f2fb1d2cc33fcede72a354147492ba82e82c7cf0d166ed25ff932028c714e55",
+      "protected": true,
+      "lab_read_only": false
+    },
+    {
+      "role": "master",
+      "name": "local-hall-seed-v5.json",
+      "sha256": "2c5a3c0c576e33160ec2acb10c257f195d7a46db6b1f3671f7ad52ddf15c2cfc",
+      "protected": true,
+      "lab_read_only": false
+    },
+    {
+      "role": "master",
+      "name": "h07-login-plan-v5.json",
+      "sha256": "8babf26518451ab2cfb12e748b14a1621e0c933e1c40f4e4e8b0d6b6b868221d",
+      "protected": true,
+      "lab_read_only": false
+    },
+    {
+      "role": "lab",
+      "name": "h07-content-config-v5.json",
+      "sha256": "1f2fb1d2cc33fcede72a354147492ba82e82c7cf0d166ed25ff932028c714e55",
+      "protected": true,
+      "lab_read_only": true
+    },
+    {
+      "role": "lab",
+      "name": "local-hall-seed-v5.json",
+      "sha256": "2c5a3c0c576e33160ec2acb10c257f195d7a46db6b1f3671f7ad52ddf15c2cfc",
+      "protected": true,
+      "lab_read_only": true
+    },
+    {
+      "role": "lab",
+      "name": "h07-login-plan-v5.json",
+      "sha256": "8babf26518451ab2cfb12e748b14a1621e0c933e1c40f4e4e8b0d6b6b868221d",
+      "protected": true,
+      "lab_read_only": true
+    }
+  ],
+  "official_credentials_copied": false
+}

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { VAlert } from 'vuetify/components'
+import { UAlert } from '@lingyzh/ui'
 
 export type ApNoticeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'accent'
 
@@ -13,16 +13,12 @@ const props = withDefaults(defineProps<Props>(), {
     tone: 'neutral',
 })
 
-const color = computed(() => {
+const alertTone = computed(() => {
     if (props.tone === 'danger') {
         return 'error'
     }
 
-    if (props.tone === 'accent') {
-        return 'primary'
-    }
-
-    return props.tone === 'neutral' ? 'secondary' : props.tone
+    return props.tone === 'neutral' || props.tone === 'accent' ? 'info' : props.tone
 })
 
 const role = computed(() => {
@@ -31,14 +27,12 @@ const role = computed(() => {
 </script>
 
 <template>
-    <VAlert
-        :color="color"
-        variant="tonal"
-        density="comfortable"
+    <UAlert
+        :tone="alertTone"
+        :title="props.title"
         :role="role"
         :aria-live="props.tone === 'danger' ? 'assertive' : 'polite'"
     >
-        <template #title>{{ title }}</template>
         <slot />
-    </VAlert>
+    </UAlert>
 </template>

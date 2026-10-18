@@ -1,0 +1,33 @@
+{
+  "previews_passed": [
+    "5.1",
+    "7.6.5"
+  ],
+  "source_sha256": "7afea56a04e70ecf686059112a17bdde4cca7d434e0a2d155f319e93a9397e92",
+  "prepare_only": [
+    {
+      "acl_protected": true,
+      "critical_input_count": 5,
+      "capture_sha256": "2f647a45d50b283281be88d22dc678305051985fb308dffbd2566b393b5ff9de",
+      "client_started": false,
+      "acl_rule_count": 3,
+      "prepared": true,
+      "shell": "5.1"
+    },
+    {
+      "acl_protected": true,
+      "critical_input_count": 5,
+      "capture_sha256": "b84406a7d017c290e5037ee2cf8c794f654f49acae8ff3b355f6be4230aeff82",
+      "client_started": false,
+      "acl_rule_count": 3,
+      "prepared": true,
+      "shell": "7.6.5"
+    }
+  ],
+  "recorded_utc": "2026-10-11T18:09:59.4611316Z",
+  "format_version": 1,
+  "actual_client_capture_executed": false,
+  "source_path": "tools/lab/start-official-sdk-sample.ps1",
+  "raw_log_or_sid_exported": false,
+  "user_sampling_choice": "approved_manual_normal_official_startup"
+}

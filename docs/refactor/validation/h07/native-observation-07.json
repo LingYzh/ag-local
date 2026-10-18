@@ -1,0 +1,82 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T03:21:11.583020+00:00",
+  "status": "native_visible_hall_and_character_list_confirmed",
+  "run_id": "initialization-login-be098279-3afc-4e5a-922d-f660c5faab7c",
+  "instance": "fb5bdddf-b85b-4cfb-9b34-0453299d8a63",
+  "manifest_sha256": "68acd9bef47ed62b858ebd073b1f8baefc18d611279deee81550095ffcda6fb1",
+  "source_sha256": {
+    "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+    "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+    "v5_server/business/h06_session.py": "3f9314eba0cabdc61ac7739f53c5992ad34987363904372b7f94d2aeb389ea11",
+    "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+    "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+    "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+    "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+    "v5_server/business/h05_tls_resources_probe.py": "5161a7def034073d76ba3e63fbb0ec732ec0f00f9e3e9803ce20b2e0142fbe8b",
+    "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+    "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac",
+    "v5_server/business/h05_tls_token_login.py": "785b3a0d3d02a9994bfcd4e88248363b036af9466c957532bc3a61909ff02f8a",
+    "v5_server/business/local_mix_identity.py": "35b6f044edeef382269442d6dc3cabe2e99587ad00500e50d6d1a4c1f136255a",
+    "v5_server/business/h05_tls_mix_login.py": "1aae564ad9b2ae0c770b8c06bede4838e833e76ef51ebcfa75ed561645551dc3",
+    "v5_server/business/h06_local_login.py": "e36010c8a6f1e1a2e9833260e9fffebf06c7ab2dce8a4c7c71ab9ce948fe2d57",
+    "v5_server/business/h06_local_voice_login.py": "127755283f8f9ca1c62e748de06731f1861cbaa1561557a089f3d6207262cb38",
+    "v5_server/business/h06_local_authentication.py": "2d854e45199f2f21eccfaf0891fa4b55553036556d4eaa35d02eb67c0a7fbfee",
+    "v5_server/business/h07_initialization.py": "3deb3634cd34faafc8f78666bd81a55597d6020c90013ff5920083404356cda2",
+    "v5_server/business/h07_account_snapshot.py": "4b83b46488b5a032498a07d2a0060706b44476b70b29d97f338bae55ebe63c80",
+    "v5_server/business/h07_local_initialization.py": "2654cb4de8b24cf6a05811923c41bd09bffe382921a04a8b3e8c8de83abfca19"
+  },
+  "input_sha256": {
+    "client-observation.json": "f07bd215d0ef44421ee7f718ff9f4a70cd5720ac45b8523d81e3d195fcc2aefe",
+    "helper-status.json": "764f3e7f676c71c6d4db937078af973c69da1dad375d249f93adc2f8c32570f4",
+    "cache-verification.json": "a669d54864929ce169140b62103cfaf63f8077caa4d9600decce3cbe4d0f69b4",
+    "profile-probe.json": "a07d928d134993a907549dcf2786445a881e618cfe58eb283e8844e1036d91db",
+    "Player.log": "1a98f0c28940c2dc8a1696a93d89f27343cefece57d565e094e9bb227ff4068e"
+  },
+  "controller_receipt_sha256": "664b5c898e40f5218e422113a9e964281e5ef3e74a7adc519a48a55c510e32c3",
+  "completed_journal_sha256": "47ff31ddd29735e261161454e3f6f95e5a74e413740c26f1a4f6c96228a8da36",
+  "recording_script_sha256": "dbcbeb76d1c7d3244e037aac09f3909abf4e8c846ca3f394758f09fb5fba28e3",
+  "preflight_sha256": "5d5fa568565b8b90dd46c8a7b397e11230ee8509d32a2332b139a2dbb927c2b6",
+  "python_regression_sha256": "c340b7b857605861abb16f882f414992620d1438d0b88351625fd5c8340cbe5f",
+  "initialization_notification_count": 196,
+  "game_request_counts": {
+    "10042": 1,
+    "10200": 1,
+    "19036": 1,
+    "32132": 2,
+    "10050": 5,
+    "27012": 3,
+    "38014": 3
+  },
+  "game_connection_rejection_count": 0,
+  "player_log_marker_counts": {
+    "LuaException:": 0,
+    "NullReferenceException:": 0,
+    "HTTP/1.1 404": 4
+  },
+  "http_request_rejection_count": 23,
+  "gateway_timeout_count": 1,
+  "user_observation": {
+    "visible_hall": true,
+    "hall_character_visible": true,
+    "character_list_opened": true,
+    "character_portraits_visible": true,
+    "all_character_models_tested": false
+  },
+  "visual_evidence_basis": "user report; no screenshot or autonomous visual inspection this run",
+  "minimal_hall_initialization_passed": true,
+  "all_h07_requirements_passed": false,
+  "relogin_passed": false,
+  "restart_relogin_passed": false,
+  "persistence_passed": false,
+  "g0_passed": false,
+  "g1_passed": false,
+  "controlled_shutdown_exit_code": 0,
+  "service_stderr_bytes": 0,
+  "exclusive_bind_verified_listeners": 3,
+  "limitations": [
+    "H07 visible-hall gate passed; persistence/relogin remain unverified.",
+    "All character models and later game functions remain unverified.",
+    "HTTP 404/rejection and a gateway timeout remain; no claim of error-free logs."
+  ]
+}

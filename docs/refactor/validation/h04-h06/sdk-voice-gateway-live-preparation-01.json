@@ -1,0 +1,23 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T14:47:33.241151+00:00",
+  "status": "voice_metadata_observation_live_native_trial_pending",
+  "instance": "60aeaa71-4150-40f3-9495-2555ccad7286",
+  "manifest_sha256": "055f484354c4ee113140074079e905aacbe5b9835704ff32a9cec791c52f198c",
+  "mode": "tls-gateway-voice-observe",
+  "address": "127.0.0.1",
+  "port": 18183,
+  "gateway_port": 18184,
+  "game_port": 18185,
+  "ttl_seconds": 1800,
+  "plan_sha256": "5571f5b9d27e94fc66be4e7d2ce758ee62dc809de8ba0ecae8b390ccd7fb1688",
+  "preparation_receipt_sha256": "f16a189a22365f942a115a2c600972215026ea64622aeeb2ba3eb6352b6df630",
+  "ownership_receipt_sha256": "f86f76b83be70ece658d991dbf99c565d2d4a9521724cf8223791bdb2c1ecc7a",
+  "local_session_config_sha256": "67df949466e356ae8453f68534e064ec7d9900e04fad65ddd14d588ae28ef2f0",
+  "old_mix_plan_and_identity_preserved": true,
+  "sdk_cache_and_ownership_changed": false,
+  "system_configuration_modified": false,
+  "client_started_by_root": false,
+  "h06_passed": false,
+  "hall_passed": false
+}

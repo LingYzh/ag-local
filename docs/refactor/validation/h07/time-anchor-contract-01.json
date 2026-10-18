@@ -1,0 +1,46 @@
+{
+  "format_version": 1,
+  "capture_sha256": "b7c9aef770d30634352d2fd40ef7f139377b90fdbeca36c48da1ce6cee8ef3da",
+  "tuple": {
+    "app": 307,
+    "resource": 321,
+    "version": "5.3.1"
+  },
+  "bundle_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+  "time_mgr_asset_sha256": "52394a096baaffe273e4ddb1364056eb0e16aad76f13dcb1a77297d6c8510d69",
+  "time_mgr_trace_sha256": "2a1c0287727891ba06a1be4b862bf5fce896f3729f535d6f8849b56d3325a693",
+  "verify_timestamp_anchor": 316800,
+  "utc_monday_epoch_anchor": 345600,
+  "derived_timezone_offset_seconds": 28800,
+  "client_formula": "_AnchorDelta = verify_timestamp - 345600; formatted_time = UTC(timestamp - _AnchorDelta)",
+  "observed_notifications": [
+    {
+      "command": 10503,
+      "source_ordinal": 2,
+      "wire_sha256": "5dd37c607f59e32022a6d27e063cce9aa96e1fdc5c5361fb60fe3182bc418987"
+    },
+    {
+      "command": 10201,
+      "source_ordinal": 196,
+      "wire_sha256": "180f58b27537fb3ed1a3f8772154db00651021e3066a4012205d1646ecee3e52"
+    }
+  ],
+  "static_consumer_evidence": [
+    "TimeMgr prototype9 offsets633-661: SetServerTime anchor derivation; numeric multiplier -1",
+    "TimeMgr prototype17 offsets1624-1640: STimeDescS os.date with timestamp - _AnchorDelta",
+    "TimeMgr prototype65 offsets11660-11680: 3600/86400/345600 constants",
+    "PlayerAction prototype1 offsets114-126 and prototype13 offsets1049-1061: timestamp/verify_timestamp passed to SetServerTime",
+    "LoginAction prototype14 offsets6786-6798: same SetServerTime contract"
+  ],
+  "corrected_responses": [
+    10043,
+    10503,
+    10201,
+    10051
+  ],
+  "timestamp_remains_dynamic": true,
+  "old_verify_equals_now_hypothesis_rejected": true,
+  "native_after_fix_tested": false,
+  "runtime_manifest_refreshed": false,
+  "hall_passed": false
+}

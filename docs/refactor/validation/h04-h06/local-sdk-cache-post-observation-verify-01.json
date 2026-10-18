@@ -1,0 +1,28 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-14T15:50:24.541121+00:00",
+  "status": "post_refusal_cache_still_matches_owned_generated_payload",
+  "run_id": "sdk-cache-549e1d1f-9ff6-4213-97ce-57666efa537a",
+  "helper_exit_code": 0,
+  "cache_verified": true,
+  "input_sha256": {
+    "helper-status.json": "4ce7631184c819c62ef5772bd133f48d2eda23b02f2ddf66e415731c6640cf60",
+    "result.json": "d271950b1ca96bd36db641c8bf8264b8e3e9022332a51c961e76957ee57d8477"
+  },
+  "ownership_receipt_sha256": "f86f76b83be70ece658d991dbf99c565d2d4a9521724cf8223791bdb2c1ecc7a",
+  "ownership_receipt_unchanged": true,
+  "local_seed_sha256": "cdb21a6e8d27f1de4849db5b7667a953329855106410a3c06674e93d03ac614d",
+  "local_seed_id": "2ae8ca00-628e-4eee-b2d7-81dc17fb33e8",
+  "initializer_sha256": "b4235180eb50ace9ee9c359a9cacb5119b1978cff29cef2936c24b230e8d111e",
+  "current_source_matches_ownership": true,
+  "actual_cache_read_and_verified_by_lab_helper": true,
+  "root_directly_read_lab_profile": false,
+  "cache_written": false,
+  "client_started": false,
+  "sdk_acceptance_confirmed": false,
+  "h06_passed": false,
+  "limitations": [
+    "This verifies the owned cache after the deliberate HTTP400 observation, not native SDK login acceptance.",
+    "The launcher will require another actual-token Verify immediately before the next client launch."
+  ]
+}

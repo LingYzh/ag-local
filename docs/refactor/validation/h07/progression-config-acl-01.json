@@ -1,0 +1,29 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T20:13:44.6112248Z",
+  "passed": true,
+  "artifacts": [
+    {
+      "artifact": "h07-progression-catalog-v1.json",
+      "sha256": "f50c3fe4e931b0ee18e74277d3f4429965445defde5254450e88cf2d0b1bcfc8",
+      "data_matches_private": true,
+      "matches_existing_readonly_acl": true,
+      "inheritance_disabled": true,
+      "lab_user_can_read": true,
+      "lab_user_can_write": false
+    },
+    {
+      "artifact": "h07-settings-store-config-v4.json",
+      "sha256": "585849251426916511e0cf447e9c9df8808e5c8c4e2b01e7dc75162e751983c1",
+      "data_matches_private": true,
+      "matches_existing_readonly_acl": true,
+      "inheritance_disabled": true,
+      "lab_user_can_read": true,
+      "lab_user_can_write": false
+    }
+  ],
+  "private_store_inheritance_disabled": false,
+  "private_store_has_no_lab_user_rule": true,
+  "private_store_sha256_unchanged": true,
+  "client_started": false
+}

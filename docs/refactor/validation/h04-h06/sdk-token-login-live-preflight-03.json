@@ -1,0 +1,59 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-15 17:09:41 UTC",
+  "status": "embedded_local_policy_v2_active_preflight_passed_native_acceptance_pending",
+  "instance": "772982c4-eda8-4e5b-97dc-db6b8a8a479b",
+  "manifest_sha256": "7280cf2e6b4bb18925df51581e905857cced58a9b7163f8cbeac05973f38a4c0",
+  "controller_session_id_observation_only": 37403,
+  "mode": "tls-token-login",
+  "ttl_seconds": 1800,
+  "powershell_previews": [
+    {
+      "shell": "Windows PowerShell 5.1",
+      "result": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "token_login_acceptance": false
+      },
+      "exit_code": 0
+    },
+    {
+      "shell": "PowerShell 7.6.6",
+      "result": {
+        "format_version": 1,
+        "mode": "Preview",
+        "plan_valid": true,
+        "static_bindings_verified": true,
+        "service_health_verified": true,
+        "credentials_requested": false,
+        "helper_started": false,
+        "client_started": false,
+        "token_login_acceptance": false
+      },
+      "exit_code": 0
+    }
+  ],
+  "firewall_read_only_verify": {
+    "passed": true,
+    "owned_rule_count": 3,
+    "exit_code": 0,
+    "changes_made": false
+  },
+  "preparation_report": "sdk-token-login-policy-preparation-01.json",
+  "live_report": "sdk-token-login-live-preparation-03.json",
+  "actual_lab_cache_and_certificate_verify_required_before_client": true,
+  "seed_and_cache_not_written": true,
+  "system_configuration_not_changed": true,
+  "client_started_by_root": false,
+  "sdk_login_passed": false,
+  "mix_passed": false,
+  "h06_passed": false,
+  "preparation_receipt_sha256": "3868a4c5d5ca78c2e9daf956c765b1d4ae5b598f6926000594aed52977215c24",
+  "live_receipt_sha256": "552cbc8be042c16b7cc45107659fa9fe36b6c4dda1b01306283ba8a3f3818f73"
+}

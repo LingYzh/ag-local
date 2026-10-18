@@ -1,0 +1,19 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-18T06:40:35.362171+00:00",
+  "passed": true,
+  "source_save_sha256": "18f26526e14556823eb8537602f031293d27fe3472f105dc7b69a1f061a97e76",
+  "source_revision": 46,
+  "source_format": 6,
+  "target_format": 7,
+  "all_prior_fields_preserved": true,
+  "revision_preserved_on_migration": true,
+  "isolated_gift_debited_exactly_one_item": true,
+  "isolated_batch_picture_count": 3,
+  "isolated_batch_one_revision": true,
+  "isolated_reopen_provider_values_equal": true,
+  "actual_save_unchanged": true,
+  "actual_config_changed": false,
+  "rules_sha256": "d59fe0a07417f9a975c22fd9fc534266ac2d9a1d8ca2643985d9c9035f018730",
+  "native_acceptance": false
+}

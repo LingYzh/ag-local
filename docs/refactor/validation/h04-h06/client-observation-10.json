@@ -1,0 +1,183 @@
+{
+  "format_version": 1,
+  "run_id": "63c6337d-ec4e-4a77-9b5c-e928f3921773",
+  "status": "captcha_init_opaque_values_rejected_before_web_page",
+  "input_records": [
+    {
+      "name": "helper-status.json",
+      "sha256": "7f5ba8b5cb5b0f8249d8ea400a34c75dd49b2dc141d6622b2ed3d5c47cf1589e"
+    },
+    {
+      "name": "profile-probe.json",
+      "sha256": "2a0acaf00f1aa317c4103df169ca10ea2b56a4a791842ca1a9d6ef5084e22f07"
+    },
+    {
+      "name": "client-observation.json",
+      "sha256": "328c5674ae5f77f80f5dc1dd082e567001163980d777bfee1742246c9d725bfa"
+    }
+  ],
+  "player_log": {
+    "bytes": 170041,
+    "sha256": "376576c2fbf421a070a1a81d21f9ee024f1e948c84a88f6ead4e77b70a506e62",
+    "physical_lf_count": 4332
+  },
+  "ownership": {
+    "actual_identity_matches_lab": true,
+    "helper_exit_code": 0,
+    "formal_profile_reused": false
+  },
+  "binding": {
+    "instance_id": "6ba75fc1-f78f-4932-bb6f-cee1e2faa0de",
+    "manifest_sha256": "5ee6e4d70a1b35dc432491eb90889167deac0b4d1d316bba352b0d0ccd011b8a",
+    "entry": "v5_server.business.h05_tls_captcha_bridge",
+    "module_sha256": {
+      "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+      "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+      "v5_server/business/h06_session.py": "2507022b427726a7f778dbdf8ceca668530080da5c75e36aefca7d72244c0c46",
+      "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+      "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+      "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+      "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+      "v5_server/business/h05_tls_startup_probe.py": "719aa48f58a72c12a5a9d751d7ad5046db933c569fc9ae72713995b89f9345af",
+      "v5_server/business/h05_tls_resources_probe.py": "a9dd0e85e8ee9ef1140fe6f807eb279c8cb2d90381d7576c3dbe6f9e2116d636",
+      "v5_server/business/h05_tls_captcha_bridge.py": "dc4b692c2748eaf56a6148ab3e589463f3a9b54358b133aee9f587cf402efd71"
+    },
+    "module_hashes_match_current_at_recording": true,
+    "completed_journal_sha256": "355cd229082ca3b0eaf9a64cc8b01827acb920f5f30cb1ead7c5e40fcc520e77"
+  },
+  "actual_certificate_verification": [
+    {
+      "role": "web",
+      "run_id": "04f540b3-94ae-4db9-9945-8aec4a37e6e6",
+      "verified": true,
+      "identity_matches_lab": true,
+      "certificate_sha256": "77f2254742c4be082dcb74c8498b83eb06b832131a2a7e423160284cadf12c29",
+      "result_sha256": "52ef4746cc0fef952e8574e8853990f8a1ee5fe5b9f90ae6eb6ac7fb7848c9e2"
+    },
+    {
+      "role": "open",
+      "run_id": "813e52e8-c818-4b20-b9bb-b7b58b04a967",
+      "verified": true,
+      "identity_matches_lab": true,
+      "certificate_sha256": "05d8e56f851b47070f0b6c14f30e78b2843c66f5b9c24951353f8744d6aecdea",
+      "result_sha256": "41315e78a0dea389f943f2989ca082e8808088f75cbdb785c19742ddec5bb891"
+    },
+    {
+      "role": "base",
+      "run_id": "c80b869a-3640-4d61-9ae9-3cd9d35db27d",
+      "verified": true,
+      "identity_matches_lab": true,
+      "certificate_sha256": "963f076f38e90d52d01f4970b5af4f6f048a0ac76d1303463976ca171735aa78",
+      "result_sha256": "1ee6fd6048d788e700321939c9dccc0440625cffc326e61f9b0445327c39af92"
+    }
+  ],
+  "critical_inputs": [
+    {
+      "path": "AetherGazer_Data/StreamingAssets/Windows/assethash_307_321_a66c600ea8c72f003e03969fdd352250.bytes",
+      "sha256": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda",
+      "original_and_clone_match": true
+    },
+    {
+      "path": "GameAssembly.dll",
+      "sha256": "03000ddd89ead039434ec71058d03434d9b69f79e654f91633ad4eaf7e6446e7",
+      "original_and_clone_match": true
+    },
+    {
+      "path": "UnityPlayer.dll",
+      "sha256": "5e539ba2b9ec9832b7a1ab4c25933a1471af698fef15b5aadf7cdffd906d0129",
+      "original_and_clone_match": true
+    },
+    {
+      "path": "AetherGazer_Data/il2cpp_data/Metadata/global-metadata.dat",
+      "sha256": "66167ebe4a1d57df7f4ed1241c51bfe63c128eb8b5bac9a70c6d06c0d92c5c5d",
+      "original_and_clone_match": true
+    },
+    {
+      "path": "AetherGazer_Data/StreamingAssets/Windows/f/9/f9468cd00564c3c98e4f819210760be1.ys",
+      "sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+      "original_and_clone_match": true
+    }
+  ],
+  "startup": {
+    "version_response_line": 1080,
+    "sdk_initialization_finished_line": 1105,
+    "difference_comparison_zero_line": 1832,
+    "difference_verification_finished_line": 1896
+  },
+  "login": {
+    "click_handler_line": 3851,
+    "captcha_function_line": 3880,
+    "captcha_request_line": 3890,
+    "captcha_error_line": 3920,
+    "sdk_error_code": "400",
+    "account_request_observed": false,
+    "web_page_requested_in_client_log": false,
+    "user_reported_local_page_visible": false
+  },
+  "service_observation": {
+    "candidate_connections": [
+      33,
+      57
+    ],
+    "startup_cycle_count": 2,
+    "per_connection_run_id_proven": false,
+    "journal_scope": "shared live-a journal contains two startup cycles; no per-HTTP timestamp/run-id binding",
+    "captcha_method": "POST",
+    "captcha_body_format": "form",
+    "captcha_body_bytes": 118,
+    "captcha_fields": [
+      {
+        "name": "appId",
+        "value_type": "string"
+      },
+      {
+        "name": "timestamp",
+        "value_type": "string"
+      },
+      {
+        "name": "nonce",
+        "value_type": "string"
+      },
+      {
+        "name": "signature",
+        "value_type": "string"
+      }
+    ],
+    "captcha_unknown_field_count": 0,
+    "captcha_validation_state": "invalid",
+    "source_bound_response_status": 400,
+    "response_status_basis": "bound bridge source returns REFUSAL_RESPONSE for invalid shape; SDK independently reports 400",
+    "web_connection_observed": false,
+    "account_request_observed": false,
+    "failed_value_constraint_identified": false,
+    "opaque_value_metadata_was_recorded": false
+  },
+  "acceptance": {
+    "sdk_initialization_completed": true,
+    "resource_index_accepted": true,
+    "captcha_success_accepted": false,
+    "sdk_identity_accepted": false,
+    "h06_10039_attempted": false,
+    "h06_10043_attempted": false,
+    "hall_passed": false
+  },
+  "termination": {
+    "client_quit_callback_line": 3976,
+    "client_exit_code_verified": false,
+    "user_reported_client_closed": true,
+    "service_exit_code": 0,
+    "listener_released": true,
+    "service_stderr_bytes": 0,
+    "forced_service_termination": false,
+    "controller_report_sha256": "78cc5d37e807ebb7a5343c3f4d84d267b8a3738282a8c61667ed59716c4525c2"
+  },
+  "limits": [
+    "Four-field body shape is observed; individual value lengths and the failing legacy constraint were not stored.",
+    "Mix version-query appId/timestamp/nonce/signature constraints do not establish the native captcha endpoint contract."
+  ],
+  "privacy": {
+    "raw_log_exported": false,
+    "credential_or_opaque_values_exported": false,
+    "sid_or_private_key_exported": false
+  }
+}

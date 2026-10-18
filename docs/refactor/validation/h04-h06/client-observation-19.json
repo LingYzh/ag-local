@@ -1,0 +1,210 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T14:22:21.913554+00:00",
+  "status": "native_local_region_and_10039_accepted_bound_10042_observed_auth_reply_disabled",
+  "run_id": "gateway-login-cd073a05-3107-49f6-a3e3-dce63543f2fc",
+  "instance": "175c04de-5db3-4a8d-ad42-ff0c2f537ea1",
+  "manifest_sha256": "e16cdeaee217702bbc7851f4ea0d096a06a0d1f4aa7cdbfe3eeaed9cf751700f",
+  "source_sha256": {
+    "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+    "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+    "v5_server/business/h06_session.py": "13ec5d067f1f4ee0a6804d35bf05e95f0472a9522716294816cf53ef46b7ebfa",
+    "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+    "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+    "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+    "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+    "v5_server/business/h05_tls_resources_probe.py": "e105ae24576fcf0967c8274f13612fc47814613f8255b5611d68f596e4b190ef",
+    "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+    "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac",
+    "v5_server/business/h05_tls_token_login.py": "785b3a0d3d02a9994bfcd4e88248363b036af9466c957532bc3a61909ff02f8a",
+    "v5_server/business/local_mix_identity.py": "35b6f044edeef382269442d6dc3cabe2e99587ad00500e50d6d1a4c1f136255a",
+    "v5_server/business/h05_tls_mix_login.py": "1aae564ad9b2ae0c770b8c06bede4838e833e76ef51ebcfa75ed561645551dc3",
+    "v5_server/business/h06_local_login.py": "359916abe8181d224e15d11e1a8d8cc16f1c348c119a31c6bed9f03c578a3912"
+  },
+  "input_sha256": {
+    "client-observation.json": "6390d9b9d8958aaf26b606aa4daf486ce69c7b30a470e7a626b18a15af8f04cf",
+    "helper-status.json": "242f1de13c772f403d2437a5c45aa256e4f10cf1ba72d64b7eb89b34eb1e795c",
+    "cache-verification.json": "fe4d9928cb517d3b8a47038a58a76744f160e60e1fd6f111aecafaede8634070",
+    "profile-probe.json": "bf56a1435a8054081a901aee6ebb346bc6649ce62e2335686744d072c2addc4d",
+    "Player.log": "f62bbb48fa842b4e2ce5e5ee5c6d383db2a1749ddc8a5ce0ecb5730534a0d3a7"
+  },
+  "completed_journal_sha256": "1cd1e30680283b4df7833bed77113635b498d604344d092c1121ba6a4304625e",
+  "controller_receipt_sha256": "a490ffcc63a2ea29de6e2036a4e2a2260c38901a2611dc44dbc713a0eddb65c8",
+  "helper_exit_code": 0,
+  "launch_cache_verify_passed": true,
+  "critical_inputs_verified": true,
+  "network_guard_verified": true,
+  "local_region_response_200_count": 3,
+  "native_region_accepted": true,
+  "native_10039_acceptance_confirmed": true,
+  "bound_10042_observed": true,
+  "10043_sent": false,
+  "10200_observed": false,
+  "safe_selected_events": [
+    {
+      "event": "sdk_server_list_request_shape",
+      "instance": "175c04de-5db3-4a8d-ad42-ff0c2f537ea1",
+      "connection": 33,
+      "role": "base",
+      "request_contract_matched": true,
+      "response_kind": "local-server-list"
+    },
+    {
+      "event": "extension_response_sent",
+      "instance": "175c04de-5db3-4a8d-ad42-ff0c2f537ea1",
+      "connection": 33,
+      "role": "base",
+      "request_kind": "server-list",
+      "http_status": 200
+    },
+    {
+      "event": "sdk_server_list_request_shape",
+      "instance": "175c04de-5db3-4a8d-ad42-ff0c2f537ea1",
+      "connection": 34,
+      "role": "base",
+      "request_contract_matched": true,
+      "response_kind": "local-server-list"
+    },
+    {
+      "event": "extension_response_sent",
+      "instance": "175c04de-5db3-4a8d-ad42-ff0c2f537ea1",
+      "connection": 34,
+      "role": "base",
+      "request_kind": "server-list",
+      "http_status": 200
+    },
+    {
+      "event": "sdk_server_list_request_shape",
+      "instance": "175c04de-5db3-4a8d-ad42-ff0c2f537ea1",
+      "connection": 35,
+      "role": "base",
+      "request_contract_matched": true,
+      "response_kind": "local-server-list"
+    },
+    {
+      "event": "extension_response_sent",
+      "instance": "175c04de-5db3-4a8d-ad42-ff0c2f537ea1",
+      "connection": 35,
+      "role": "base",
+      "request_kind": "server-list",
+      "http_status": 200
+    },
+    {
+      "event": "phase_request",
+      "instance": "175c04de-5db3-4a8d-ad42-ff0c2f537ea1",
+      "capability": "gateway",
+      "phase": "gateway",
+      "command": 10038,
+      "code": "gateway_ticket_issued"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "175c04de-5db3-4a8d-ad42-ff0c2f537ea1",
+      "capability": "gateway",
+      "command": 10039
+    },
+    {
+      "event": "phase_request",
+      "instance": "175c04de-5db3-4a8d-ad42-ff0c2f537ea1",
+      "capability": "authentication",
+      "phase": "game_observation",
+      "command": 10042,
+      "code": "observed_10042"
+    },
+    {
+      "event": "connection_rejected",
+      "instance": "175c04de-5db3-4a8d-ad42-ff0c2f537ea1",
+      "capability": "gateway",
+      "phase": "gateway",
+      "command": 10050,
+      "code": "connection-closed"
+    },
+    {
+      "event": "connection_rejected",
+      "instance": "175c04de-5db3-4a8d-ad42-ff0c2f537ea1",
+      "capability": "authentication",
+      "phase": "game_observation",
+      "command": 10050,
+      "code": "connection-closed"
+    }
+  ],
+  "player_log_bytes": 240908,
+  "player_log_line_numbering": "one based physical LF",
+  "player_log_markers": {
+    "10038": [
+      4664,
+      4681
+    ],
+    "10039": [
+      4698
+    ],
+    "10042": [
+      4951
+    ],
+    "10043": [],
+    "10200": [],
+    "40026": [],
+    "404": [
+      1048,
+      1507,
+      1538,
+      1569,
+      1600,
+      3670,
+      3676,
+      3762
+    ],
+    "voice_package_list_307_321.bytes": [
+      1485,
+      1522,
+      1553,
+      1584
+    ],
+    "VoicePackagePrepareNode": [
+      1470,
+      1473,
+      1488,
+      1489,
+      1510,
+      1525,
+      1526,
+      1541,
+      1556,
+      1557,
+      1572,
+      1587,
+      1588,
+      1604,
+      1619,
+      1636,
+      1654,
+      1671,
+      1688,
+      1705,
+      1725,
+      1728
+    ],
+    "HotfixDiffNode": [
+      1791,
+      1808,
+      1825,
+      1842
+    ]
+  },
+  "user_observed_no_zone_picker_and_loading_icon": true,
+  "client_closed_by_read_only_inventory": true,
+  "controlled_shutdown_exit_code": 0,
+  "all_three_listeners_released_by_exclusive_bind": true,
+  "voice_manifest_missing_unresolved": true,
+  "minimal_sdk_entry_accepted": true,
+  "h05_complete": false,
+  "h06_passed": false,
+  "hall_passed": false,
+  "limitations": [
+    "10039 acceptance is established by the subsequent validated10042, not the loading icon or HTTP200.",
+    "A one-row local server list was automatically used; absence of a picker does not show that the region request failed.",
+    "No10043 was sent by design; next authentication acceptance requires a bound10200.",
+    "Later10050 heartbeats were outside this observation-only handler contract and closed their connections.",
+    "Voice manifest404 remains distinct from successful main resource-index validation and requires a separate evidence-based resolution."
+  ]
+}

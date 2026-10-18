@@ -1,0 +1,1349 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T13:57:39.058802+00:00",
+  "capture_created_utc": "2026-10-16T13:44:28.2388961Z",
+  "run_id": "dec44272-29d0-48ce-aabe-1e793d1c621c",
+  "capture_sha256": "5875e88d2c3798602df7a318f268725f1b092901414bb283a6aded98be256dc0",
+  "player_log_bytes": 481202,
+  "player_log_sha256": "d53d5761d3032e201382c3a170fa91f1a2fb54e6cfb863b5ca4c926d0eda812a",
+  "sampling_source_sha256": "43a2b01ca34213d7c66e8e595036ff19789cf1c64b9227d44e1d9401eacbc995",
+  "extractor_sha256": "6525d586c800105e6ad4e967b130f9a8ff1c9121e368f38798faf658b572e229",
+  "protected_inputs": [
+    {
+      "role": "client_executable",
+      "sha256": "99a8b1f556afbe881025ba8c771ad6b2680984130232639c137f428918673524",
+      "capture_original_clone_match": true
+    },
+    {
+      "role": "game_assembly",
+      "sha256": "03000ddd89ead039434ec71058d03434d9b69f79e654f91633ad4eaf7e6446e7",
+      "capture_original_clone_match": true
+    },
+    {
+      "role": "unity_player",
+      "sha256": "5e539ba2b9ec9832b7a1ab4c25933a1471af698fef15b5aadf7cdffd906d0129",
+      "capture_original_clone_match": true
+    },
+    {
+      "role": "il2cpp_metadata",
+      "sha256": "66167ebe4a1d57df7f4ed1241c51bfe63c128eb8b5bac9a70c6d06c0d92c5c5d",
+      "capture_original_clone_match": true
+    },
+    {
+      "role": "streaming_asset",
+      "sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+      "capture_original_clone_match": true
+    }
+  ],
+  "private_acl": {
+    "verified": true,
+    "directory_inheritance_protected": true,
+    "allowed_principal_classes": [
+      "current_user",
+      "SYSTEM",
+      "Administrators"
+    ],
+    "directory_ace_count": 3,
+    "capture_json_and_player_log_inherit_same_allowlist": true,
+    "sid_values_exported": false,
+    "reparse_points_found": false
+  },
+  "contract": {
+    "line_numbering": "physical LF, one based",
+    "mix_success_responses": [
+      {
+        "line": 3998,
+        "error_code": "0",
+        "field_count": 15,
+        "id_type": "int",
+        "id_outside_int32": true,
+        "token_shape": {
+          "type": "string",
+          "utf8_bytes": 50
+        }
+      }
+    ],
+    "region_success_responses": [
+      {
+        "line": 4138,
+        "envelope_fields": [
+          "data",
+          "errorCode"
+        ],
+        "error_code": "0",
+        "zones": [
+          {
+            "fields": {
+              "env": {
+                "type": "string",
+                "utf8_bytes": 4
+              },
+              "ip": {
+                "type": "string",
+                "utf8_bytes": 13
+              },
+              "port": {
+                "type": "integer"
+              },
+              "maintain": {
+                "type": "boolean"
+              },
+              "maintainReason": {
+                "type": "string",
+                "utf8_bytes": 0
+              },
+              "serverId": {
+                "type": "string",
+                "utf8_bytes": 1
+              },
+              "newServerFlag": {
+                "type": "integer"
+              },
+              "serverName": {
+                "type": "string",
+                "utf8_bytes": 12
+              },
+              "gameUserInfoList": {
+                "type": "array",
+                "count": 1
+              },
+              "config": {
+                "type": "array",
+                "count": 21
+              }
+            },
+            "config": [
+              {
+                "key": "OFFICIAL_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 26
+                }
+              },
+              {
+                "key": "INQUERY_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 56
+                }
+              },
+              {
+                "key": "FORUM_URL_HOME",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 25
+                }
+              },
+              {
+                "key": "FORUM_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 77
+                }
+              },
+              {
+                "key": "OFFICIAL_DISCUSS_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 40
+                }
+              },
+              {
+                "key": "OFFICIAL_SUGGEST_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 93
+                }
+              },
+              {
+                "key": "CHANNEL_SUGGEST_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 35
+                }
+              },
+              {
+                "key": "FORUM_URL_HERO",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 103
+                }
+              },
+              {
+                "key": "FOLLOW_BILIBILI",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 36
+                }
+              },
+              {
+                "key": "USE_SDK_HOT_FIX",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 4
+                }
+              },
+              {
+                "key": "SHOPPING_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 139
+                }
+              },
+              {
+                "key": "ACTIVITY_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 110
+                }
+              },
+              {
+                "key": "INFORMATION_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 67
+                }
+              },
+              {
+                "key": "REST_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 50
+                }
+              },
+              {
+                "key": "CHAPTER_DISCUSS",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 103
+                }
+              },
+              {
+                "key": "FORUM_URL_HOME",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 25
+                }
+              },
+              {
+                "key": "USE_SDK_HOT_FIX",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 4
+                }
+              },
+              {
+                "key": "PC_FEEDBACK",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 129
+                }
+              },
+              {
+                "key": "PC_SHOP",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 76
+                }
+              },
+              {
+                "key": "FORUM_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 77
+                }
+              },
+              {
+                "key": "REFUND_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 76
+                }
+              }
+            ]
+          },
+          {
+            "fields": {
+              "env": {
+                "type": "string",
+                "utf8_bytes": 4
+              },
+              "ip": {
+                "type": "string",
+                "utf8_bytes": 13
+              },
+              "port": {
+                "type": "integer"
+              },
+              "maintain": {
+                "type": "boolean"
+              },
+              "maintainReason": {
+                "type": "string",
+                "utf8_bytes": 0
+              },
+              "serverId": {
+                "type": "string",
+                "utf8_bytes": 1
+              },
+              "newServerFlag": {
+                "type": "integer"
+              },
+              "serverName": {
+                "type": "string",
+                "utf8_bytes": 9
+              },
+              "config": {
+                "type": "array",
+                "count": 21
+              }
+            },
+            "config": [
+              {
+                "key": "OFFICIAL_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 26
+                }
+              },
+              {
+                "key": "INQUERY_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 56
+                }
+              },
+              {
+                "key": "FORUM_URL_HOME",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 25
+                }
+              },
+              {
+                "key": "FORUM_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 77
+                }
+              },
+              {
+                "key": "OFFICIAL_DISCUSS_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 40
+                }
+              },
+              {
+                "key": "OFFICIAL_SUGGEST_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 93
+                }
+              },
+              {
+                "key": "CHANNEL_SUGGEST_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 35
+                }
+              },
+              {
+                "key": "FORUM_URL_HERO",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 103
+                }
+              },
+              {
+                "key": "FOLLOW_BILIBILI",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 36
+                }
+              },
+              {
+                "key": "USE_SDK_HOT_FIX",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 4
+                }
+              },
+              {
+                "key": "SHOPPING_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 139
+                }
+              },
+              {
+                "key": "ACTIVITY_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 110
+                }
+              },
+              {
+                "key": "INFORMATION_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 67
+                }
+              },
+              {
+                "key": "REST_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 50
+                }
+              },
+              {
+                "key": "CHAPTER_DISCUSS",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 103
+                }
+              },
+              {
+                "key": "FORUM_URL_HOME",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 25
+                }
+              },
+              {
+                "key": "USE_SDK_HOT_FIX",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 4
+                }
+              },
+              {
+                "key": "PC_FEEDBACK",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 129
+                }
+              },
+              {
+                "key": "PC_SHOP",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 76
+                }
+              },
+              {
+                "key": "FORUM_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 77
+                }
+              },
+              {
+                "key": "REFUND_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 76
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "line": 4311,
+        "envelope_fields": [
+          "data",
+          "errorCode"
+        ],
+        "error_code": "0",
+        "zones": [
+          {
+            "fields": {
+              "env": {
+                "type": "string",
+                "utf8_bytes": 4
+              },
+              "ip": {
+                "type": "string",
+                "utf8_bytes": 13
+              },
+              "port": {
+                "type": "integer"
+              },
+              "maintain": {
+                "type": "boolean"
+              },
+              "maintainReason": {
+                "type": "string",
+                "utf8_bytes": 0
+              },
+              "serverId": {
+                "type": "string",
+                "utf8_bytes": 1
+              },
+              "newServerFlag": {
+                "type": "integer"
+              },
+              "serverName": {
+                "type": "string",
+                "utf8_bytes": 12
+              },
+              "gameUserInfoList": {
+                "type": "array",
+                "count": 1
+              },
+              "config": {
+                "type": "array",
+                "count": 21
+              }
+            },
+            "config": [
+              {
+                "key": "OFFICIAL_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 26
+                }
+              },
+              {
+                "key": "INQUERY_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 56
+                }
+              },
+              {
+                "key": "FORUM_URL_HOME",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 25
+                }
+              },
+              {
+                "key": "FORUM_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 77
+                }
+              },
+              {
+                "key": "OFFICIAL_DISCUSS_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 40
+                }
+              },
+              {
+                "key": "OFFICIAL_SUGGEST_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 93
+                }
+              },
+              {
+                "key": "CHANNEL_SUGGEST_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 35
+                }
+              },
+              {
+                "key": "FORUM_URL_HERO",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 103
+                }
+              },
+              {
+                "key": "FOLLOW_BILIBILI",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 36
+                }
+              },
+              {
+                "key": "USE_SDK_HOT_FIX",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 4
+                }
+              },
+              {
+                "key": "SHOPPING_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 139
+                }
+              },
+              {
+                "key": "ACTIVITY_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 110
+                }
+              },
+              {
+                "key": "INFORMATION_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 67
+                }
+              },
+              {
+                "key": "REST_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 50
+                }
+              },
+              {
+                "key": "CHAPTER_DISCUSS",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 103
+                }
+              },
+              {
+                "key": "FORUM_URL_HOME",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 25
+                }
+              },
+              {
+                "key": "USE_SDK_HOT_FIX",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 4
+                }
+              },
+              {
+                "key": "PC_FEEDBACK",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 129
+                }
+              },
+              {
+                "key": "PC_SHOP",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 76
+                }
+              },
+              {
+                "key": "FORUM_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 77
+                }
+              },
+              {
+                "key": "REFUND_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 76
+                }
+              }
+            ]
+          },
+          {
+            "fields": {
+              "env": {
+                "type": "string",
+                "utf8_bytes": 4
+              },
+              "ip": {
+                "type": "string",
+                "utf8_bytes": 13
+              },
+              "port": {
+                "type": "integer"
+              },
+              "maintain": {
+                "type": "boolean"
+              },
+              "maintainReason": {
+                "type": "string",
+                "utf8_bytes": 0
+              },
+              "serverId": {
+                "type": "string",
+                "utf8_bytes": 1
+              },
+              "newServerFlag": {
+                "type": "integer"
+              },
+              "serverName": {
+                "type": "string",
+                "utf8_bytes": 9
+              },
+              "config": {
+                "type": "array",
+                "count": 21
+              }
+            },
+            "config": [
+              {
+                "key": "OFFICIAL_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 26
+                }
+              },
+              {
+                "key": "INQUERY_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 56
+                }
+              },
+              {
+                "key": "FORUM_URL_HOME",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 25
+                }
+              },
+              {
+                "key": "FORUM_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 77
+                }
+              },
+              {
+                "key": "OFFICIAL_DISCUSS_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 40
+                }
+              },
+              {
+                "key": "OFFICIAL_SUGGEST_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 93
+                }
+              },
+              {
+                "key": "CHANNEL_SUGGEST_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 35
+                }
+              },
+              {
+                "key": "FORUM_URL_HERO",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 103
+                }
+              },
+              {
+                "key": "FOLLOW_BILIBILI",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 36
+                }
+              },
+              {
+                "key": "USE_SDK_HOT_FIX",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 4
+                }
+              },
+              {
+                "key": "SHOPPING_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 139
+                }
+              },
+              {
+                "key": "ACTIVITY_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 110
+                }
+              },
+              {
+                "key": "INFORMATION_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 67
+                }
+              },
+              {
+                "key": "REST_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 50
+                }
+              },
+              {
+                "key": "CHAPTER_DISCUSS",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 103
+                }
+              },
+              {
+                "key": "FORUM_URL_HOME",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 25
+                }
+              },
+              {
+                "key": "USE_SDK_HOT_FIX",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 4
+                }
+              },
+              {
+                "key": "PC_FEEDBACK",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 129
+                }
+              },
+              {
+                "key": "PC_SHOP",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 76
+                }
+              },
+              {
+                "key": "FORUM_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 77
+                }
+              },
+              {
+                "key": "REFUND_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 76
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "line": 4698,
+        "envelope_fields": [
+          "data",
+          "errorCode"
+        ],
+        "error_code": "0",
+        "zones": [
+          {
+            "fields": {
+              "env": {
+                "type": "string",
+                "utf8_bytes": 4
+              },
+              "ip": {
+                "type": "string",
+                "utf8_bytes": 13
+              },
+              "port": {
+                "type": "integer"
+              },
+              "maintain": {
+                "type": "boolean"
+              },
+              "maintainReason": {
+                "type": "string",
+                "utf8_bytes": 0
+              },
+              "serverId": {
+                "type": "string",
+                "utf8_bytes": 1
+              },
+              "newServerFlag": {
+                "type": "integer"
+              },
+              "serverName": {
+                "type": "string",
+                "utf8_bytes": 12
+              },
+              "gameUserInfoList": {
+                "type": "array",
+                "count": 1
+              },
+              "config": {
+                "type": "array",
+                "count": 21
+              }
+            },
+            "config": [
+              {
+                "key": "OFFICIAL_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 26
+                }
+              },
+              {
+                "key": "INQUERY_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 56
+                }
+              },
+              {
+                "key": "FORUM_URL_HOME",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 25
+                }
+              },
+              {
+                "key": "FORUM_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 77
+                }
+              },
+              {
+                "key": "OFFICIAL_DISCUSS_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 40
+                }
+              },
+              {
+                "key": "OFFICIAL_SUGGEST_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 93
+                }
+              },
+              {
+                "key": "CHANNEL_SUGGEST_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 35
+                }
+              },
+              {
+                "key": "FORUM_URL_HERO",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 103
+                }
+              },
+              {
+                "key": "FOLLOW_BILIBILI",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 36
+                }
+              },
+              {
+                "key": "USE_SDK_HOT_FIX",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 4
+                }
+              },
+              {
+                "key": "SHOPPING_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 139
+                }
+              },
+              {
+                "key": "ACTIVITY_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 110
+                }
+              },
+              {
+                "key": "INFORMATION_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 67
+                }
+              },
+              {
+                "key": "REST_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 50
+                }
+              },
+              {
+                "key": "CHAPTER_DISCUSS",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 103
+                }
+              },
+              {
+                "key": "FORUM_URL_HOME",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 25
+                }
+              },
+              {
+                "key": "USE_SDK_HOT_FIX",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 4
+                }
+              },
+              {
+                "key": "PC_FEEDBACK",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 129
+                }
+              },
+              {
+                "key": "PC_SHOP",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 76
+                }
+              },
+              {
+                "key": "FORUM_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 77
+                }
+              },
+              {
+                "key": "REFUND_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 76
+                }
+              }
+            ]
+          },
+          {
+            "fields": {
+              "env": {
+                "type": "string",
+                "utf8_bytes": 4
+              },
+              "ip": {
+                "type": "string",
+                "utf8_bytes": 13
+              },
+              "port": {
+                "type": "integer"
+              },
+              "maintain": {
+                "type": "boolean"
+              },
+              "maintainReason": {
+                "type": "string",
+                "utf8_bytes": 0
+              },
+              "serverId": {
+                "type": "string",
+                "utf8_bytes": 1
+              },
+              "newServerFlag": {
+                "type": "integer"
+              },
+              "serverName": {
+                "type": "string",
+                "utf8_bytes": 9
+              },
+              "config": {
+                "type": "array",
+                "count": 21
+              }
+            },
+            "config": [
+              {
+                "key": "OFFICIAL_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 26
+                }
+              },
+              {
+                "key": "INQUERY_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 56
+                }
+              },
+              {
+                "key": "FORUM_URL_HOME",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 25
+                }
+              },
+              {
+                "key": "FORUM_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 77
+                }
+              },
+              {
+                "key": "OFFICIAL_DISCUSS_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 40
+                }
+              },
+              {
+                "key": "OFFICIAL_SUGGEST_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 93
+                }
+              },
+              {
+                "key": "CHANNEL_SUGGEST_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 35
+                }
+              },
+              {
+                "key": "FORUM_URL_HERO",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 103
+                }
+              },
+              {
+                "key": "FOLLOW_BILIBILI",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 36
+                }
+              },
+              {
+                "key": "USE_SDK_HOT_FIX",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 4
+                }
+              },
+              {
+                "key": "SHOPPING_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 139
+                }
+              },
+              {
+                "key": "ACTIVITY_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 110
+                }
+              },
+              {
+                "key": "INFORMATION_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 67
+                }
+              },
+              {
+                "key": "REST_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 50
+                }
+              },
+              {
+                "key": "CHAPTER_DISCUSS",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 103
+                }
+              },
+              {
+                "key": "FORUM_URL_HOME",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 25
+                }
+              },
+              {
+                "key": "USE_SDK_HOT_FIX",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 4
+                }
+              },
+              {
+                "key": "PC_FEEDBACK",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 129
+                }
+              },
+              {
+                "key": "PC_SHOP",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 76
+                }
+              },
+              {
+                "key": "FORUM_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 77
+                }
+              },
+              {
+                "key": "REFUND_URL",
+                "value_shape": {
+                  "type": "string",
+                  "utf8_bytes": 76
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "server_queries": [
+      {
+        "line": 4084,
+        "keys": [
+          "action",
+          "mixId",
+          "version"
+        ],
+        "version_307": true,
+        "mix_id_matches_preceding_success": true
+      },
+      {
+        "line": 4100,
+        "keys": [
+          "action",
+          "mixId",
+          "version"
+        ],
+        "version_307": true,
+        "mix_id_matches_preceding_success": true
+      },
+      {
+        "line": 4118,
+        "keys": [
+          "action",
+          "mixId",
+          "version"
+        ],
+        "version_307": true,
+        "mix_id_matches_preceding_success": true
+      },
+      {
+        "line": 4251,
+        "keys": [
+          "action",
+          "mixId",
+          "version"
+        ],
+        "version_307": true,
+        "mix_id_matches_preceding_success": true
+      },
+      {
+        "line": 4269,
+        "keys": [
+          "action",
+          "mixId",
+          "version"
+        ],
+        "version_307": true,
+        "mix_id_matches_preceding_success": true
+      },
+      {
+        "line": 4289,
+        "keys": [
+          "action",
+          "mixId",
+          "version"
+        ],
+        "version_307": true,
+        "mix_id_matches_preceding_success": true
+      },
+      {
+        "line": 4386,
+        "keys": [
+          "action",
+          "mixId",
+          "version"
+        ],
+        "version_307": true,
+        "mix_id_matches_preceding_success": true
+      },
+      {
+        "line": 4401,
+        "keys": [
+          "action",
+          "mixId",
+          "version"
+        ],
+        "version_307": true,
+        "mix_id_matches_preceding_success": true
+      },
+      {
+        "line": 4418,
+        "keys": [
+          "action",
+          "mixId",
+          "version"
+        ],
+        "version_307": true,
+        "mix_id_matches_preceding_success": true
+      }
+    ],
+    "protocol_command_markers_only": [
+      {
+        "line": 4663,
+        "command": 10038
+      },
+      {
+        "line": 4680,
+        "command": 10038
+      },
+      {
+        "line": 4728,
+        "command": 10039
+      },
+      {
+        "line": 5024,
+        "command": 10042
+      },
+      {
+        "line": 5048,
+        "command": 10043
+      },
+      {
+        "line": 5082,
+        "command": 10200
+      }
+    ],
+    "protocol_markers_prove_local_acceptance": false
+  },
+  "official_values_exported_or_copied": false,
+  "h06_local_acceptance": false,
+  "supersedes_source_selection_gap": "official-sdk-sample-selection-01.json"
+}

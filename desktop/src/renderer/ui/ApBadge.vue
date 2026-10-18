@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { VChip } from 'vuetify/components'
+import { UChip } from '@lingyzh/ui'
 
 export type ApBadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'accent'
 
@@ -12,25 +12,13 @@ const props = withDefaults(defineProps<Props>(), {
     tone: 'neutral',
 })
 
-const color = computed(() => {
-    if (props.tone === 'danger') {
-        return 'error'
-    }
-
-    if (props.tone === 'accent') {
-        return 'primary'
-    }
-
-    return props.tone === 'neutral' ? 'secondary' : props.tone
+const chipTone = computed(() => {
+    return props.tone === 'danger' ? 'error' : props.tone
 })
 </script>
 
 <template>
-    <VChip
-        :color="color"
-        variant="tonal"
-        size="small"
-    >
+    <UChip :tone="chipTone" variant="soft" dense>
         <slot />
-    </VChip>
+    </UChip>
 </template>

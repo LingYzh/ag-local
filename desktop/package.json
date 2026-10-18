@@ -1,8 +1,8 @@
 {
-    "name": "alpha-persei-desktop",
-    "productName": "Alpha Persei",
+    "name": "masurca-regulus-desktop",
+    "productName": "Masurca Regulus",
     "version": "0.1.0",
-    "description": "Vue 3, Electron and TypeScript refactor foundation",
+    "description": "Masurca Regulus local game service console",
     "private": true,
     "type": "module",
     "main": "dist/main/main.cjs",
@@ -16,12 +16,14 @@
         "build:ui": "vite build",
         "preview:ui": "vite preview --host 127.0.0.1",
         "smoke:ui": "node scripts/ui-smoke.mjs",
+        "smoke:console": "node scripts/service-ui-smoke.mjs",
         "runtime:install": "node node_modules/electron/install.js",
         "check": "npm run check:ui && tsc --noEmit -p tsconfig.node.json",
         "test": "vitest run",
         "build": "npm run check && npm run build:ui && node scripts/build.mjs",
         "dev": "npm run build && node scripts/launch.mjs",
         "smoke": "npm run build && node scripts/launch.mjs --smoke",
+        "smoke:local-service": "npm run build && node scripts/launch.mjs --local-game-smoke",
         "package": "npm run build && node scripts/package.mjs",
         "smoke:package": "node scripts/launch.mjs --smoke --packaged",
         "inventory:client": "node scripts/inventory-client.mjs",
@@ -29,8 +31,8 @@
         "smoke:python": "node scripts/python-smoke.mjs"
     },
     "dependencies": {
-        "vue": "3.5.43",
-        "vuetify": "4.2.4"
+        "@lingyzh/ui": "0.6.4",
+        "vue": "3.5.43"
     },
     "devDependencies": {
         "@electron/packager": "20.3.0",
@@ -41,7 +43,6 @@
         "playwright": "1.64.0",
         "typescript": "5.9.3",
         "vite": "8.3.4",
-        "vite-plugin-vuetify": "2.1.3",
         "vitest": "5.0.3",
         "vue-tsc": "3.3.13"
     }

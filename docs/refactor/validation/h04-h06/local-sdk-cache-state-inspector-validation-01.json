@@ -1,0 +1,59 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-15T18:06:33.489529+00:00",
+  "status": "source_only_previews_and_synthetic_tests_passed",
+  "sources_sha256": {
+    "tools/lab/inspect-client-sdk-cache-state.ps1": "28b5ab5058b992b86c41854870590d9ea564f15d49ac43b0b3112ea9008bff84",
+    "tools/validation/test_client_sdk_cache_state.ps1": "9b3e7efdb0ef5e4416e18771fa6d7d0af310d68925abc0707e63c0a187c199d3",
+    "tools/lab/initialize-client-sdk-cache.ps1": "b4235180eb50ace9ee9c359a9cacb5119b1978cff29cef2936c24b230e8d111e"
+  },
+  "checks": [
+    {
+      "shell": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "version": "5.1.26100.9168",
+      "preview": {
+        "format_version": 1,
+        "mode": "Preview",
+        "frozen_initializer_sha256": "b4235180eb50ace9ee9c359a9cacb5119b1978cff29cef2936c24b230e8d111e",
+        "frozen_helper_ast_valid": true,
+        "lab_owner_read": false,
+        "seed_read": false,
+        "profile_cache_read": false,
+        "registry_read": false,
+        "registry_written": false,
+        "client_started": false,
+        "sdk_acceptance_confirmed": false
+      },
+      "synthetic_assertions_passed": 165
+    },
+    {
+      "shell": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "version": "7.6.6",
+      "preview": {
+        "format_version": 1,
+        "mode": "Preview",
+        "frozen_initializer_sha256": "b4235180eb50ace9ee9c359a9cacb5119b1978cff29cef2936c24b230e8d111e",
+        "frozen_helper_ast_valid": true,
+        "lab_owner_read": false,
+        "seed_read": false,
+        "profile_cache_read": false,
+        "registry_read": false,
+        "registry_written": false,
+        "client_started": false,
+        "sdk_acceptance_confirmed": false
+      },
+      "synthetic_assertions_passed": 165
+    }
+  ],
+  "source_unchanged_during_validation": true,
+  "actual_lab_inspect_executed": false,
+  "cache_written": false,
+  "ownership_receipt_written": false,
+  "registry_written": false,
+  "client_started": false,
+  "service_started": false,
+  "limitations": [
+    "Actual AGLocalLab credentialed inspection awaits the user run.",
+    "No recovery or ownership migration is implemented by this tool."
+  ]
+}

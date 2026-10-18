@@ -1,0 +1,156 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T13:40:24.795157+00:00",
+  "status": "known_capture_inventory_audited_oct16_normal_launch_has_no_main_log",
+  "sample_selection_scope": "Existing official-sdk capture directories plus known game default-log/install locations; not a claim about undisclosed paths.",
+  "capture_inventory": [
+    {
+      "run_id": "f766b055-600f-43e9-a546-5c39c936629b",
+      "capture_created_utc": "2026-10-11T18:08:48.3770255Z",
+      "purpose": "<other-or-legacy>",
+      "client_started": false,
+      "capture_sha256": "2f647a45d50b283281be88d22dc678305051985fb308dffbd2566b393b5ff9de",
+      "player_log_present": false
+    },
+    {
+      "run_id": "9b024ec9-5edb-40fd-b0f2-19f13cbd048a",
+      "capture_created_utc": "2026-10-11T18:08:49.5855408Z",
+      "purpose": "<other-or-legacy>",
+      "client_started": false,
+      "capture_sha256": "b84406a7d017c290e5037ee2cf8c794f654f49acae8ff3b355f6be4230aeff82",
+      "player_log_present": false
+    },
+    {
+      "run_id": "5cf90d58-a9ff-4672-a51c-1394f9dbbbf4",
+      "capture_created_utc": "2026-10-11T18:19:15.8015943Z",
+      "purpose": "<other-or-legacy>",
+      "client_started": true,
+      "capture_sha256": "afee7e466ad9c7075ba440565cfdc5a65a09b62057847f514e51488cb918f12f",
+      "player_log_present": true,
+      "player_log_sha256": "e225e4df82cb0df12a01c41704735d941f08da159688f283afa1e47de2e22fbc",
+      "player_log_bytes": 223217,
+      "mix_outcomes": [
+        {
+          "line": 4111,
+          "error_code": "0",
+          "data_type": "dict",
+          "data_field_count": 15,
+          "id_type": "int",
+          "id_fits_int32": false,
+          "id_decimal_digits": 17
+        }
+      ],
+      "channel_id_token_app_callback_shapes": [],
+      "server_query_shapes": [
+        {
+          "line": 4197,
+          "mix_id_present": true
+        },
+        {
+          "line": 4213,
+          "mix_id_present": true
+        },
+        {
+          "line": 4231,
+          "mix_id_present": true
+        }
+      ],
+      "successful_mix_response_present": true
+    },
+    {
+      "run_id": "0feeae53-b6e4-4dab-ab14-9eecc4507b0f",
+      "capture_created_utc": "2026-10-12T13:52:58.5916513Z",
+      "purpose": "password-captcha",
+      "client_started": false,
+      "capture_sha256": "780d75541cbedfd0cff4eed90cf64df2539a4a9da5745ca8d9958ee46ed95618",
+      "player_log_present": false
+    },
+    {
+      "run_id": "8bfe9263-b44c-43a5-96a0-eee58633eee8",
+      "capture_created_utc": "2026-10-12T13:52:59.2156438Z",
+      "purpose": "password-captcha",
+      "client_started": false,
+      "capture_sha256": "2db1fbe4d482ee30a7882179f5f487a031d7ae6d61d748123eb9333b6f37f832",
+      "player_log_present": false
+    },
+    {
+      "run_id": "c70511c3-a804-40a6-8613-cd4c8f5b373d",
+      "capture_created_utc": "2026-10-12T14:27:22.6432707Z",
+      "purpose": "password-captcha",
+      "client_started": true,
+      "capture_sha256": "e5c88beba350aa377997e238a51dc67cf3cdba7c8511ed526fd2e1c0b1726782",
+      "player_log_present": true,
+      "player_log_sha256": "4a38e6a0fc62062e01b63ea904b2f89e224cc5086154094b52a64e709884d5f7",
+      "player_log_bytes": 315752,
+      "mix_outcomes": [],
+      "channel_id_token_app_callback_shapes": [],
+      "server_query_shapes": [
+        {
+          "line": 5191,
+          "mix_id_present": false
+        },
+        {
+          "line": 5209,
+          "mix_id_present": false
+        },
+        {
+          "line": 5229,
+          "mix_id_present": false
+        }
+      ],
+      "successful_mix_response_present": false
+    },
+    {
+      "run_id": "f2957d23-7463-46c4-b14b-8813f057c62a",
+      "capture_created_utc": "2026-10-12T14:33:49.9292710Z",
+      "purpose": "password-captcha",
+      "client_started": true,
+      "capture_sha256": "e4d5d5de8d1748deef0a7787607086d6753a0a8b2328d4f3a6afd5b2de87e4c0",
+      "player_log_present": true,
+      "player_log_sha256": "d27fe4558d53426ced6e0fe6c5beba218f289535e7606afa684fea9bc7a92e35",
+      "player_log_bytes": 233542,
+      "mix_outcomes": [
+        {
+          "line": 4437,
+          "error_code": "52015",
+          "data_type": "NoneType"
+        }
+      ],
+      "channel_id_token_app_callback_shapes": [],
+      "server_query_shapes": [],
+      "successful_mix_response_present": false
+    }
+  ],
+  "latest_known_full_capture_run": "f2957d23-7463-46c4-b14b-8813f057c62a",
+  "latest_known_full_capture_mix_error_code": "52015",
+  "latest_known_successful_mix_reference_run": "5cf90d58-a9ff-4672-a51c-1394f9dbbbf4",
+  "user_reported_normal_official_login_on_oct16": true,
+  "oct16_side_log_traces": [
+    {
+      "role": "browser_log",
+      "bytes": 286,
+      "sha256": "7862921ae90e5c52a57de32f483c7336db8e5b53893e00d7f00c793ebe0c62a8",
+      "modified_utc": "2026-10-16T11:43:13.108220+00:00",
+      "contains_sdk_mix_response_markers": false
+    },
+    {
+      "role": "crash_sight_log",
+      "bytes": 2493,
+      "sha256": "8d30fbe8d6ab0da2de4d821e2e88b4bf095c0ff73e10030e6eb638e1619cc902",
+      "modified_utc": "2026-10-16T11:43:16.569241+00:00",
+      "contains_sdk_mix_response_markers": false
+    }
+  ],
+  "original_boot_config_sha256": "3adc6734d85014a9ccd0f2ab9dac21cac644db2746c2712915a17ecbcd20139d",
+  "original_boot_config_nolog_present": true,
+  "main_player_log_present_in_known_default_game_directory": false,
+  "oct16_sdk_mix_response_available_from_located_logs": false,
+  "sampling_script_preview_passed_ps51": true,
+  "critical_official_client_inputs_verified": 5,
+  "sampling_script_sha256": "43a2b01ca34213d7c66e8e595036ff19789cf1c64b9227d44e1d9401eacbc995",
+  "raw_official_identity_values_exported": false,
+  "official_sdk_cache_values_read": false,
+  "client_configuration_or_system_configuration_modified": false,
+  "client_started_by_root": false,
+  "next_evidence_step": "User-operated startup capture with explicit-logFile using the existing approved sampler; no sign-out/password recapture needed."
+}

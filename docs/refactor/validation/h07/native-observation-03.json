@@ -1,0 +1,697 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T17:02:16.633557+00:00",
+  "status": "native_guide_blocker_cleared_post_initialization_32108_rejected_then_home_nil",
+  "run_id": "initialization-login-2ee30261-391e-4f51-b3a1-349e3256bf42",
+  "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+  "manifest_sha256": "ec81e78a658e941f351f00a175dcc510e4bfefc6eae4c354510e320b59040d4d",
+  "source_sha256": {
+    "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+    "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+    "v5_server/business/h06_session.py": "13ec5d067f1f4ee0a6804d35bf05e95f0472a9522716294816cf53ef46b7ebfa",
+    "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+    "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+    "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+    "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+    "v5_server/business/h05_tls_resources_probe.py": "5161a7def034073d76ba3e63fbb0ec732ec0f00f9e3e9803ce20b2e0142fbe8b",
+    "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+    "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac",
+    "v5_server/business/h05_tls_token_login.py": "785b3a0d3d02a9994bfcd4e88248363b036af9466c957532bc3a61909ff02f8a",
+    "v5_server/business/local_mix_identity.py": "35b6f044edeef382269442d6dc3cabe2e99587ad00500e50d6d1a4c1f136255a",
+    "v5_server/business/h05_tls_mix_login.py": "1aae564ad9b2ae0c770b8c06bede4838e833e76ef51ebcfa75ed561645551dc3",
+    "v5_server/business/h06_local_login.py": "30c60c3fd2c0da36e086bea0149312b3832f7ad38b3c0ac109b0dfe94c9551e2",
+    "v5_server/business/h06_local_voice_login.py": "127755283f8f9ca1c62e748de06731f1861cbaa1561557a089f3d6207262cb38",
+    "v5_server/business/h06_local_authentication.py": "2d854e45199f2f21eccfaf0891fa4b55553036556d4eaa35d02eb67c0a7fbfee",
+    "v5_server/business/h07_initialization.py": "47adac26f18fe05d798065f33f0d4e0c2ef40278c01e6904c145bf43c79253a0",
+    "v5_server/business/h07_local_initialization.py": "a2949c3cc1135c64a61aed644b24088772b19c47052fc41046fe4562bcd9fafa"
+  },
+  "input_sha256": {
+    "client-observation.json": "9b31191b73c3beb7219aaa743daac9899776d8484b6715839d5b5c92779f62e9",
+    "helper-status.json": "764f3e7f676c71c6d4db937078af973c69da1dad375d249f93adc2f8c32570f4",
+    "cache-verification.json": "d5255295223104932f8549ff3fe3718d7d1af89dd82c63118588c538b8703a82",
+    "profile-probe.json": "6c8861d97b5846baa377fbfd83ee6ab584b7003a5e16cb76591007af1a996db6",
+    "Player.log": "d08cb40c734a68dc3b2d55be8fbe867c73df821aebefecb5115420cc0dcd24c3"
+  },
+  "controller_receipt_sha256": "69e5b596ed8b5ba6a267a9573ce281b2d4b152bb5a54adbe2e3f1b5bf9983a2f",
+  "completed_journal_sha256": "784845741b857d90b398db1583163fb31ab10f574d5ade61ff7b74883c350d1e",
+  "recording_script_sha256": "21f0dc517aff36619ffe97c22953f5af801cbd1ccb15eb0ce213dae4b3f480bd",
+  "python_regression_sha256": "cd9d52ae461e98889b77fcbf6b511af2e8c0559be68c19bc3bc9bed0f79b2e02",
+  "preflight_sha256": "7451b8bfd7e0f980ac4af5e1e26961f3f3d6ca8fef1f37baa65817651ca936e7",
+  "player_log_bytes": 295084,
+  "player_log_line_numbering": "one based physical LF",
+  "player_log_markers": {
+    "10038": [
+      4807,
+      4824
+    ],
+    "10039": [
+      4841
+    ],
+    "10042": [
+      5094,
+      5820,
+      6031
+    ],
+    "10043": [
+      5111
+    ],
+    "10200": [
+      5145
+    ],
+    "10503": [
+      5168
+    ],
+    "23009": [
+      5236
+    ],
+    "12009": [
+      5253
+    ],
+    "12001": [
+      5270
+    ],
+    "12011": [
+      5287
+    ],
+    "12111": [
+      5304
+    ],
+    "15009": [
+      5321
+    ],
+    "14009": [
+      5338
+    ],
+    "28001": [
+      5355
+    ],
+    "28837": [
+      5372
+    ],
+    "10201": [
+      5389
+    ],
+    "32108": [
+      5629
+    ],
+    "40026": [],
+    "40022": [],
+    "Logout": [],
+    "ClearData": [],
+    "DisconnectByServer": [
+      5655,
+      5846,
+      6057
+    ],
+    "whereami": [
+      6167
+    ]
+  },
+  "safe_selected_events": [
+    {
+      "event": "frame_observed",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "kind": "gateway",
+      "command": 10038,
+      "marker": 8,
+      "index": 0,
+      "server_index": 0,
+      "body_bytes": 143
+    },
+    {
+      "event": "phase_request",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "phase": "gateway",
+      "command": 10038,
+      "code": "gateway_ticket_issued"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "command": 10039,
+      "index": 0,
+      "server_index": 0
+    },
+    {
+      "event": "frame_observed",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "kind": "game",
+      "command": 10042,
+      "marker": 8,
+      "index": 0,
+      "server_index": 0,
+      "body_bytes": 522
+    },
+    {
+      "event": "phase_request",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "phase": "authentication",
+      "command": 10042,
+      "code": "local_auth_accepted"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 10043,
+      "index": 0,
+      "server_index": 0
+    },
+    {
+      "event": "frame_observed",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "kind": "game",
+      "command": 10200,
+      "marker": 8,
+      "index": 0,
+      "server_index": 0,
+      "body_bytes": 0
+    },
+    {
+      "event": "phase_request",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "phase": "initialization_boundary",
+      "command": 10200,
+      "code": "boundary_10200"
+    },
+    {
+      "event": "phase_request",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "phase": "initialization",
+      "command": 10200,
+      "code": "initialization_batch_ready"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 10503,
+      "index": 0,
+      "server_index": 1
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 23009,
+      "index": 0,
+      "server_index": 2
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 12009,
+      "index": 0,
+      "server_index": 3
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 12001,
+      "index": 0,
+      "server_index": 4
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 12011,
+      "index": 0,
+      "server_index": 5
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 12111,
+      "index": 0,
+      "server_index": 6
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 15009,
+      "index": 0,
+      "server_index": 7
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 14009,
+      "index": 0,
+      "server_index": 8
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 28001,
+      "index": 0,
+      "server_index": 9
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 28837,
+      "index": 0,
+      "server_index": 10
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 10201,
+      "index": 0,
+      "server_index": 11
+    },
+    {
+      "event": "frame_observed",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "kind": "game",
+      "command": 32108,
+      "marker": 8,
+      "index": 1,
+      "server_index": 11,
+      "body_bytes": 3
+    },
+    {
+      "event": "connection_rejected",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 12,
+      "phase": "initialization",
+      "command": 32108,
+      "code": "unsupported-client-command"
+    },
+    {
+      "event": "frame_observed",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 13,
+      "kind": "game",
+      "command": 10042,
+      "marker": 8,
+      "index": 0,
+      "server_index": 11,
+      "body_bytes": 522
+    },
+    {
+      "event": "connection_rejected",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 13,
+      "phase": "authentication",
+      "command": 10042,
+      "code": "unsupported-initialization-prefix"
+    },
+    {
+      "event": "frame_observed",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 14,
+      "kind": "game",
+      "command": 10042,
+      "marker": 8,
+      "index": 0,
+      "server_index": 11,
+      "body_bytes": 522
+    },
+    {
+      "event": "connection_rejected",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "authentication",
+      "connection_id": 14,
+      "phase": "authentication",
+      "command": 10042,
+      "code": "unsupported-initialization-prefix"
+    },
+    {
+      "event": "frame_observed",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "kind": "gateway",
+      "command": 10050,
+      "marker": 8,
+      "index": 0,
+      "server_index": 0,
+      "body_bytes": 2
+    },
+    {
+      "event": "phase_request",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "phase": "gateway",
+      "command": 10050,
+      "code": "heartbeat_replied"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "command": 10051,
+      "index": 0,
+      "server_index": 1
+    },
+    {
+      "event": "frame_observed",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "kind": "gateway",
+      "command": 10050,
+      "marker": 8,
+      "index": 0,
+      "server_index": 1,
+      "body_bytes": 2
+    },
+    {
+      "event": "phase_request",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "phase": "gateway",
+      "command": 10050,
+      "code": "heartbeat_replied"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "command": 10051,
+      "index": 0,
+      "server_index": 2
+    },
+    {
+      "event": "frame_observed",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "kind": "gateway",
+      "command": 10050,
+      "marker": 8,
+      "index": 0,
+      "server_index": 2,
+      "body_bytes": 2
+    },
+    {
+      "event": "phase_request",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "phase": "gateway",
+      "command": 10050,
+      "code": "heartbeat_replied"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "command": 10051,
+      "index": 0,
+      "server_index": 3
+    },
+    {
+      "event": "frame_observed",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "kind": "gateway",
+      "command": 10050,
+      "marker": 8,
+      "index": 0,
+      "server_index": 3,
+      "body_bytes": 2
+    },
+    {
+      "event": "phase_request",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "phase": "gateway",
+      "command": 10050,
+      "code": "heartbeat_replied"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "command": 10051,
+      "index": 0,
+      "server_index": 4
+    },
+    {
+      "event": "frame_observed",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "kind": "gateway",
+      "command": 10050,
+      "marker": 8,
+      "index": 0,
+      "server_index": 4,
+      "body_bytes": 2
+    },
+    {
+      "event": "phase_request",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "phase": "gateway",
+      "command": 10050,
+      "code": "heartbeat_replied"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "command": 10051,
+      "index": 0,
+      "server_index": 5
+    },
+    {
+      "event": "frame_observed",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "kind": "gateway",
+      "command": 10050,
+      "marker": 8,
+      "index": 0,
+      "server_index": 5,
+      "body_bytes": 2
+    },
+    {
+      "event": "phase_request",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "phase": "gateway",
+      "command": 10050,
+      "code": "heartbeat_replied"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "command": 10051,
+      "index": 0,
+      "server_index": 6
+    },
+    {
+      "event": "frame_observed",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "kind": "gateway",
+      "command": 10050,
+      "marker": 8,
+      "index": 0,
+      "server_index": 6,
+      "body_bytes": 2
+    },
+    {
+      "event": "phase_request",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "phase": "gateway",
+      "command": 10050,
+      "code": "heartbeat_replied"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "command": 10051,
+      "index": 0,
+      "server_index": 7
+    },
+    {
+      "event": "frame_observed",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "kind": "gateway",
+      "command": 10050,
+      "marker": 8,
+      "index": 0,
+      "server_index": 7,
+      "body_bytes": 2
+    },
+    {
+      "event": "phase_request",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "phase": "gateway",
+      "command": 10050,
+      "code": "heartbeat_replied"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "command": 10051,
+      "index": 0,
+      "server_index": 8
+    },
+    {
+      "event": "frame_observed",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "kind": "gateway",
+      "command": 10050,
+      "marker": 8,
+      "index": 0,
+      "server_index": 8,
+      "body_bytes": 2
+    },
+    {
+      "event": "phase_request",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "phase": "gateway",
+      "command": 10050,
+      "code": "heartbeat_replied"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "command": 10051,
+      "index": 0,
+      "server_index": 9
+    },
+    {
+      "event": "connection_rejected",
+      "instance": "adb728ca-c0f2-47ce-89a7-59b8f5bb7add",
+      "capability": "gateway",
+      "connection_id": 11,
+      "phase": "gateway",
+      "command": 10050,
+      "code": "tcp-input-invalid-or-timeout"
+    }
+  ],
+  "first_observed_business_blocker": {
+    "command": 32108,
+    "marker": 8,
+    "index": 1,
+    "server_index": 11,
+    "body_bytes": 3,
+    "rejection_code": "unsupported-client-command"
+  },
+  "secondary_exception": {
+    "asset": "game/views/home/MainHomeView",
+    "message": "attempt to index a nil value",
+    "physical_LF_lines": [
+      5990
+    ],
+    "causality_to_disconnect_unproven": true
+  },
+  "previous_chapter_resident_exception_absent": true,
+  "previous_qworld_function_exception_absent": true,
+  "native_region_accepted": true,
+  "native_10043_acceptance_confirmed": true,
+  "same_authenticated_connection_10200_validated": true,
+  "initialization_responses_sent": [
+    10503,
+    23009,
+    12009,
+    12001,
+    12011,
+    12111,
+    15009,
+    14009,
+    28001,
+    28837,
+    10201
+  ],
+  "native_10201_callback_entered": true,
+  "native_game_request_acknowledged_server_index": 11,
+  "native_home_route_logged": true,
+  "native_voice_metadata_acceptance_confirmed": true,
+  "user_observed_network_prompts_then_black_screen": true,
+  "helper_exit_code": 0,
+  "controlled_shutdown_exit_code": 0,
+  "all_three_listeners_released_by_exclusive_bind": true,
+  "h06_passed": true,
+  "h07_passed": false,
+  "hall_passed": false,
+  "relogin_passed": false,
+  "g0_passed": false,
+  "g1_passed": false,
+  "limitations": [
+    "32108 rejection precedes reconnect rejection and the MainHomeView exception; the secondary exception cause is not yet established.",
+    "home route metadata and initialization acknowledgement do not establish a visible or stable hall.",
+    "Reconnect10042 with ack11 was refused by the unchanged initial-header contract; no reconnect policy is inferred from this failure.",
+    "No SDK cache reset, official identity reuse, global network/trust changes or raw payload publication."
+  ]
+}

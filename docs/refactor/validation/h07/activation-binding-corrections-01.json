@@ -1,0 +1,29 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T19:34:43.215469+00:00",
+  "status": "private_activation_helper_corrected_before_plan_mutation_then_live_binding_verified",
+  "failures_before_binding": [
+    {
+      "failure": "ModuleNotFoundError",
+      "reason": "isolated Python omitted repository root from module search path"
+    },
+    {
+      "failure": "live-artifact-path-mismatch",
+      "reason": "per-run SDK config has identical bytes but a different bound absolute path"
+    }
+  ],
+  "fixes": [
+    "explicit repository import root",
+    "SDK config path must match current live directory, hash must match accepted selftest",
+    "every actual artifact is verified against its bound hash before replacing DATA plans"
+  ],
+  "business_source_changed": false,
+  "original_failure_tool_traces_retained_in_chat": true,
+  "helper_sha256": "58dfde26f82561eea21c21a4dbfc8b0d3f9935f945e3f11d338675d1468eca48",
+  "live_preparation_receipt_sha256": "9a372d313a9e028f72ae91d22af12388bc2750ff3e2b939bb2db18bf385ce2e0",
+  "preflight_receipt_sha256": "83776b90fe7d40231e90bfbc185da1a06cc8998ed0b01c5769ce21f7fd88b717",
+  "previews_passed": 2,
+  "plan_fields": 37,
+  "native_acceptance_pending": true,
+  "h07_passed": false
+}

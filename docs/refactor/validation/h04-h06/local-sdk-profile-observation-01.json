@@ -1,0 +1,106 @@
+{
+  "format_version": 1,
+  "run_id": "e31950e1-daf8-4123-9ed1-1b3c3fee6d5e",
+  "status": "isolated_profile_inventory_completed_sdk_cache_contract_unresolved",
+  "input_records": [
+    {
+      "name": "helper-status.json",
+      "sha256": "bd0197e89f1ede7ddee8217ad2e0d25b2a57ccf1149c0325bb70fdc9957298a7"
+    },
+    {
+      "name": "inventory.json",
+      "sha256": "f0006222fb30922fe5d11360441dd962e9f76ca80731edf6d3558de9ab93ffc8"
+    }
+  ],
+  "helper_exit_code": 0,
+  "identity_checks": {
+    "lab_user_name_matches": true,
+    "sid_matches_owner": true,
+    "profile_list_mapping_verified": true,
+    "loaded_hive_verified": true,
+    "local_known_folder_verified": true,
+    "local_low_known_folder_verified": true
+  },
+  "truncation": {
+    "profile_roots_truncated": false,
+    "profile_files_truncated": false,
+    "profile_directory_entries_truncated": false,
+    "registry_keys_truncated": false,
+    "registry_values_truncated": false,
+    "registry_other_roots_truncated": false
+  },
+  "source_sha256_matches_current_validation": {
+    "tools/lab/inspect-client-sdk-profile.ps1": "239bf6d1179f92711c47a2755f586eef08e2f250fef637b29145a6a8c5cf4b66",
+    "tools/validation/test_client_sdk_profile_inventory.ps1": "c0aa8c752e2ac2fe0a4f1a4c1bd2f021b5dc746d4c974f68f23ab42c3371e7cf"
+  },
+  "launch_time_source_hash_recorded": false,
+  "registry": {
+    "keys_visited": 2,
+    "values_visited": 39,
+    "private_key_and_value_names_exported": false
+  },
+  "profile_scopes": [
+    {
+      "scope_type": "game-specific-local-low",
+      "exists": true,
+      "file_count": 3,
+      "scan_status": "complete",
+      "file_types_and_sizes": [
+        {
+          "file_type": ".log",
+          "size_bytes": 286,
+          "content_inspected": false
+        },
+        {
+          "file_type": ".ini",
+          "size_bytes": 24,
+          "content_inspected": false
+        },
+        {
+          "file_type": ".json",
+          "size_bytes": 60,
+          "content_inspected": true
+        }
+      ]
+    },
+    {
+      "scope_type": "candidate-top-level",
+      "exists": true,
+      "file_count": 0,
+      "scan_status": "complete",
+      "file_types_and_sizes": []
+    }
+  ],
+  "sdk_candidate": {
+    "json_bytes": 60,
+    "type": "object",
+    "unknown_property_count": 2,
+    "recognized_identity_fields": [],
+    "filename_exported": false,
+    "loader_path_proven": false,
+    "keys_or_value_semantics_proven": false
+  },
+  "side_effects": {
+    "client_started": false,
+    "registry_written": false,
+    "profile_files_written": false,
+    "official_state_read": false,
+    "content_hashes_recorded": false
+  },
+  "acceptance": {
+    "sdk_identity_accepted": false,
+    "local_token_bootstrap_attempted": false,
+    "h06_10039_attempted": false,
+    "h06_10043_attempted": false,
+    "hall_passed": false
+  },
+  "limits": [
+    "No truncation applies only to the declared locations; Roaming, other vendors and clone-directory storage were not inventoried.",
+    "Unknown JSON property names/values were omitted; the observed small preferences file does not establish a login cache schema.",
+    "The earlier failure lacked substage diagnostics; successful retry does not prove its exact original cause."
+  ],
+  "privacy": {
+    "profile_content_or_credentials_exported": false,
+    "sid_or_private_names_exported": false
+  }
+}

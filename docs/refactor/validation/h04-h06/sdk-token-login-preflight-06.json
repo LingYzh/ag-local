@@ -1,0 +1,40 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T12:11:30.125706+00:00",
+  "status": "existing_diagnostic_instance_healthy_restore_reader_fix_prepared",
+  "instance": "b9279d7a-b05f-4f6b-bfc1-b8bcde9247d3",
+  "manifest_sha256": "e5cc56a033bc363a739e6d7373895ce347db89e37a41fc1e4b499d249e02735e",
+  "restore_validation_sha256": "f018af90489014735eb7c2f8883f9a4ed391073a537789b88da1a78d1181cf29",
+  "prior_live_preflight_sha256": "f9bae63199dd940a86cf5fd28978fbfeaf284128ad77e796bb8a44423e89f1b2",
+  "current_restore_source_sha256": "e30154e7c17e20e6261a545a4cce55cf0b7c896974be44d4e9a1a8b821d99c74",
+  "runtime_modules_unchanged_and_manifest_bound": true,
+  "runtime_manifest_modified": false,
+  "stdio_status_verified": true,
+  "powershell_previews": [
+    {
+      "format_version": 1,
+      "mode": "Preview",
+      "plan_valid": true,
+      "static_bindings_verified": true,
+      "service_health_verified": true,
+      "credentials_requested": false,
+      "helper_started": false,
+      "client_started": false,
+      "token_login_acceptance": false
+    },
+    {
+      "format_version": 1,
+      "mode": "Preview",
+      "plan_valid": true,
+      "static_bindings_verified": true,
+      "service_health_verified": true,
+      "credentials_requested": false,
+      "helper_started": false,
+      "client_started": false,
+      "token_login_acceptance": false
+    }
+  ],
+  "actual_cache_restore_executed_by_root": false,
+  "client_started_by_root": false,
+  "h06_passed": false
+}

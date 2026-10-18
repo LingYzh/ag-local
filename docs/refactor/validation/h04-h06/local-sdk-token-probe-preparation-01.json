@@ -1,0 +1,194 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-14T15:08:57.904063+00:00",
+  "status": "local_token_request_stage_prepared_service_closed_waiting_for_cache_apply",
+  "source_sha256": {
+    "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac",
+    "tests/network/test_h05_tls_token_probe.py": "553b5792463012c70ed56f6e40bb5076698e6f2d666169dd192174f6807d6f14",
+    "tools/lab/run_sdk_token_probe.py": "f19d1e1e6ac75e06270c2cc7222156512264ac11528338d403e85ed7c97eed87",
+    "tools/lab/start-client-token-observation.ps1": "c7585dc5604cac9cd8924fb546e34b7cc03f908c2203d229154d3d497e621531",
+    "tools/validation/test_client_token_observation.ps1": "3d3e7965ae33aa84493ad557001f3f7e9f58a5fef2a61bc24a4f77bdbf5d23db"
+  },
+  "source_unchanged_during_final_checks": true,
+  "shell_runs": [
+    {
+      "shell_version": "5.1.26100.9168",
+      "fixture_ast_cases_passed": 90,
+      "actual_plan_preview_passed": true,
+      "actual_manifest_config_seed_copy_binding_passed": true,
+      "service_active": false,
+      "credentials_requested": false,
+      "profile_cache_read": false,
+      "client_started": false,
+      "stdout_sha256": "498cc4ab76a5fd232520cac6a4e33eee0ffd297b8fcd38f107411f56d8f8b913"
+    },
+    {
+      "shell_version": "7.6.6",
+      "fixture_ast_cases_passed": 90,
+      "actual_plan_preview_passed": true,
+      "actual_manifest_config_seed_copy_binding_passed": true,
+      "service_active": false,
+      "credentials_requested": false,
+      "profile_cache_read": false,
+      "client_started": false,
+      "stdout_sha256": "498cc4ab76a5fd232520cac6a4e33eee0ffd297b8fcd38f107411f56d8f8b913"
+    }
+  ],
+  "python_regression": {
+    "report_sha256": "3de31ccb5570730f87412f143b8954c2735e517928501b2d29e90490efd30024",
+    "run": 178,
+    "passed_tests": 177,
+    "skipped": 1,
+    "failures": 0,
+    "errors": 0,
+    "sources_unchanged": true
+  },
+  "first_regression_retained": {
+    "tests_passed": 177,
+    "skipped": 1,
+    "source_changed_during_run": true,
+    "reason": "Validator was still being edited; not accepted as final source-bound validation."
+  },
+  "real_controlled_process_selftest": {
+    "format_version": 1,
+    "instance": "c89b843b-a560-4f3b-acc8-07f2239a081a",
+    "manifest_sha256": "fdf755cfcd9ef87dff57cf89220e3df914ed15f01f02042e63884c0cef25a4ec",
+    "recorded_utc": "2026-10-14T15:03:45.771674+00:00",
+    "source_sha256": "f19d1e1e6ac75e06270c2cc7222156512264ac11528338d403e85ed7c97eed87",
+    "port": 18183,
+    "ttl_seconds": 900,
+    "synthetic_self_test": true,
+    "client_started": false,
+    "sdk_passed": false,
+    "business_passed": false,
+    "business_acceptance": false,
+    "hall_passed": false,
+    "forced_termination": false,
+    "mode": "tls-token-probe",
+    "local_seed_id": "2ae8ca00-628e-4eee-b2d7-81dc17fb33e8",
+    "local_sdk_cache_seed_sha256": "cdb21a6e8d27f1de4849db5b7667a953329855106410a3c06674e93d03ac614d",
+    "startup_admission_and_health_passed": true,
+    "synthetic_two_role_tls_gets_passed": true,
+    "synthetic_full_and_range_index_hashes_passed": true,
+    "unavailable_voice_manifest_404_passed": true,
+    "synthetic_token_request_count": 7,
+    "synthetic_token_requests_always_400": true,
+    "graceful_shutdown_exit_code": 0,
+    "listener_closed_by_exclusive_bind": true,
+    "service_stderr_bytes": 0,
+    "token_logs_contain_metadata_only": true,
+    "passed": true,
+    "private_identity_verified": true,
+    "shutdown_requested": true
+  },
+  "tested_entry_and_dependency_sha256": {
+    "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+    "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+    "v5_server/business/h06_session.py": "2507022b427726a7f778dbdf8ceca668530080da5c75e36aefca7d72244c0c46",
+    "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+    "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+    "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+    "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+    "v5_server/business/h05_tls_resources_probe.py": "e4d3b65c94b47ac0fcc7febb698e50e65cf16cfe3598812b634d6f88c555e947",
+    "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+    "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac"
+  },
+  "runtime_bound_files": 3910,
+  "required_roles": [
+    "sdk_probe_config",
+    "base_tls_certificate_pem",
+    "base_tls_private_key_pem",
+    "open_tls_certificate_pem",
+    "open_tls_private_key_pem",
+    "sdk_base_response",
+    "sdk_update_response",
+    "sdk_resource_index",
+    "local_sdk_cache_seed"
+  ],
+  "enabled_handlers": [
+    "CONNECT prod-api-activity.ys4fun.com:443",
+    "CONNECT open.ys4fun.com:443",
+    "GET /__ag_local_probe/status",
+    "GET https://prod-api-activity.ys4fun.com/skzy-activity/gateway/get?action=base&version=307",
+    "GET https://open.ys4fun.com/mix-sdk-api/pass/game/updateversion/getLatest",
+    "GET /pc/resources/assethash_307_321_a66c600ea8c72f003e03969fdd352250.bytes",
+    "OBSERVE GET https://open.ys4fun.com/sdk-api/pass/user/loginByToken",
+    "OBSERVE POST https://open.ys4fun.com/sdk-api/pass/user/loginByToken"
+  ],
+  "disabled_phases": [
+    "gateway",
+    "authentication",
+    "initialization",
+    "hall"
+  ],
+  "bootstrap_sha256": "68e3712177504f6d4e69e15f76e9091414584024c461868f4ee62a306093915a",
+  "negative_admission": {
+    "baseline_manifest_sha256": "9e3dffcac041ff522dd8ce6d75db32605491279ad944b16dc53f066e06adb389",
+    "cases": [
+      {
+        "case": "entry",
+        "exit_code": 1,
+        "code": "FILE_HASH_MISMATCH",
+        "ready_emitted": false,
+        "listener_absent_by_exclusive_bind": true,
+        "manifest_sha256": "cf5956fd8b7d47101bae65b3d0b654552697b7bb69aee580f5b28e991a5b9b4c"
+      },
+      {
+        "case": "dependency",
+        "exit_code": 1,
+        "code": "FILE_HASH_MISMATCH",
+        "ready_emitted": false,
+        "listener_absent_by_exclusive_bind": true,
+        "manifest_sha256": "f9996492475d8f183fbd1eab5b738df3a1ac386d861f20a3f9e684f2540dfa33"
+      },
+      {
+        "case": "seed",
+        "exit_code": 1,
+        "code": "FILE_HASH_MISMATCH",
+        "ready_emitted": false,
+        "listener_absent_by_exclusive_bind": true,
+        "manifest_sha256": "a04343a181e9e4b165bffb001ef0f3b0666dd1732c883f7b8934616440c3586d"
+      },
+      {
+        "case": "configuration",
+        "exit_code": 1,
+        "code": "FILE_HASH_MISMATCH",
+        "ready_emitted": false,
+        "listener_absent_by_exclusive_bind": true,
+        "manifest_sha256": "20676c7776b0ea4d83f6f8aee3fbe79b2cbaeada8133a98ac65db72f62fccb42"
+      },
+      {
+        "case": "environment",
+        "exit_code": 1,
+        "code": "ENVIRONMENT_MISMATCH",
+        "ready_emitted": false,
+        "listener_absent_by_exclusive_bind": true,
+        "manifest_sha256": "5947ff23ab1959442fc31ffdb80c0f49c5680317dd7e41d05467f6cb078c2d66"
+      },
+      {
+        "case": "search-path",
+        "exit_code": 1,
+        "code": "MODULE_PATH_MISMATCH",
+        "ready_emitted": false,
+        "listener_absent_by_exclusive_bind": true,
+        "manifest_sha256": "93e48dfd18ca2ea5c162441efdb5688105241f7a15c8812297d0ab26f8e48e67"
+      }
+    ],
+    "same_entry_and_dependencies_as_final_selftest": true
+  },
+  "initial_selftest_failure_retained": {
+    "cause": "Entry lacked run(context); corrected before final tests and listener admission.",
+    "ready_emitted": false,
+    "exit_code": 1
+  },
+  "real_profile_cache_apply_executed": false,
+  "real_client_started": false,
+  "sdk_passed": false,
+  "h06_passed": false,
+  "limits": [
+    "No real client token request has been observed. HTTP 400 and a local seed match are not SDK acceptance.",
+    "Apply/Verify under AGLocalLab requires the user-entered Windows password.",
+    "The current plan records a closed selftest instance and must be replaced with a fresh live binding before TokenObserve.",
+    "Directory symlink test skipped due to permissions; initializer junction refusal separately passed."
+  ]
+}

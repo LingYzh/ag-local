@@ -1,0 +1,649 @@
+{
+  "format_version": 1,
+  "passed": true,
+  "sources_unchanged": true,
+  "source_module_count": 22,
+  "source_module_sha256": {
+    "v5_server": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+    "v5_server.business": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+    "v5_server.business.h06_session": "3f9314eba0cabdc61ac7739f53c5992ad34987363904372b7f94d2aeb389ea11",
+    "v5_server.network": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+    "v5_server.network.codec": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+    "v5_server.network.framing": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+    "v5_server.business.h05_tls_base_probe": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+    "v5_server.business.h05_tls_resources_probe": "4f0ad9d4593482a44a3a5556246b0689c8cdb2a9079c6b67a009d8964802385e",
+    "v5_server.business.local_sdk_cache_seed": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+    "v5_server.business.h05_tls_token_probe": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac",
+    "v5_server.business.h05_tls_token_login": "785b3a0d3d02a9994bfcd4e88248363b036af9466c957532bc3a61909ff02f8a",
+    "v5_server.business.local_mix_identity": "35b6f044edeef382269442d6dc3cabe2e99587ad00500e50d6d1a4c1f136255a",
+    "v5_server.business.h05_tls_mix_login": "1aae564ad9b2ae0c770b8c06bede4838e833e76ef51ebcfa75ed561645551dc3",
+    "v5_server.business.h06_local_login": "1db78639c6d59ad5212ea7f9c480727e151073109f781b5f60ed05978870b543",
+    "v5_server.business.h06_local_voice_login": "127755283f8f9ca1c62e748de06731f1861cbaa1561557a089f3d6207262cb38",
+    "v5_server.business.h06_local_authentication": "2d854e45199f2f21eccfaf0891fa4b55553036556d4eaa35d02eb67c0a7fbfee",
+    "v5_server.business.h07_initialization": "82c7afed73fcfadf54d69c9c6989148605c9e9f862f27d2f9c47f8758b5a3efc",
+    "v5_server.business.h07_progression": "1ce3d2010a8378a2f7dc087db29d3365c69323c5c74bacd0a050648f64538482",
+    "v5_server.business.h07_account_snapshot": "c479c41556f42f49ec835a9974dc32333b7fe524e5cf67f6ff7773b4297241d6",
+    "v5_server.business.h07_local_initialization": "18618ef4b1493cebe19499ae9a96d492434188807d779c36d953c21398b7c2d7",
+    "v5_server.business.h07_settings_store": "e3aa0336db5ab62982a0b04d26c1d19482a3b344ab525ca3b65071f8930ab711",
+    "v5_server.business.h07_navigation": "108402c043670d8dd78f9d55828a1ca836209d286a3f9c854ca08cf6f2f2f590"
+  },
+  "client_started": false,
+  "case_count": 68,
+  "cases": [
+    {
+      "case": "entry",
+      "exit_code": 1,
+      "event": "admission_failed",
+      "code": "FILE_HASH_MISMATCH",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "08aac03a37f496de02a66c8a5bf9573a7548c10d6c23dbcd512c3e35deb96547"
+    },
+    {
+      "case": "own-provider",
+      "exit_code": 1,
+      "event": "admission_failed",
+      "code": "FILE_HASH_MISMATCH",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "be95e3b834bd2fab320db70c5ac9fb49423a461a7c1395f0564868fff28a0b27"
+    },
+    {
+      "case": "schema",
+      "exit_code": 1,
+      "event": "admission_failed",
+      "code": "FILE_HASH_MISMATCH",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "4969236fc30454f66d4398d73c563c9ff59b5dc9c1192bc73b10ddd0a3b4d580"
+    },
+    {
+      "case": "content-bytes",
+      "exit_code": 1,
+      "event": "admission_failed",
+      "code": "FILE_HASH_MISMATCH",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "c64ffa6e0b219a35b9c76ab766ef22f83aa465f1bd1b107a0aab36b210184618"
+    },
+    {
+      "case": "seed-bytes",
+      "exit_code": 1,
+      "event": "admission_failed",
+      "code": "FILE_HASH_MISMATCH",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "b095660fa8f1c439c32a24309b25a68d1212637917a64be0446ca0a142bf3234"
+    },
+    {
+      "case": "plan-bytes",
+      "exit_code": 1,
+      "event": "admission_failed",
+      "code": "FILE_HASH_MISMATCH",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "1aeccd280b8e038a821accce602ad32e6f824edfcc4015942379f6badd3db48f"
+    },
+    {
+      "case": "environment",
+      "exit_code": 1,
+      "event": "admission_failed",
+      "code": "ENVIRONMENT_MISMATCH",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "38d43deb02574c31d1d9dfdd004b6243533d975a5e56e5ca516c21af82eff80e"
+    },
+    {
+      "case": "search-path",
+      "exit_code": 1,
+      "event": "admission_failed",
+      "code": "MODULE_PATH_MISMATCH",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "7c50baaeb8af17b24dd97d90b8969569efb5ce9f0334686932724c03f0376c11"
+    },
+    {
+      "case": "settings-store-module",
+      "exit_code": 1,
+      "event": "admission_failed",
+      "code": "FILE_HASH_MISMATCH",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "8dca3c915eaabaa6852fd23d791bd2750a5d3787cd7dd623e5f6d841716d9ccb"
+    },
+    {
+      "case": "settings-config-bytes",
+      "exit_code": 1,
+      "event": "admission_failed",
+      "code": "FILE_HASH_MISMATCH",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "4c4d089e3133bec4ee04dfa009ee283dd78df507c0d4914c0caeef37e0f79306"
+    },
+    {
+      "case": "navigation-module-bytes",
+      "exit_code": 1,
+      "event": "admission_failed",
+      "code": "FILE_HASH_MISMATCH",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "012b142daebcd76704b7546fbc9dfd0a90ea66a2996658535b3f226a106bc95c"
+    },
+    {
+      "case": "navigation-catalog-bytes",
+      "exit_code": 1,
+      "event": "admission_failed",
+      "code": "FILE_HASH_MISMATCH",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "72abe41e8761f372fb0a1a958d70d8c13ecd6dba5225237c0544b7253b1a3216"
+    },
+    {
+      "case": "missing-public-handler",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-handler-binding",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "22d78b0301ef0aae54897f26c38904c6468a7985a8cab72611bd009049310c17"
+    },
+    {
+      "case": "extra-public-handler",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-handler-binding",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "04db7855c0f1a96dd1d99cbb3d1eefd4768d79c349077bdceb87f061354453d5"
+    },
+    {
+      "case": "missing-stay-time-handler",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-handler-binding",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "425fbe89029f824baf74e5898649b8cabeb1f1899d1aa212ddfc37024afcde16"
+    },
+    {
+      "case": "missing-poster-touch-handler",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-handler-binding",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "353dc7d4d33a2716d3db278127cccc8f71d7ad295a475fdd2cea5336172d219b"
+    },
+    {
+      "case": "missing-14042-handler",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-handler-binding",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "fc780da7b71860277fc7e15f44cef45d8a873015a2c02dfebe76176a54158395"
+    },
+    {
+      "case": "missing-settings-store-config-role",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-artifact-role-set",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "18c54b660e489c1e705f09a771f90baed41e4e29883a7ce5b522d5f258793138"
+    },
+    {
+      "case": "missing-navigation-catalog-role",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-artifact-role-set",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "7a6efad5ef8f095addf19713cac68ef5a1ca500d512f87952d9c3e4e2fe2e669"
+    },
+    {
+      "case": "rebound-settings-config-binding",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "settings-store-config-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "52fdbe169d37a285de6e5ada83a4e2b09119f8b221d879c21568bdfc1c3a490f"
+    },
+    {
+      "case": "malformed-settings-store-state",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "settings-store-state-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "e79c96a716884820784237401b3864716ee2ba1132ab820a834a38e673f054ac"
+    },
+    {
+      "case": "extra-settings-store-field",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "settings-store-state-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "8cf9fd358eee1078a1f0d688cfacd72e9cb92212256ef0e014d53d12646db356"
+    },
+    {
+      "case": "unowned-settings-store-scene",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "settings-store-value-not-owned",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "b71c01752537a49f32ab5bf0a35342358f8e4cc775a6f3990d3a275b2fa5f174"
+    },
+    {
+      "case": "settings-store-foreign-mail",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "settings-store-value-not-owned",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "f4f886ef8cf3ee570a772ad55d64b82720e02fa785161fe8fe2611393aa7e67f"
+    },
+    {
+      "case": "settings-store-foreign-favorite",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "settings-store-value-not-owned",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "995d7cf8f96e2e3d996f90c60983d6962deb501cab4c1ccafc19a0f8032d8f72"
+    },
+    {
+      "case": "settings-config-wrong-navigation-hash",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "navigation-catalog-settings-binding-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "c2c9ff97b1edd0231ae115c50c724123047700483b20f7e44c5607375c5dea39"
+    },
+    {
+      "case": "catalog-wrong-seed",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "navigation-catalog-binding-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "4be027fce10d0fbf975f701a4f5d9df3238ebd4128962abf3f723cfc56cce282"
+    },
+    {
+      "case": "catalog-wrong-schema",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "navigation-catalog-binding-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "873a3144539c591d3c5f753478922b87cca8d10ed494d4baa22d15b10a640efc"
+    },
+    {
+      "case": "catalog-missing-normal-detail",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "navigation-catalog-details-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "5c669c0a6b4cfe230b33c34b4c6d73c35a380dd106964b08cae67cd91a508038"
+    },
+    {
+      "case": "catalog-duplicate-inbox-id",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "navigation-catalog-inbox-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "805d8dc3f62a7761ae701cefbe880bd0fa1443de5a6eb853ba90015482920a1f"
+    },
+    {
+      "case": "catalog-initial-collection-extra-field",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "navigation-catalog-initial-collection-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "910c2b03dd793e81e8e164b33904ebb8cd10ff0623f331908a52385fc05f34ab"
+    },
+    {
+      "case": "archive-policy-wrong-seed",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "settings-archive-text-policy-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "a2134310e2a7be0d8ef23e6965323b0e8c3566f9f6391199ebb897e381388a83"
+    },
+    {
+      "case": "archive-policy-invalid-slot",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "settings-archive-text-policy-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "60600d8d914ffcd905c071ca2ba6cbf8c6d70696c758ed294254588425731f02"
+    },
+    {
+      "case": "archive-policy-nonexistent-archive",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "settings-archive-text-policy-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "ea7d97aad93a1f5f144651ee4f2e77ca936d2e0b4ebc5521f3b40477608edd6b"
+    },
+    {
+      "case": "missing-handler-30002",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-handler-binding",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "548a54e9a536ecf5ca53b00bbae9c1a8aedd5453e21e2bd5f3929035acbc6096"
+    },
+    {
+      "case": "missing-handler-30008",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-handler-binding",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "96493949c54bf6480c0fe41754052e5b98e8789b9910849f3fff167f509a9892"
+    },
+    {
+      "case": "missing-handler-30020",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-handler-binding",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "f958fc38dfb0eaa79e7fca08f5a490fa6a9074f5bab929103a6a05de6df27933"
+    },
+    {
+      "case": "missing-handler-30014",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-handler-binding",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "f12952c9a1f85549cce62428df359fa2a843a093676ddb98629093fd3722fd0d"
+    },
+    {
+      "case": "missing-handler-30022",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-handler-binding",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "571f83aad4ffd9d0bea8763212e7864c5c03aa0ae779e6ff43d78d33efee0656"
+    },
+    {
+      "case": "missing-handler-14106",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-handler-binding",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "12bcc9f0d33e287fbabd3055f67ae0186663c06bcdf38998053335094a119f70"
+    },
+    {
+      "case": "missing-handler-14108",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-handler-binding",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "600c61ebc39e313e93dca68cb2cafed9613f55e79d4896591dd28db6aa1b1c0f"
+    },
+    {
+      "case": "missing-handler-12002",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-handler-binding",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "b3755a68f2a16ebbc25dc6105887ec0fc1ee992c6a23211a5016f948e5d4e720"
+    },
+    {
+      "case": "missing-handler-14104",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-handler-binding",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "7ccc8ae1b264e4a245834ba701de7972750c562d99ecb9afdc3e5baf283b4d60"
+    },
+    {
+      "case": "missing-handler-73020",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-handler-binding",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "d29dac6e8f9194b38a57f67d41f6e4951ee74ac08e97fb09ec1b4deef7bc01bc"
+    },
+    {
+      "case": "missing-handler-73016",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-handler-binding",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "a8666cb192e48424132115f192e3eb10ea57aa99658304c5f3ddbb89d1a837ee"
+    },
+    {
+      "case": "session-binding",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "own-account-seed-session-binding-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "21069f92b7af9789bfcdf485492b9393e64490f23f83373e7dffbb0651fa6267"
+    },
+    {
+      "case": "capture-binding",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "own-account-seed-capture-binding-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "c1e4647656c3c46409b0e82550696fd4009259b9d6b39fa889cfdc1a8fc987f8"
+    },
+    {
+      "case": "credential",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "own-account-seed-credential-field-forbidden",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "4ade4d7e6fc96b61f3f9e8ac80f652a67dbb82058a322c41e2db0dacd2a0fa76"
+    },
+    {
+      "case": "duplicate-record",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "own-account-seed-record-duplicate",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "2651a26a34c09ca3f366fafd853fd6567ef49944939d0cfeb8ea8f656a68db98"
+    },
+    {
+      "case": "missing-record",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "own-account-plan-items-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "efd4698e870f3cf42ccf4e4c0aaa195255d64fa1d997364b5e45f456528df316"
+    },
+    {
+      "case": "wrong-provider",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "own-account-plan-item-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "8d530b77aad7cd50328bbb09a640563e5a90a1d48a7a51ffe75f7f22401e2390"
+    },
+    {
+      "case": "wrong-clock",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "own-account-content-clock-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "3100aa3cbcf2baf624c1ab6e42d7c80f4b3690da354642736fb6de661dcda79a"
+    },
+    {
+      "case": "unknown-scene",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "own-account-content-starter-scene-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "91a15a2df1918cea665c2b0f0c338fe9f0e39c502e6305deba5f2d9c2790b3f2"
+    },
+    {
+      "case": "progression-module-bytes",
+      "exit_code": 1,
+      "event": "admission_failed",
+      "code": "FILE_HASH_MISMATCH",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "53abae28ede4da303b05608c9f78d168a36c43be3739b52d63e601be384f088d"
+    },
+    {
+      "case": "progression-catalog-bytes",
+      "exit_code": 1,
+      "event": "admission_failed",
+      "code": "FILE_HASH_MISMATCH",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "ab7f452cb15f9ed10db1a9280c59adc9f2cb403679d6fa1e0e776a9816290fe7"
+    },
+    {
+      "case": "missing-progression-catalog-role",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "h06-artifact-role-set",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "827c9aaef303eb86a386fafc53cd1450ba2d4fcf12c4d81eb3e382aab5b66f15"
+    },
+    {
+      "case": "settings-config-wrong-progression-hash",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "progression-catalog-settings-binding-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "dcf6756be5d5fe83a35e9d4ae9ea597ecdf8825bc19d477c1d63fe022368b96b"
+    },
+    {
+      "case": "progression-catalog-wrong-schema",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "progression-catalog-binding-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "a93e703cbf6db986c2a98f90baa4964d4ed6152c3ed3ac35e7f8ad73bf17fca9"
+    },
+    {
+      "case": "progression-catalog-wrong-session",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "progression-catalog-binding-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "306393ab78d50368e65cfff7920c32c35e43b152448d6f9619088f5084fada7f"
+    },
+    {
+      "case": "progression-catalog-wrong-seed",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "progression-catalog-binding-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "b2f05eaf59a446b1e594508956abd45d7235a65d52e0cc6617c0af12264565f4"
+    },
+    {
+      "case": "progression-catalog-wrong-bundle",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "progression-catalog-binding-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "59ab6506f4717f304f11ab88f70b7f29bb8ace4ff28b6f86bad885dc7dc0ec5a"
+    },
+    {
+      "case": "progression-source-invalid-name",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "progression-catalog-source-hashes-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "6d5e1b63cf447e5fae4318ac52216eb979850d619f3d8cb89edab7a4f45eb3d0"
+    },
+    {
+      "case": "progression-source-invalid-hash",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "progression-catalog-source-hashes-invalid",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "2ce8742e7b6dcc293867ab7ad948103e945137f126d3815f63c608b808bef9ab"
+    },
+    {
+      "case": "progression-state-unknown-story",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "settings-store-value-not-owned",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "fb1cd5a8c3283c3a783b7a708e95e8a2e5cee7f7a178c964f533be36909eedae"
+    },
+    {
+      "case": "progression-state-unknown-trust-hero",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "settings-store-value-not-owned",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "0b6f605139c7819a506263977ad2f0a4380768ed9293ff23d78bf9895b635596"
+    },
+    {
+      "case": "progression-state-unknown-trust-mood",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "settings-store-value-not-owned",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "c32b265df58eed35df0c716effd2d887803a974ef4c277d81a17fb0694dc1d11"
+    },
+    {
+      "case": "progression-state-unknown-relation-node",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "settings-store-value-not-owned",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "ae849a7380ebc92e711c88e3eb02e593733ad874f8c7eb80e310360efa605851"
+    },
+    {
+      "case": "progression-state-unknown-relation-group",
+      "exit_code": 1,
+      "event": "phase_rejected",
+      "code": "settings-store-value-not-owned",
+      "ready_emitted": false,
+      "all_three_listeners_absent_by_exclusive_bind": true,
+      "manifest_sha256": "4166389e71bc79af735b8bd3f21d21d8bf19637a2f26d095e5be7afc487d3af8"
+    }
+  ],
+  "baseline_manifest_sha256": "9a94b61f08204879718187a618e4d88a4d6f9d608c045f701432a24a97ea9597",
+  "progression_catalog_sha256": "f50c3fe4e931b0ee18e74277d3f4429965445defde5254450e88cf2d0b1bcfc8",
+  "settings_store_config_sha256": "7d6050996c53159cb840b9b8bec71403768557e2067d947764a5313e902c2aae"
+}

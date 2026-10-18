@@ -1,0 +1,549 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T16:41:48.060132+00:00",
+  "status": "native_login_playout_reached_guide_blocked_by_qworld_unlock_list_nil",
+  "run_id": "initialization-login-7dfc755e-55b6-4ed9-a0bd-b830616bffec",
+  "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+  "manifest_sha256": "e42d73d29a0187e0456047cf4a56b675cd3a60c87c46692fb5594861e1f6d06d",
+  "source_sha256": {
+    "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+    "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+    "v5_server/business/h06_session.py": "13ec5d067f1f4ee0a6804d35bf05e95f0472a9522716294816cf53ef46b7ebfa",
+    "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+    "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+    "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+    "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+    "v5_server/business/h05_tls_resources_probe.py": "5161a7def034073d76ba3e63fbb0ec732ec0f00f9e3e9803ce20b2e0142fbe8b",
+    "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+    "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac",
+    "v5_server/business/h05_tls_token_login.py": "785b3a0d3d02a9994bfcd4e88248363b036af9466c957532bc3a61909ff02f8a",
+    "v5_server/business/local_mix_identity.py": "35b6f044edeef382269442d6dc3cabe2e99587ad00500e50d6d1a4c1f136255a",
+    "v5_server/business/h05_tls_mix_login.py": "1aae564ad9b2ae0c770b8c06bede4838e833e76ef51ebcfa75ed561645551dc3",
+    "v5_server/business/h06_local_login.py": "30c60c3fd2c0da36e086bea0149312b3832f7ad38b3c0ac109b0dfe94c9551e2",
+    "v5_server/business/h06_local_voice_login.py": "127755283f8f9ca1c62e748de06731f1861cbaa1561557a089f3d6207262cb38",
+    "v5_server/business/h06_local_authentication.py": "2d854e45199f2f21eccfaf0891fa4b55553036556d4eaa35d02eb67c0a7fbfee",
+    "v5_server/business/h07_initialization.py": "0b382ea1df6ed5c652952f3cbd010b7c8cee92b6c8171b720bf00cd3a75163ec",
+    "v5_server/business/h07_local_initialization.py": "a2949c3cc1135c64a61aed644b24088772b19c47052fc41046fe4562bcd9fafa"
+  },
+  "input_sha256": {
+    "client-observation.json": "4adaa84b91ab0828c6a0d290332e4ada3ce34229fda80d941a25d84b22fa531f",
+    "helper-status.json": "764f3e7f676c71c6d4db937078af973c69da1dad375d249f93adc2f8c32570f4",
+    "cache-verification.json": "e7494ea1731a1488f4e176e65ca10e3d29e3ce493fc94dce4615ac2186baae32",
+    "profile-probe.json": "a72a033f790f8d52957ee719e0da8e65e56b322058157dccb78b32d58bb3edab",
+    "Player.log": "30d41f580b8037b864f643277696937dcf863091fd0039d66fccdf63bc55b3a3"
+  },
+  "controller_receipt_sha256": "d293a9fbd2996b624b6cd462d574d72680c57daab015c92e12a2d5b19db04937",
+  "completed_journal_sha256": "19c04d6f8d142c505dfec9558aa85293a41b1a563ab78a8bd5e266314a0e28bf",
+  "recording_script_sha256": "ae969e55fe1e318516dcaec5ca82fe59004ed87c20903cffcb55e5fdcd5d48c7",
+  "python_regression_sha256": "943ed640433421216117c0c828100b37947b90c5cd07701d6e132c62b01a0bf9",
+  "preflight_sha256": "f22d5f15713c774136b8a0e83a997e759d4a47e191bf66c78a746c339a5ad8a9",
+  "player_log_bytes": 266386,
+  "player_log_line_numbering": "one based physical LF",
+  "player_log_markers": {
+    "10038": [
+      4789,
+      4806
+    ],
+    "10039": [
+      4823
+    ],
+    "10042": [
+      5076
+    ],
+    "10043": [
+      5093
+    ],
+    "10200": [
+      5127
+    ],
+    "10503": [
+      5150
+    ],
+    "23009": [
+      5218
+    ],
+    "12009": [
+      5235
+    ],
+    "12001": [
+      5252
+    ],
+    "12011": [
+      5269
+    ],
+    "12111": [
+      5286
+    ],
+    "15009": [
+      5303
+    ],
+    "14009": [
+      5320
+    ],
+    "28001": [
+      5337
+    ],
+    "10201": [
+      5354
+    ],
+    "40026": [],
+    "40022": [],
+    "Logout": [],
+    "ClearData": [],
+    "LateInitData": []
+  },
+  "exception": {
+    "asset": "library/Oop/Functions",
+    "message": "attempt to get length of a nil value",
+    "physical_LF_lines": [
+      5577,
+      5609,
+      5645
+    ],
+    "stack_symbols": [
+      "IsUnlockFunction",
+      "CheckGuide",
+      "InitGuide",
+      "CheckNewGuide",
+      "AwakeName",
+      "PlayOut"
+    ]
+  },
+  "safe_selected_events": [
+    {
+      "event": "sdk_server_list_request_shape",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "connection": 36,
+      "role": "base",
+      "request_contract_matched": true,
+      "response_kind": "local-server-list"
+    },
+    {
+      "event": "extension_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "connection": 36,
+      "role": "base",
+      "request_kind": "server-list",
+      "http_status": 200
+    },
+    {
+      "event": "sdk_server_list_request_shape",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "connection": 37,
+      "role": "base",
+      "request_contract_matched": true,
+      "response_kind": "local-server-list"
+    },
+    {
+      "event": "extension_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "connection": 37,
+      "role": "base",
+      "request_kind": "server-list",
+      "http_status": 200
+    },
+    {
+      "event": "sdk_server_list_request_shape",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "connection": 38,
+      "role": "base",
+      "request_contract_matched": true,
+      "response_kind": "local-server-list"
+    },
+    {
+      "event": "extension_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "connection": 38,
+      "role": "base",
+      "request_kind": "server-list",
+      "http_status": 200
+    },
+    {
+      "event": "frame_observed",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "gateway",
+      "connection_id": 11,
+      "kind": "gateway",
+      "command": 10038,
+      "marker": 8,
+      "index": 0,
+      "server_index": 0,
+      "body_bytes": 143
+    },
+    {
+      "event": "phase_request",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "gateway",
+      "connection_id": 11,
+      "phase": "gateway",
+      "command": 10038,
+      "code": "gateway_ticket_issued"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "gateway",
+      "connection_id": 11,
+      "command": 10039,
+      "index": 0,
+      "server_index": 0
+    },
+    {
+      "event": "frame_observed",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "kind": "game",
+      "command": 10042,
+      "marker": 8,
+      "index": 0,
+      "server_index": 0,
+      "body_bytes": 522
+    },
+    {
+      "event": "phase_request",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "phase": "authentication",
+      "command": 10042,
+      "code": "local_auth_accepted"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 10043,
+      "index": 0,
+      "server_index": 0
+    },
+    {
+      "event": "frame_observed",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "kind": "game",
+      "command": 10200,
+      "marker": 8,
+      "index": 0,
+      "server_index": 0,
+      "body_bytes": 0
+    },
+    {
+      "event": "phase_request",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "phase": "initialization_boundary",
+      "command": 10200,
+      "code": "boundary_10200"
+    },
+    {
+      "event": "phase_request",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "phase": "initialization",
+      "command": 10200,
+      "code": "initialization_batch_ready"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 10503,
+      "index": 0,
+      "server_index": 1
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 23009,
+      "index": 0,
+      "server_index": 2
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 12009,
+      "index": 0,
+      "server_index": 3
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 12001,
+      "index": 0,
+      "server_index": 4
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 12011,
+      "index": 0,
+      "server_index": 5
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 12111,
+      "index": 0,
+      "server_index": 6
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 15009,
+      "index": 0,
+      "server_index": 7
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 14009,
+      "index": 0,
+      "server_index": 8
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 28001,
+      "index": 0,
+      "server_index": 9
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 10201,
+      "index": 0,
+      "server_index": 10
+    },
+    {
+      "event": "frame_observed",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "gateway",
+      "connection_id": 11,
+      "kind": "gateway",
+      "command": 10050,
+      "marker": 8,
+      "index": 0,
+      "server_index": 0,
+      "body_bytes": 2
+    },
+    {
+      "event": "phase_request",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "gateway",
+      "connection_id": 11,
+      "phase": "gateway",
+      "command": 10050,
+      "code": "heartbeat_replied"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "gateway",
+      "connection_id": 11,
+      "command": 10051,
+      "index": 0,
+      "server_index": 1
+    },
+    {
+      "event": "frame_observed",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "kind": "game",
+      "command": 10050,
+      "marker": 8,
+      "index": 0,
+      "server_index": 10,
+      "body_bytes": 2
+    },
+    {
+      "event": "phase_request",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "phase": "initialization",
+      "command": 10050,
+      "code": "heartbeat_replied"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "command": 10051,
+      "index": 0,
+      "server_index": 11
+    },
+    {
+      "event": "frame_observed",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "gateway",
+      "connection_id": 11,
+      "kind": "gateway",
+      "command": 10050,
+      "marker": 8,
+      "index": 0,
+      "server_index": 1,
+      "body_bytes": 2
+    },
+    {
+      "event": "phase_request",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "gateway",
+      "connection_id": 11,
+      "phase": "gateway",
+      "command": 10050,
+      "code": "heartbeat_replied"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "gateway",
+      "connection_id": 11,
+      "command": 10051,
+      "index": 0,
+      "server_index": 2
+    },
+    {
+      "event": "frame_observed",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "gateway",
+      "connection_id": 11,
+      "kind": "gateway",
+      "command": 10050,
+      "marker": 8,
+      "index": 0,
+      "server_index": 2,
+      "body_bytes": 2
+    },
+    {
+      "event": "phase_request",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "gateway",
+      "connection_id": 11,
+      "phase": "gateway",
+      "command": 10050,
+      "code": "heartbeat_replied"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "gateway",
+      "connection_id": 11,
+      "command": 10051,
+      "index": 0,
+      "server_index": 3
+    },
+    {
+      "event": "connection_rejected",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "authentication",
+      "connection_id": 12,
+      "phase": "initialization",
+      "command": 10050,
+      "code": "tcp-input-invalid-or-timeout"
+    },
+    {
+      "event": "frame_observed",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "gateway",
+      "connection_id": 11,
+      "kind": "gateway",
+      "command": 10050,
+      "marker": 8,
+      "index": 0,
+      "server_index": 3,
+      "body_bytes": 2
+    },
+    {
+      "event": "phase_request",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "gateway",
+      "connection_id": 11,
+      "phase": "gateway",
+      "command": 10050,
+      "code": "heartbeat_replied"
+    },
+    {
+      "event": "phase_response_sent",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "gateway",
+      "connection_id": 11,
+      "command": 10051,
+      "index": 0,
+      "server_index": 4
+    },
+    {
+      "event": "connection_rejected",
+      "instance": "c1074198-74ad-48cb-9794-c9c11cc69262",
+      "capability": "gateway",
+      "connection_id": 11,
+      "phase": "gateway",
+      "command": 10050,
+      "code": "tcp-input-invalid-or-timeout"
+    }
+  ],
+  "native_region_accepted": true,
+  "native_10043_acceptance_confirmed": true,
+  "same_authenticated_connection_10200_validated": true,
+  "initialization_responses_sent": [
+    10503,
+    23009,
+    12009,
+    12001,
+    12011,
+    12111,
+    15009,
+    14009,
+    28001,
+    10201
+  ],
+  "native_10201_callback_entered": true,
+  "native_game_heartbeat_acknowledged_server_index": 10,
+  "native_late_init_entered": true,
+  "native_voice_metadata_acceptance_confirmed": true,
+  "native_login_playout_entered": true,
+  "native_guide_check_entered": true,
+  "previous_chapter_resident_exception_absent": true,
+  "user_observed_loading": true,
+  "helper_exit_code": 0,
+  "controlled_shutdown_exit_code": 0,
+  "all_three_listeners_released_by_exclusive_bind": true,
+  "h06_passed": true,
+  "h07_passed": false,
+  "hall_passed": false,
+  "relogin_passed": false,
+  "g0_passed": false,
+  "g1_passed": false,
+  "limitations": [
+    "The region and authentication stages succeeded; the observed blocker is a native QWorldData.IsUnlockFunction nil list during guide initialization after LoginView.PlayOut.",
+    "Acknowledging server_index10 confirms header progress, not validity of every business provider.",
+    "LateInitData entry is not proof of a visible or stable hall.",
+    "Gateway/game receive timeouts occurred later than the first Lua exception and are not the first blocker.",
+    "No SDK cache reset, official identity reuse, global network/trust changes or raw payload publication."
+  ]
+}

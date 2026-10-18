@@ -1,0 +1,422 @@
+{
+  "artifact": "navigation-contract-batch-01",
+  "capture_binding": {
+    "analysis_complete": true,
+    "analysis_passed": true,
+    "complete_game_gateway_stream_derivative_bytes": 560968,
+    "decoded_business_frame_count": 390,
+    "decoded_sha256_matches_policy": true,
+    "decoder_schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+    "decoder_source_sha256": "e552085b462e1b8558e2a1fe9721cf25eb8b651f906a25f505b681a286bae427",
+    "derived_capture_sha256": "8cbef2a58f20fe9044f52035165bb53fdb3183721937d6fa2bd9373f7e9bc169",
+    "derived_capture_sha256_matches_policy": true,
+    "equivalent_duplicate_flow_count": 2,
+    "game_flow_count": 3,
+    "manual_timeline_sha256": "450e67437f3d20faa2bc4f0c029afca261222f92c45479e2cdc423061cc215d9",
+    "original_capture_sha256": "bb837face02b4c00caa6df7467330ea943447fb0591f01d95fcc81dce1a45f37",
+    "original_capture_sha256_matches_policy": true,
+    "private_decoded_sha256": "c84516f82e57eb19fd1b65c50d3a6157391a1d9d23af38fde181afad738399bd",
+    "raw_capture_bytes_from_metadata": 908091012,
+    "raw_capture_content_read_by_historical_audit": false,
+    "raw_capture_sha256_computed_by_historical_audit": false,
+    "selection_sha256": "547b7b937101371c80bc95f665d9342c84a4bcd9d375632b8b0082e62b786853",
+    "skipped_protected_frame_count": 236
+  },
+  "created_utc": "2026-10-17T07:44:00Z",
+  "critical_client_input_hashes_from_policy_report": [
+    {
+      "hash_source": "navigation-policy-preparation-01.json",
+      "original_and_clone_rehashed_match": true,
+      "role": "client_executable",
+      "sha256": "99a8b1f556afbe881025ba8c771ad6b2680984130232639c137f428918673524"
+    },
+    {
+      "hash_source": "navigation-policy-preparation-01.json",
+      "original_and_clone_rehashed_match": true,
+      "role": "game_assembly",
+      "sha256": "03000ddd89ead039434ec71058d03434d9b69f79e654f91633ad4eaf7e6446e7"
+    },
+    {
+      "hash_source": "navigation-policy-preparation-01.json",
+      "original_and_clone_rehashed_match": true,
+      "role": "unity_player",
+      "sha256": "5e539ba2b9ec9832b7a1ab4c25933a1471af698fef15b5aadf7cdffd906d0129"
+    },
+    {
+      "hash_source": "navigation-policy-preparation-01.json",
+      "original_and_clone_rehashed_match": true,
+      "role": "il2cpp_metadata",
+      "sha256": "66167ebe4a1d57df7f4ed1241c51bfe63c128eb8b5bac9a70c6d06c0d92c5c5d"
+    },
+    {
+      "hash_source": "navigation-policy-preparation-01.json",
+      "original_and_clone_rehashed_match": true,
+      "role": "streaming_asset",
+      "sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019"
+    }
+  ],
+  "current_implementation_sources": [
+    {
+      "path": "v5_server/business/h07_account_snapshot.py",
+      "role": "account_snapshot_handlers",
+      "sha256": "6772ba571468b73aa04c77612bc9d8970dbc2e135012ad33d8cb6e2709cd11d7"
+    },
+    {
+      "path": "v5_server/business/h07_settings_store.py",
+      "role": "settings_store",
+      "sha256": "aca688169f1f3c5acbd7f04a571d3dae2137ca7468fba2e6d6151fc5cf51f30d"
+    },
+    {
+      "path": "v5_server/business/h07_local_initialization.py",
+      "role": "initialization_contract",
+      "sha256": "4937682b0fcd4758ad502123703f98e29d7b0c18ff1998895b87964a48138d19"
+    },
+    {
+      "path": "v5_server/business/h06_local_login.py",
+      "role": "login_contract",
+      "sha256": "de6aa5ac1097156faf650bdd209afdd1a9612aad548ae0e64b15e4cf567b77be"
+    },
+    {
+      "path": "tools/lab/run_sdk_initialization_login.py",
+      "role": "selftest_runner",
+      "sha256": "931f63b8ea8528040525d343fad546245be288493c01aaf28936a2f5f9cf841a"
+    },
+    {
+      "path": "tools/lab/start-client-initialization-login.ps1",
+      "role": "launcher_contract",
+      "sha256": "f07c41abb5767f91c8ca7e711a39a63c2d43f3460b155305666eedbaa38777d4"
+    }
+  ],
+  "current_policy_decision": {
+    "authorized_archive_count": 1,
+    "authorized_slot_count": 1,
+    "authorized_successful_archive_read_pair_count": 1,
+    "direct_capture_replay_performed": false,
+    "existing_read_markers_preserved": true,
+    "extra_rewards_or_gifts_imported": false,
+    "h07_passed": false,
+    "live_network_or_service_test_performed": false,
+    "native_acceptance_pending": true,
+    "official_credentials_copied": false,
+    "old_seed_content_login_plan_unchanged": true,
+    "state_scope_note": "Only existing read markers and the one policy-authorized successful archive text read marker are in the selected H07 import scope.",
+    "status": "capture_proven_policy_prepared_native_pending"
+  },
+  "evidence_only_out_of_scope_commands": [
+    {
+      "category": "trust",
+      "payload_values_included": false,
+      "request_command": 73020,
+      "request_count": 1,
+      "response_command": 73021,
+      "response_frame_count": 1,
+      "result_success": true,
+      "state_imported": false,
+      "unique_correlated_response_count": 1
+    },
+    {
+      "category": "trust",
+      "payload_values_included": false,
+      "request_command": 73012,
+      "request_count": 2,
+      "response_command": 73013,
+      "response_frame_count": 2,
+      "result_success": true,
+      "state_imported": false,
+      "unique_correlated_response_count": 2
+    },
+    {
+      "category": "trust",
+      "payload_values_included": false,
+      "request_command": 73014,
+      "request_count": 1,
+      "response_command": 73015,
+      "response_frame_count": 1,
+      "result_success": true,
+      "state_imported": false,
+      "unique_correlated_response_count": 1
+    },
+    {
+      "category": "relationship_network",
+      "payload_values_included": false,
+      "request_command": 73016,
+      "request_count": 3,
+      "response_command": 73017,
+      "response_frame_count": 3,
+      "result_success": true,
+      "state_imported": false,
+      "unique_correlated_response_count": 3
+    },
+    {
+      "category": "mail",
+      "payload_values_included": false,
+      "request_command": 30002,
+      "request_count": 1,
+      "response_command": 30003,
+      "response_frame_count": 2,
+      "result_success": null,
+      "state_imported": false,
+      "unique_correlated_response_count": 1
+    },
+    {
+      "category": "mail",
+      "payload_values_included": false,
+      "request_command": 30020,
+      "request_count": 1,
+      "response_command": 30021,
+      "response_frame_count": 1,
+      "result_success": null,
+      "state_imported": false,
+      "unique_correlated_response_count": 1
+    },
+    {
+      "category": "mail",
+      "payload_values_included": false,
+      "request_command": 30008,
+      "request_count": 3,
+      "response_command": 30009,
+      "response_frame_count": 3,
+      "result_success": true,
+      "state_imported": false,
+      "unique_correlated_response_count": 3
+    },
+    {
+      "category": "mail",
+      "payload_values_included": false,
+      "request_command": 30014,
+      "request_count": 2,
+      "response_command": 30015,
+      "response_frame_count": 2,
+      "result_success": true,
+      "state_imported": false,
+      "unique_correlated_response_count": 2
+    },
+    {
+      "category": "mail",
+      "payload_values_included": false,
+      "request_command": 30022,
+      "request_count": 1,
+      "response_command": 30023,
+      "response_frame_count": 1,
+      "result_success": true,
+      "state_imported": false,
+      "unique_correlated_response_count": 1
+    },
+    {
+      "category": "weekly_reward_claim",
+      "payload_values_included": false,
+      "request_command": 28010,
+      "request_count": 1,
+      "response_command": 28011,
+      "response_frame_count": 1,
+      "result_success": true,
+      "state_imported": false,
+      "unique_correlated_response_count": 1
+    }
+  ],
+  "format_version": 1,
+  "historical_audit_flags_preserved": {
+    "critical_client_files_rehashed": false,
+    "critical_client_input_hashes_valid": true,
+    "raw_capture_content_read": false,
+    "raw_capture_sha256_computed": false,
+    "source_report": "qa/h07/official-sdk-navigation-sample-d34f8f5d-audit.json"
+  },
+  "input_report_bindings": [
+    {
+      "path": "qa/h07/navigation-batch-decoded-metadata-01.json",
+      "role": "decoded_batch_metadata",
+      "sha256": "854af425cb527d8f37244d8cb2c49443d8473398698c5718469bfc385bd15150"
+    },
+    {
+      "path": "qa/h07/official-sdk-navigation-sample-d34f8f5d-audit.json",
+      "role": "prior_sample_audit",
+      "sha256": "c30c76f3b99c514e760c24065833e6741fb7e3055b7476c57135c9e0bba7d3c2"
+    },
+    {
+      "path": "docs/refactor/validation/h07/navigation-policy-preparation-01.json",
+      "role": "policy_preparation",
+      "sha256": "5417fd2ef9f793f11c758f2cc167fd2df4d8b6266e2daff1e4ce7039cc34d466"
+    }
+  ],
+  "manual_14035_duplicate_analysis": {
+    "distinct_index_server_index_wire_sha256_signatures": 6,
+    "duplicate_identity_fields": [
+      "index",
+      "server_index",
+      "wire_sha256"
+    ],
+    "duplicate_signatures": 4,
+    "extra_identical_duplicate_rows": 4,
+    "interpretation": "Four repeated rows are identical response-frame duplicates; the ten decoded rows are not ten independent logical replies.",
+    "request_command": 14034,
+    "request_count": 6,
+    "response_command": 14035,
+    "response_frame_count": 10
+  },
+  "navigation_validation_context": {
+    "all_status_done": true,
+    "all_timestamps_utc": true,
+    "continuous_with_10ms_polling_tolerance": true,
+    "manual_phase_groups_are_cross_functional_context": true,
+    "manual_phase_labels_are_context_not_semantic_classification": true,
+    "ordered_without_overlap": true,
+    "plan_step_count": 7,
+    "resource_download_or_cursor_action_attributed_from_these_rpc_rows": false,
+    "timeline_step_count": 7
+  },
+  "out_of_scope_import_note": "Trust/relation, gift, mail-state, and weekly-claim traffic is retained here only as command-count and response-pair evidence; no reward, item, gift, mail, trust, or claim payload/state is imported.",
+  "protocol_schema_binding": {
+    "path": "E:/Program Files/AetherGazer_Server/v5_server/lua_proto_messages.json",
+    "sha256": "b9101c965ed4f75317aa9c0199e17e5a7d2c3e0c0e23b982217a960b1a6ee79f"
+  },
+  "purpose": "Evidence-bound H07 navigation command contracts and scope summary; no payload export.",
+  "safety_constraints": {
+    "account_or_character_values_exported": false,
+    "existing_reports_modified": false,
+    "h07_native_acceptance_claimed": false,
+    "item_or_relationship_id_values_exported": false,
+    "payload_values_exported": false,
+    "raw_capture_read_or_modified_for_this_report": false
+  },
+  "selected_command_contracts": [
+    {
+      "pairing": {
+        "response_after_request": true,
+        "result_success": true,
+        "same_flow_and_index": true,
+        "unique_correlated_pairs": 1
+      },
+      "request": {
+        "command": 14102,
+        "count": 1,
+        "fields": [
+          {
+            "label": "required",
+            "name": "archive_id",
+            "type": "uint32"
+          },
+          {
+            "label": "repeated",
+            "name": "text_list",
+            "type": "uint32"
+          }
+        ],
+        "message": "p14_pb.cs_14102"
+      },
+      "response": {
+        "command": 14103,
+        "count": 1,
+        "fields": [
+          {
+            "label": "required",
+            "name": "result",
+            "type": "uint32"
+          }
+        ],
+        "message": "p14_pb.sc_14103"
+      }
+    },
+    {
+      "pairing": {
+        "response_after_request": true,
+        "result_success": true,
+        "same_flow_and_index": true,
+        "unique_correlated_pairs": 4
+      },
+      "request": {
+        "command": 32044,
+        "count": 4,
+        "fields": [
+          {
+            "label": "required",
+            "name": "role_id",
+            "type": "uint32"
+          }
+        ],
+        "message": "p32_pb.cs_32044"
+      },
+      "response": {
+        "command": 32045,
+        "count": 4,
+        "fields": [
+          {
+            "label": "required",
+            "name": "result",
+            "type": "uint32"
+          }
+        ],
+        "message": "p32_pb.sc_32045"
+      }
+    },
+    {
+      "pairing": {
+        "response_after_request": true,
+        "result_success": true,
+        "same_flow_and_index": true,
+        "unique_correlated_pairs": 5
+      },
+      "request": {
+        "command": 14046,
+        "count": 5,
+        "fields": [
+          {
+            "label": "required",
+            "name": "hero_id",
+            "type": "uint32"
+          },
+          {
+            "label": "required",
+            "name": "skin_id",
+            "type": "uint32"
+          }
+        ],
+        "message": "p14_pb.cs_14046"
+      },
+      "response": {
+        "command": 14047,
+        "count": 5,
+        "fields": [
+          {
+            "label": "required",
+            "name": "result",
+            "type": "uint32"
+          }
+        ],
+        "message": "p14_pb.sc_14047"
+      }
+    },
+    {
+      "pairing": {
+        "response_after_request": true,
+        "result_success": true,
+        "same_flow_and_index": true,
+        "unique_correlated_pairs": 6
+      },
+      "request": {
+        "command": 32016,
+        "count": 6,
+        "fields": [
+          {
+            "label": "required",
+            "name": "poster_girl",
+            "type": "uint32"
+          }
+        ],
+        "message": "p32_pb.cs_32016"
+      },
+      "response": {
+        "command": 32017,
+        "count": 6,
+        "fields": [
+          {
+            "label": "required",
+            "name": "result",
+            "type": "uint32"
+          }
+        ],
+        "message": "p32_pb.sc_32017"
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-16T12:54:48.488646+00:00",
+  "status": "helper_exited_before_child_receipt_private_master_access_defect_identified",
+  "run_id": "mix-login-67a568f0-7e11-4a03-a177-ea2984d30735",
+  "restore_run_id": "sdk-cache-restore-b75d2b8b-65e8-4d6c-9a00-565bbe48091a",
+  "input_sha256": {
+    "parent-failure.json": "13782aebcba7118f923efb7da05159bab147a9542614b5effde80d6ef09fad21",
+    "helper-status.json": "974c1157e0b6628715457fee18a0e596f084211149b68f8f7913448e93d379a4"
+  },
+  "launcher_sha256_at_prepared_trial": "091847336cdf47b2394936b44ab08955eb75720474de0783990b0fc8b558f134",
+  "parent_failure_stage": "helper_wait",
+  "parent_failure_metadata": {
+    "error_category": "OperationStopped",
+    "exception_hresult": -2146233087,
+    "script_line": 1170
+  },
+  "helper_exit_code": 1,
+  "absent_child_records": [
+    "failure.json",
+    "profile-probe.json",
+    "cache-verification.json",
+    "client-observation.json",
+    "Player.log"
+  ],
+  "actual_child_failing_line_available": false,
+  "source_review": {
+    "common_static_preflight_outside_child_try": true,
+    "common_preflight_reads_private_qa_master": true,
+    "private_master_acl_excludes_standard_lab_user": true,
+    "former_token_launcher_did_not_require_private_qa_read": true
+  },
+  "root_directly_read_lab_profile": false,
+  "client_started_receipt_observed": false,
+  "private_acl_expansion_required": false,
+  "h05_complete": false,
+  "h06_passed": false,
+  "limitation": "The old launcher emitted no child failure metadata; the precise child failing line is unavailable. The denied-master dependency is established by source and ACL inspection and requires a regression reproducer."
+}

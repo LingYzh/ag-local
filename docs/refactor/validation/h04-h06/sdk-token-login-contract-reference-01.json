@@ -1,0 +1,21 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-14T15:50:23.713421+00:00",
+  "status": "current_token_request_app_binding_and_success_envelope_verified",
+  "official_reference_log_sha256": "e225e4df82cb0df12a01c41704735d941f08da159688f283afa1e47de2e22fbc",
+  "official_token_response_line": 3954,
+  "official_success_errorCode_literal": "0",
+  "official_success_errorCode_type": "string",
+  "official_data_field_count": 26,
+  "official_indulge_configuration_present": true,
+  "official_account_status_scalars_exported": false,
+  "official_identity_copied_to_lab": false,
+  "current_lab_log_sha256": "a339302337ca93a30bcb9b2ea2655406d8905d5f9fe880f34e72cd9c9b1a40de",
+  "current_lab_request_line": 3794,
+  "sdk_app_id_length_observed": 32,
+  "sdk_app_id_value_recovered_from_log": false,
+  "sdk_app_id_authentication_enabled": false,
+  "sdk_signature_authentication_enabled": false,
+  "sdk_passed": false,
+  "h06_passed": false
+}

@@ -1,0 +1,468 @@
+<script setup lang="ts">
+import { computed, onUnmounted, ref } from 'vue'
+import { UApp, USelect, USnackbar } from '@lingyzh/ui'
+import { ApBadge, ApCard, ApEmptyState, ApNotice, ApServiceConsole } from '../ui'
+import type { ApClientLaunchState, ApServiceConsoleState, ApServiceEvent } from '../ui'
+
+const emit = defineEmits<{
+    components: []
+}>()
+
+const dark = ref(false)
+const state = ref<ApServiceConsoleState>('running')
+const clientState = ref<ApClientLaunchState>('closed')
+const busy = ref(false)
+const clientBusy = ref(false)
+const feedback = ref('')
+const feedbackOpen = ref(false)
+const isDisposed = ref(false)
+let nextEventId = 5
+
+const states: Array<{ label: string; value: ApServiceConsoleState }> = [
+    { label: '已停止', value: 'stopped' },
+    { label: '正在检查', value: 'checking' },
+    { label: '正在启动', value: 'starting' },
+    { label: '运行中', value: 'running' },
+    { label: '正在停止', value: 'stopping' },
+    { label: '需要处理', value: 'failed' },
+    { label: '由其他窗口运行', value: 'external' },
+]
+
+const clientStates: Array<{ label: string; value: ApClientLaunchState }> = [
+    { label: '待启动', value: 'idle' },
+    { label: '正在检查', value: 'checking' },
+    { label: '等待凭据', value: 'credentials' },
+    { label: '正在启动', value: 'launching' },
+    { label: '运行中', value: 'running' },
+    { label: '已关闭', value: 'closed' },
+    { label: '已取消', value: 'cancelled' },
+    { label: '需要处理', value: 'failed' },
+    { label: '状态未知', value: 'unknown' },
+]
+
+const serviceReady = computed(() => state.value === 'running' && !busy.value)
+const clientActive = computed(() => {
+    return clientBusy.value
+        || clientState.value === 'checking'
+        || clientState.value === 'credentials'
+        || clientState.value === 'launching'
+        || clientState.value === 'running'
+        || clientState.value === 'unknown'
+})
+const canStart = computed(() => state.value === 'stopped' || state.value === 'failed')
+const canStop = computed(() => state.value === 'running' && !clientActive.value)
+const canLaunchClient = computed(() => {
+    return serviceReady.value
+        && !clientActive.value
+        && (clientState.value === 'idle'
+            || clientState.value === 'closed'
+            || clientState.value === 'cancelled'
+            || clientState.value === 'failed')
+})
+const clientErrorText = computed(() => {
+    return clientState.value === 'failed'
+        ? '示例：客户端启动未完成。此状态由预览选择器模拟。'
+        : null
+})
+const instanceId = computed(() => {
+    return state.value === 'running' || state.value === 'external' ? 'preview-local-01' : null
+})
+const uptimeLabel = computed(() => {
+    return state.value === 'running' || state.value === 'external' ? '00:24:18' : '—'
+})
+const errorText = computed(() => {
+    return state.value === 'failed' ? '示例：服务未能完成启动。检查必要材料后重试。' : null
+})
+
+const endpoints = computed(() => {
+    const ready = state.value === 'running'
+
+    return [
+        { id: 'sdk', label: 'SDK', address: 'http://127.0.0.1:19100', ready },
+        { id: 'gateway', label: '网关', address: 'tcp://127.0.0.1:19101', ready },
+        { id: 'auth', label: '游戏认证', address: 'tcp://127.0.0.1:19102', ready },
+    ]
+})
+
+const events = ref<ApServiceEvent[]>([
+    {
+        id: 'event-1',
+        time: '14:32:08',
+        level: 'success',
+        title: '本机服务已就绪',
+        detail: '示例服务 127.0.0.1:19100 已开始响应。',
+    },
+    {
+        id: 'event-2',
+        time: '14:32:04',
+        level: 'info',
+        title: '存档摘要已读取',
+        detail: '示例 Revision 184，交易 263 条。',
+    },
+    {
+        id: 'event-3',
+        time: '14:31:52',
+        level: 'success',
+        title: '环境检查完成',
+        detail: '此记录仅用于预览状态列表，不代表真实环境检查。',
+    },
+    {
+        id: 'event-4',
+        time: '14:31:49',
+        level: 'info',
+        title: '预览数据已载入',
+        detail: '组件预览不会连接服务或读取本地存档。',
+    },
+])
+
+function showFeedback(message: string) {
+    feedback.value = message
+    feedbackOpen.value = true
+}
+
+function addEvent(level: ApServiceEvent['level'], title: string, detail: string) {
+    const now = new Intl.DateTimeFormat('zh-HK', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+    }).format(new Date())
+
+    events.value = [
+        {
+            id: `preview-event-${nextEventId}`,
+            time: now,
+            level,
+            title,
+            detail,
+        },
+        ...events.value,
+    ]
+    nextEventId += 1
+}
+
+function pause(duration: number) {
+    return new Promise<void>((resolve) => {
+        window.setTimeout(resolve, duration)
+    })
+}
+
+async function startPreviewService() {
+    if (busy.value || !canStart.value) {
+        return
+    }
+
+    busy.value = true
+    try {
+        state.value = 'checking'
+        addEvent('info', '预览：开始检查环境', '正在展示本地交互状态，不会访问服务端。')
+        showFeedback('示例：正在检查环境。')
+        await pause(550)
+        if (isDisposed.value) return
+
+        state.value = 'starting'
+        addEvent('info', '预览：服务启动中', '此状态由 demo 定时切换。')
+        await pause(650)
+        if (isDisposed.value) return
+
+        state.value = 'running'
+        addEvent('success', '预览：服务运行中', '示例接口使用回环地址。')
+        showFeedback('示例：服务状态已切换为运行中。')
+    } catch {
+        if (isDisposed.value) return
+        state.value = 'failed'
+        addEvent('error', '预览：服务启动未完成', '此错误状态仅用于演示。')
+        showFeedback('示例：服务启动未完成。')
+    } finally {
+        if (!isDisposed.value) busy.value = false
+    }
+}
+
+async function stopPreviewService() {
+    if (busy.value || !canStop.value) {
+        return
+    }
+
+    busy.value = true
+    try {
+        state.value = 'stopping'
+        addEvent('info', '预览：服务停止中', '此操作只改变组件预览状态。')
+        showFeedback('示例：正在停止服务。')
+        await pause(600)
+        if (isDisposed.value) return
+
+        state.value = 'stopped'
+        addEvent('success', '预览：服务已停止', '没有启动或停止真实服务。')
+        showFeedback('示例：服务状态已切换为已停止。')
+    } catch {
+        if (isDisposed.value) return
+        state.value = 'failed'
+        addEvent('error', '预览：服务停止未完成', '此错误状态仅用于演示。')
+        showFeedback('示例：服务停止未完成。')
+    } finally {
+        if (!isDisposed.value) busy.value = false
+    }
+}
+
+async function launchPreviewClient() {
+    if (clientBusy.value || !canLaunchClient.value) return
+
+    clientBusy.value = true
+    try {
+        clientState.value = 'checking'
+        addEvent('info', '预览：检查客户端启动条件', '只展示交互步骤，不调用客户端或系统凭据窗口。')
+        showFeedback('示例：正在检查客户端启动条件。')
+        await pause(450)
+        if (isDisposed.value) return
+
+        clientState.value = 'credentials'
+        addEvent('info', '预览：等待系统凭据', '此预览不会读取或保存任何凭据。')
+        showFeedback('示例：等待 Windows 系统凭据窗口；不会收集密码。')
+        await pause(550)
+        if (isDisposed.value) return
+
+        clientState.value = 'launching'
+        addEvent('info', '预览：客户端启动中', '示例状态，不会启动真实游戏客户端。')
+        showFeedback('示例：正在模拟客户端启动。')
+        await pause(650)
+        if (isDisposed.value) return
+
+        clientState.value = 'running'
+        addEvent('success', '预览：客户端进程运行中', '仅表示预览状态为运行中，不代表已登录或进入游戏大厅。')
+        showFeedback('示例：客户端预览状态已切换为运行中。')
+    } catch {
+        if (isDisposed.value) return
+        clientState.value = 'failed'
+        addEvent('error', '预览：客户端启动未完成', '此错误状态仅用于演示。')
+        showFeedback('示例：客户端启动未完成。')
+    } finally {
+        if (!isDisposed.value) clientBusy.value = false
+    }
+}
+
+function noteClientPreviewState(value: ApClientLaunchState) {
+    if (clientBusy.value || isDisposed.value) return
+
+    clientState.value = value
+    const label = clientStates.find((option) => option.value === value)?.label ?? '未知'
+    addEvent('info', `预览：客户端状态设为${label}`, '由状态选择器指定的合成演示状态。')
+    showFeedback(`示例：客户端预览状态已设为${label}。`)
+}
+
+function refreshPreview() {
+    addEvent('info', '预览：状态已刷新', '此刷新只更新本地示例记录。')
+    showFeedback('示例：已刷新预览状态。')
+}
+
+onUnmounted(() => {
+    isDisposed.value = true
+})
+</script>
+
+<template>
+    <UApp class="service-console-demo" :theme="dark ? 'dark' : 'light'">
+        <div class="service-console-demo__controls" role="region" aria-label="交互预览控制">
+            <div class="service-console-demo__notice">
+                <ApBadge tone="accent">交互预览</ApBadge>
+                <span>合成数据，不连接服务或读取本地存档</span>
+            </div>
+            <div class="service-console-demo__state-controls">
+                <USelect
+                    v-model="state"
+                    class="service-console-demo__state-select"
+                    :items="states"
+                    label="服务状态"
+                    aria-label="切换服务预览状态"
+                    density="compact"
+                    hide-details
+                    :disabled="busy || clientActive"
+                />
+                <USelect
+                    v-model="clientState"
+                    class="service-console-demo__client-state-select"
+                    :items="clientStates"
+                    label="客户端状态"
+                    aria-label="切换客户端预览状态"
+                    density="compact"
+                    hide-details
+                    :disabled="clientBusy"
+                    @update:model-value="noteClientPreviewState"
+                />
+            </div>
+        </div>
+
+        <ApServiceConsole
+            :state="state"
+            :can-start="canStart"
+            :can-stop="canStop"
+            :busy="busy"
+            :client-state="clientState"
+            :client-can-launch="canLaunchClient"
+            :client-busy="clientBusy"
+            :client-error-text="clientErrorText"
+            :service-ready="serviceReady"
+            :instance-id="instanceId"
+            :manifest-short="'预览清单 · 5.3.1'"
+            :uptime-label="uptimeLabel"
+            expires-label="15:07 · 合成预览"
+            target-version="5.3.1"
+            :save-revision="184"
+            :transaction-count="263"
+            save-updated-label="14:32 · 预览"
+            :save-verified="true"
+            :endpoints="endpoints"
+            :events="events"
+            :error-text="errorText"
+            :preview="true"
+            :dark="dark"
+            @start="startPreviewService"
+            @stop="stopPreviewService"
+            @launch-client="launchPreviewClient"
+            @refresh="refreshPreview"
+            @help="showFeedback('已打开固定客户端启动命令。')"
+            @components="emit('components')"
+            @theme="dark = $event"
+        >
+            <template #environment>
+                <ApNotice tone="neutral" title="合成预览材料">
+                    此示例不读取本机路径、manifest 或账号材料。
+                </ApNotice>
+                <dl class="service-console-demo__environment-list">
+                    <div>
+                        <dt>模块摘要</dt>
+                        <dd>示例结构 · 未读取</dd>
+                    </div>
+                    <div>
+                        <dt>SHA-256</dt>
+                        <dd>—</dd>
+                    </div>
+                    <div>
+                        <dt>客户端目录</dt>
+                        <dd>未读取</dd>
+                    </div>
+                </dl>
+            </template>
+
+            <template #materials>
+                <ApCard title="材料检查预留" description="此预览不会调用检查 API 或访问客户端目录。">
+                    <ApEmptyState
+                        title="尚无检查结果"
+                        description="后续由经过授权的本地诊断流程提供检查结果。"
+                    />
+                </ApCard>
+            </template>
+        </ApServiceConsole>
+
+        <USnackbar v-model="feedbackOpen" location="bottom right" :timeout="3200">
+            {{ feedback }}
+        </USnackbar>
+    </UApp>
+</template>
+
+<style scoped>
+.service-console-demo {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--ap-color-page);
+}
+
+.service-console-demo :deep(.ap-service-console) {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+}
+
+.service-console-demo__controls {
+    display: flex;
+    flex-shrink: 0;
+    min-height: 54px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 7px 32px;
+    border-bottom: 1px solid var(--ap-color-border);
+    background: var(--ap-color-surface);
+}
+
+.service-console-demo__notice {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 10px;
+    color: var(--ap-color-muted);
+    font-size: 0.78rem;
+}
+
+.service-console-demo__state-controls {
+    display: flex;
+    min-width: 0;
+    flex: 0 1 440px;
+    gap: 9px;
+}
+
+.service-console-demo__state-select,
+.service-console-demo__client-state-select {
+    min-width: 0;
+    max-width: 230px;
+    flex: 1 1 190px;
+}
+
+.service-console-demo__environment-list {
+    display: grid;
+    gap: 0;
+    margin: 16px 0 0;
+}
+
+.service-console-demo__environment-list > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--ap-color-border);
+}
+
+.service-console-demo__environment-list > div:last-child {
+    border-bottom: 0;
+}
+
+.service-console-demo__environment-list dt,
+.service-console-demo__environment-list dd {
+    margin: 0;
+    font-size: 0.78rem;
+}
+
+.service-console-demo__environment-list dt {
+    color: var(--ap-color-muted);
+}
+
+.service-console-demo__environment-list dd {
+    text-align: right;
+}
+
+@media (max-width: 640px) {
+    .service-console-demo__controls {
+        min-height: 0;
+        flex-wrap: wrap;
+        padding: 8px 14px 10px;
+    }
+
+    .service-console-demo__notice {
+        font-size: 0.7rem;
+    }
+
+    .service-console-demo__state-select {
+        max-width: none;
+    }
+
+    .service-console-demo__state-controls {
+        flex: 1 1 100%;
+    }
+
+    .service-console-demo__client-state-select {
+        max-width: none;
+    }
+}
+</style>

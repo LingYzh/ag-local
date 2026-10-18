@@ -1,0 +1,14 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T07:49:27.6462982Z",
+  "passed": true,
+  "settings_config_sha256": "63eb144bfd35c0db639f05273dd6b7d7fecf27ade55737ee341c1be2e4a4214d",
+  "data_config_matches_existing_readonly_artifact_acl": true,
+  "data_config_inheritance_disabled": true,
+  "lab_user_can_read_config": true,
+  "lab_user_can_write_config": false,
+  "private_store_inheritance_disabled": true,
+  "private_store_has_no_lab_user_rule": true,
+  "private_store_acl_modified": false,
+  "acl_scope": "Only the newly created v2 settings configuration received the existing read-only artifact ACL."
+}

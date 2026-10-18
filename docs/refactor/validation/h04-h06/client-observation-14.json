@@ -1,0 +1,191 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-15T17:32:35.867735+00:00",
+  "run_id": "fbc2312b-bc7f-4383-ae52-516a77a313d3",
+  "status": "embedded_policy_received_but_native_sdk_still_requested_standalone_configuration_and_fell_back",
+  "input_records": {
+    "helper-status.json": "bd4fe53640b7171a81d936c23bd45b15a1139883180e9ca48ce795819832c668",
+    "profile-probe.json": "c08a399f6e3dac9d403b4d697101c7725dd2e90dadd32194c8d610dcce1f8178",
+    "cache-verification.json": "411b918733e692874c181b4945a77a1399d2f151d9dcf5da0599fb98d6f1daef",
+    "client-observation.json": "e82f779606a3b601719238849c65bf22e3695dbb598dc9fe42e86db0693512f6"
+  },
+  "player_log": {
+    "bytes": 173189,
+    "sha256": "d9eb13252b8076d3e21af672fc668c5fe52d738013a8fb08b31f0d81df420278",
+    "physical_lf_count": 4375
+  },
+  "ownership": {
+    "helper_exit_code": 0,
+    "actual_lab_profile_matches": true,
+    "prior_profile_matches": true,
+    "official_account_values_reused": false
+  },
+  "binding": {
+    "instance": "772982c4-eda8-4e5b-97dc-db6b8a8a479b",
+    "manifest_sha256": "7280cf2e6b4bb18925df51581e905857cced58a9b7163f8cbeac05973f38a4c0",
+    "entry": "v5_server.business.h05_tls_token_login",
+    "startup_bound_module_sha256": {
+      "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+      "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+      "v5_server/business/h06_session.py": "2507022b427726a7f778dbdf8ceca668530080da5c75e36aefca7d72244c0c46",
+      "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+      "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+      "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+      "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+      "v5_server/business/h05_tls_resources_probe.py": "e4d3b65c94b47ac0fcc7febb698e50e65cf16cfe3598812b634d6f88c555e947",
+      "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+      "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac",
+      "v5_server/business/h05_tls_token_login.py": "e30e707bada0bd20c610a413eda22625a3eac125eb25caef9709d36bab98ded7"
+    },
+    "sdk_token_response_sha256": "d41ebac1ecca8dbd49b9fa443018aa7277b1214854d4a446af98d14e263e769f",
+    "completed_journal_sha256": "cae9f39d3502d3be61fe5983e23f2288b7861f7945b345dfb8d6e43e9d86b7aa"
+  },
+  "cache_verify_before_client": {
+    "run_id": "17c5eac4-8436-4857-abd2-945621238f2e",
+    "verified": true,
+    "receipt_sha256": "d271950b1ca96bd36db641c8bf8264b8e3e9022332a51c961e76957ee57d8477"
+  },
+  "actual_certificate_verification": [
+    {
+      "role": "base",
+      "run_id": "93489170-5d31-41ad-9964-ff9633ff346d",
+      "receipt_sha256": "1ee6fd6048d788e700321939c9dccc0440625cffc326e61f9b0445327c39af92",
+      "verified_under_actual_lab_identity": true,
+      "thumbprint": "B3D4A7023FDF454E7261EE4420EF96CB69597D9C",
+      "certificate_der_sha256": "963f076f38e90d52d01f4970b5af4f6f048a0ac76d1303463976ca171735aa78"
+    },
+    {
+      "role": "open",
+      "run_id": "883e22a0-7607-49f8-84df-039f15b0c435",
+      "receipt_sha256": "41315e78a0dea389f943f2989ca082e8808088f75cbdb785c19742ddec5bb891",
+      "verified_under_actual_lab_identity": true,
+      "thumbprint": "ECF960484B1E2AC14EA7F9E246C3CCB0BC0A87F6",
+      "certificate_der_sha256": "05d8e56f851b47070f0b6c14f30e78b2843c66f5b9c24951353f8744d6aecdea"
+    }
+  ],
+  "critical_client_inputs": [
+    {
+      "Path": "AetherGazer_Data\\StreamingAssets\\Windows\\assethash_307_321_a66c600ea8c72f003e03969fdd352250.bytes",
+      "SHA": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda"
+    },
+    {
+      "Path": "GameAssembly.dll",
+      "SHA": "03000ddd89ead039434ec71058d03434d9b69f79e654f91633ad4eaf7e6446e7"
+    },
+    {
+      "Path": "UnityPlayer.dll",
+      "SHA": "5e539ba2b9ec9832b7a1ab4c25933a1471af698fef15b5aadf7cdffd906d0129"
+    },
+    {
+      "Path": "AetherGazer_Data\\il2cpp_data\\Metadata\\global-metadata.dat",
+      "SHA": "66167ebe4a1d57df7f4ed1241c51bfe63c128eb8b5bac9a70c6d06c0d92c5c5d"
+    },
+    {
+      "Path": "AetherGazer_Data\\StreamingAssets\\Windows\\f\\9\\f9468cd00564c3c98e4f819210760be1.ys",
+      "SHA": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019"
+    }
+  ],
+  "network_guard_verified_at_launch": true,
+  "token_request": {
+    "event": "sdk_token_request_shape",
+    "instance": "772982c4-eda8-4e5b-97dc-db6b8a8a479b",
+    "connection": 27,
+    "role": "update",
+    "method": "POST",
+    "body_format": "form",
+    "body_bytes": 176,
+    "query_fields": [],
+    "body_fields": [
+      {
+        "name": "appId",
+        "value_type": "string",
+        "length": 32
+      },
+      {
+        "name": "nonce",
+        "value_type": "string",
+        "length": 6
+      },
+      {
+        "name": "signature",
+        "value_type": "string",
+        "length": 32
+      },
+      {
+        "name": "timestamp",
+        "value_type": "string",
+        "length": 13
+      },
+      {
+        "name": "token",
+        "value_type": "string",
+        "length": 51
+      }
+    ],
+    "unknown_field_count": 0,
+    "observation_state": "parsed",
+    "local_seed_token_matched": true,
+    "request_contract_matched": true,
+    "contract_rejection_reason": "none",
+    "app_id_authenticated": false,
+    "signature_authenticated": false,
+    "response_kind": "local-token-profile",
+    "sdk_app_id_sha256": "3aac937a651951daa8e8e2d7634bbdc9e0c7917cf82ce4f5592b4a87f77c20e0"
+  },
+  "token_reply": {
+    "event": "extension_response_sent",
+    "instance": "772982c4-eda8-4e5b-97dc-db6b8a8a479b",
+    "connection": 27,
+    "role": "update",
+    "request_kind": "token-login",
+    "http_status": 200
+  },
+  "client_log_evidence": {
+    "bound_response_equal_at_line": 3840,
+    "errorCode": "0",
+    "data_fields_received": 26,
+    "login_callback_lines": [
+      3849,
+      3859,
+      3868,
+      3877
+    ],
+    "next_sdk_config_path": "/sdk-api/pass/syscfg/getIndulgeLimitCfgInfo",
+    "config_request_and_result_lines": [
+      3863,
+      3881
+    ],
+    "anti_addiction_config_callback_seen": true,
+    "mix_login_path_seen": false,
+    "exit_notification_line": 4022,
+    "client_exit_code": null
+  },
+  "user_observation": {
+    "account_input_panel_shown": true
+  },
+  "service_shutdown": {
+    "verified_private_status": true,
+    "exit_code": 0,
+    "stderr_bytes": 0,
+    "exclusive_bind_confirmed_listener_closed": true,
+    "forced_termination": false
+  },
+  "acceptance": {
+    "local_token_request_and_profile_delivery_proven": true,
+    "native_login_callback_started": true,
+    "sdk_login_passed": false,
+    "mix_identity_passed": false,
+    "local_10039_accepted": false,
+    "local_10043_accepted": false,
+    "h06_passed": false,
+    "hall_passed": false
+  },
+  "limitations": [
+    "HTTP200 plus callback progression does not complete SDK/Mix login acceptance.",
+    "The received 26-field profile includes the six-field local configuration, but the SDK still calls the standalone configuration endpoint. Embedded-only delivery is insufficient.",
+    "Do not copy official account or policy values. The next fixture uses only explicit local policy and source-known field shapes.",
+    "Current SDK cache must be verified under the lab token before the next launch; do not overwrite SDK changes.",
+    "NotifyEXEExit is an observed notification, not a client exit-code receipt."
+  ],
+  "next_experiment": "Implement the fixed standalone public configuration route using the existing bound six-field policy; observe request metadata and leave Mix and later phases disabled."
+}

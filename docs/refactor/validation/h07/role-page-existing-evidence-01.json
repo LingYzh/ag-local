@@ -1,0 +1,106 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-17T06:40:53.488561+00:00",
+  "current_schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+  "sources": {
+    "official_startup_report": {
+      "path": "docs/refactor/login-observation-307-321.json",
+      "sha256": "1ee5b3bd026a8d7a7b6d76ff480d83a40b1363eed3701f2ce7db6d0b87c7c93d",
+      "game_frames": 236
+    },
+    "own_account_metadata": {
+      "path": "qa/h07/own-account-capture-20261017-a/decoded-metadata.json",
+      "sha256": "60ff3ef8df63eaae87b302e6eea275256e719566bf413d0c1f5d1bf92d53f85a",
+      "capture_sha256": "b7c9aef770d30634352d2fd40ef7f139377b90fdbeca36c48da1ce6cee8ef3da",
+      "game_frames": 224
+    }
+  },
+  "command_counts": [
+    {
+      "command": 14042,
+      "official_startup": 0,
+      "own_account_hall": 0
+    },
+    {
+      "command": 14043,
+      "official_startup": 0,
+      "own_account_hall": 0
+    },
+    {
+      "command": 14100,
+      "official_startup": 0,
+      "own_account_hall": 0
+    },
+    {
+      "command": 14101,
+      "official_startup": 0,
+      "own_account_hall": 0
+    },
+    {
+      "command": 14102,
+      "official_startup": 0,
+      "own_account_hall": 0
+    },
+    {
+      "command": 14103,
+      "official_startup": 0,
+      "own_account_hall": 0
+    },
+    {
+      "command": 14104,
+      "official_startup": 0,
+      "own_account_hall": 0
+    },
+    {
+      "command": 14105,
+      "official_startup": 0,
+      "own_account_hall": 0
+    },
+    {
+      "command": 14122,
+      "official_startup": 0,
+      "own_account_hall": 0
+    },
+    {
+      "command": 14123,
+      "official_startup": 0,
+      "own_account_hall": 0
+    },
+    {
+      "command": 71108,
+      "official_startup": 0,
+      "own_account_hall": 0
+    },
+    {
+      "command": 71109,
+      "official_startup": 0,
+      "own_account_hall": 0
+    },
+    {
+      "command": 71114,
+      "official_startup": 0,
+      "own_account_hall": 0
+    },
+    {
+      "command": 71115,
+      "official_startup": 0,
+      "own_account_hall": 0
+    },
+    {
+      "command": 32044,
+      "official_startup": 0,
+      "own_account_hall": 0
+    },
+    {
+      "command": 32045,
+      "official_startup": 0,
+      "own_account_hall": 0
+    }
+  ],
+  "password_capture": "Existing available summaries do not decode these business commands; absence is not established. SDK HTTPS ciphertext does not establish game TCP command absence.",
+  "static_contract_report": {
+    "path": "qa/h07/role-page-request-groups-r3.json",
+    "sha256": "06faf1b49068dafb3aaaff0133d60cdc7f0be18cd73301754e434d4f0516b7b6"
+  },
+  "new_sample_needed_for": "Successful page request/reply and associated state-change/push sequences; static schemas alone are not native acceptance."
+}

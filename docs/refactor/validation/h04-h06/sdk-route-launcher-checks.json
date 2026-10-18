@@ -1,0 +1,45 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-11T17:11:49.7578084Z",
+  "synthetic_only": true,
+  "passed": true,
+  "sources": [
+    {
+      "path": "tools/lab/start-client-observation.ps1",
+      "sha256": "27dcfcfe852ece878ed6474c764bad74888b93aef33bb7ad272e6a32ee29a2a8"
+    },
+    {
+      "path": "tools/validation/test_client_observation_helper.ps1",
+      "sha256": "45eac90e962beff316f3eed4b3001fe5696a2b725daa7b714245378b60b5602f"
+    },
+    {
+      "path": "tools/validation/check_sdk_route_health.ps1",
+      "sha256": "e8b9a00a3dc3f237a220e3857f3bbbcacf23c46a1f30a8a26713acae6454f512"
+    },
+    {
+      "path": "tools/lab/run_sdk_route_probe.py",
+      "sha256": "4eeb385363ecbd1274f032c3c7648c612ca99e5e379c103b73fce1743e1cb601"
+    },
+    {
+      "path": "v5_server/business/h05_proxy_probe.py",
+      "sha256": "257c7997e9b0c70d4b15fa2294a6cf7c47b862ca77754555cab72f47cbcba525"
+    }
+  ],
+  "powershell_versions": [
+    "5.1",
+    "7.6.5"
+  ],
+  "helper_and_route_plan_cases_per_version": 10,
+  "live_health_identity_cases_per_version": 3,
+  "ascii_and_parser_checks_passed": true,
+  "owned_firewall_rules_readonly_verified": 3,
+  "client_started": false,
+  "sdk_passed": false,
+  "hall_passed": false,
+  "limitations": [
+    "No cross-account client launch in these checks.",
+    "Live health does not prove the SDK uses proxy environment variables.",
+    "No per-flow firewall proof."
+  ],
+  "privacy": "Source hashes and allowlisted test outcomes only."
+}

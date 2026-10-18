@@ -1,0 +1,43 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-14T16:17:49.604391+00:00",
+  "status": "local_sdk_token_login_live_native_acceptance_pending",
+  "instance": "83507314-cbce-4809-a832-2ad800102e26",
+  "manifest_sha256": "15f660c9553899da0cae4cd1c3de2d4377b62697ee321dc391f81187e2dfa01c",
+  "mode": "tls-token-login",
+  "address": "127.0.0.1",
+  "port": 18183,
+  "ttl_seconds": 1800,
+  "controller_session_id_observation_only": 62390,
+  "source_sha256": {
+    "tools/lab/run_sdk_token_login.py": "f218ab5fa3f634b7c1126f215d130f4e211dd46904cf8b47cb06d8bfcb620500",
+    "tools/lab/start-client-token-login.ps1": "e7b679ca0b1958e47280a2aa00008dc932713c17ca451fe4ba9aecd592302e90",
+    "tools/validation/test_client_token_login.ps1": "2a9290703896bfbf097c674116b055ff0cf4c83c5bba176e419b9bc2fdaed193",
+    "tests/network/test_h05_tls_token_login.py": "ae90bd8c5c192d6a15f10fb827bf11a4f4653fbc76879e22b4ee657478eea906",
+    "v5_server/bootstrap/phase_runtime.py": "68e3712177504f6d4e69e15f76e9091414584024c461868f4ee62a306093915a",
+    "tools/lab/initialize-client-sdk-cache.ps1": "b4235180eb50ace9ee9c359a9cacb5119b1978cff29cef2936c24b230e8d111e"
+  },
+  "preparation_receipt_sha256": "44ada354189026210b1c41bcf65b1e22177545b7a11bcc2f4ad137967a79930c",
+  "local_seed_id": "2ae8ca00-628e-4eee-b2d7-81dc17fb33e8",
+  "sdk_token_response_sha256": "61df965e3f043e0d0984c4c90e9ccddb72bd01df76148078f5cd6a0189df12f3",
+  "plan_sha256": "e9147695e7234a65d76ab50dc505a84ecc1145236a062ad6cd7fdf1e021b6ae2",
+  "manifest_copy_byte_identical": true,
+  "config_copy_byte_identical": true,
+  "previous_closed_plan_preserved": true,
+  "actual_startup_ready_observed": true,
+  "stderr_bytes_at_activation": 0,
+  "client_started_by_root": false,
+  "sdk_passed": false,
+  "mix_passed": false,
+  "h06_passed": false,
+  "disabled_phases": [
+    "gateway",
+    "authentication",
+    "initialization",
+    "hall"
+  ],
+  "expected_matched_token_http_status": 200,
+  "expected_mix_http_status": 400,
+  "system_configuration_changed": false,
+  "sdk_cache_written": false
+}

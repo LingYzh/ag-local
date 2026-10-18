@@ -1,0 +1,18 @@
+{
+  "format_version": 1,
+  "status": "contained_and_independently_verified",
+  "incident": "The first restart verifier used the general settings config, whose configured path selected the actual H07 save instead of the selftest store.",
+  "first_attempt_report": "progression-store-restart-01.json",
+  "actual_store_path": "D:\\ag-local-lab\\saves\\5.3.1-307-321\\h07-settings-v1\\settings.json",
+  "actual_store_sha256_after": "a45dbae1a344af8f41d4f374c72bff4555c20ef598514ab9c6a926e9a3f4a858",
+  "actual_store_state_verified_by_root": {
+    "format_version": 4,
+    "revision": 33,
+    "exactly_equal_to": "backup_v3 plus format_version 4 plus empty story_completions, trust_unlocks, and relation_unlocks",
+    "all_preexisting_fields_preserved": true
+  },
+  "no_commit_or_reward_operation": true,
+  "no_sdk_change": true,
+  "rollback_or_remigration_performed": false,
+  "followup": "The corrected verifier uses only the selftest config and asserts its resolved path, parent, and controller-bound config hash before constructing the plan."
+}

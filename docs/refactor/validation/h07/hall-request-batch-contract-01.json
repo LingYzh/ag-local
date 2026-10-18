@@ -1,0 +1,332 @@
+{
+  "format_version": 1,
+  "recorded_date": "2026-10-17",
+  "status": "synthetic_candidate_pending_native_hall",
+  "implementation_status": "contract_record; runtime results bound separately in preparation-06",
+  "client": {
+    "tuple": {
+      "app": 307,
+      "resource": 321,
+      "version": "5.3.1"
+    },
+    "bundle_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+    "schema_path": "v5_server/artifacts/app307-resource321-static/schema.json",
+    "schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+    "schema_is_static_only": true,
+    "runtime_compatibility_admitted": false
+  },
+  "candidate": {
+    "connection_scope": "one authenticated game connection after unchanged v3 initialization",
+    "handlers": [
+      10042,
+      10200,
+      10050,
+      32108,
+      12026,
+      14034,
+      32132,
+      19036,
+      27012,
+      38014
+    ],
+    "v3_notifications_unchanged": [
+      10503,
+      23009,
+      12009,
+      12001,
+      12011,
+      12111,
+      15009,
+      14009,
+      28001,
+      28837,
+      10201
+    ],
+    "rpc_and_ack": {
+      "rpc_index": "Positive callback RPC Index is shared, strictly increasing, and echoed by its reply.",
+      "ack": "Client server_index ack is nondecreasing and cannot exceed the highest ServerIndex sent; it may lag the newest sent value.",
+      "server_index": "Each emitted server frame uses the next ServerIndex. Commit reply state and advance counters only after successful encoding.",
+      "client_push": "Auxiliary client Push uses Index=0, does not advance positive RPC Index, and receives no reply or newly allocated ServerIndex. Its server_index header is still checked as ack.",
+      "synthetic_order_without_heartbeat": [
+        "32108 Index1 ack11 -> 32109 Index1 ServerIndex12",
+        "12026 Index2 ack12 -> 12027 Index2 ServerIndex13",
+        "14034 Index3 ack13 -> 14035 Index3 ServerIndex14",
+        "32132 Index0 ack13 -> no reply and no ServerIndex allocation; stale ack is allowed because it is nondecreasing and <=14"
+      ]
+    },
+    "inbound_aux_push_limit": {
+      "maximum_per_authenticated_game_connection": 256,
+      "aggregate_commands": [
+        32132,
+        19036,
+        27012,
+        38014
+      ],
+      "limit_checked_before_decode": true,
+      "increment_only_after_validation": true
+    },
+    "handlers_detail": [
+      {
+        "command": 10042,
+        "schema": "p10_pb.cs_10042 -> p10_pb.sc_10043",
+        "policy": "Keep existing H06 authentication and identity boundary unchanged."
+      },
+      {
+        "command": 10200,
+        "schema": "p10_pb.cs_10200 (empty)",
+        "policy": "Emit the unchanged 11 v3 notifications listed above."
+      },
+      {
+        "command": 10050,
+        "schema": "p10_pb.cs_10050 -> p10_pb.sc_10051",
+        "fields": "request need_request:uint32 required; response state,timestamp,verify_timestamp:uint32 required",
+        "policy": "Existing Index0 heartbeat; outside positive callback RPC sequence."
+      },
+      {
+        "command": 32108,
+        "schema": "p32_pb.cs_32108(poster_background_id:uint32 required) -> p32_pb.sc_32109(result:uint32 required)",
+        "policy": "Only background 6000; reply result 0 and echo RPC Index."
+      },
+      {
+        "command": 12026,
+        "schema": "p12_pb.cs_12026(id:uint32 required) -> p12_pb.sc_12027(result:uint32 required)",
+        "policy": "Synthetic candidate only id 4; reply result 0 and echo RPC Index; connection-local selection only, no unlock or durable save."
+      },
+      {
+        "command": 14034,
+        "schema": "p14_pb.cs_14034(hero_id:uint32 required, skin_id:uint32 required) -> p14_pb.sc_14035(result:uint32 required)",
+        "policy": "Only (hero_id=1084, skin_id=0 or 1084); result 0; echo RPC Index."
+      },
+      {
+        "command": 32132,
+        "schema": "p32_pb.cs_32132(background_id:uint32 required, hero_id:uint32 required)",
+        "policy": "Only background_id=6000, hero_id=1084; Index0, no reply."
+      },
+      {
+        "command": 19036,
+        "schema": "p19_pb.cs_19036(msg_id_list:uint64 repeated, channel:uint32 required)",
+        "policy": "Only empty msg_id_list and channel=2; Index0, no reply."
+      },
+      {
+        "command": 27012,
+        "schema": "p27_pb.cs_27012(operation:uint32 required)",
+        "policy": "Only operation=2; Index0, no reply, no room creation, no 27013 or 27005."
+      },
+      {
+        "command": 38014,
+        "schema": "p38_pb.cs_38014(log_list:p38_pb.log_net_rec repeated); nested fields event_name:string required, attribute_json:string required; no sc_38015",
+        "policy": {
+          "rows": 1,
+          "protobuf_envelope_max_bytes": 16384,
+          "event_name_max_characters": 128,
+          "event_name_max_utf8_bytes": 512,
+          "attribute_json_max_utf8_bytes": 8192,
+          "json_root": "any valid JSON value",
+          "json_max_depth": 16,
+          "json_max_nodes": 1024,
+          "reject_non_finite_and_overflow_numbers": true,
+          "reject_1e999": true,
+          "reject_duplicate_keys": true,
+          "retention": "Parse in memory only. Malformed or out-of-bound records fail closed with a fixed rejection code. Schema-valid bounded event names, including unknown names, are accepted and discarded with a generic fixed event code; no event-name allowlist is required. Never log, persist, store, or forward bodies, strings, identifiers, or values."
+        }
+      }
+    ],
+    "native_status": {
+      "scene_6000": "32108/32109 accepted in native observation 04.",
+      "12026": "Native observation 04 rejected it as unsupported; two-byte body did not confirm id or successful handling.",
+      "new_aux_handlers_and_14034": "Static/header candidate only; no native acceptance claimed.",
+      "hall_passed": false
+    }
+  },
+  "static_evidence": {
+    "asset_bundle_and_schema": "Pinned above; full protobuf descriptors are in schema_path, not duplicated here.",
+    "command_scan": {
+      "path": "qa/h07/current-command-scan-20261017-a/manifest.json",
+      "sha256": "c60bbd1ad308f764efcc61f96e2cb52aa99e4136be61434988ab1abf78596b7e",
+      "scope": "239 candidate assets; 13 matches in 8 assets; complete only within requested scan scope, not all client Lua calls."
+    },
+    "asset_sha256": {
+      "qa/h07/current-assets-20261016-b/HeroAction.lua.bytes": "39b1f8e4659478213aa6cbc6efcf4ab4b75d6892d139c41168a4e2d18cbcef8f",
+      "qa/h07/current-assets-20261016-b/PlayerAction.lua.bytes": "33e0ca65184c89e41746fc9a1fd18d61fa9a753d1f5d9cdd8216e93a813f2834",
+      "qa/h07/current-assets-20261016-b/MainHomeView.lua.bytes": "b3ed5b4d0a7f3385aa076d4ec36d3e5a434284ff50ace5f0795c4465cd8c1149",
+      "qa/h07/current-assets-20261017-h/HomeSceneSettingAction.lua.bytes": "b9aec34c9c0372dff00067bc0e23b89b617fb3afa0f546a3a8cc84ce90112a56",
+      "qa/h07/current-assets-20261017-k/IllustratedAction.lua.bytes": "5739e6608f7ca46bc0b8c5d5a4a071544cd6d9d3ced4fabcb62ea9868dd28474",
+      "qa/h07/current-assets-20261017-o/ChatAction.lua.bytes": "200b7d05c8cdc6fa771482c6c97bb19438ca4174febb68ac552d26e66817d720",
+      "qa/h07/current-assets-20261017-p-chat-const/ChatConst.lua.bytes": "973ded5539480a1e3b671d5b5be7f17ae39e05a67f1369958fce84dddbb1455b",
+      "qa/h07/current-assets-20261017-o/SDKAction.lua.bytes": "c3908dc777fff27e70576eb8369fafa0cfd2437de7343876d2f7576464b3214a",
+      "qa/h07/current-assets-20261017-o/SignAction.lua.bytes": "b09a26d8a604f3059f7e647bca32bcf58c418d447d51c2efd97561ee5745417a",
+      "qa/h07/current-assets-20261017-o/PayAction.lua.bytes": "e12009ccaf09a94ce16c6d41a06a1c8540810cb0b850158b70f8948347dffed4",
+      "qa/h07/current-assets-20261016-b/OperationAction.lua.bytes": "4cfb8e2b3fa0f823b9dede3f307c41fa77312436cc1a2cdc9bd04748345b29c8"
+    },
+    "key_proto_offsets": [
+      "HomeSceneSettingAction proto4 @681..701: 32108 request and 32109 callback.",
+      "IllustratedAction proto30 @5268/5276/5280/5288: 12026 request fields and 12027 callback.",
+      "HeroAction proto55 @8086..8094 and @8118..8182, callback proto54: 14034 request and 14035 callback; candidate result 0.",
+      "MainHomeView proto46 @16150..16162: SelectSkinWithCallback receives current poster skin.",
+      "MainHomeView proto14 @5291..5335: unlocked CHAT branch calls EnterChatUI(2).",
+      "PlayerAction proto118 @16719..16735: Push32132; hero_id slot carries candidate skin ID 1084.",
+      "ChatAction proto16 @2937..2949: Push27012 operation 2, no callback.",
+      "ChatAction proto30 @6124..6164: Push19036 on friend channel even for empty friend message IDs; friend-message consumer is bound to 19039.",
+      "SDKAction proto3 @447..543: JSON encode and one-row Push38014 with no reply callback.",
+      "ChatAction proto0: 27005 only updates room_id and notifies the local dispatcher; it is not a required chat entry gate."
+    ],
+    "related_contracts": [
+      {
+        "path": "docs/refactor/validation/h07/home-scene-rpc-contract-01.json",
+        "sha256": "bccd6979b57aa5ababbfad7f489d7fdfae4bf224935cb467a3457aabe9d46116"
+      },
+      {
+        "path": "docs/refactor/validation/h07/home-bgm-rpc-contract-01.json",
+        "sha256": "0167054fec6bcf7dc018617ae812571923c37b008efd60c91207db34db89db6c"
+      },
+      {
+        "path": "docs/refactor/validation/h07/preparation-04.json",
+        "sha256": "91b6435b6503d6eff14ce6b152c78f39b0ae4fd2a31119d6eb2e779cf0500a97"
+      }
+    ]
+  },
+  "capture_evidence": {
+    "old_pcap": {
+      "evidence_path": "qa/privateqa/h07/batch-capture-inventory-20261017-a.json",
+      "inventory_sha256": "26bac5cb5a1985a8b1f0e804a0a30a7447637fdc30b07fe96507dac8696db271",
+      "pcap_sha256": "e1218b5dcff6d89578fcc7f8d47df0932f3c02f37d207fb0a6a43b3d0f8449db",
+      "connections": 2,
+      "frames": {
+        "client_to_server": 18,
+        "server_to_client": 220,
+        "total": 238
+      },
+      "schema_match": {
+        "matches": 238,
+        "mismatches": 0,
+        "unknown_fields": 0,
+        "required_omissions": 0
+      },
+      "safe_headers": [
+        {
+          "command": 19036,
+          "index": 0,
+          "server_index": 195,
+          "occurrences": 1
+        },
+        {
+          "command": 32132,
+          "index": 0,
+          "server_index": 196,
+          "occurrences": 1
+        },
+        {
+          "command": 27012,
+          "index": 0,
+          "server_index": 196,
+          "occurrences": 1
+        },
+        {
+          "command": 38014,
+          "index": 0,
+          "server_index": 205,
+          "occurrences": 2
+        },
+        {
+          "command": 38014,
+          "index": 0,
+          "server_index": 206,
+          "occurrences": 1
+        }
+      ],
+      "header_tuple_order": [
+        "command",
+        "Index",
+        "ServerIndex"
+      ],
+      "limits": "No payload values; 32108/12026 absent. 27013/27005 temporal frames are not uniquely correlated replies."
+    },
+    "latest_20261016_header_sample": {
+      "path": "qa/h07/official-20261016-command-inventory.json",
+      "sample_uuid": "dec44272-29d0-48ce-aabe-1e793d1c621c",
+      "player_log_sha256": "d53d5761d3032e201382c3a170fa91f1a2fb54e6cfb863b5ca4c926d0eda812a",
+      "home_route_recorded": false,
+      "headers_only": true,
+      "classification": "Outbound header comparison from the user’s normal official startup sample on 2026-10-16; this analysis did not start the client. Separate from the 2026-10-10 PCAP.",
+      "inventory_sha256": "35c658f37febfd872754edfe058b654918ce396102aedc0b73470e0702020c87",
+      "outbound_headers": [
+        {
+          "command": 10038,
+          "connection": "gateway",
+          "index": 0,
+          "server_index": 0,
+          "occurrences": 1
+        },
+        {
+          "command": 10042,
+          "connection": "game",
+          "index": 0,
+          "server_index": 0,
+          "occurrences": 1
+        },
+        {
+          "command": 10200,
+          "connection": "game",
+          "index": 0,
+          "server_index": 0,
+          "occurrences": 1
+        },
+        {
+          "command": 19036,
+          "connection": "game",
+          "index": 0,
+          "server_index": 195,
+          "occurrences": 1
+        },
+        {
+          "command": 32132,
+          "connection": "game",
+          "index": 0,
+          "server_index": 196,
+          "occurrences": 1
+        },
+        {
+          "command": 27012,
+          "connection": "game",
+          "index": 0,
+          "server_index": 196,
+          "occurrences": 1
+        },
+        {
+          "command": 38014,
+          "connection": "game",
+          "index": 0,
+          "server_index": 198,
+          "occurrences": 3
+        }
+      ],
+      "analysis_started_client": false
+    },
+    "native_observation_04": {
+      "path": "docs/refactor/validation/h07/native-observation-04.json",
+      "sha256": "3b72f191ed064a0caf7ec8b5ed866742665467d0320eb145ace25317e1a46084",
+      "sample_uuid": "initialization-login-9f56fdb3-b29c-498a-8081-cbde2fb8b947",
+      "manifest_sha256": "b6049eccdbdc4003454950b9ddfb1e5ce52e8cc6655e9b83d5707a8c87159349",
+      "facts": "11 v3 notifications consumed; 32108 Index1 ack11; 32109 Index1 ServerIndex12; 12026 Index2 ack12 rejected unsupported."
+    }
+  },
+  "deferred": [
+    {
+      "command": 11010,
+      "reason": "Successful sign-in processing includes entitlement/reward data; defer without inventing a result code."
+    },
+    {
+      "command": 34024,
+      "reason": "Monthly-card success includes entitlement/reward data; defer without fabricating an error response."
+    },
+    {
+      "command": 10700,
+      "reason": "timestamp_sign URL semantics are unknown; do not guess a signature."
+    }
+  ],
+  "non_goals": [
+    "Do not replay the official 219 game-message downstream sequence.",
+    "Do not store captured payloads, identity values, or absolute machine paths.",
+    "No native hall, stable-hall, relogin, G0, or G1 acceptance is claimed."
+  ]
+}
