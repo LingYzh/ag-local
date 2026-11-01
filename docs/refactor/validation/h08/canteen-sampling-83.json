@@ -1,0 +1,196 @@
+{
+  "format_version": 1,
+  "scope": "official-canteen-sampling-closure-only",
+  "closure_complete": true,
+  "all_captures_decoded": false,
+  "main2_raw_audit_rejected": true,
+  "main2_rejection": "capture-invalid-too-large",
+  "business_implemented_this_turn": false,
+  "local_baseline_pins_unchanged": 167,
+  "formal_revision": 619,
+  "formal_role_transactions": 515,
+  "manual_business_removed_from_scope": true,
+  "official_menu_restoration_pending": true,
+  "cold_final_verification_performed": false,
+  "user_requested_end_of_turn": true,
+  "captures": [
+    {
+      "run": "236d970b-37a9-4aee-8209-5865c3fa46ac",
+      "path": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\236d970b-37a9-4aee-8209-5865c3fa46ac\\canteen-producers.pcapng",
+      "bytes": 87056796,
+      "writer_excluded": true,
+      "size_and_mtime_stable": true,
+      "last_write_utc": "2026-10-31T19:43:02.1969536Z",
+      "raw_within_4GiB": true,
+      "inputs_unchanged": true,
+      "sampler_source_sha256": "31607cc3e808989cdab2cbb6dbe10e9665e953195a07241b2e2efc3eea9bef62",
+      "plan_sha256": "f2b31f5fce542dec7ff58907bcc8da35b8de53ea32dbfb170d669195a4023ef8",
+      "sha256": "44231b42355512507ad7092c4cc9e6e44ea364460665fa3943d3000cab0ab68e",
+      "capture_metadata": {
+        "path": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\236d970b-37a9-4aee-8209-5865c3fa46ac\\capture.json",
+        "bytes": 5908,
+        "sha256": "aee13f3073701b58be50b5ecb12964f8dc80ee1d79180225785690989af74cc8"
+      },
+      "plan": {
+        "path": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\236d970b-37a9-4aee-8209-5865c3fa46ac\\canteen-producers-plan.json",
+        "bytes": 6288,
+        "sha256": "f2b31f5fce542dec7ff58907bcc8da35b8de53ea32dbfb170d669195a4023ef8"
+      },
+      "timeline": {
+        "path": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\236d970b-37a9-4aee-8209-5865c3fa46ac\\canteen-producers-timeline.json",
+        "bytes": 3625,
+        "sha256": "0d7abd94cf862a7a34df65fa0287eabecd0ae8cf0eeed0df1924c74cc1fb512d"
+      },
+      "sampler_source": {
+        "path": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\236d970b-37a9-4aee-8209-5865c3fa46ac\\sampler-source.ps1",
+        "bytes": 124800,
+        "sha256": "31607cc3e808989cdab2cbb6dbe10e9665e953195a07241b2e2efc3eea9bef62"
+      },
+      "strict_game_stream_subset": {
+        "path": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\236d970b-37a9-4aee-8209-5865c3fa46ac\\analysis-20261031T194447Z-5fc2d468\\game-streams.pcapng",
+        "bytes": 411252,
+        "sha256": "40e2ae529bc10ce084e745f8ad38187121dd16608dc7dbbc0ffb3ebd50e3aed8"
+      }
+    },
+    {
+      "run": "222d3ff5-49e9-4c74-af58-cc7719f22e98",
+      "path": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\222d3ff5-49e9-4c74-af58-cc7719f22e98\\canteen-producers.pcapng",
+      "bytes": 4856936912,
+      "writer_excluded": true,
+      "size_and_mtime_stable": true,
+      "last_write_utc": "2026-10-31T20:44:56.2488817Z",
+      "raw_within_4GiB": false,
+      "inputs_unchanged": true,
+      "sampler_source_sha256": "31607cc3e808989cdab2cbb6dbe10e9665e953195a07241b2e2efc3eea9bef62",
+      "plan_sha256": "f2b31f5fce542dec7ff58907bcc8da35b8de53ea32dbfb170d669195a4023ef8",
+      "sha256": "1f2858ef0c9e8ceba3d9240e21b7c924f5f86f77017e9f132014ee8efaa1e0b2",
+      "capture_metadata": {
+        "path": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\222d3ff5-49e9-4c74-af58-cc7719f22e98\\capture.json",
+        "bytes": 5908,
+        "sha256": "8c2835e729c047c3bc1ff64de5f68245c3570731d375d24b4f1087e5c72bb001"
+      },
+      "plan": {
+        "path": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\222d3ff5-49e9-4c74-af58-cc7719f22e98\\canteen-producers-plan.json",
+        "bytes": 6288,
+        "sha256": "f2b31f5fce542dec7ff58907bcc8da35b8de53ea32dbfb170d669195a4023ef8"
+      },
+      "timeline": {
+        "path": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\222d3ff5-49e9-4c74-af58-cc7719f22e98\\canteen-producers-timeline.json",
+        "bytes": 3625,
+        "sha256": "42d20974ecbf0ed0425862c60c7dd31a7163a59791dbe7bb42c71d443bc2b17e"
+      },
+      "sampler_source": {
+        "path": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\222d3ff5-49e9-4c74-af58-cc7719f22e98\\sampler-source.ps1",
+        "bytes": 124800,
+        "sha256": "31607cc3e808989cdab2cbb6dbe10e9665e953195a07241b2e2efc3eea9bef62"
+      }
+    }
+  ],
+  "pins": [
+    {
+      "path": "D:\\ag-local\\qa\\h08-canteen-sampling-20261101\\closure.json",
+      "sha256": "177b728afc99741199c945a61fc05c532ca13582bd70fbfc1afec720a7194026",
+      "bytes": 4591
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-canteen-sampling-20261101\\close-guard.json",
+      "sha256": "65f156716976551c36ee349e911c5cc9ab2fe387221d5c0e4d710ab9eb6cf33e",
+      "bytes": 1639
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-canteen-sampling-20261101\\window-monitor.json",
+      "sha256": "c4b6e1919b88ef7f0c2d0da3ec05258b511cec284a84e5b616363b1a9744bdce",
+      "bytes": 12973
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-canteen-sampling-20261101\\observation-window.json",
+      "sha256": "281deac76b3d275dfbd41161c6b3d1182db085dece4b478cfbacb56538ad3ea1",
+      "bytes": 1105
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-canteen-sampling-20261101\\root-coordination.json",
+      "sha256": "82ffa56ade422bfc1ad9e0f357fc8a591241fbca38fc4ca71354321e7c2edb99",
+      "bytes": 4357
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-canteen-sampling-20261101\\root-main1-review.json",
+      "sha256": "03380fcaa7d64123fbfbdd488ae73fc01cc8996852797a8677b667bd0424ead1",
+      "bytes": 5950
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-canteen-sampling-20261101\\native\\report.md",
+      "sha256": "c797d06318c1d1b39f77851dccda38c382e63bea2988066c975478fe90bc22f8",
+      "bytes": 15315
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-canteen-sampling-20261101\\prepare\\closure-v2-final-results.json",
+      "sha256": "8b68417da0467b72fe7466b653c9d62f21b25ee3c1e61718882a9934a87224af",
+      "bytes": 5979
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-canteen-sampling-20261101\\audit_capture.py",
+      "sha256": "c74fa98f59427ef3e8e4d1d807e660566742c5782abef217ec3d0306b2ec0066",
+      "bytes": 35970
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-canteen-sampling-20261101\\audit-prep\\compare_canteen_runs.py",
+      "sha256": "79a51ed2af41eb4f9e30dedbb0aa0bc2740032f95b41fa6934b56632d1649b98",
+      "bytes": 31619
+    },
+    {
+      "path": "D:\\ag-local\\tools\\lab\\start-official-sdk-sample.ps1",
+      "sha256": "f6151f095273460cd88f8d4394f29a6022b0e5bb6c270bcc4a6236a0eac89091",
+      "bytes": 124793
+    },
+    {
+      "path": "D:\\ag-local\\tools\\lab\\start-official-canteen-sample.ps1",
+      "sha256": "e3891cd1bb7ec60c6042fe5edf509c7a0a7d0acf67801f8caede59ef9206bbaa",
+      "bytes": 3212
+    },
+    {
+      "path": "D:\\ag-local\\tools\\validation\\test_official_canteen_sampling.ps1",
+      "sha256": "bda81ad8c677098da96180ba220cbbb0c4818a7e2075cb3179b6ea09f84e1c2d",
+      "bytes": 14223
+    },
+    {
+      "path": "D:\\ag-local\\tools\\validation\\test_official_hall_navigation_sample.ps1",
+      "sha256": "0c03c9608d0ee3b1dbe0e3d21fb10eea1c8ede8fb261976d7344035de0cfa405",
+      "bytes": 98429
+    },
+    {
+      "path": "D:\\ag-local\\tools\\validation\\test_remaining_business_sampling.ps1",
+      "sha256": "0d10f7ef8a8d171f638704b3d8d778ba9169afa371bc17ca20f4cbb851c81eb6",
+      "bytes": 12894
+    },
+    {
+      "path": "D:\\ag-local\\docs\\refactor\\handoff-20261101-canteen-sampling.md",
+      "sha256": "4dfbc3f71d79d00b5550863a2c0c9104f627d37ed63e688f1f67ac83f024ad76",
+      "bytes": 5070
+    },
+    {
+      "path": "D:\\ag-local\\docs\\refactor\\handoff-20261025-current-state.md",
+      "sha256": "55956110b6ae2bc5e14fecb00c90c2f3f2786f134aea946e35806052cf2d5d20",
+      "bytes": 40620
+    },
+    {
+      "path": "D:\\ag-local\\docs\\refactor\\handoff-20261031-sdk-producers.md",
+      "sha256": "550ba57c1df8bf06326795835b50585a3e05be3f9a2c50b080ac7e957902c3ed",
+      "bytes": 5499
+    },
+    {
+      "path": "D:\\ag-local\\docs\\refactor\\h08-sdk-producers-20261031.md",
+      "sha256": "26263f5bfea52726fe23ce66d2e4be468b806f263dd6d1930a534be739da8f6d",
+      "bytes": 7621
+    },
+    {
+      "path": "D:\\ag-local\\docs\\refactor\\offline-gap-plan-20261031-sdk-producers.md",
+      "sha256": "810f2125773cb2078b071c6557f2cac0774a935b1968c752ea101e9eb616aa66",
+      "bytes": 6137
+    },
+    {
+      "path": "D:\\ag-local\\docs\\refactor\\official-canteen-sampling-20261101.md",
+      "sha256": "abdec8abec0ed6894bf157b9a710c4653c11456cd71142cfdd6d0a8bc4b6678a",
+      "bytes": 4764
+    }
+  ]
+}

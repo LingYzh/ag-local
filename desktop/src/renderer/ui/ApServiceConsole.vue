@@ -9,6 +9,7 @@ import ApClientLauncher from './ApClientLauncher.vue'
 import ApEmptyState from './ApEmptyState.vue'
 import ApEventList from './ApEventList.vue'
 import ApIcon from './ApIcon.vue'
+import ApTabs from './ApTabs.vue'
 import ApNotice from './ApNotice.vue'
 import type { ApBadgeTone } from './ApBadge.vue'
 import type { ApServiceEvent } from './ApEventList.vue'
@@ -40,7 +41,6 @@ interface Props {
     busy?: boolean
     instanceId?: string | null
     manifestShort?: string | null
-    expiresLabel?: string | null
     uptimeLabel?: string
     targetVersion?: string | null
     saveRevision?: number | null
@@ -62,7 +62,6 @@ const props = withDefaults(defineProps<Props>(), {
     busy: false,
     instanceId: null,
     manifestShort: null,
-    expiresLabel: null,
     uptimeLabel: '—',
     targetVersion: null,
     saveRevision: null,
@@ -88,23 +87,32 @@ const emit = defineEmits<{
     components: []
     theme: [dark: boolean]
     'launch-client': []
+    'requests-visible': [visible: boolean]
 }>()
 
 defineSlots<{
     environment?: () => unknown
     materials?: () => unknown
+    gm?: () => unknown
+    requests?: () => unknown
 }>()
 
-type ConsoleSection = 'overview' | 'events' | 'environment' | 'materials'
+type ConsoleSection = 'overview' | 'gm' | 'events' | 'environment' | 'materials'
 
 const sections: Array<{ id: ConsoleSection; label: string; icon: ApIconName }> = [
     { id: 'overview', label: '服务总览', icon: 'overview' },
+    { id: 'gm', label: 'GM 工作台', icon: 'archive' },
     { id: 'events', label: '运行记录', icon: 'events' },
     { id: 'environment', label: '环境与存档', icon: 'archive' },
     { id: 'materials', label: '材料检查', icon: 'materials' },
 ]
 
 const activeSection = ref<ConsoleSection>('overview')
+const activeLogSection = ref('events')
+const logSections = [
+    { id: 'events', label: '状态事件' },
+    { id: 'requests', label: '请求流水' },
+]
 const helpOpen = ref(false)
 const helpTrigger = ref<HTMLElement | null>(null)
 const helpDialogContent = ref<HTMLElement | null>(null)
@@ -114,6 +122,10 @@ const tabPanelId = `ap-service-console-panel-${safeId}`
 const progressSteps = ['检查环境', '启动服务', '更新绑定', '可以启动客户端']
 const clientServiceLockStates: ApClientLaunchState[] = ['checking', 'credentials', 'launching', 'running', 'unknown']
 let focusRestoreTimer: number | undefined
+
+watch([activeSection, activeLogSection], ([section, logSection]) => {
+    emit('requests-visible', section === 'events' && logSection === 'requests')
+}, { immediate: true })
 
 watch(helpOpen, async (open) => {
     if (focusRestoreTimer !== undefined) {
@@ -604,7 +616,6 @@ function closeHelp() {
                                             <div class="ap-service-console__metric">
                                                 <span>运行时长</span>
                                                 <strong>{{ props.state === 'running' ? props.uptimeLabel : '—' }}</strong>
-                                                <small v-if="props.expiresLabel">到期 {{ props.expiresLabel }}</small>
                                             </div>
                                             <div class="ap-service-console__metric">
                                                 <span>存档 Revision</span>
@@ -673,21 +684,32 @@ function closeHelp() {
                             </div>
                         </template>
 
+                        <section v-else-if="activeSection === 'gm'" class="ap-service-console__subpage">
+                            <slot name="gm">
+                                <ApEmptyState title="GM 工作台" description="从这里管理本地邮件和修正者消息。" />
+                            </slot>
+                        </section>
+
                         <section v-else-if="activeSection === 'events'" class="ap-service-console__subpage" aria-labelledby="service-events-title">
                             <div class="ap-service-console__page-heading">
                                 <div>
                                     <p class="ap-service-console__eyebrow">服务状态</p>
                                     <h1 id="service-events-title">运行记录</h1>
-                                    <p class="ap-service-console__page-description">只显示可读的状态事件，不展示原始日志内容。</p>
+                                    <p class="ap-service-console__page-description">查看服务状态变化与安全接口结果摘要。</p>
                                 </div>
-                                <ApButton variant="ghost" :disabled="props.busy" @click="emit('refresh')">
+                                <ApButton v-if="activeLogSection === 'events'" variant="ghost" :disabled="props.busy" @click="emit('refresh')">
                                     <ApIcon name="refresh" :size="17" />
-                                    刷新记录
+                                    刷新状态
                                 </ApButton>
                             </div>
-                            <ApCard title="运行事件" description="按最新时间优先显示。" variant="flat" border rounded="lg">
-                                <ApEventList :events="props.events" />
-                            </ApCard>
+                            <ApTabs v-model="activeLogSection" :items="logSections" label="运行记录类别">
+                                <template #default="{ activeId }">
+                                    <ApCard v-if="activeId === 'events'" title="运行事件" description="按最新时间优先显示。" variant="flat" border rounded="lg">
+                                        <ApEventList :events="props.events" />
+                                    </ApCard>
+                                    <slot v-else name="requests" />
+                                </template>
+                            </ApTabs>
                         </section>
 
                         <section v-else-if="activeSection === 'environment'" class="ap-service-console__subpage" aria-labelledby="service-environment-title">
@@ -715,10 +737,6 @@ function closeHelp() {
                                         <div>
                                             <dt>目标客户端</dt>
                                             <dd>{{ props.targetVersion || '—' }}</dd>
-                                        </div>
-                                        <div>
-                                            <dt>到期时间</dt>
-                                            <dd>{{ props.expiresLabel || '—' }}</dd>
                                         </div>
                                     </dl>
                                 </ApCard>
@@ -776,11 +794,11 @@ function closeHelp() {
                 <div class="ap-service-console__help-body">
                     <ol>
                         <li>点击“启动服务”，等待服务状态显示“运行中”。开服不会自动打开游戏。</li>
-                        <li>在“游戏客户端”卡片点击“启动客户端”，按需输入 AGLocalLab 的 Windows 密码。</li>
+                        <li>在“游戏客户端”卡片点击“启动客户端”。首次验证后会保存到 Windows 凭据管理器，后续启动自动读取。</li>
                         <li>游戏结束后先正常退出客户端，再停止服务或关闭管理窗口。</li>
                     </ol>
                     <ApNotice tone="warning" title="Windows 凭据提示">
-                        如 Windows 提示输入 AGLocalLab 用户的密码，请只在系统凭据对话框中输入。本界面不会接收或保存密码。
+                        首次启动或账户口令变更后，请在系统凭据对话框中验证 AGLocalLab。口令只保存到本机当前用户的 Windows 凭据管理器，本界面不会接收密码。
                     </ApNotice>
                 </div>
                 <div class="ap-service-console__help-actions">

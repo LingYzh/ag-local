@@ -134,7 +134,7 @@ def admit(raw: bytes, expected_sha256: str):
     if format_version == 1:
         if set(manifest) != required:
             raise AdmissionError("PHASE_CONTRACT_VERSION")
-    elif type(format_version) is int and format_version == 2:
+    elif type(format_version) is int and format_version in (2, 3):
         if set(manifest) != required | {"enabled_phases"}:
             raise AdmissionError("PHASE_CONTRACT_VERSION")
     else:
@@ -160,8 +160,9 @@ def admit(raw: bytes, expected_sha256: str):
             raise AdmissionError("PHASE_CAPABILITY_MISMATCH")
         capabilities = [row.get("capability") for row in listener_rows]
         enabled = set(capabilities)
-        if (len(listener_rows) != len(CAPABILITIES[phase])
-                or len(enabled) != len(capabilities) or enabled != CAPABILITIES[phase]):
+        expected_capabilities = CAPABILITIES[phase] | ({"battle_udp"} if format_version == 3 else set())
+        if (len(listener_rows) != len(expected_capabilities)
+                or len(enabled) != len(capabilities) or enabled != expected_capabilities):
             raise AdmissionError("PHASE_CAPABILITY_MISMATCH")
     if (not sys.flags.isolated or not sys.flags.no_site or not sys.flags.dont_write_bytecode
             or "site" in sys.modules):
@@ -231,7 +232,7 @@ def admit(raw: bytes, expected_sha256: str):
         raise AdmissionError("SCHEMA_ROLE_REQUIRED")
     if format_version == 1 and {"login_plan", "seed"} & set(roles):
         raise AdmissionError("LATER_STAGE_ARTIFACT")
-    if format_version == 2 and not INITIALIZATION_REQUIRED_ROLES <= set(roles):
+    if format_version in (2, 3) and not INITIALIZATION_REQUIRED_ROLES <= set(roles):
         raise AdmissionError("INITIALIZATION_ROLES_REQUIRED")
     artifacts = {name: _verified(spec) for name, spec in manifest["artifacts"].items()}
     listener_names = set()

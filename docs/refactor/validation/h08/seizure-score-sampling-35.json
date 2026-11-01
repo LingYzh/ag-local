@@ -1,0 +1,108 @@
+{
+  "format_version": 1,
+  "purpose": "seizure-score-sampling-preparation",
+  "verified_at_utc": "2026-10-22T16:18:03.199Z",
+  "source_sha256": {
+    "tools/lab/start-official-sdk-sample.ps1": "a225871c77a9e198355e337d09aff10a574247a2aecc1c8f84dd44ced8eb8aae",
+    "tools/validation/test_official_hall_navigation_sample.ps1": "bf7446e4e92a00558975efba5e5a8025fe728f714567736091d54c630f8007d6",
+    "docs/refactor/seizure-score-sampling.md": "13a2fe0ba79f249460897c99cdcff35fbdc218f6c8e14201a2bebaac90992c24"
+  },
+  "validation": [
+    {
+      "shell": "Windows PowerShell 5.1",
+      "assertions": 192,
+      "exit_code": 0,
+      "preview": {
+        "mode": "Preview",
+        "purpose": "seizure-score",
+        "variant": "native-hotfix-20261020-307-321",
+        "observed_tuple": {
+          "app": 307,
+          "resource": 321,
+          "version": "5.3.1"
+        },
+        "observed_tuple_kind": "pinned-index-declared-identity",
+        "scope": "official-sampling-only",
+        "business_compatibility_admitted": false,
+        "nav_requested": false,
+        "role_detail_completion_requested": false,
+        "task_rewards_sampling_requested": false,
+        "station_business_sampling_requested": false,
+        "station_equipment_sampling_requested": false,
+        "progression_rewards_sampling_requested": false,
+        "exp_refund_edge_sampling_requested": false,
+        "battle_sampling_requested": true,
+        "loadout_battle_sampling_requested": false,
+        "battle_challenges_sampling_requested": false,
+        "battle_exploration_sampling_requested": false,
+        "seizure_score_sampling_requested": true,
+        "battle_plan_name": "seizure-score-plan.json",
+        "battle_timeline_name": "seizure-score-timeline.json",
+        "battle_capture_name": "seizure-score.pcapng",
+        "manual_password_login_allowed": true,
+        "hall_observation_requested": true,
+        "packet_capture_automatic": false,
+        "client_started": false,
+        "interactive": false,
+        "normal_official_profile": true,
+        "network_or_trust_changes": false,
+        "automatic_termination": false
+      }
+    },
+    {
+      "shell": "PowerShell 7",
+      "assertions": 192,
+      "exit_code": 0,
+      "preview": {
+        "mode": "Preview",
+        "purpose": "seizure-score",
+        "variant": "native-hotfix-20261020-307-321",
+        "observed_tuple": {
+          "app": 307,
+          "resource": 321,
+          "version": "5.3.1"
+        },
+        "observed_tuple_kind": "pinned-index-declared-identity",
+        "scope": "official-sampling-only",
+        "business_compatibility_admitted": false,
+        "nav_requested": false,
+        "role_detail_completion_requested": false,
+        "task_rewards_sampling_requested": false,
+        "station_business_sampling_requested": false,
+        "station_equipment_sampling_requested": false,
+        "progression_rewards_sampling_requested": false,
+        "exp_refund_edge_sampling_requested": false,
+        "battle_sampling_requested": true,
+        "loadout_battle_sampling_requested": false,
+        "battle_challenges_sampling_requested": false,
+        "battle_exploration_sampling_requested": false,
+        "seizure_score_sampling_requested": true,
+        "battle_plan_name": "seizure-score-plan.json",
+        "battle_timeline_name": "seizure-score-timeline.json",
+        "battle_capture_name": "seizure-score.pcapng",
+        "manual_password_login_allowed": true,
+        "hall_observation_requested": true,
+        "packet_capture_automatic": false,
+        "client_started": false,
+        "interactive": false,
+        "normal_official_profile": true,
+        "network_or_trust_changes": false,
+        "automatic_termination": false
+      }
+    }
+  ],
+  "step_codes": [
+    "login-hall",
+    "seizure-before",
+    "seizure-complete-a",
+    "seizure-complete-b",
+    "seizure-partial-exit",
+    "seizure-after",
+    "hall-idle-exit"
+  ],
+  "capture_executed": false,
+  "official_account_progress_imported": false,
+  "score_formula_recovered": false,
+  "user_score_policy": "Recover official scoring; no heuristic or fixed sample score",
+  "expected_evidence": "Same stage/configuration: intermediate wave cumulative scores if visible, final score/result/time, optional repeat and early exit, daily high and weekly total before/after."
+}

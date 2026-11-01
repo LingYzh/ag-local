@@ -1,0 +1,249 @@
+{
+  "format_version": 1,
+  "date": "2026-10-23",
+  "passed": true,
+  "scope": "new prologue 10300 sampled first two fixed-trial battles",
+  "native_client_validation": false,
+  "stages": {
+    "1030001": "外勤任务",
+    "1030002": "管理员"
+  },
+  "sample_decoded_sha256": "c7e1e8fe9813efa152696d013c36abcb22e47d44c5d36f3a7fc04816871d5557",
+  "contract": {
+    "entry": [
+      54030,
+      54031,
+      54003,
+      54007
+    ],
+    "udp": [
+      100,
+      123,
+      130,
+      132
+    ],
+    "settlement": 54032,
+    "final_response": 54033,
+    "no_new_rpc": true,
+    "trial_standard_ids": [
+      [
+        318
+      ],
+      [
+        318,
+        251
+      ]
+    ],
+    "trial_config_ids": [
+      [
+        6147
+      ],
+      [
+        6147,
+        1084
+      ]
+    ],
+    "cost_per_success": {
+      "id": 4,
+      "num": 10
+    },
+    "account_exp_per_success": 20,
+    "drop_groups": 1,
+    "drop_items": 0,
+    "quit_outcome": 3,
+    "quit_cost_and_rewards": 0,
+    "retry_policy": "same owner-bound ticket replays cached response; no duplicate durable effects",
+    "stars": [
+      "clear",
+      "dead_count<=1",
+      "elapsed whole seconds<=300"
+    ],
+    "task_ids": [
+      6007,
+      6009,
+      71003,
+      81005,
+      81007,
+      81008,
+      100012
+    ]
+  },
+  "configuration_reconstruction": {
+    "sample_trial_hero_objects_equal": true,
+    "skill_rule": "base standard skill level plus star bonuses by slot; avoid skill fixed level1",
+    "explicit_sample_compatibility": [
+      "battle_using_skin=0",
+      "no-key servant id/stage=0",
+      "dorm_level=0",
+      "main_damage_type=0"
+    ]
+  },
+  "tests": {
+    "business": {
+      "run": 751,
+      "skipped": 2,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "battle": {
+      "run": 44,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "phase": {
+      "run": 26,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "binding": {
+      "run": 19,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "controller": {
+      "run": 15,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "runtime_contract_verification": {
+    "python_unittest": {
+      "suites": [
+        "tests.lab.test_local_service_binding",
+        "tests.lab.test_run_local_service",
+        "tests.controlled_service.test_phase_runtime"
+      ],
+      "tests": 60,
+      "result": "passed"
+    },
+    "powershell_51": {
+      "script": "tools/validation/test_client_initialization_login.ps1",
+      "cases": 647,
+      "result": "passed"
+    },
+    "powershell_7": {
+      "script": "tools/validation/test_client_initialization_login.ps1",
+      "cases": 647,
+      "result": "passed"
+    },
+    "powershell_sources_ascii_no_bom": true,
+    "service_started": false,
+    "real_profile_rebound": false,
+    "live_store_modified": false
+  },
+  "account": {
+    "source_revision": 288,
+    "checks": {
+      "all_196_providers_encode_after_reopen": true,
+      "battle_transactions_separated_by_100_seconds": true,
+      "both_first_clears_increment_once": true,
+      "cold_reopen_drops_session_and_preserves_progress": true,
+      "new_second_stage_summary_row_once_and_cold_persistent": true,
+      "quit_only_54033_without_persistence": true,
+      "same_ticket_retries_no_write_or_reward": true,
+      "stage2_prerequisite_fail_closed": true,
+      "trial_owned_heroes_and_other_providers_preserved": true,
+      "two_wins_apply_exact_cost_and_level_refunds": true,
+      "two_wins_award_exactly_40_account_exp": true
+    },
+    "actual_store_unchanged": true,
+    "source_tree_unchanged": true,
+    "runner_unchanged": true
+  },
+  "binding": {
+    "passed": true,
+    "profile_sha256": "d6cf9a6e6024acbfdbfe2bd6a126e3c220fe5146326f5ad2fa8d5773a9c42ab2",
+    "approved_manifest_sha256": "200ff28c9f002175c85421adbe896f5b78e2ede4d22b98ca9d6a561b1a674c46",
+    "role_rules_sha256": "6b47bdf85c75b228813f9a0fc5d9ed3f25950ab3fbc7d81d69fecebebd72ae9c",
+    "settings_config_sha256": "55804158d84d6272bccf8c3dd06f923b504c6c0637912d20d5a39a64001fde68",
+    "client_template_sha256": "5a99b01690f6c01c711c6581d5673d1481f355306fa6ac2a33c2c5b90b41f1bb",
+    "changed_modules": [
+      "v5_server.business.h07_account_snapshot",
+      "v5_server.business.h07_role_transactions",
+      "v5_server.business.h07_task_rewards",
+      "v5_server.network.battle_report",
+      "v5_server.network.battle_endpoint",
+      "v5_server.business.h08_battle_session",
+      "v5_server.business.h08_battle_player",
+      "v5_server.business.h08_seizure_battle",
+      "v5_server.business.h08_story_replay",
+      "v5_server.business.h08_prologue_rules"
+    ],
+    "changed_launch_files": [
+      "tools/lab/local_service_binding.py",
+      "tools/lab/run_sdk_initialization_login.py",
+      "tools/lab/start-client-initialization-login.ps1"
+    ],
+    "module_count": 69,
+    "authentication_handler_count": 103,
+    "manifest_format": 3,
+    "actual_store_unchanged": true,
+    "actual_revision": 288,
+    "actual_store_sha256": "e6307fc6ea233df622673d53175dec9d6f7fbbfb0ff06edf3ac165c2f984e586",
+    "account_seed_unchanged": true,
+    "listeners_unchanged": true,
+    "navigation_catalog_unchanged": true
+  },
+  "controlled_lifecycle": {
+    "passed": true,
+    "profile_sha256": "d6cf9a6e6024acbfdbfe2bd6a126e3c220fe5146326f5ad2fa8d5773a9c42ab2",
+    "store_sha256": "e6307fc6ea233df622673d53175dec9d6f7fbbfb0ff06edf3ac165c2f984e586",
+    "store_unchanged": true,
+    "instance": "31819018-48e4-40c8-9afe-adb89bc1792a",
+    "output": "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\initialization-login-manual-31819018-48e4-40c8-9afe-adb89bc1792a",
+    "client_started": false,
+    "gui_launched": false,
+    "controller_exit_code": 0
+  },
+  "desktop": {
+    "ui_source_changed": false,
+    "external_runtime_refreshed": true,
+    "asar_unchanged": true
+  },
+  "source_sha256": {
+    "v5_server/business/h08_battle_player.py": "24576f47f528f8c10fbdf76dacd286b7ba8302868cd7b787c1ae12b55c77180a",
+    "v5_server/business/h08_prologue_rules.py": "1443a8e4ada4875ff03c646ed5245e585fc1f6d78ef5ad8dc867422c1f571609",
+    "v5_server/business/h08_battle_session.py": "efcbaaef306a0b7f9a007ac677b64018e98c41822478f97878d1110bb89c328e",
+    "v5_server/business/h08_story_replay.py": "101031601f50b506bee26819e1ab537189e2fb50470bd8fb2ffb35e4947252be",
+    "v5_server/business/h08_seizure_battle.py": "0efce8d1f4dfa5b3be4d28df59f123a6eae11ca80d03a2ad4b63d0f5eceb0480",
+    "v5_server/business/h07_account_snapshot.py": "a7df2eec1a80e97ca6184e6c60a00bc7c49a4eadf6388d64a2cf4cb861105de9",
+    "v5_server/business/h07_role_transactions.py": "f7c73efc34c842e88c51cd31aad17d8eb5eddff6b7c22da40338f834e7e18117",
+    "v5_server/business/h07_task_rewards.py": "e63216f6696d160f266b5409b6af664c1da392e797c8fff6fd3ca2898d6e5527",
+    "v5_server/network/battle_endpoint.py": "39c6d61b85e07a2cdf91365bd4c3ccd9c022466afb79ac63d747780ed0af6217",
+    "v5_server/network/battle_report.py": "d3ca7e3580cf43970b0b9bf43e9b1504e1ac72ecfa9145136dd8015568cb3898",
+    "tests/network/test_h08_prologue_rpc.py": "32788459497b7b66dcbfaf4ef615576adf4e0435165d6c290befc03b8eaf6f7a",
+    "tests/network/test_h08_prologue_session.py": "31407821b72d9e681bfedd3a146c658f4a945edb6429816a4e4d71e433efe608",
+    "tests/network/test_h07_local_initialization.py": "989930ae2bf69264f8011b8f71ba436b3634a0e62f4f8f99881c091c1e7b7f68"
+  },
+  "local_evidence_sha256": {
+    "baseline.json": "4e29db17cf8cfc89e55c8a6b3da39c54cc8ca968667db6e15c2b0f2aed30940e",
+    "prologue-progress-baseline.json": "cac30f43bd9b909421d67bbe9ee5037149dc37f312318df426ef8c189ded786b",
+    "prologue-replay.json": "681f3ef93f2a0ae8fe552e6de69b58fae4401e8c971f99608bac295f0e97946b",
+    "tests.json": "a75c40fcddc5b80a337fa9033edccf26c44924f107726fdf1022281a660a02cd",
+    "runtime-contract/report.json": "232fe2875b520da5b0ae2f3cc9daabbb5f723a1d6f63abe9bc04cbf1bd9e0dbf",
+    "compare_trial_wire.json": "8773f829ebdb687996a7d5f22032522a5cc98e371a6754d1beec2ca9af797cfe",
+    "inspect_prologue_stars.json": "61f4b1f150b7a3bf0b33b6b7f358b425eaf9950efa2bc4f23a51f874ec8dfce2",
+    "star-constants.json": "9d1dbfc8f1b6b48599ac59e31e6458ea5b539ae75b765a0f51453afce262b8ed",
+    "inspect_task_conditions.json": "5f196fd96eba84f73f7f1c360f9b8709af03972f8d77a9a885bd730fbaaffeb7",
+    "binding.json": "0c05593f311f8f99beaeb2cb3c0debb2c253aeb27bf98d13ef078798abbc405a",
+    "controller-smoke.json": "798f0b97062e614bdb99f47c9750f5c2533120cf4a6cc47486c14ad5f668d896",
+    "package-runtime-refresh.json": "0edd398af6b6cc8cd587ab83cf505791ca1b577a3228fe0dd4da4f6bef012a00"
+  },
+  "service_state": "stopped",
+  "limits": [
+    "native acceptance pending",
+    "1030003..1030007 not enabled",
+    "chapter star boxes and unrelated ordinary/resource battles not enabled",
+    "nonzero UDP death count has synthetic coverage and upstream/static correlation; no current nonzero-death official prologue sample",
+    "official server template-generation call chain unavailable; configuration derivation matches sampled trial hero objects"
+  ]
+}

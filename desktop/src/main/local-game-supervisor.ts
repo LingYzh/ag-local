@@ -3,6 +3,17 @@ import type { ChildProcessWithoutNullStreams } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import type { FoundationFault, LifecycleState } from '../shared/contracts';
+import {
+    gmErrorDetail,
+    isGmErrorCode,
+    isGmReceipt,
+    isGmView,
+    normalizeGmSendRequest,
+    type GmControlPayload,
+    type GmReceipt,
+    type GmSendRequest,
+    type GmView
+} from '../shared/gm-contracts';
 import type {
     LocalGameEvent,
     LocalGameEventCode,
@@ -12,6 +23,15 @@ import type {
     LocalGameSnapshot,
     LocalGameStatus
 } from '../shared/local-game-contracts';
+import {
+    isRequestLogPage,
+    normalizeRequestLogQuery,
+    REQUEST_LOG_CACHE_LIMIT,
+    REQUEST_LOG_PAGE_LIMIT,
+    type RequestLogEntry,
+    type RequestLogPage,
+    type RequestLogQuery
+} from '../shared/request-log-contracts';
 import { isInstanceId, isRecord } from '../shared/validation';
 import { parseJsonBytes } from '../service/compatibility/json';
 import {
@@ -20,8 +40,11 @@ import {
     type LocalGameConfigurationInput
 } from './local-game-config';
 
-const MAX_LINE_BYTES = 16 * 1024;
+// Owned response frames include the bounded mail item catalog; input stays small.
+const MAX_LINE_BYTES = 1024 * 1024;
 const MAX_EVENTS = 80;
+const REQUEST_DRAIN_TIMEOUT_MS = 2_000;
+const MAX_USED_REQUEST_IDS = 8_192;
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
 const FAILURE_CODE_PATTERN = /^[a-z][a-z0-9-]{0,63}$/;
 const PROGRESS_ORDER: LocalGameProgressStage[] = ['checking', 'preparing', 'starting', 'binding', 'stopping'];
@@ -35,10 +58,17 @@ interface LocalGameOptions {
 }
 
 interface PendingRequest {
-    command: 'status' | 'shutdown';
-    resolve: (value: LocalGameSnapshot) => void;
+    command: 'status' | 'shutdown' | 'gm' | 'requests';
+    gmPayload?: GmControlPayload;
+    requestsPayload?: RequestLogQuery;
+    resolve: (value: unknown) => void;
     reject: (error: LocalGameSupervisorError) => void;
     timer: ReturnType<typeof setTimeout>;
+}
+
+interface IgnoredRequest {
+    command: 'requests';
+    payload: RequestLogQuery;
 }
 
 interface OwnedChild {
@@ -47,6 +77,7 @@ interface OwnedChild {
     config: LocalGameConfigurationInput;
     buffer: Buffer;
     pending: Map<string, PendingRequest>;
+    ignoredRequests: Map<string, IgnoredRequest>;
     usedRequestIds: Set<string>;
     handshakeSeen: boolean;
     readyVerified: boolean;
@@ -118,6 +149,15 @@ function cloneSnapshot(snapshot: LocalGameSnapshot): LocalGameSnapshot {
     };
 }
 
+function cloneGmView(view: GmView): GmView {
+    return {
+        revision: view.revision,
+        items: view.items.map(item => ({ ...item })),
+        characters: view.characters.map(character => ({ ...character })),
+        history: view.history.map(entry => ({ ...entry }))
+    };
+}
+
 function cloneEvent(event: LocalGameEvent): LocalGameEvent {
     return { ...event };
 }
@@ -149,7 +189,7 @@ function bytesFromChunk(chunk: Buffer | Uint8Array | string): Buffer {
 /** Owns only the child process created for this window through its private pipes. */
 export class LocalGameSupervisor {
     private child: OwnedChild | null = null;
-    private operation: Promise<LocalGameStatus> | null = null;
+    private operation: Promise<unknown> | null = null;
     private initialization: Promise<LocalGameStatus> | null = null;
     private configuration: LocalGameConfigurationInput | null = null;
     private state: LifecycleState = 'CREATED';
@@ -161,7 +201,12 @@ export class LocalGameSupervisor {
     private save: LocalGameSaveSummary | null = null;
     private lastError: FoundationFault | null = null;
     private ownedExitUnconfirmed = false;
+    private gmViewCache: GmView | null = null;
     private readonly events: LocalGameEvent[] = [];
+    private requestLogInstanceId: string | null = null;
+    private requestLogControllerCursor = 0;
+    private readonly requestLogEntries: RequestLogEntry[] = [];
+    private requestRead: Promise<unknown> | null = null;
 
     constructor(private readonly options: LocalGameOptions) {}
 
@@ -215,17 +260,58 @@ export class LocalGameSupervisor {
 
     stop(): Promise<LocalGameStatus> {
         if (this.operation) return Promise.reject(problem('SERVICE_BUSY', '正在执行本地服务操作。'));
-        return this.ownOperation(this.stopInternal());
+        return this.ownOperation(this.waitForRequestRead().then(() => this.stopInternal()));
     }
 
     refresh(): Promise<LocalGameStatus> {
         if (this.operation) return Promise.reject(problem('SERVICE_BUSY', '正在执行本地服务操作。'));
-        const child = this.child;
-        if (child?.readyVerified && !child.failed && !child.exited) {
-            return this.ownOperation(this.verifyStatus());
+        return this.ownOperation(this.waitForRequestRead().then(() => {
+            const child = this.child;
+            if (child?.readyVerified && !child.failed && !child.exited) return this.verifyStatus();
+            if (child) return Promise.reject(problem('LOCAL_GAME_OWNERSHIP_UNRESOLVED', '上一次本地服务尚未确认退出。'));
+            return this.refreshWithoutChild();
+        }));
+    }
+
+    gmView(): Promise<GmView> {
+        if (this.operation) return Promise.reject(problem('SERVICE_BUSY', '正在执行本地服务操作。'));
+        return this.ownOperation(this.waitForRequestRead().then(() => this.loadGmViewInternal()));
+    }
+
+    gmSend(request: GmSendRequest): Promise<GmReceipt> {
+        if (this.operation) return Promise.reject(problem('SERVICE_BUSY', '正在执行本地服务操作。'));
+        let normalized: GmSendRequest;
+        try {
+            normalized = normalizeGmSendRequest(request);
+        } catch (error) {
+            return Promise.reject(error);
         }
-        if (child) return Promise.reject(problem('LOCAL_GAME_OWNERSHIP_UNRESOLVED', '上一次本地服务尚未确认退出。'));
-        return this.ownOperation(this.refreshWithoutChild());
+        return this.ownOperation(this.waitForRequestRead().then(() => this.sendGmInternal(normalized)));
+    }
+
+    getRequests(query: RequestLogQuery): Promise<RequestLogPage> {
+        let normalized: RequestLogQuery;
+        try {
+            normalized = normalizeRequestLogQuery(query);
+        } catch (error) {
+            return Promise.reject(error);
+        }
+        if (this.requestRead) {
+            return this.requestRead.then(() => this.requestLogPage(normalized), () => this.requestLogPage(normalized));
+        }
+        const child = this.child;
+        if (!child?.readyVerified || child.failed || child.exited || this.state !== 'READY'
+            || this.operation || child.pending.size > 0 || this.requestLogInstanceId !== child.baseline?.instanceId) {
+            return Promise.resolve(this.requestLogPage(normalized));
+        }
+        const task = this.readRequestPage(child).then(() => this.requestLogPage(normalized));
+        this.requestRead = task;
+        void task.then(() => {
+            if (this.requestRead === task) this.requestRead = null;
+        }, () => {
+            if (this.requestRead === task) this.requestRead = null;
+        });
+        return task;
     }
 
     async shutdownForQuit(): Promise<void> {
@@ -266,6 +352,69 @@ export class LocalGameSupervisor {
         return this.snapshotVerified ? this.snapshot?.outputDirectory ?? null : null;
     }
 
+    private waitForRequestRead(): Promise<void> {
+        return this.requestRead?.then(() => undefined, () => undefined) ?? Promise.resolve();
+    }
+
+    private requestLogPage(query: RequestLogQuery): RequestLogPage {
+        const available = this.requestLogEntries.filter((entry) => entry.id > query.after);
+        const entries = available.slice(0, query.limit).map((entry) => ({ ...entry }));
+        let dropped = 0;
+        let previousId = query.after;
+        for (const entry of entries) {
+            dropped += Math.max(0, entry.id - previousId - 1);
+            previousId = entry.id;
+        }
+        if (entries.length === 0) {
+            const nextCursor = Math.max(query.after, this.requestLogControllerCursor);
+            dropped = Math.max(0, nextCursor - query.after);
+            return { entries, nextCursor, dropped };
+        }
+        return { entries, nextCursor: entries[entries.length - 1]!.id, dropped };
+    }
+
+    private resetRequestLog(instanceId: string): void {
+        this.requestLogInstanceId = instanceId;
+        this.requestLogControllerCursor = 0;
+        this.requestLogEntries.length = 0;
+    }
+
+    private async readRequestPage(child: OwnedChild): Promise<void> {
+        if (this.child !== child || child.failed || child.exited || !child.readyVerified
+            || this.requestLogInstanceId !== child.baseline?.instanceId || child.pending.size > 0) return;
+        const query = { after: this.requestLogControllerCursor, limit: REQUEST_LOG_PAGE_LIMIT };
+        const page = await this.request(child, 'requests', query);
+        this.acceptRequestPage(child, page);
+    }
+
+    private acceptRequestPage(child: OwnedChild, page: RequestLogPage): void {
+        if (this.child !== child || child.failed || child.exited
+            || this.requestLogInstanceId !== child.baseline?.instanceId) return;
+        this.requestLogControllerCursor = page.nextCursor;
+        for (const entry of page.entries) {
+            this.requestLogEntries.push({ ...entry });
+        }
+        if (this.requestLogEntries.length > REQUEST_LOG_CACHE_LIMIT) {
+            this.requestLogEntries.splice(0, this.requestLogEntries.length - REQUEST_LOG_CACHE_LIMIT);
+        }
+    }
+
+    private async drainRequestTelemetry(child: OwnedChild): Promise<void> {
+        const deadline = Date.now() + REQUEST_DRAIN_TIMEOUT_MS;
+        for (let index = 0; index < REQUEST_LOG_CACHE_LIMIT / REQUEST_LOG_PAGE_LIMIT + 1; index += 1) {
+            const remainingMs = deadline - Date.now();
+            if (remainingMs <= 0) return;
+            const before = this.requestLogControllerCursor;
+            const query = { after: before, limit: REQUEST_LOG_PAGE_LIMIT };
+            const timeoutMs = Math.max(1, Math.min(this.options.requestTimeoutMs ?? 10_000, remainingMs));
+            const page = await this.request(child, 'requests', query, timeoutMs);
+            this.acceptRequestPage(child, page);
+            if (page.entries.length < REQUEST_LOG_PAGE_LIMIT
+                && (page.entries.length > 0 || page.nextCursor === before)) return;
+            if (page.nextCursor <= before) return;
+        }
+    }
+
     private async initializeInternal(): Promise<LocalGameStatus> {
         try {
             const configuration = await readLocalGameConfiguration(this.options.configurationPath);
@@ -290,11 +439,11 @@ export class LocalGameSupervisor {
         return status.state === this.state ? status : this.getStatus();
     }
 
-    private ownOperation(task: Promise<LocalGameStatus>): Promise<LocalGameStatus> {
-        let operation!: Promise<LocalGameStatus>;
+    private ownOperation<T>(task: Promise<T>): Promise<T> {
+        let operation!: Promise<T>;
         operation = task.then(status => {
             if (this.operation === operation) this.operation = null;
-            return this.getStatus();
+            return (isRecord(status) && status.scope === 'local-game' ? this.getStatus() : status) as T;
         }, error => {
             if (this.operation === operation) this.operation = null;
             throw error;
@@ -305,6 +454,7 @@ export class LocalGameSupervisor {
 
     private async startInternal(): Promise<LocalGameStatus> {
         this.state = 'PREFLIGHT';
+        this.gmViewCache = null;
         this.phase = 'checking';
         this.addEvent('info', 'LOCAL_GAME_STARTING');
         let child: OwnedChild | null = null;
@@ -340,6 +490,7 @@ export class LocalGameSupervisor {
                 config: configuration,
                 buffer: Buffer.alloc(0),
                 pending: new Map(),
+                ignoredRequests: new Map(),
                 usedRequestIds: new Set(),
                 handshakeSeen: false,
                 readyVerified: false,
@@ -390,6 +541,7 @@ export class LocalGameSupervisor {
                 || verified.state !== 'READY') {
                 throw problem('LOCAL_GAME_IDENTITY_UNVERIFIED', '本地服务 READY 身份尚未核实。');
             }
+            if (this.requestLogInstanceId !== verified.instanceId) this.resetRequestLog(verified.instanceId);
             ownedChild.readyVerified = true;
             this.snapshot = cloneSnapshot(verified);
             this.snapshotVerified = true;
@@ -420,6 +572,55 @@ export class LocalGameSupervisor {
             }
             throw failure;
         }
+    }
+
+    private async loadGmViewInternal(): Promise<GmView> {
+        const child = this.child;
+        if (this.state !== 'READY' || !child?.readyVerified || child.failed || child.exited) {
+            throw problem('gm-not-ready', gmErrorDetail('gm-not-ready'));
+        }
+        this.gmViewCache = null;
+        const view = await this.request(child, 'gm', { action: 'view' }) as GmView;
+        if (this.child !== child || !child.readyVerified || child.failed || child.exited || this.state !== 'READY') {
+            throw problem('LOCAL_GAME_IDENTITY_UNVERIFIED', '本地服务身份尚未核实。');
+        }
+        this.gmViewCache = cloneGmView(view);
+        return cloneGmView(view);
+    }
+
+    private async sendGmInternal(request: GmSendRequest): Promise<GmReceipt> {
+        const child = this.child;
+        const view = this.gmViewCache;
+        if (this.state !== 'READY' || !child?.readyVerified || child.failed || child.exited) {
+            throw problem('gm-not-ready', gmErrorDetail('gm-not-ready'));
+        }
+        if (!view) throw problem('gm-view-required', '请先刷新GM目录后再提交。');
+        if (request.expectedRevision !== view.revision) {
+            throw problem('gm-revision-conflict', gmErrorDetail('gm-revision-conflict'));
+        }
+        if (request.payload.kind === 'mail'
+            && request.payload.attachments.some(attachment => !view.items.some(item => item.id === attachment.id))) {
+            throw problem('gm-item-unsupported', gmErrorDetail('gm-item-unsupported'));
+        }
+        const messagePayload = request.payload;
+        if (messagePayload.kind === 'message'
+            && !view.characters.some(character => character.id === messagePayload.characterId)) {
+            throw problem('gm-character-unsupported', gmErrorDetail('gm-character-unsupported'));
+        }
+        let receipt: GmReceipt;
+        try {
+            receipt = await this.request(child, 'gm', { action: 'send', ...request }) as GmReceipt;
+        } catch (error) {
+            if (error && typeof error === 'object' && 'code' in error
+                && typeof (error as { code?: unknown }).code === 'string'
+                && (error as { code: string }).code.startsWith('gm-')) {
+                this.gmViewCache = null;
+            }
+            throw error;
+        }
+        this.gmViewCache = null;
+        await this.verifyStatus();
+        return receipt;
     }
 
     private async verifyStatus(): Promise<LocalGameStatus> {
@@ -466,6 +667,11 @@ export class LocalGameSupervisor {
             this.state = 'DRAINING';
             this.phase = 'stopping';
             this.addEvent('info', 'LOCAL_GAME_STOPPING');
+            try {
+                await this.drainRequestTelemetry(child);
+            } catch {
+                // Request telemetry is best-effort and never blocks a verified shutdown.
+            }
             await this.request(child, 'shutdown');
             child.shutdownAcknowledged = true;
             const code = await this.withTimeout(child.exit, this.options.exitTimeoutMs ?? 10_000,
@@ -482,9 +688,25 @@ export class LocalGameSupervisor {
         }
     }
 
-    private request(child: OwnedChild, command: 'status' | 'shutdown'): Promise<LocalGameSnapshot> {
+    private request(child: OwnedChild, command: 'status' | 'shutdown'): Promise<LocalGameSnapshot>;
+    private request(child: OwnedChild, command: 'gm', payload: GmControlPayload): Promise<GmView | GmReceipt>;
+    private request(child: OwnedChild, command: 'requests', payload: RequestLogQuery, timeoutMs?: number): Promise<RequestLogPage>;
+    private request(
+        child: OwnedChild,
+        command: 'status' | 'shutdown' | 'gm' | 'requests',
+        payload?: GmControlPayload | RequestLogQuery,
+        timeoutMs?: number,
+    ): Promise<unknown> {
         if (this.child !== child || child.failed || child.exited || !child.handshakeSeen) {
             return Promise.reject(problem('LOCAL_GAME_IDENTITY_UNVERIFIED', '没有可用的本地服务控制通道。'));
+        }
+        if ((command === 'gm' || command === 'requests') && !payload) return Promise.reject(controlInvalid());
+        if (command === 'requests') {
+            try {
+                payload = normalizeRequestLogQuery(payload);
+            } catch {
+                return Promise.reject(controlInvalid());
+            }
         }
         if (child.pending.size > 0) return Promise.reject(problem('SERVICE_BUSY', '本地服务已有控制请求等待响应。'));
         const requestId = randomUUID();
@@ -492,15 +714,37 @@ export class LocalGameSupervisor {
             return Promise.reject(controlInvalid());
         }
         child.usedRequestIds.add(requestId);
+        while (child.usedRequestIds.size > MAX_USED_REQUEST_IDS) {
+            const oldestRequestId = child.usedRequestIds.keys().next().value;
+            if (!oldestRequestId) break;
+            child.usedRequestIds.delete(oldestRequestId);
+        }
         if (command === 'shutdown') child.shutdownRequestSent = true;
-        return new Promise((resolve, reject) => {
+        return new Promise<unknown>((resolve, reject) => {
             const timer = setTimeout(() => {
                 const error = problem('LOCAL_GAME_REQUEST_TIMEOUT', '本地服务控制请求等待超时。');
+                if (command === 'requests') {
+                    child.pending.delete(requestId);
+                    child.ignoredRequests.set(requestId, { command, payload: payload as RequestLogQuery });
+                    while (child.ignoredRequests.size > 32) {
+                        const oldestRequestId = child.ignoredRequests.keys().next().value;
+                        if (!oldestRequestId) break;
+                        child.ignoredRequests.delete(oldestRequestId);
+                    }
+                    reject(error);
+                    return;
+                }
                 this.fail(child, error);
-            }, this.options.requestTimeoutMs ?? 10_000);
-            child.pending.set(requestId, { command, resolve, reject, timer });
+            }, timeoutMs ?? this.options.requestTimeoutMs ?? 10_000);
+            child.pending.set(requestId, command === 'gm'
+                ? { command, gmPayload: payload as GmControlPayload, resolve, reject, timer }
+                : command === 'requests'
+                    ? { command, requestsPayload: payload as RequestLogQuery, resolve, reject, timer }
+                    : { command, resolve, reject, timer });
             try {
-                child.process.stdin.write(`${JSON.stringify({ version: 1, ownerId: child.ownerId, requestId, command })}\n`);
+                const request = { version: 1, ownerId: child.ownerId, requestId, command,
+                    ...(command === 'gm' || command === 'requests' ? { payload } : {}) };
+                child.process.stdin.write(Buffer.from(`${JSON.stringify(request)}\n`, 'utf8'));
             } catch {
                 this.fail(child, problem('LOCAL_GAME_PIPE_CLOSED', '本地服务控制管道已关闭。'));
             }
@@ -602,7 +846,13 @@ export class LocalGameSupervisor {
                 this.acceptReady(child, value);
                 return;
             case 'response':
-                this.acceptResponse(child, value);
+                this.acceptResponse(child, value, 'response');
+                return;
+            case 'gm-response':
+                this.acceptResponse(child, value, 'gm-response');
+                return;
+            case 'requests-response':
+                this.acceptRequestResponse(child, value);
                 return;
             case 'stopped':
                 this.acceptStopped(child, value);
@@ -660,14 +910,77 @@ export class LocalGameSupervisor {
         child.resolveHandshake(cloneSnapshot(snapshot));
     }
 
-    private acceptResponse(child: OwnedChild, value: Record<string, unknown>): void {
+    private acceptResponse(
+        child: OwnedChild,
+        value: Record<string, unknown>,
+        kind: 'response' | 'gm-response' | 'requests-response',
+    ): void {
         if (!exact(value, ['kind', 'version', 'ownerId', 'requestId', 'result'])
+            || value.kind !== kind
             || typeof value.requestId !== 'string' || !isInstanceId(value.requestId)
-            || !isRecord(value.result) || !exact(value.result, ['ok', 'value']) || value.result.ok !== true) {
+            || !isRecord(value.result)) {
             throw controlInvalid();
         }
         const pending = child.pending.get(value.requestId);
-        if (!pending) throw controlInvalid();
+        if (!pending) {
+            const ignored = child.ignoredRequests.get(value.requestId);
+            if (kind !== 'requests-response' || !ignored || !exact(value.result, ['ok', 'value'])
+                || value.result.ok !== true || !isRequestLogPage(value.result.value, ignored.payload)) {
+                throw controlInvalid();
+            }
+            child.ignoredRequests.delete(value.requestId);
+            return;
+        }
+        const expectedKind = pending.command === 'gm' ? 'gm-response'
+            : pending.command === 'requests' ? 'requests-response' : 'response';
+        if (kind !== expectedKind) throw controlInvalid();
+
+        if (pending.command === 'gm') {
+            const result = value.result;
+            if (result.ok === false) {
+                if (!exact(result, ['ok', 'error']) || !isRecord(result.error)
+                    || !exact(result.error, ['code']) || !isGmErrorCode(result.error.code)) {
+                    throw controlInvalid();
+                }
+                child.pending.delete(value.requestId);
+                clearTimeout(pending.timer);
+                pending.reject(problem(result.error.code, gmErrorDetail(result.error.code)));
+                return;
+            }
+            if (!exact(result, ['ok', 'value']) || result.ok !== true || !pending.gmPayload) {
+                throw controlInvalid();
+            }
+            if (pending.gmPayload.action === 'view') {
+                if (!isGmView(result.value)) throw controlInvalid();
+                child.pending.delete(value.requestId);
+                clearTimeout(pending.timer);
+                pending.resolve(cloneGmView(result.value));
+                return;
+            }
+            const sendPayload = pending.gmPayload.payload;
+            if (!isGmReceipt(result.value, pending.gmPayload.operationId, sendPayload.kind)) {
+                throw controlInvalid();
+            }
+            child.pending.delete(value.requestId);
+            clearTimeout(pending.timer);
+            pending.resolve({ ...result.value });
+            return;
+        }
+
+        if (pending.command === 'requests') {
+            if (!exact(value.result, ['ok', 'value']) || value.result.ok !== true
+                || !pending.requestsPayload || !isRequestLogPage(value.result.value, pending.requestsPayload)) {
+                throw controlInvalid();
+            }
+            child.pending.delete(value.requestId);
+            clearTimeout(pending.timer);
+            const page = value.result.value;
+            pending.resolve({ entries: page.entries.map((entry) => ({ ...entry })),
+                nextCursor: page.nextCursor, dropped: page.dropped });
+            return;
+        }
+
+        if (!exact(value.result, ['ok', 'value']) || value.result.ok !== true) throw controlInvalid();
         const expectedState = pending.command === 'status' ? 'READY' : 'STOPPED';
         const snapshot = this.validateSnapshot(value.result.value, child, expectedState);
         if (pending.command === 'shutdown'
@@ -683,6 +996,34 @@ export class LocalGameSupervisor {
             child.shutdownResponse = true;
         }
         pending.resolve(cloneSnapshot(snapshot));
+    }
+
+    private acceptRequestResponse(child: OwnedChild, value: unknown): void {
+        try {
+            this.acceptResponse(child, value as Record<string, unknown>, 'requests-response');
+        } catch (error) {
+            const id = isRecord(value) && typeof value.requestId === 'string' && isInstanceId(value.requestId)
+                ? value.requestId
+                : null;
+            const pending = id ? child.pending.get(id) : undefined;
+            if (pending && pending.command !== 'requests') throw error;
+            if (pending?.command === 'requests') {
+                child.pending.delete(id!);
+                clearTimeout(pending.timer);
+                pending.reject(error instanceof LocalGameSupervisorError ? error : controlInvalid());
+                return;
+            }
+            if (id && child.ignoredRequests.delete(id)) return;
+            const activeRequest = [...child.pending.entries()].find(([, request]) => request.command === 'requests');
+            if (activeRequest) {
+                child.pending.delete(activeRequest[0]);
+                clearTimeout(activeRequest[1].timer);
+                activeRequest[1].reject(error instanceof LocalGameSupervisorError ? error : controlInvalid());
+                return;
+            }
+            if (child.pending.size > 0) throw error;
+            // Late or malformed telemetry responses cannot invalidate service ownership.
+        }
     }
 
     private acceptStopped(child: OwnedChild, value: Record<string, unknown>): void {
@@ -704,22 +1045,25 @@ export class LocalGameSupervisor {
         }
         this.state = 'DRAINING';
         this.phase = 'stopping';
-        if (reason === 'ttl') this.addEvent('warning', 'LOCAL_GAME_EXPIRED');
     }
 
     private validateSnapshot(value: unknown, child: OwnedChild, expectedState: 'READY' | 'STOPPED'): LocalGameSnapshot {
         const fields = ['state', 'scope', 'serviceReady', 'businessReady', 'hallPassed', 'instanceId',
             'manifestSha256', 'profileSha256', 'startedAt', 'expiresAt', 'outputDirectory', 'listeners', 'save'];
+        const validExpiry = isRecord(value) && 'expiresAt' in value
+            && (value.expiresAt === null || (validIsoUtc(value.expiresAt)
+                && typeof value.startedAt === 'string'
+                && Date.parse(value.expiresAt) > Date.parse(value.startedAt)));
         if (!isRecord(value) || !exact(value, fields) || value.state !== expectedState || value.scope !== 'local-game'
             || value.serviceReady !== (expectedState === 'READY') || value.businessReady !== false || value.hallPassed !== false
             || typeof value.instanceId !== 'string' || !isInstanceId(value.instanceId) || value.instanceId === child.ownerId
             || typeof value.manifestSha256 !== 'string' || !SHA256_PATTERN.test(value.manifestSha256)
             || value.profileSha256 !== child.config.profileSha256 || !validIsoUtc(value.startedAt)
-            || !validIsoUtc(value.expiresAt) || Date.parse(value.expiresAt) <= Date.parse(value.startedAt)
+            || !validExpiry
             || typeof value.outputDirectory !== 'string' || !path.isAbsolute(value.outputDirectory)
             || value.outputDirectory.includes('\0') || value.outputDirectory.split(/[\\/]/).some(part => part === '..')
             || path.resolve(value.outputDirectory) !== value.outputDirectory || !Array.isArray(value.listeners)
-            || value.listeners.length !== 3 || !isRecord(value.save)) {
+            || value.listeners.length !== child.config.listeners.length || !isRecord(value.save)) {
             throw controlInvalid();
         }
         const expectedOutput = path.resolve(child.config.repositoryRoot, 'qa', 'h05',
@@ -730,7 +1074,7 @@ export class LocalGameSupervisor {
         const listenerPorts = new Set<number>();
         for (const row of value.listeners) {
             if (!isRecord(row) || !exact(row, ['capability', 'address', 'port', 'ready'])
-                || !['sdk', 'gateway', 'authentication'].includes(String(row.capability))
+                || !['sdk', 'gateway', 'authentication', 'battle_udp'].includes(String(row.capability))
                 || row.address !== '127.0.0.1' || typeof row.port !== 'number' || !Number.isInteger(row.port)
                 || row.port < 1 || row.port > 65535 || row.ready !== (expectedState === 'READY')
                 || listenerMap.has(String(row.capability)) || listenerPorts.has(row.port)) {
@@ -740,7 +1084,7 @@ export class LocalGameSupervisor {
             listenerPorts.add(row.port);
         }
         const expectedListeners = child.config.listeners;
-        if (listenerMap.size !== 3 || expectedListeners.some(expected => {
+        if (listenerMap.size !== expectedListeners.length || expectedListeners.some(expected => {
             const actual = listenerMap.get(expected.capability);
             return !actual || actual.address !== expected.address || actual.port !== expected.port;
         })) {
@@ -762,7 +1106,7 @@ export class LocalGameSupervisor {
             manifestSha256: value.manifestSha256,
             profileSha256: value.profileSha256 as string,
             startedAt: value.startedAt,
-            expiresAt: value.expiresAt,
+            expiresAt: value.expiresAt as string | null,
             outputDirectory: value.outputDirectory,
             listeners: [...listenerMap.values()].map(listener => ({ ...listener })),
             save: {
@@ -809,6 +1153,7 @@ export class LocalGameSupervisor {
         const prestartFailure = this.hasConfirmedPrestartFailure(child, code);
         if (this.child === child) {
             this.child = null;
+            this.gmViewCache = null;
             this.ownerId = null;
             this.phase = null;
             if (normalStop) {
@@ -856,6 +1201,7 @@ export class LocalGameSupervisor {
         child.failed = true;
         child.failure = error;
         child.readyVerified = false;
+        this.gmViewCache = null;
         this.setFailure(error);
         child.rejectHandshake(error);
         for (const pending of child.pending.values()) {

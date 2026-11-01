@@ -1,0 +1,396 @@
+{
+  "format_version": 1,
+  "date": "2026-10-22",
+  "audited_at_utc": "2026-10-22T12:25:37.699500+00:00",
+  "purpose": "h08-native-ui-acceptance-27",
+  "instance": "83babbc2-9963-4e9e-8649-c0ae061da3f1",
+  "human_confirmation": {
+    "status": "user-confirmed-pass",
+    "provenance": "The current task context relays the user confirmation; no original request payload was supplied in this audit context.",
+    "checks": {
+      "mail_expiry": "pass",
+      "engraving_refund_prompt": "pass",
+      "chip_install_replace_uninstall": "pass"
+    }
+  },
+  "machine_observation": {
+    "overall_scope": "partial corroboration; these records do not replace the human UI confirmation",
+    "binding": {
+      "profile_sha256": "b9578dcb499e053b28d82383ccc315c3a585f7f7135468676f45b693af926944",
+      "approved_manifest_sha256_from_native_fixes_26": "57f4fbeabcaffe7ad5bd18916cb224b73a881e1f02b3c4d1327a70826ed44b91",
+      "instance_phase_manifest_sha256": "8ef67972ceb73af123116939a5f0562aa3d2fabc08d7f2b93a07cfc4cd97b35a",
+      "instance_manifest_matches_all_receipts_and_client_run": true,
+      "instance_id_matches_all_receipts_and_client_run": true,
+      "settings_store_config_sha256": "f058469bc4ce87eda50df27422fc9a84100445886aad3331f6ce16358a0ee059",
+      "expected_settings_store_config_sha256": "f058469bc4ce87eda50df27422fc9a84100445886aad3331f6ce16358a0ee059",
+      "module_count": 50,
+      "authentication_handler_count": 83,
+      "acceptance_rpc_ids_present_in_authentication_handler_list": {
+        "30004": true,
+        "13014": true,
+        "13058": true,
+        "50018": true
+      },
+      "runtime_module_source_binding": {
+        "manifest_modules": 50,
+        "modules_compared_to_native_fixes_26_source_sha256": 50,
+        "mismatches": [],
+        "unbound_module_paths": []
+      }
+    },
+    "exact_client_run": {
+      "run_id": "294e77b6-8ac9-464a-81de-e66518e96fd0",
+      "mode": "InitializationLogin",
+      "probe_mode": "tls-local-initialization",
+      "linkage": "probe_instance and probe_manifest_sha256 match the target instance and its phase-manifest; desktop start/exit receipts match the same run, instance, and manifest.",
+      "client_started": true,
+      "started_utc": "2026-10-22T12:04:39.4287771Z",
+      "exited_utc": "2026-10-22T12:08:09.4291472Z",
+      "exit_code": 0,
+      "login_probe_fields": {
+        "sdk_passed": false,
+        "business_passed": false,
+        "business_acceptance": false,
+        "gateway_login_acceptance": false,
+        "scope_note": "InitializationLogin probe metadata only; these fields are not H08 native UI acceptance results."
+      }
+    },
+    "commands": {
+      "30004": {
+        "structured_event_count": 2,
+        "structured_event_types": {
+          "frame_observed": 1,
+          "phase_request": 1
+        },
+        "nested_value_matches": [
+          {
+            "event": "frame_observed",
+            "value_paths": [
+              "$.command"
+            ]
+          },
+          {
+            "event": "phase_request",
+            "value_paths": [
+              "$.command"
+            ]
+          }
+        ],
+        "direct_error_events_for_command": 0,
+        "safe_event_observation": {
+          "phase_request_event_code": "mail_attachment_claimed",
+          "same_connection_response_30005_count": 1,
+          "response_event_sequence": [
+            {
+              "journal_index": 363,
+              "event": "frame_observed",
+              "command": 30004,
+              "index": 11,
+              "server_index": 214
+            },
+            {
+              "journal_index": 364,
+              "event": "phase_request",
+              "command": 30004,
+              "code": "mail_attachment_claimed",
+              "phase": "initialization"
+            },
+            {
+              "journal_index": 365,
+              "event": "phase_response_sent",
+              "command": 17023,
+              "index": 0,
+              "server_index": 215
+            },
+            {
+              "journal_index": 366,
+              "event": "phase_response_sent",
+              "command": 30005,
+              "index": 11,
+              "server_index": 216
+            },
+            {
+              "journal_index": 367,
+              "event": "frame_observed",
+              "command": 32132,
+              "index": 0,
+              "server_index": 216
+            }
+          ],
+          "ack_payload_or_inventory_amount_logged": false
+        },
+        "handler_source_evidence": {
+          "function": "handle_mail_rpc",
+          "success_event": "mail_attachment_claimed",
+          "source_success_result": 0,
+          "source_success_path_writes_role_transaction": true,
+          "source_sha256_matches_native_fixes_26": true
+        },
+        "player_log": {
+          "lines_with_code": 1,
+          "keyword_category_lines": {
+            "error": 0,
+            "response": 0,
+            "request": 0
+          },
+          "other_lines": 1
+        },
+        "interpretation": "Machine evidence supports one mail attachment claim success path and a 30005 response send. It does not prove the expired-mail UI state, a specific mail identity, or an inventory delta."
+      },
+      "13014": {
+        "structured_event_count": 0,
+        "structured_event_types": {},
+        "nested_value_matches": [],
+        "direct_error_events_for_command": 0,
+        "player_log": {
+          "lines_with_code": 0,
+          "keyword_category_lines": {
+            "error": 0,
+            "response": 0,
+            "request": 0
+          },
+          "other_lines": 0
+        },
+        "result_observed": false,
+        "error_observed": false
+      },
+      "13058": {
+        "structured_event_count": 0,
+        "structured_event_types": {},
+        "nested_value_matches": [],
+        "direct_error_events_for_command": 0,
+        "player_log": {
+          "lines_with_code": 0,
+          "keyword_category_lines": {
+            "error": 0,
+            "response": 0,
+            "request": 0
+          },
+          "other_lines": 0
+        },
+        "result_observed": false,
+        "error_observed": false
+      },
+      "50018": {
+        "structured_event_count": 0,
+        "structured_event_types": {},
+        "nested_value_matches": [],
+        "direct_error_events_for_command": 0,
+        "player_log": {
+          "lines_with_code": 0,
+          "keyword_category_lines": {
+            "error": 0,
+            "response": 0,
+            "request": 0
+          },
+          "other_lines": 0
+        },
+        "result_observed": false,
+        "error_observed": false
+      }
+    },
+    "unattributed_log_errors": {
+      "service_request_rejected_count": 18,
+      "service_request_rejected_status_counts": {
+        "400": 18
+      },
+      "service_request_rejected_reason_counts": {
+        "unspecified": 7,
+        "header-content-length": 11
+      },
+      "service_connection_rejections": [
+        {
+          "command": 14026,
+          "code": "unsupported-client-command",
+          "phase": "initialization"
+        },
+        {
+          "command": 10050,
+          "code": "tcp-io-error",
+          "phase": "gateway"
+        }
+      ],
+      "service_stderr_bytes": 0,
+      "player_log_error_keyword_lines": 99,
+      "player_log_exception_keyword_lines": 3,
+      "classification_note": "Counts only; bodies were not copied. These global startup/session errors are not attributed to the four target RPCs."
+    },
+    "player_log_classification": {
+      "encoding_classification": "utf-8-or-single-byte-unmarked",
+      "bytes": 643232,
+      "lines": 14200,
+      "sha256": "bd3b9d62a25c4d4cdef46e2769f37887faa1c73738f7e5981200bf128bbe70e0",
+      "command_line_counts": {
+        "30004": {
+          "lines_with_code": 1,
+          "keyword_category_lines": {
+            "error": 0,
+            "response": 0,
+            "request": 0
+          },
+          "other_lines": 1
+        },
+        "13014": {
+          "lines_with_code": 0,
+          "keyword_category_lines": {
+            "error": 0,
+            "response": 0,
+            "request": 0
+          },
+          "other_lines": 0
+        },
+        "13058": {
+          "lines_with_code": 0,
+          "keyword_category_lines": {
+            "error": 0,
+            "response": 0,
+            "request": 0
+          },
+          "other_lines": 0
+        },
+        "50018": {
+          "lines_with_code": 0,
+          "keyword_category_lines": {
+            "error": 0,
+            "response": 0,
+            "request": 0
+          },
+          "other_lines": 0
+        }
+      },
+      "line_text_recorded": false
+    },
+    "service_control": {
+      "target_controller_receipt": {
+        "status": "stopped",
+        "recorded_utc": "2026-10-22T12:01:55.062608+00:00",
+        "shutdown_requested": true,
+        "forced_termination": false,
+        "graceful_shutdown_exit_code": 0,
+        "listener_closed_by_exclusive_bind": true
+      },
+      "target_service_event_journal": {
+        "ready_events": 1,
+        "stopped_events": 1,
+        "stopped_event_is_last_record": true,
+        "all_event_instances_match_target": true
+      },
+      "current_service_pointer": {
+        "status": "stopped",
+        "recorded_utc": "2026-10-22T12:08:37.125390+00:00",
+        "same_target_instance": false,
+        "same_target_manifest": false,
+        "interpretation": "The current pointer is for another instance; it is not evidence that the target instance remains active."
+      },
+      "target_status": "controller receipt and target journal record stopped; current pointer identifies another instance",
+      "controller_bookkeeping_note": "manual-session client_started/native_acceptance/h08_passed fields are controller bookkeeping and are not treated as a failed or passed human UI result.",
+      "timeline_note": "The manual-session recorded_utc precedes the linked client start; the stopped journal row has no timestamp. The report records lifecycle state without inferring the exact stop wall-clock time from that receipt timestamp."
+    },
+    "current_save": {
+      "revision": 245,
+      "sha256": "8e06cfe2d973a74f2593267b370619e19a9d4a038f002381c14e496efede80bf",
+      "bytes": 21603,
+      "source": "path configured by the hash-bound settings_store_config artifact; path value omitted",
+      "read_only": true,
+      "baseline_revision": 225,
+      "baseline_sha256": "d5b1148e6632f08ddf29c61b5c8cd49d6fef757170df9419553a230b7d962eff",
+      "revision_delta_from_binding_baseline": 20,
+      "sha256_matches_binding_baseline": false,
+      "change_attribution": "No inventory or material-delta claim is made; the changed revision/hash is not attributed to these three UI checks.",
+      "store_contents_copied": false
+    },
+    "evidence_boundaries": {
+      "mail_expiry_ui_state_machine_proven": false,
+      "engraving_refund_prompt_machine_proven": false,
+      "nonzero_refund_amount_proven": false,
+      "inventory_delta_proven": false,
+      "chip_install_replace_uninstall_machine_proven": false,
+      "why": "Only the user confirmation covers the complete native UI checklist. The linked run records one 30004 mail-claim success path; it contains no 13014, 13058, or 50018 interactions, and no per-command material payload or before/after inventory comparison."
+    }
+  },
+  "input_artifacts": {
+    "specification": {
+      "path": "docs/refactor/h08-mail-refund-chip-install.md",
+      "sha256": "64745da26a3f6db5eddb109e69b5fa4b1f1c606a0ddfbb9cbac0dc463c25f31a",
+      "bytes": 5183
+    },
+    "baseline_record": {
+      "path": "docs/refactor/validation/h08/native-fixes-26.json",
+      "sha256": "b1a00dac241358897fe7d4597e2a7f2d5ee3ee729a9acea4022fdb0a25ef561c",
+      "bytes": 21543
+    },
+    "manual_session": {
+      "path": "qa/h05/local-token-login-20261014-a/initialization-login-manual-83babbc2-9963-4e9e-8649-c0ae061da3f1/manual-session.json",
+      "sha256": "1cd3395d0de2444d4234c28440f0be4979b085bc407e0aa79e379b3f4899ee51",
+      "bytes": 1053
+    },
+    "controller_report": {
+      "path": "qa/h05/local-token-login-20261014-a/initialization-login-manual-83babbc2-9963-4e9e-8649-c0ae061da3f1/controller-report.json",
+      "sha256": "0169e04fa9f1a9af76faa4634c39ce5ff3e6783527aba5ea0ec4aa2eba472f25",
+      "bytes": 1030
+    },
+    "client_binding_receipt": {
+      "path": "qa/h05/local-token-login-20261014-a/initialization-login-manual-83babbc2-9963-4e9e-8649-c0ae061da3f1/client-binding-receipt.json",
+      "sha256": "7d36d07097278e775425b1811d92c15c28461d190518c72a00f64083c5629da9",
+      "bytes": 1889
+    },
+    "instance_phase_manifest": {
+      "path": "qa/h05/local-token-login-20261014-a/initialization-login-manual-83babbc2-9963-4e9e-8649-c0ae061da3f1/binding/phase-manifest.json",
+      "sha256": "8ef67972ceb73af123116939a5f0562aa3d2fabc08d7f2b93a07cfc4cd97b35a",
+      "bytes": 940574
+    },
+    "service_events": {
+      "path": "qa/h05/local-token-login-20261014-a/initialization-login-manual-83babbc2-9963-4e9e-8649-c0ae061da3f1/service-events.jsonl",
+      "sha256": "4567ee769bc52e328eda50380e8cf56c00ec2b6c825a93a3f4baaef51422838d",
+      "bytes": 101959
+    },
+    "service_stderr": {
+      "path": "qa/h05/local-token-login-20261014-a/initialization-login-manual-83babbc2-9963-4e9e-8649-c0ae061da3f1/service-stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "current_service_pointer": {
+      "path": "qa/h05/local-token-login-20261014-a/manual-service-current.json",
+      "sha256": "d3aa23b5e4ee92b2f4daaa2f061b2302545885a608043663d4b98d387b125d19",
+      "bytes": 1186
+    },
+    "settings_store_config": {
+      "path": "qa/h05/local-token-login-20261014-a/h07-settings-store-config-v7.json",
+      "sha256": "f058469bc4ce87eda50df27422fc9a84100445886aad3331f6ce16358a0ee059",
+      "bytes": 1384
+    },
+    "client_observation": {
+      "path": "D:/ag-local-lab/logs/5.3.1-307-321/initialization-login-294e77b6-8ac9-464a-81de-e66518e96fd0/client-observation.json",
+      "sha256": "ed125437ea97a4a9df521c9cb0549f55c1321a052c18bdf051ab9c1f9536cfa9",
+      "bytes": 3656
+    },
+    "desktop_client_started": {
+      "path": "D:/ag-local-lab/logs/5.3.1-307-321/initialization-login-294e77b6-8ac9-464a-81de-e66518e96fd0/desktop-client-started.json",
+      "sha256": "f3d6b06f64324d509d307ed6acd9b16c07e95d75f65cb008e52be9a7a05c084f",
+      "bytes": 324
+    },
+    "desktop_client_exited": {
+      "path": "D:/ag-local-lab/logs/5.3.1-307-321/initialization-login-294e77b6-8ac9-464a-81de-e66518e96fd0/desktop-client-exited.json",
+      "sha256": "a54f43623da2165a0b52b2037928126dad3422f2ee11dbb4abb195fc953c3ae0",
+      "bytes": 395
+    },
+    "player_log": {
+      "path": "D:/ag-local-lab/logs/5.3.1-307-321/initialization-login-294e77b6-8ac9-464a-81de-e66518e96fd0/Player.log",
+      "sha256": "bd3b9d62a25c4d4cdef46e2769f37887faa1c73738f7e5981200bf128bbe70e0",
+      "bytes": 643232
+    },
+    "mail_handler_source": {
+      "path": "v5_server/business/h07_mail_attachments.py",
+      "sha256": "720b5d0e2756c85a97692f299ce64b78d08e7075df37a2195c5491db5317670b",
+      "bytes": 19144
+    }
+  },
+  "audit_constraints": {
+    "official_profile_read": false,
+    "save_modified": false,
+    "runtime_binding_modified": false,
+    "service_or_client_started_or_stopped_by_audit": false,
+    "only_output_written": "docs/refactor/validation/h08/native-fixes-acceptance-27.json",
+    "python_invocation": "configured h02-clean-20261011-c venv with -B; no bytecode cache writes"
+  }
+}

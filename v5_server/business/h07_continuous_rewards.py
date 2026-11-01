@@ -11,6 +11,10 @@ from types import MappingProxyType
 
 
 SEVEN_DAY_ACTIVITY_ID = 4400101
+# ActivityCumulativeSignCfg[4400101].repeated = 1. The protocol count is
+# cumulative; only the reward lookup wraps to its seven configured entries.
+SEVEN_DAY_REPEATED = True
+SEVEN_DAY_PERIOD = 7
 SIGN_CFG_ASSET_SHA256 = '1e4ad411d26298dc3fc7820093caae7634e42a2eecfa552df47d93cc11140225'
 SEVEN_DAY_ACTIVITY_ASSET_SHA256 = '1a19292437045a29390548201bd811f3ad8a0444ea09cd9fe61fbb4b4df0b313'
 CURRENT_BUNDLE_SHA256 = 'd39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019'
@@ -26,6 +30,9 @@ __all__ = [
     'OFFICIAL_REWARD_CAPTURE_SHA256',
     'MONTHLY_CARD_REWARD',
     'reward_for_seven_day',
+    'reward_for_cumulative_sign',
+    'SEVEN_DAY_REPEATED',
+    'SEVEN_DAY_PERIOD',
     'supported_reward_ids',
 ]
 
@@ -58,3 +65,11 @@ def supported_reward_ids() -> set[int]:
     return {
         reward_id for reward_id, _ in _SEVEN_DAY_REWARDS.values()
     } | {MONTHLY_CARD_REWARD[0]}
+
+
+def reward_for_cumulative_sign(activity_id: int, count: int) -> tuple[int, int]:
+    """Resolve a cumulative claim count using the pinned repeat policy."""
+    if type(count) is not int or not 1 <= count <= 0xFFFFFFFF:
+        raise ValueError('count must be a positive uint32')
+    ordinal = (count - 1) % SEVEN_DAY_PERIOD + 1 if SEVEN_DAY_REPEATED else count
+    return reward_for_seven_day(activity_id, ordinal)

@@ -1,0 +1,548 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-21T14:06:34.507734+00:00",
+  "scope": "H08-station-equipment-supported-paths-and-exact-business-rejections",
+  "passed": true,
+  "native_acceptance": "pending-user-concentrated-run",
+  "source_sha256": {
+    "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+    "v5_server/bootstrap/controlled_service.py": "718c548b0f48bcab231050f9e9e0a5515feff0da687ee975e4c2e3f68ecd6b4d",
+    "v5_server/bootstrap/phase_runtime.py": "bbcb29fce7714cc74e2da2da839a38fa15555af19cda618f3e361e50784b92b9",
+    "v5_server/bootstrap/__init__.py": "a38381c7e7bf07b543335f67630ea8a5b059ed2af3028d7a600b2d3c80e19fa1",
+    "v5_server/business/h05_proxy_probe.py": "257c7997e9b0c70d4b15fa2294a6cf7c47b862ca77754555cab72f47cbcba525",
+    "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+    "v5_server/business/h05_tls_captcha_bridge.py": "db36ac3a56ed953a0e5c5f0afd41f24d860bc511c89529ad711383a61c270aae",
+    "v5_server/business/h05_tls_mix_login.py": "1aae564ad9b2ae0c770b8c06bede4838e833e76ef51ebcfa75ed561645551dc3",
+    "v5_server/business/h05_tls_resources_probe.py": "4f0ad9d4593482a44a3a5556246b0689c8cdb2a9079c6b67a009d8964802385e",
+    "v5_server/business/h05_tls_startup_probe.py": "719aa48f58a72c12a5a9d751d7ad5046db933c569fc9ae72713995b89f9345af",
+    "v5_server/business/h05_tls_token_login.py": "785b3a0d3d02a9994bfcd4e88248363b036af9466c957532bc3a61909ff02f8a",
+    "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac",
+    "v5_server/business/h06_local_authentication.py": "2d854e45199f2f21eccfaf0891fa4b55553036556d4eaa35d02eb67c0a7fbfee",
+    "v5_server/business/h06_local_login.py": "c55264b9849a19c37cc3fdeff07e8bf7d7f2e19c4fe3796e6089d52607fd3eed",
+    "v5_server/business/h06_local_voice_login.py": "127755283f8f9ca1c62e748de06731f1861cbaa1561557a089f3d6207262cb38",
+    "v5_server/business/h06_service.py": "98bc4b37c02f23f34db8b2777d98b6666e0fb0066e1e8ab9556c636be5a3024b",
+    "v5_server/business/h06_session.py": "1fa15e038ea0838a3a6f5c780b91ac32ccd252b3c49e8dd67b8bf2dfd8160e48",
+    "v5_server/business/h07_account_snapshot.py": "e37b1dae71a4e317e2e091ea48e23ac4e06f5ce70f1828a2cb1364217262974e",
+    "v5_server/business/h07_archive_texts.py": "02a7310b6a68c4926a97cc25c9a97b6e86124b1d1ac40557b0ec3079ce9bbba1",
+    "v5_server/business/h07_character_growth.py": "26a95f65379b1441401b1aa220b03c88dae18d9d2049de62a55657799dfe5915",
+    "v5_server/business/h07_character_growth_rules.py": "af9d6d70b8eedbbca62e1f42123c08104953249309a643cad41946efff005b0a",
+    "v5_server/business/h07_client_guides.py": "b69894d66c852a6bedd7c9d8288a58df2cb827f5d87f6183d54d58935eb2d61a",
+    "v5_server/business/h07_continuous_rewards.py": "44c370f754bfcd7493c592603eaf6c083c7a401b01e3fdcba43639c7ff7d67cf",
+    "v5_server/business/h07_daily_sign_rewards.py": "e2e82369f02c0f0c6d9d3fe5466a558f2971319af0de9279f10709e513840c69",
+    "v5_server/business/h07_equipment.py": "ae622098c38c9ee6a73e545b7bf1e4c476450d16351ed46d7573ad8e9845719e",
+    "v5_server/business/h07_equipment_rules.py": "7836ed28ffd7f014809eaa6d3abab590e8388eb6e4e6df4b4889e08807c3e21a",
+    "v5_server/business/h07_favor_gifts.py": "4bc61aff47f29cb15571667e254bc0944cfedc369360594a9af6d7d1c42476f2",
+    "v5_server/business/h07_gear_rpc.py": "783e956f464cd38ad8f7f547f5da6e7d26a29ad4e092a810d70bc799d1515e57",
+    "v5_server/business/h07_initialization.py": "17103fa5f47f54f1712193896b9570e6e6b850b0194e3f7f9482b81c5fec8a87",
+    "v5_server/business/h07_local_initialization.py": "ff9239945e24d0defcd3f4167b8fa68ca134c3d7d307dc910ee1888dd957e765",
+    "v5_server/business/h07_local_resources.py": "523a736229d5c7f074c260fb7a783541062c5a7efde9ea7012467aed81104871",
+    "v5_server/business/h07_mail_attachments.py": "fa459df36d5621ecd96244087447521a08e49d1692746785eb65915facde88d6",
+    "v5_server/business/h07_navigation.py": "65c66233b643b762e412831aaea87e8fd5206c253e918bfbd27f4424ba4ffcbc",
+    "v5_server/business/h07_passport.py": "ed72670fcda31b0ccf467526196de7eb6482dae99d8980f2ac43910a389a1303",
+    "v5_server/business/h07_progression.py": "691e5425c21264da4387b7803d7298f8df87cbfbe52b3595005b57362b37ab0f",
+    "v5_server/business/h07_role_archive_rules.py": "83e7172e50fad59a87d1f2d8cdac3c077d19dc95288d23ce191a2b9dfce94a29",
+    "v5_server/business/h07_role_collections.py": "cd5ae2ab4e63e76402a574e0b629e0f56cbaa0377a68ff4707a0a17477591b13",
+    "v5_server/business/h07_role_stories.py": "c18e1d03311d7769e9465924ac5353b78bdbccb9b74a79f8e9a8100c94a231a6",
+    "v5_server/business/h07_role_transactions.py": "6ee4cdcbdbbba7c5d9aeda0f7466bc8528b8d36a421d8c24362b62e034ccfa04",
+    "v5_server/business/h07_servants.py": "6139869b09b407fba6f3b958001d24e1644c012738ad74d53d6706fb1acd19ba",
+    "v5_server/business/h07_servants_rules.py": "fc02672cfe4c0db62241381d1fab757960129d14379e9ca812b3f633ac214caa",
+    "v5_server/business/h07_settings_store.py": "590695dc32f9fcab5ff480c3f81b6adc6d5eaf2224ac767781e9219cd6b4a290",
+    "v5_server/business/h07_station_shop.py": "fe467529583bb1809932d19f69471696a529e23e432144c6fd016e7eb15c271c",
+    "v5_server/business/h07_task_rewards.py": "d2cd7341e40894c219555e547955161dc3fc216998649bd3ad1b62d9c486d415",
+    "v5_server/business/h07_trust_gifts.py": "6a992a43286e808990f41009a738192babaee6e8c4617d0e7d3f7b835f0b84c3",
+    "v5_server/business/local_mix_identity.py": "35b6f044edeef382269442d6dc3cabe2e99587ad00500e50d6d1a4c1f136255a",
+    "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+    "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+    "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+    "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+    "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+    "v5_server/tools/static_protocol/bundle.py": "58c02acf9d3197340118233b068f95dfe011545a91a7da109b03247407e9c32e",
+    "v5_server/tools/static_protocol/bytecode.py": "61a2ad5b3ae3d5c3a7db7877e303b3218add5277fa188360602e86f004d5ec67",
+    "v5_server/tools/static_protocol/cli.py": "c1bbd6a8230b932b07cdb3c2e3bdcf1b7288fba655d782677e925669b46496ad",
+    "v5_server/tools/static_protocol/extract.py": "29ec71c3ef32e33d8889f9d906d628cc32177716533a26eaa194ca280ce2a0a4",
+    "v5_server/tools/static_protocol/schema_ir.py": "ef4638df639bd696775db30acd7e6a27da2abd1c4b4707d0763392aec8a1962c",
+    "v5_server/tools/static_protocol/static_vm.py": "19739c0af44bc5469931e34165e348a4d5789270a4819522d39a0bf653b082da",
+    "v5_server/tools/static_protocol/__init__.py": "fb14b76de212d386a29efdebf8f3d32af859344ccb1831fd3d58bc0614fe731c",
+    "tests/network/test_h07_account_snapshot.py": "c3632506e87811dc5011c706e9c30818f82ecfe8d18e96beef5b71576eafc1b6",
+    "tests/network/test_h07_archive_texts.py": "f783f29ffc72f2e8c2a6a62045228fec06bff64fe08239a884cfd7b999ffb7d0",
+    "tests/network/test_h07_character_growth.py": "5cecfb05408c55fa74166ddde48a747113fa5e92218da3e32331f331b038adee",
+    "tests/network/test_h07_client_guides.py": "0dc775c43b3b8de5e96a86ae870df0dcb0ef4aa92a2a4f626985949d4dfadab5",
+    "tests/network/test_h07_continuous_rewards.py": "7fdd87d4b545691800ad9ddcdec4ddb0a2e434b69cbf8d112551e460f9b827f2",
+    "tests/network/test_h07_continuous_rewards_rpc.py": "9959ef970de3bf2d8c6bfe17575e2762f06b5ad02e93adbfbd339458829f9f4b",
+    "tests/network/test_h07_continuous_rewards_store.py": "9c344cd0b7cac409c0e94ba9cc0cf2798a3fde9fc2d06ff55f8ff7c73cfc1c44",
+    "tests/network/test_h07_daily_sign_rewards.py": "0f29f540fd141d7b99724be09ff20fbb4c2f4c17858b114c048187a25e310244",
+    "tests/network/test_h07_daily_sign_rpc.py": "8f2cea599fb516be605bbfd6ae59c67fe50c408644d37ab1c5d31bc6cd08e4c5",
+    "tests/network/test_h07_daily_sign_store.py": "c9800276d777a7a90b9c0437e703cc92717c0e12a12c2d65ca18c05fb5c9fc9f",
+    "tests/network/test_h07_equipment.py": "9d082e22484fcafd446fe10ee1052c0adddc172c8ea8a8ccc269c5012a2d8c28",
+    "tests/network/test_h07_favor_gifts.py": "70aa501ac309b2d3cabbd50b0cd382376533a9685b8de46599954390147a8a40",
+    "tests/network/test_h07_favor_gift_rpc.py": "7565a1886a84b5aca2deb760bb0953a29216eedc270e6d7bbae70151b6176964",
+    "tests/network/test_h07_gear_rpc.py": "e2ebafb77c06479e43ea48dca2e8b1b6ee2898cc7d81f64693037ecb25b6ee78",
+    "tests/network/test_h07_growth_task_events.py": "fa49289e4bbf011feafe95c57967f70a7296b70ddbd4782c4795c2f86071f38b",
+    "tests/network/test_h07_initialization.py": "d4ed92d04b69eb1f9ced5441eaa724ad4c1f5e1b4b3fffe3ed8d3238ef62e350",
+    "tests/network/test_h07_local_initialization.py": "f6c6c07aa0f9ac6b3caf32e48d62990787b3f981e08b8b09491028f744dc532a",
+    "tests/network/test_h07_local_resources.py": "e3809c37e88d01ef6f09dc0b97b15face892eaf3b1274fadc07cad30c8d2cf1d",
+    "tests/network/test_h07_mail_attachments.py": "d8d48a297e5c6ede856d44e8cc4de4da577d3f56bf7990a0d018c6f21cefda64",
+    "tests/network/test_h07_mail_test_catalog.py": "ab79a6932cb1ef55790fb5369e49a761cae1e88c6b9b873e7ee666a5d6880468",
+    "tests/network/test_h07_missing_archive_projection.py": "ad249b024cab425a7906f4027d1d59783938b8eba969257c2aa0d5188a8c8b13",
+    "tests/network/test_h07_navigation.py": "05325cfccee0a1c977b14c9c2b74fbda4297626787c2d3144d6bff43edfe106d",
+    "tests/network/test_h07_passport.py": "ccfb6e53f797fb868d3744eedb534d5cd9c311bdd532289c2bdf90423e95e45e",
+    "tests/network/test_h07_passport_rpc.py": "1b71ecb5f71255345f0350cc69b09558a4a2fd7ac10ad4ea8ac9dd98e84b0a2f",
+    "tests/network/test_h07_passport_weekly_tasks.py": "ae9af3fa18f17a648a80b2f7723e506665bbbfeee376afc8faafe71f72537d45",
+    "tests/network/test_h07_progression.py": "4296dbe5e111903201bc5e668abd2d5a4db633d477800a57b2d8cfe02b2019c0",
+    "tests/network/test_h07_public_sdk_queries.py": "b90236290808456b526593409e676c1f05caea0a26755b06533c53cbb5b6595a",
+    "tests/network/test_h07_relogin.py": "6b1900a9fbadd876b0b6eef38a49afd382e4f0c5f8aa6077c039f11a0a180f5c",
+    "tests/network/test_h07_role_account_projection.py": "473c1fe441df9d130093eb645eb95d34a8290baa7200681e6565d5e06833764e",
+    "tests/network/test_h07_role_archive_rpc.py": "a1f1f6eb3bfe3e42dcfdcd73ba3e97291dc7df010742ae0da66e6b6ab938437a",
+    "tests/network/test_h07_role_archive_rules.py": "2021bfc904c9f523359d3e40d1abacc73d636de6663839e85a7f1a4b1ef30d3b",
+    "tests/network/test_h07_role_collection_rpc.py": "8be41be202141b032c4e9c48ade0ca3f328ebfb30650c2a07eb449379938c7d0",
+    "tests/network/test_h07_role_stories.py": "904b21c8f39a426bcbef13e8f1114e974c07e827360e518ec774565179ecb193",
+    "tests/network/test_h07_role_transactions_rpc.py": "abd22aa80d0b6ee70dbf73b9aaee40d7baa08f3ffdf6ac631fd834c9610e6b94",
+    "tests/network/test_h07_role_transaction_store.py": "4fffb90b56061d1030936399482d9678c69f1a48fb391c0e52c38a19f65ec09a",
+    "tests/network/test_h07_servants.py": "1df6fe0222c8c955d9894b11dc00a9c0bd0a296ba3c2a735f3584f8c2b20d4ae",
+    "tests/network/test_h07_settings_store.py": "8d561cfd426e77d219560af405b0eda4cf886d2092737441d172f37a3892b202",
+    "tests/network/test_h07_station_shop.py": "91c338b3682e14b11ca03c7cb461b69c120f37fe7b08b6fceaa0b2e5fcd919eb",
+    "tests/network/test_h07_task_rewards.py": "f6c2aa6551cb2c5945f97ae86f4f83eac6a2aa36863d043d27e424e836128957",
+    "tests/network/test_h07_task_reward_rpc.py": "3517762c3b5582f2afc0635b18310182d688988361896954f4fe2b06e0dc3c2f",
+    "tests/network/test_h07_trust_gifts.py": "7ee0cc0ebd5b20c16b2525128e4dfd814292f6f7d5427a0e918ef7cfaf3ba275",
+    "tests/network/test_h07_weapon_one_key.py": "abbf9d9272f8fc1712fccd2a77a3916dcf888b1a43a8542c053b11d52460bea1",
+    "tools/lab/local_service_binding.py": "6c124c4fc5475de82f318b6ce3088934ea22d043498cbe2c6abae40493d5cbb0",
+    "tools/lab/run_sdk_initialization_login.py": "d30718277d1e1887c6d7cec30681346bf6ac7b941e25ef42f0729616aa591c4c",
+    "tools/lab/start-client-initialization-login.ps1": "89a316dd3c98da326e35f8cea6839230a6b8cda78a83a122e9571dcec6bbe11d",
+    "tools/validation/test_client_initialization_login.ps1": "b6f0664df457a707eb0a0784e2b8275f4c3caa8fa85135059adf7fcd4e2544d6",
+    "tests/controlled_service/test_phase_runtime.py": "116a6eb529665615f587de924c763ed78e33858cfb440f0b2a88b6e9cf2e44f9",
+    "tests/lab/test_local_service_binding.py": "00983e6c5670cbfd4dddb0d6f64d3bd9e9d85a61d6b63b2ad10ab12dc59998de",
+    "tests/lab/test_run_local_service.py": "c484737435da179d7cc88463dd0249e7366bf64abe971a8b995439bab47a547c"
+  },
+  "qa_evidence_sha256": {
+    "decode_capture.py": "7893987ab9f2049d68c99286507972239651c0957f380a463adc1b26bfaf01f9",
+    "summarize_capture.py": "486058a31928133fb941611105df5a5b261120730748b300bb9240054ddb7383",
+    "run-verification.py": "1c06862ae5bb8c07916a3c2646fc031a09fdec3f1207f44a644a40ae598aef43",
+    "tests.json": "ca7f5612985b3913b20e63a50284220784c8fcc7c6f8919c35a870e79115d5c2",
+    "replay_account.py": "b1bacea96fece37fa06490f65a3cad78d1782ac57eea2be272a6611c68406030",
+    "account-replay.json": "00ff7ed7ddec25b50f07149eb6da9ec988eed072421b1f60ce7dbcb23651068c",
+    "rebind_runtime.py": "190f60f08dfd3d5272c3810ac557b5cf61b7ecd951ffc0bb8d0dfeaf48761240",
+    "binding.json": "ae11422e0ba1b27880ad58f9005190a9b81e09c0dc03f1adcd3fdec02ead2868",
+    "refresh-package-runtime.py": "0c8b222bb3e9dfcbb342e296c3c9a5f7a0038c56ba72e8059a7e215a68b6398d",
+    "package-runtime-refresh.json": "993b45583d42aeb2808350c4cdd1976f43e3d4a748b18919cfe554dd3e94d785",
+    "controller-smoke.py": "0ad31d2550bb6ce010d3d224521313b3f198547c7febada05c1423a567f17ed1",
+    "controller-smoke.json": "c66575ed6d68ee774b54b6f4b0524d74d0b2d508b1db82a7f42418f0c482f859"
+  },
+  "documentation_sha256": {
+    "station-equipment-capture-20261021.md": "02124467a667fcc8bc704d20a1fa9c5cfb71d9aa2f1c150121e01a6c3f6834e4",
+    "station-business-contract-20261021.md": "5de2d5cf44decc4b29a8b7d2eca3dc85c055eefae059d0137c6700c8b6be55e1",
+    "equipment-contract-20261021.md": "4a371fae9a775457e5415a53d7b9fe945ec31d5f18e918a9738526fbfa643990",
+    "servant-weapon-contract-20261021.md": "ab59c3a20ab6332265c1a654f241f26d56fa8107f7fc206844ed733191c16cdb",
+    "h08-station-equipment-integration.md": "417be3893cffb15c2a979df13c863054f65ab9c3d8dbd9577dc755b8aca39f5c"
+  },
+  "capture_evidence": {
+    "relative_report": "docs/refactor/validation/h08/station-equipment-capture-19.json",
+    "report_sha256": "65e09ad8b85eb49aa9ca15e0ca2a7e539b0b26586a45a8ecf9a86de6965ae024",
+    "capture_sha256": "2f0939908c869ad3691d4a361c9bdf3300fd254115b47308e3dd8c3312644550",
+    "capture_bytes": 291376296,
+    "decoded_sha256": "a4f48be8b89230a86c29a034fdb531021daef0ce67046d28349654d3950b0e93",
+    "business_frames": 799,
+    "requests": 172,
+    "server_frames": 627,
+    "equivalent_flow_views_not_replayed": true,
+    "original_capture_retained": true,
+    "official_account_progress_imported": false
+  },
+  "python_tests": {
+    "h07": {
+      "run": 531,
+      "skipped": 2,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "phase_runtime": {
+      "run": 23,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "service_binding_controller": {
+      "run": 28,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "powershell_contract_checks": [
+    {
+      "runtime": "Windows PowerShell 5.1",
+      "cases": 600,
+      "exit_code": 0
+    },
+    {
+      "runtime": "PowerShell 7",
+      "cases": 600,
+      "exit_code": 0
+    }
+  ],
+  "powershell_evidence_origin": "successful tool executions in this session; source hashes bound above",
+  "supported_new_commands": [
+    13012,
+    13014,
+    13016,
+    13022,
+    13058,
+    46012,
+    46014,
+    46020,
+    46034
+  ],
+  "existing_command_extension": {
+    "28014": "explicit type90001 mixed passport daily-weekly list; atomic; no auto-selection"
+  },
+  "pending_business_rejection_commands": [
+    67002,
+    67004,
+    67006,
+    67008,
+    67010,
+    13028,
+    13030,
+    13032,
+    13034,
+    13044,
+    13046,
+    13052
+  ],
+  "pending_command_contract": {
+    "precise_decode": true,
+    "result": 2,
+    "no_save_write": true,
+    "session_preserved_offline": true,
+    "client_ui_behavior": "pending-native-run",
+    "no_random_output_replay": true
+  },
+  "account_copy_replay": {
+    "source_revision": 161,
+    "source_store_sha256": "81ec3f192e7db083d274f0fd44378febba4fb3d049e34ca44c18f992593fd914",
+    "manifest_sha256": "d95cde24c658b7bcd525a408e72ac227e84336258fe465002075f8e462c7ed61",
+    "artifact_count": 22,
+    "artifact_hashes_verified": true,
+    "role_rules_sha256": "1c07c6726b80f42173840e60120b890bcffc3c4dac9218ae2817351cf934c377",
+    "equipment_rules_sha256": "d3b6a0aa1c4dcbcd490611eea2dd558fdd05d758088b1ba54323a163ee208a88",
+    "servant_rules_sha256": "2b3e1ffa87966809117ec5f23d6acfce580c5707a8a88fadd6378c889c8bf359",
+    "growth_rules_sha256": "2b642f3c9fd7ae6bd39f143f3f497c7d2bf09536d05987c748849ec6ac4d2b1a",
+    "scope": "actual-save-temporary-copy; real-codec; direct-memory-RPC; no-client-or-listener",
+    "operations": [
+      {
+        "name": "equipment_wear_swap",
+        "command": 13012,
+        "result": 0,
+        "revision_delta": 1,
+        "costs": {},
+        "refunds": {},
+        "reply_commands": [
+          13013
+        ],
+        "provider_projection_verified": true,
+        "wallet_absolute_delta_verified": true
+      },
+      {
+        "name": "equipment_lock",
+        "command": 13016,
+        "result": 0,
+        "revision_delta": 1,
+        "costs": {},
+        "refunds": {},
+        "reply_commands": [
+          13017
+        ],
+        "provider_projection_verified": true,
+        "wallet_absolute_delta_verified": true
+      },
+      {
+        "name": "equipment_exp",
+        "command": 13014,
+        "result": 0,
+        "revision_delta": 1,
+        "costs": {
+          "2": 50,
+          "40801": 1
+        },
+        "refunds": {},
+        "reply_commands": [
+          17023,
+          13015
+        ],
+        "provider_projection_verified": true,
+        "wallet_absolute_delta_verified": true
+      },
+      {
+        "name": "equipment_breakthrough",
+        "command": 13022,
+        "result": 0,
+        "revision_delta": 1,
+        "costs": {
+          "2": 1000,
+          "40501": 12,
+          "40502": 9
+        },
+        "refunds": {},
+        "reply_commands": [
+          17023,
+          13023
+        ],
+        "provider_projection_verified": true,
+        "wallet_absolute_delta_verified": true
+      },
+      {
+        "name": "equipment_one_key",
+        "command": 13058,
+        "result": 0,
+        "revision_delta": 1,
+        "costs": {
+          "2": 2500,
+          "40803": 5
+        },
+        "refunds": {},
+        "reply_commands": [
+          17023,
+          13059
+        ],
+        "provider_projection_verified": true,
+        "wallet_absolute_delta_verified": true,
+        "target_level": 30
+      },
+      {
+        "name": "servant_wear",
+        "command": 46020,
+        "result": 0,
+        "revision_delta": 1,
+        "costs": {},
+        "refunds": {},
+        "reply_commands": [
+          46021
+        ],
+        "provider_projection_verified": true,
+        "wallet_absolute_delta_verified": true
+      },
+      {
+        "name": "servant_lock",
+        "command": 46014,
+        "result": 0,
+        "revision_delta": 1,
+        "costs": {},
+        "refunds": {},
+        "reply_commands": [
+          46015
+        ],
+        "provider_projection_verified": true,
+        "wallet_absolute_delta_verified": true
+      },
+      {
+        "name": "servant_refine_type1",
+        "command": 46012,
+        "result": 0,
+        "revision_delta": 1,
+        "costs": {
+          "2": 1000,
+          "41201": 1
+        },
+        "refunds": {},
+        "reply_commands": [
+          17023,
+          46013
+        ],
+        "provider_projection_verified": true,
+        "wallet_absolute_delta_verified": true
+      },
+      {
+        "name": "weapon_one_key_46034",
+        "command": 46034,
+        "result": 0,
+        "revision_delta": 1,
+        "costs": {
+          "2": 4600,
+          "40202": 3,
+          "40203": 4
+        },
+        "refunds": {},
+        "reply_commands": [
+          17023,
+          46035
+        ],
+        "provider_projection_verified": true,
+        "wallet_absolute_delta_verified": true,
+        "target_level": 20
+      }
+    ],
+    "skips": [],
+    "baseline_counts": {
+      "unlocked_heroes": 54,
+      "equipment_rows": 1134,
+      "servant_rows": 1104,
+      "gold": 4587030,
+      "gear_exp_materials": {
+        "40801": 231,
+        "40802": 600,
+        "40803": 2304
+      },
+      "servant_refine_material_41201": 118,
+      "weapon_exp_materials": {
+        "40201": 1,
+        "40202": 68,
+        "40203": 5740
+      }
+    },
+    "duplicate_setters": [
+      {
+        "name": "equipment_wear",
+        "command": 13012,
+        "result": 0,
+        "reply_commands": [
+          13013
+        ],
+        "no_write": true,
+        "session_initialized": true
+      },
+      {
+        "name": "equipment_lock",
+        "command": 13016,
+        "result": 0,
+        "reply_commands": [
+          13017
+        ],
+        "no_write": true,
+        "session_initialized": true
+      },
+      {
+        "name": "servant_wear",
+        "command": 46020,
+        "result": 0,
+        "reply_commands": [
+          46021
+        ],
+        "no_write": true,
+        "session_initialized": true
+      },
+      {
+        "name": "servant_lock",
+        "command": 46014,
+        "result": 0,
+        "reply_commands": [
+          46015
+        ],
+        "no_write": true,
+        "session_initialized": true
+      }
+    ],
+    "negative_cases": {
+      "type0_refine": {
+        "command": 46012,
+        "result": 2,
+        "cost_uid_present": true,
+        "reply_commands": [
+          46013
+        ],
+        "no_write": true,
+        "session_initialized": true
+      },
+      "pending_67006": {
+        "command": 67006,
+        "result": 2,
+        "reply_commands": [
+          67007
+        ],
+        "no_write": true,
+        "session_initialized": true
+      }
+    },
+    "restart": {
+      "all_providers_identical": true,
+      "role_transactions_preserved": 98,
+      "duplicate_setter_no_write": "servant_lock",
+      "reply_commands": [
+        46015
+      ]
+    },
+    "passed": true,
+    "actual_store_unchanged": true,
+    "final_temporary_revision": 170,
+    "actual_store_sha256_after": "81ec3f192e7db083d274f0fd44378febba4fb3d049e34ca44c18f992593fd914",
+    "no_client_or_listener_started": true
+  },
+  "runtime_binding": {
+    "passed": true,
+    "profile_sha256": "123b7b81ae1b472bf1120504f563f9d6f98ca85a2948f9953d17e20fd92025f7",
+    "approved_manifest_sha256": "22631cb86a97eeaa0677f28cd6417053edc30a33ee469f3d0a9bc26fb49dbca6",
+    "role_rules_sha256": "1c07c6726b80f42173840e60120b890bcffc3c4dac9218ae2817351cf934c377",
+    "settings_config_sha256": "1f762eff17cf726757311e02fa52a8a9ebde19c50542d9b7b7be8cbb09f55604",
+    "client_template_sha256": "521ca79b0d362c0e956ed149fb8a44a7ddacdb84c8536e84162521e98a7bad6c",
+    "changed_modules": [
+      "v5_server.business.h06_local_login",
+      "v5_server.business.h07_account_snapshot",
+      "v5_server.business.h07_local_initialization",
+      "v5_server.business.h07_settings_store",
+      "v5_server.business.h07_role_transactions",
+      "v5_server.business.h07_task_rewards",
+      "v5_server.business.h07_character_growth",
+      "v5_server.business.h07_character_growth_rules",
+      "v5_server.business.h07_client_guides"
+    ],
+    "new_modules": [
+      "v5_server.business.h07_equipment",
+      "v5_server.business.h07_equipment_rules",
+      "v5_server.business.h07_gear_rpc",
+      "v5_server.business.h07_servants",
+      "v5_server.business.h07_servants_rules"
+    ],
+    "changed_launch_files": [
+      "tools/lab/local_service_binding.py",
+      "tools/lab/run_sdk_initialization_login.py",
+      "tools/lab/start-client-initialization-login.ps1"
+    ],
+    "module_count": 44,
+    "authentication_handler_count": 80,
+    "actual_store_unchanged": true,
+    "actual_revision": 161,
+    "actual_store_sha256": "81ec3f192e7db083d274f0fd44378febba4fb3d049e34ca44c18f992593fd914",
+    "account_seed_unchanged": true,
+    "official_capture_not_imported": true
+  },
+  "runtime_package": {
+    "external_runtime_only": true,
+    "profile_sha256": "123b7b81ae1b472bf1120504f563f9d6f98ca85a2948f9953d17e20fd92025f7",
+    "asar_unchanged": true,
+    "executable_unchanged": true,
+    "local_runtime_sha256": "652aa98f71cbb870f1546ee557fa3052d9ddfbc41ecf9f03349565f5d6b71265",
+    "executable_sha256": "75f5e2fa9a2f14dafbcef55c9066aa8074c02f2f90e84bbb6ba8326a73fa44b0",
+    "asar_sha256": "57399ba47194591e269a8d3f35a5b902219c9cbf030dd5b74b18236d59e0e3c2",
+    "no_executable_or_asar_rebuild": true
+  },
+  "controlled_service_smoke": {
+    "passed": true,
+    "profile_sha256": "123b7b81ae1b472bf1120504f563f9d6f98ca85a2948f9953d17e20fd92025f7",
+    "store_sha256": "81ec3f192e7db083d274f0fd44378febba4fb3d049e34ca44c18f992593fd914",
+    "store_unchanged": true,
+    "instance": "ac26374f-5e19-4b53-b075-107080a99794",
+    "output": "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\initialization-login-manual-ac26374f-5e19-4b53-b075-107080a99794",
+    "client_started": false,
+    "gui_launched": false,
+    "controller_exit_code": 0,
+    "status": "stopped",
+    "listener_released": true,
+    "forced_termination": false,
+    "stderr_bytes": 0,
+    "startup_source_and_artifacts_validated_before_listen": true
+  },
+  "limits": [
+    "equipment EXP ordinary materials only; no equipment fodder or overflow refund",
+    "equipment one-key break_times=0, target<=40 and within current break cap, exact EXP",
+    "servant refine type1 only; type0 donor compatibility not restored",
+    "servant unload sentinel0 and sleeping servant type3 paths unavailable",
+    "weapon one-key uses ordinary materials; nonempty servant_list unavailable",
+    "random engraving and observatory dispatch/finish/rewards remain unavailable",
+    "ordinary daily batch native acceptance deferred until naturally claimable",
+    "new supported operations require current native client acceptance"
+  ],
+  "actual_store_unchanged": true,
+  "official_profile_unchanged_by_this_batch": true,
+  "service_left_stopped": true
+}

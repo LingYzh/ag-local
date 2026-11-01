@@ -1,0 +1,169 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-20T12:04:38.669331+00:00",
+  "baseline_commit": "bb8dcbc",
+  "scope": [
+    "12046",
+    "15016",
+    "17012",
+    "67012",
+    "6006",
+    "100008",
+    "weekly-point3-claims"
+  ],
+  "native_new_features_accepted": false,
+  "station_scope": "entry and existing state only; no dispatch, settlement or reward",
+  "validation": {
+    "h07_unittest": {
+      "run": 373,
+      "passed": 371,
+      "skipped_permission": 2
+    },
+    "binding_unittest_passed": 9,
+    "controller_unittest_passed": 12,
+    "phase_runtime_unittest_passed": 23,
+    "powershell_51_synthetic_passed": 559,
+    "powershell_7_synthetic_passed": 559,
+    "typecheck_build_package": true,
+    "current_config_independent_comparison": "PASS"
+  },
+  "binding": {
+    "profile_sha256": "0c4f7b5e70505f5371fc36dbe109fca37b30c94046971823a371ae8157b3bf86",
+    "approved_manifest_sha256": "bfba5ccd3aa05366bad19407ba2c7dc0fedc2dfe9d040901aed9d68d8567cda8",
+    "role_rules_sha256": "70144f592404832a6dc7c5973c8aaf67c32cca72ebdeff4e62af929c3ca20c86",
+    "settings_config_sha256": "676a69cd9c91b3cdf6285c16ff477a118a9cf9937f63aef818645b684b8270ec",
+    "changed_modules": [
+      "v5_server.business.h06_local_login",
+      "v5_server.business.h07_account_snapshot",
+      "v5_server.business.h07_local_initialization",
+      "v5_server.business.h07_settings_store",
+      "v5_server.business.h07_role_transactions",
+      "v5_server.business.h07_task_rewards"
+    ],
+    "authentication_handlers": 45,
+    "module_count": 33,
+    "store_unchanged": true,
+    "store_sha256": "7928d11de8d8ed3f6168f31a8e7ad47ac773d958245e51df5175a1d28ad51c2b",
+    "revision": 108
+  },
+  "resource_rules_sha256": "45ae279ff6b73804e0e24b09f8f4775c6fd33eac65c49853c15ede46917ba3ed",
+  "task_rules_sha256": "e6c7adbab85b587a56a7c64b22dd35f044286dc2e094c17b086497e864a63689",
+  "actual_store_clone": {
+    "store_sha256": "7928d11de8d8ed3f6168f31a8e7ad47ac773d958245e51df5175a1d28ad51c2b",
+    "revision": 108,
+    "station": [
+      67013
+    ],
+    "free": [
+      [
+        17023,
+        12047,
+        12045
+      ],
+      [
+        17023,
+        12047,
+        12045
+      ]
+    ],
+    "potions": [
+      17023,
+      17013
+    ],
+    "purchase": [
+      17023,
+      15007,
+      12089,
+      15017,
+      28007
+    ],
+    "task": [
+      28007,
+      17023,
+      28011
+    ],
+    "cap_rejected": [
+      17013
+    ],
+    "temporary_revision_delta": 6,
+    "provider_reopen_equal": true,
+    "actual_store_byte_unchanged": true,
+    "passed": true
+  },
+  "actual_controller": {
+    "passed": true,
+    "profile_sha256": "0c4f7b5e70505f5371fc36dbe109fca37b30c94046971823a371ae8157b3bf86",
+    "store_sha256": "7928d11de8d8ed3f6168f31a8e7ad47ac773d958245e51df5175a1d28ad51c2b",
+    "store_unchanged": true,
+    "instance": "626adfa9-ccac-4943-855c-f3f7354bc6df",
+    "output": "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\initialization-login-manual-626adfa9-ccac-4943-855c-f3f7354bc6df",
+    "client_started": false,
+    "gui_launched": false,
+    "controller_exit_code": 0
+  },
+  "startup_timings": {
+    "format_version": 1,
+    "durations_ms": {
+      "load_profile": 114,
+      "prepare": 4916,
+      "phase_start": 29430,
+      "health": 5,
+      "binding": 3680,
+      "preview": 6718,
+      "total": 45066
+    },
+    "failed_stage": null
+  },
+  "package": {
+    "at": "2026-10-20T11:59:44.091Z",
+    "directory": "D:\\ag-local\\desktop\\out\\portable-s42skX\\Masurca Regulus-win32-x64",
+    "executable": "D:\\ag-local\\desktop\\out\\portable-s42skX\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+    "productName": "Masurca Regulus",
+    "version": "0.1.0",
+    "electron": "44.7.0",
+    "platform": "win32",
+    "architecture": "x64",
+    "asarSha256": "57399ba47194591e269a8d3f35a5b902219c9cbf030dd5b74b18236d59e0e3c2",
+    "executableSha256": "75f5e2fa9a2f14dafbcef55c9066aa8074c02f2f90e84bbb6ba8326a73fa44b0",
+    "localRuntimeSha256": "cd5378f44517630cf0a2f5553d3bdd016b05f04798fc5a45c0114b13b1ea32d4",
+    "profileSha256": "0c4f7b5e70505f5371fc36dbe109fca37b30c94046971823a371ae8157b3bf86"
+  },
+  "source_sha256": {
+    "v5_server/business/h06_local_login.py": "a656c4fc707ce1b65a722e6694100bbea1c06d7548f3b50ac1335f22785e992e",
+    "v5_server/business/h07_account_snapshot.py": "072c86eddba81596651374a94f925fbdd514589cf3c27f0af9533c206adbc574",
+    "v5_server/business/h07_local_initialization.py": "e65292df19df4de710e1e443ee7f8e90774426f5f2ac978f778fd00addb97681",
+    "v5_server/business/h07_settings_store.py": "ef0b0a4febe93ab21e13c72224f349647fe8c3580d242c18e0a1227eb435576c",
+    "v5_server/business/h07_role_transactions.py": "ea3ac9c8d09e993db767478388a6d5315cec8f84e5bbe4852d92e338a85f16cb",
+    "v5_server/business/h07_task_rewards.py": "a276110e5b5da8d23f40c90470af14da10cc78a3b9d09bb433edc4e75f18acd5",
+    "v5_server/business/h07_local_resources.py": "523a736229d5c7f074c260fb7a783541062c5a7efde9ea7012467aed81104871",
+    "tools/lab/local_service_binding.py": "ef0b4b5356c986d67924669509aa912a524e0a63bf60e6ae36324ef7da868017",
+    "tools/lab/run_sdk_initialization_login.py": "e8c2de83450866dcbda13f44e01bcc1e8a8e268d114d4883d2adb3534b94e983",
+    "tools/lab/start-client-initialization-login.ps1": "97578ca63205676f7bfa1999990c3ae7fb0b286af13e05be51275499aa606b43",
+    "tools/validation/test_client_initialization_login.ps1": "32923271be4fcf816cad567d47dd5e3aff0aad11e43199ade76cf773586f3290",
+    "tests/lab/test_local_service_binding.py": "ca7e47e2225102afd56a86629599898e93946a0b88fbed722c8322088da51bbc",
+    "tests/network/test_h07_local_resources.py": "e3809c37e88d01ef6f09dc0b97b15face892eaf3b1274fadc07cad30c8d2cf1d",
+    "tests/network/test_h07_task_rewards.py": "1a6f66603071ffdef87fa9761bc44d1d70650cc178c0f78dbfbd049df2079cc6",
+    "tests/network/test_h07_task_reward_rpc.py": "8688af36aafd12043360e7271d493d4bd778974e90aef03ad490abc268e0e32f",
+    "tests/network/test_h07_role_transactions_rpc.py": "abd22aa80d0b6ee70dbf73b9aaee40d7baa08f3ffdf6ac631fd834c9610e6b94",
+    "tests/network/test_h07_local_initialization.py": "c0c1055e02a4aba27fdcefcfba04bbee09cd308a3aa1dea39ddd265bf42eaedf"
+  },
+  "private_validation_sha256": {
+    "replay-resources.py": "1779b38dab9cc655c4ec7ae24a1313223efbe059d2734c0834a61c4fa6d3d84c",
+    "resource-account-replay.json": "376c4ee3d0702886bc408ec7200ef1c7186d253b27cbaf19f1766c242e111595",
+    "controller-resources-smoke.py": "ddd1657667eaf6f7b72a53771a5b9601d5357c8458b365801d55f7c9061cfc71",
+    "controller-resources-smoke.json": "acb30027b40e06bc3448f04a1bc472876803f8aa7f7192c69e260e8c30e349e7",
+    "check-resource-static.py": "6a1232d467ee41de0ae4acf212fe9d07f85f4c72f00ca88acc79dfc35cf86012",
+    "resource-static-check.json": "b5988b3e1e95225d1850e4a9fdbdcada98f99f63c29c84ae583111eb3dca587d",
+    "resource-binding.json": "77c0aa94a2fe4427b62853f162b97456f0c807c1fd8a82dd21c638ec44120311"
+  },
+  "actual_store": {
+    "format_version": 7,
+    "revision": 108,
+    "role_transaction_count": 40,
+    "sha256": "7928d11de8d8ed3f6168f31a8e7ad47ac773d958245e51df5175a1d28ad51c2b",
+    "byte_unchanged": true
+  },
+  "final_service_running": false,
+  "client_started": false,
+  "user_test_steps": "docs/refactor/h07-stamina-task-followup.md"
+}

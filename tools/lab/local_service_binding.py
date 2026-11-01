@@ -29,6 +29,425 @@ UUID_RE = re.compile(
     re.ASCII,
 )
 
+CURRENT_MODULE_NAMES = frozenset(
+    """
+    v5_server v5_server.business v5_server.business.h06_session v5_server.network
+    v5_server.network.codec v5_server.network.framing
+    v5_server.business.h05_tls_base_probe v5_server.business.h05_tls_resources_probe
+    v5_server.business.local_sdk_cache_seed v5_server.business.h05_tls_token_probe
+    v5_server.business.h05_tls_token_login v5_server.business.h05_tls_mix_login
+    v5_server.business.local_mix_identity v5_server.business.h06_local_login
+    v5_server.business.h06_local_voice_login v5_server.business.h06_local_authentication
+    v5_server.business.h07_initialization v5_server.business.h07_progression
+    v5_server.business.h07_account_snapshot v5_server.business.h07_local_initialization
+    v5_server.business.h07_daily_sign_rewards v5_server.business.h07_continuous_rewards
+    v5_server.business.h07_settings_store v5_server.business.h07_navigation
+    v5_server.business.h07_archive_texts v5_server.business.h07_trust_gifts
+    v5_server.business.h07_role_transactions v5_server.business.h07_favor_gifts
+    v5_server.business.h07_role_stories v5_server.business.h07_role_collections
+    v5_server.business.h07_role_archive_rules v5_server.business.h07_task_rewards
+    v5_server.business.h07_local_resources v5_server.business.h07_station_shop
+    v5_server.business.h07_character_growth v5_server.business.h07_character_growth_rules
+    v5_server.business.h07_passport v5_server.business.h07_mail_attachments
+    v5_server.business.h07_client_guides
+    v5_server.business.h07_equipment v5_server.business.h07_equipment_rules
+    v5_server.business.h07_servants v5_server.business.h07_servants_rules
+    v5_server.business.h07_gear_rpc
+    v5_server.business.h07_station v5_server.business.h07_station_rules
+    v5_server.business.h07_equipment_enchant v5_server.business.h07_equipment_enchant_rules
+    v5_server.business.h07_chips v5_server.business.h07_chips_rules
+    v5_server.business.h07_astrolabe v5_server.business.h07_astrolabe_rules v5_server.business.h07_mimir_plans v5_server.business.h07_equipment_plans v5_server.business.h07_formations v5_server.business.h07_formations_rules v5_server.business.h07_battle_target
+    """.split()
+)
+PRE_SEIZURE_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_MODULE_NAMES = PRE_SEIZURE_MODULE_NAMES | frozenset(
+    {
+        "v5_server.business.h08_seizure_rewards",
+        "v5_server.business.h08_seizure_rules",
+    }
+)
+PRE_BATTLE_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_BATTLE_MODULE_NAMES = frozenset(
+    {
+        "v5_server.network.battle_wire",
+        "v5_server.network.battle_report",
+        "v5_server.network.battle_channel",
+        "v5_server.network.battle_endpoint",
+        "v5_server.business.h08_battle_session",
+        "v5_server.business.h08_battle_player",
+        "v5_server.business.h08_seizure_battle",
+    }
+)
+CURRENT_MODULE_NAMES = PRE_BATTLE_MODULE_NAMES | CURRENT_BATTLE_MODULE_NAMES
+PRE_STORY_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_STORY_MODULE_NAMES = frozenset(
+    {
+        "v5_server.business.h08_story_rules",
+        "v5_server.business.h08_story_replay",
+    }
+)
+PRE_PROLOGUE_MODULE_NAMES = PRE_STORY_MODULE_NAMES | CURRENT_STORY_MODULE_NAMES
+CURRENT_PROLOGUE_MODULE_NAMES = frozenset(
+    {"v5_server.business.h08_prologue_rules"}
+)
+PRE_EXPIRED_MODULE_NAMES = PRE_PROLOGUE_MODULE_NAMES | CURRENT_PROLOGUE_MODULE_NAMES
+CURRENT_EXPIRED_MATERIALS_MODULE_NAMES = frozenset(
+    {"v5_server.business.h08_expired_materials"}
+)
+CURRENT_MODULE_NAMES = PRE_EXPIRED_MODULE_NAMES | CURRENT_EXPIRED_MATERIALS_MODULE_NAMES
+PRE_MAINLINE_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_MAINLINE_MODULE_NAMES = frozenset({
+    "v5_server.business.h08_chapter_rewards", "v5_server.business.h08_battle_preferences",
+})
+CURRENT_MODULE_NAMES = PRE_MAINLINE_MODULE_NAMES | CURRENT_MAINLINE_MODULE_NAMES
+PRE_CAPTURED_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_CAPTURED_MODULE_NAMES = frozenset({
+    "v5_server.business.h08_resource_battles",
+    "v5_server.business.h08_resource_battle_rules",
+    "v5_server.business.h08_resource_battle_rpc",
+    "v5_server.business.h08_captured_queries",
+})
+CURRENT_SELECTION_MODULE_NAMES = frozenset({
+    "v5_server.business.h08_captured_selections",
+})
+CURRENT_MODULE_NAMES = (
+    PRE_CAPTURED_MODULE_NAMES | CURRENT_CAPTURED_MODULE_NAMES | CURRENT_SELECTION_MODULE_NAMES
+)
+PRE_RANDOM_COMPAT_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_RANDOM_COMPAT_MODULE_NAMES = frozenset(
+    {
+        "v5_server.business.h08_equip_battle_rules",
+        "v5_server.business.h08_equip_battles",
+        "v5_server.business.h08_joint_rotation",
+    }
+)
+CURRENT_MODULE_NAMES = PRE_RANDOM_COMPAT_MODULE_NAMES | CURRENT_RANDOM_COMPAT_MODULE_NAMES
+PRE_PROFILE_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_PROFILE_MODULE_NAMES = frozenset({
+    "v5_server.business.h08_profile",
+})
+CURRENT_MODULE_NAMES = PRE_PROFILE_MODULE_NAMES | CURRENT_PROFILE_MODULE_NAMES
+PRE_GM_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_GM_MODULE_NAMES = frozenset({
+    "v5_server.business.h08_gm",
+})
+CURRENT_MODULE_NAMES = PRE_GM_MODULE_NAMES | CURRENT_GM_MODULE_NAMES
+PRE_STORY_CHAT_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_STORY_CHAT_MODULE_NAMES = frozenset({
+    "v5_server.business.h08_story_chat",
+})
+CURRENT_MODULE_NAMES = PRE_STORY_CHAT_MODULE_NAMES | CURRENT_STORY_CHAT_MODULE_NAMES
+PRE_HALL_INTERACTION_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_HALL_INTERACTION_MODULE_NAMES = frozenset({
+    "v5_server.business.h08_hall_interaction",
+})
+CURRENT_MODULE_NAMES = PRE_HALL_INTERACTION_MODULE_NAMES | CURRENT_HALL_INTERACTION_MODULE_NAMES
+PRE_MAIL_CATALOG_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_MAIL_CATALOG_MODULE_NAMES = frozenset({
+    "v5_server.business.h08_mail_catalog",
+})
+CURRENT_MODULE_NAMES = PRE_MAIL_CATALOG_MODULE_NAMES | CURRENT_MAIL_CATALOG_MODULE_NAMES
+PRE_ITEM_USE_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_ITEM_USE_MODULE_NAMES = frozenset({
+    "v5_server.business.h08_item_use",
+})
+CURRENT_MODULE_NAMES = PRE_ITEM_USE_MODULE_NAMES | CURRENT_ITEM_USE_MODULE_NAMES
+PRE_BUSINESS_EXPANSION_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_BUSINESS_EXPANSION_MODULE_NAMES = frozenset(
+    {
+        "v5_server.business.h08_draw_queries",
+        "v5_server.business.h08_achievement_rules",
+        "v5_server.business.h08_achievement",
+        "v5_server.business.h08_weekly_mode_rules",
+        "v5_server.business.h08_weekly_modes",
+        "v5_server.business.h08_daily_shop_rules",
+        "v5_server.business.h08_daily_shop",
+    }
+)
+CURRENT_MODULE_NAMES = PRE_BUSINESS_EXPANSION_MODULE_NAMES | CURRENT_BUSINESS_EXPANSION_MODULE_NAMES
+PRE_SAMPLE_COMPLETION_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_SAMPLE_COMPLETION_MODULE_NAMES = frozenset({
+    "v5_server.business.h08_configured_shop_rules",
+    "v5_server.business.h08_configured_shop",
+    "v5_server.business.h08_item_grant_rules",
+    "v5_server.business.h08_item_grants",
+})
+CURRENT_MODULE_NAMES = PRE_SAMPLE_COMPLETION_MODULE_NAMES | CURRENT_SAMPLE_COMPLETION_MODULE_NAMES
+PRE_REMAINING_CATALOG_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_REMAINING_CATALOG_MODULE_NAMES = frozenset({
+    "v5_server.business.h08_polyhedron_redpoint",
+})
+CURRENT_MODULE_NAMES = PRE_REMAINING_CATALOG_MODULE_NAMES | CURRENT_REMAINING_CATALOG_MODULE_NAMES
+CURRENT_AUTHENTICATION_HANDLERS = (
+    10042, 10200, 10050, 32108, 12026, 14034, 32132, 19036, 27012, 38014,
+    38016, 32054, 14042, 14102, 32044, 14046, 32016, 30002, 30008, 30020,
+    30014, 30022, 14106, 14108, 12002, 14104, 73020, 73016, 11010, 34024,
+    73012, 73014, 14100, 52004, 52014, 71106, 71108, 71114, 28010, 28014,
+    28016, 12046, 15016, 17012, 67012, 20012, 30004, 14036, 46018, 14030,
+    14044, 34030, 34032, 34036, 12112, 14014, 46016, 34034, 14120,
+    13012, 13014, 13016, 13022, 13058, 46012, 46014, 46020, 46034,
+    67002, 67004, 67006, 67008, 67010, 13028, 13030, 13032, 13034,
+    13044, 13046, 13052, 13060, 50002, 50018, 14026, 14028, 14038, 14040, 50008, 50010, 50012, 13026, 13036, 13038, 13040, 63002, 63010, 43002, 43004,
+)
+PRE_SEIZURE_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_AUTHENTICATION_HANDLERS = (*PRE_SEIZURE_AUTHENTICATION_HANDLERS, 35014)
+PRE_BATTLE_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *PRE_BATTLE_AUTHENTICATION_HANDLERS,
+    54030,
+    54032,
+    54300,
+)
+PRE_STORY_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_AUTHENTICATION_HANDLERS = (*PRE_STORY_AUTHENTICATION_HANDLERS, 54034)
+PRE_PROLOGUE_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+PRE_EXPIRED_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_AUTHENTICATION_HANDLERS = (*PRE_EXPIRED_AUTHENTICATION_HANDLERS, 17018)
+PRE_MAINLINE_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_AUTHENTICATION_HANDLERS = (*PRE_MAINLINE_AUTHENTICATION_HANDLERS, 24014, 13054)
+PRE_CAPTURED_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CAPTURED_AUTHENTICATION_HANDLERS = (54038, 15024, 19030, 32042, 56002)
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *PRE_CAPTURED_AUTHENTICATION_HANDLERS,
+    *CAPTURED_AUTHENTICATION_HANDLERS,
+)
+CAPTURED_SELECTION_AUTHENTICATION_HANDLERS = (44016, 44024)
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *CURRENT_AUTHENTICATION_HANDLERS,
+    *CAPTURED_SELECTION_AUTHENTICATION_HANDLERS,
+)
+PRE_RANDOM_COMPAT_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *PRE_RANDOM_COMPAT_AUTHENTICATION_HANDLERS,
+    42004,
+    42002,
+)
+PRE_RANK_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_AUTHENTICATION_HANDLERS = (*PRE_RANK_AUTHENTICATION_HANDLERS, 69002)
+PRE_PROFILE_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+PROFILE_AUTHENTICATION_HANDLERS = (
+    32012, 32014, 32032, 32034, 32114, 32116, 32120,
+)
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *PRE_PROFILE_AUTHENTICATION_HANDLERS,
+    *PROFILE_AUTHENTICATION_HANDLERS,
+)
+PRE_GM_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+GM_AUTHENTICATION_HANDLERS = (32038, 32056, 19034)
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *PRE_GM_AUTHENTICATION_HANDLERS,
+    *GM_AUTHENTICATION_HANDLERS,
+)
+PRE_STORY_CHAT_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+STORY_CHAT_AUTHENTICATION_HANDLERS = (91002, 91006, 91014, 91016)
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *PRE_STORY_CHAT_AUTHENTICATION_HANDLERS,
+    *STORY_CHAT_AUTHENTICATION_HANDLERS,
+)
+PRE_HALL_INTERACTION_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+PRE_BUSINESS_EXPANSION_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_BUSINESS_EXPANSION_AUTHENTICATION_HANDLERS = (
+    16012, 16018, 53004, 53006, 45202, 45104, 45102, 45112, 20014, 20016,
+)
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *PRE_BUSINESS_EXPANSION_AUTHENTICATION_HANDLERS,
+    *CURRENT_BUSINESS_EXPANSION_AUTHENTICATION_HANDLERS,
+)
+PRE_WEEKLY_RESET_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *PRE_WEEKLY_RESET_AUTHENTICATION_HANDLERS,
+    45204,
+    45106,
+)
+PRE_WEEKLY_REWARD_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *PRE_WEEKLY_REWARD_AUTHENTICATION_HANDLERS,
+    44028,
+    44030,
+)
+PRE_REMAINING_CATALOG_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_AUTHENTICATION_HANDLERS = (*PRE_REMAINING_CATALOG_AUTHENTICATION_HANDLERS, 18034)
+PRE_DRAW_SELECTION_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+DRAW_SELECTION_AUTHENTICATION_HANDLERS = (16016, 16020)
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *PRE_DRAW_SELECTION_AUTHENTICATION_HANDLERS,
+    *DRAW_SELECTION_AUTHENTICATION_HANDLERS,
+)
+PRE_EVIDENCE_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_MODULE_NAMES = PRE_EVIDENCE_MODULE_NAMES | frozenset({
+    "v5_server.business.h07_hero_star_rules", "v5_server.business.h08_hero_trial",
+    "v5_server.business.h07_hero_fragment_exchange",
+})
+PRE_TRUST_EXCHANGE_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_TRUST_EXCHANGE_MODULE_NAMES = frozenset({
+    "v5_server.business.h07_trust_exchange",
+})
+CURRENT_MODULE_NAMES = PRE_TRUST_EXCHANGE_MODULE_NAMES | CURRENT_TRUST_EXCHANGE_MODULE_NAMES
+PRE_CONTRACT_COMPLETION_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_CONTRACT_COMPLETION_MODULE_NAMES = frozenset({
+    "v5_server.business.h07_weapon_modules",
+    "v5_server.business.h07_servant_exchange",
+})
+CURRENT_MODULE_NAMES = PRE_CONTRACT_COMPLETION_MODULE_NAMES | CURRENT_CONTRACT_COMPLETION_MODULE_NAMES
+PRE_EVIDENCE_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+EVIDENCE_AUTHENTICATION_HANDLERS = (14012, 30006, 50014, 13018, 14032)
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *PRE_EVIDENCE_AUTHENTICATION_HANDLERS, *EVIDENCE_AUTHENTICATION_HANDLERS,
+)
+PRE_TRUST_EXCHANGE_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+TRUST_EXCHANGE_AUTHENTICATION_HANDLERS = (73010,)
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *PRE_TRUST_EXCHANGE_AUTHENTICATION_HANDLERS, *TRUST_EXCHANGE_AUTHENTICATION_HANDLERS,
+)
+PRE_CONTRACT_COMPLETION_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_CONTRACT_COMPLETION_AUTHENTICATION_HANDLERS = (14118, 46032, 14116, 46030)
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *PRE_CONTRACT_COMPLETION_AUTHENTICATION_HANDLERS,
+    *CURRENT_CONTRACT_COMPLETION_AUTHENTICATION_HANDLERS,
+)
+PRE_OFFLINE_COMPLETION_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_OFFLINE_COMPLETION_MODULE_NAMES = frozenset({
+    "v5_server.business.h08_shop_read_marks",
+    "v5_server.business.h08_transition",
+    "v5_server.business.h08_transition_rules",
+    "v5_server.business.h08_dorm_preferences",
+    "v5_server.business.h08_item_exchange",
+    "v5_server.business.h08_race_collect",
+    "v5_server.business.h08_race_collect_rules",
+    "v5_server.business.h08_dance_sequences",
+    "v5_server.business.h08_rogue_collection",
+    "v5_server.business.h08_letter_read_marks",
+    "v5_server.business.h08_accumulate_sign",
+    "v5_server.business.h08_month_card_tip",
+    "v5_server.business.h08_equipment_decompose",
+    "v5_server.business.h08_equipment_decompose_rules",
+})
+CURRENT_MODULE_NAMES = PRE_OFFLINE_COMPLETION_MODULE_NAMES | CURRENT_OFFLINE_COMPLETION_MODULE_NAMES
+PRE_OFFLINE_COMPLETION_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_OFFLINE_COMPLETION_AUTHENTICATION_HANDLERS = (20020, 15012, 14112, 14114, 15022, 58218, 52022, 58126, 58200, 88312, 30018, 17028, 17030, 34116, 13024)
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *PRE_OFFLINE_COMPLETION_AUTHENTICATION_HANDLERS,
+    *CURRENT_OFFLINE_COMPLETION_AUTHENTICATION_HANDLERS,
+)
+PRE_CONTRACT_EXHAUSTION_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_CONTRACT_EXHAUSTION_MODULE_NAMES = frozenset({
+    "v5_server.business.h08_recharge_rewards",
+    "v5_server.business.h08_recharge_rewards_rules",
+    "v5_server.business.h08_weekly_read_marks",
+    "v5_server.business.h08_diamond_exchange",
+    "v5_server.business.h08_relation_story_rewards",
+    "v5_server.business.h08_relation_story_reward_rules",
+    "v5_server.business.h08_loading_preferences",
+    "v5_server.business.h08_combo_skill_upgrade",
+    "v5_server.business.h08_combo_skill_upgrade_rules",
+    "v5_server.business.h08_newbie_level_rewards",
+    "v5_server.business.h08_newbie_level_reward_rules",
+    "v5_server.business.h08_activity_point_rewards",
+    "v5_server.business.h08_activity_point_reward_rules",
+    "v5_server.business.h08_skin_story_rewards",
+    "v5_server.business.h08_skin_story_reward_rules",
+    "v5_server.business.h08_oath_story_reads",
+    "v5_server.business.h08_oath_story_read_rules",
+})
+CURRENT_MODULE_NAMES = (
+    PRE_CONTRACT_EXHAUSTION_MODULE_NAMES | CURRENT_CONTRACT_EXHAUSTION_MODULE_NAMES
+)
+PRE_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS = (
+    34012, 34118, 71116, 44014, 44032, 15020,
+    73022, 52016, 52018, 73018, 59004, 60054, 68156, 14510,
+)
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *PRE_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS,
+    *CURRENT_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS,
+)
+PRE_SAMPLE_INTEGRATION_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_SAMPLE_INTEGRATION_MODULE_NAMES = frozenset({
+    "v5_server.business.h08_backhome_details",
+    "v5_server.business.h08_draw_details_rules",
+})
+CURRENT_MODULE_NAMES = PRE_SAMPLE_INTEGRATION_MODULE_NAMES | CURRENT_SAMPLE_INTEGRATION_MODULE_NAMES
+PRE_SAMPLE_INTEGRATION_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_SAMPLE_INTEGRATION_AUTHENTICATION_HANDLERS = (58002, 58058, 63000)
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *PRE_SAMPLE_INTEGRATION_AUTHENTICATION_HANDLERS,
+    *CURRENT_SAMPLE_INTEGRATION_AUTHENTICATION_HANDLERS,
+)
+PRE_ROOM_QUERY_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_AUTHENTICATION_HANDLERS = (*PRE_ROOM_QUERY_AUTHENTICATION_HANDLERS, 58054)
+PRE_COLLECTED_INTEGRATION_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_COLLECTED_INTEGRATION_MODULE_NAMES = frozenset({
+    "v5_server.business.h08_hero_choice_rules",
+    "v5_server.business.h08_hero_choice",
+    "v5_server.business.h08_unclaimed_tips",
+    "v5_server.business.h08_dorm_layout",
+})
+CURRENT_MODULE_NAMES = PRE_COLLECTED_INTEGRATION_MODULE_NAMES | CURRENT_COLLECTED_INTEGRATION_MODULE_NAMES
+PRE_COLLECTED_INTEGRATION_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_AUTHENTICATION_HANDLERS = (*PRE_COLLECTED_INTEGRATION_AUTHENTICATION_HANDLERS, 12024, 58010, 58180, 58216)
+PRE_SDK_IMAGES_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_SDK_IMAGES_MODULE_NAMES = frozenset({"v5_server.business.h08_sdk_images"})
+CURRENT_MODULE_NAMES = PRE_SDK_IMAGES_MODULE_NAMES | CURRENT_SDK_IMAGES_MODULE_NAMES
+PRE_SDK_IMAGES_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+PRE_SDK_PRODUCERS_MODULE_NAMES = CURRENT_MODULE_NAMES
+CURRENT_SDK_PRODUCERS_MODULE_NAMES = frozenset({
+    "v5_server.business.h08_idol_pve",
+    "v5_server.business.h08_idol_score",
+    "v5_server.business.h08_canteen_claim",
+    "v5_server.business.h08_canteen_claim_rules",
+})
+CURRENT_MODULE_NAMES = PRE_SDK_PRODUCERS_MODULE_NAMES | CURRENT_SDK_PRODUCERS_MODULE_NAMES
+PRE_SDK_PRODUCERS_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_SDK_PRODUCERS_AUTHENTICATION_HANDLERS = (58018, 58164, 58186)
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *PRE_SDK_PRODUCERS_AUTHENTICATION_HANDLERS,
+    *CURRENT_SDK_PRODUCERS_AUTHENTICATION_HANDLERS,
+)
+PRE_CANTEEN_DISPATCH_MODULE_NAMES = CURRENT_MODULE_NAMES
+PRE_CANTEEN_DISPATCH_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_MODULE_NAMES = PRE_CANTEEN_DISPATCH_MODULE_NAMES | frozenset({
+    "v5_server.business.h08_canteen_dispatch_rules",
+})
+CURRENT_AUTHENTICATION_HANDLERS = (*PRE_CANTEEN_DISPATCH_AUTHENTICATION_HANDLERS, 58102)
+PRE_NORMAL_GUIDES_MODULE_NAMES = CURRENT_MODULE_NAMES
+PRE_NORMAL_GUIDES_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_NORMAL_GUIDES_MODULE_NAMES = frozenset({
+    "v5_server.business.h08_normal_guides",
+    "v5_server.business.h08_normal_guides_rules",
+})
+CURRENT_MODULE_NAMES = PRE_NORMAL_GUIDES_MODULE_NAMES | CURRENT_NORMAL_GUIDES_MODULE_NAMES
+CURRENT_NORMAL_GUIDES_AUTHENTICATION_HANDLERS = (12012,)
+CURRENT_AUTHENTICATION_HANDLERS = (
+    *PRE_NORMAL_GUIDES_AUTHENTICATION_HANDLERS,
+    *CURRENT_NORMAL_GUIDES_AUTHENTICATION_HANDLERS,
+)
+PRE_CANTEEN_BUSINESS_MODULE_NAMES = CURRENT_MODULE_NAMES
+PRE_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_CANTEEN_BUSINESS_MODULE_NAMES = frozenset({
+    "v5_server.business.h08_canteen_business",
+    "v5_server.business.h08_canteen_business_rules",
+})
+CURRENT_MODULE_NAMES = PRE_CANTEEN_BUSINESS_MODULE_NAMES | CURRENT_CANTEEN_BUSINESS_MODULE_NAMES
+CURRENT_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS = (58104, 58114, 58106)
+CURRENT_AUTHENTICATION_HANDLERS = (*PRE_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS,
+                                   *CURRENT_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS, 58100)
+CURRENT_BATTLE_UDP_HANDLERS = (100, 123, 130, 132)
+PRE_LOADOUT_MODULE_NAMES = PRE_SEIZURE_MODULE_NAMES - {
+    "v5_server.business.h07_astrolabe",
+    "v5_server.business.h07_astrolabe_rules",
+    "v5_server.business.h07_mimir_plans",
+    "v5_server.business.h07_equipment_plans",
+    "v5_server.business.h07_formations",
+    "v5_server.business.h07_formations_rules",
+    "v5_server.business.h07_battle_target",
+}
+PRE_LOADOUT_AUTHENTICATION_HANDLERS = PRE_SEIZURE_AUTHENTICATION_HANDLERS[:83]
+PRE_CHIP_MODULE_NAMES = PRE_LOADOUT_MODULE_NAMES - {
+    "v5_server.business.h07_chips", "v5_server.business.h07_chips_rules",
+}
+PRE_CHIP_AUTHENTICATION_HANDLERS = PRE_SEIZURE_AUTHENTICATION_HANDLERS[:81]
+PRE_INSTALL_AUTHENTICATION_HANDLERS = PRE_SEIZURE_AUTHENTICATION_HANDLERS[:82]
+
 PLAN_NAME = "sdk-initialization-login.json"
 MANIFEST_NAME = "sdk-initialization-login-phase-manifest.json"
 SDK_CONFIG_NAME = "sdk-initialization-login-config.json"
@@ -38,6 +457,10 @@ DATA_BINDING_NAMES = (PLAN_NAME, MANIFEST_NAME, SDK_CONFIG_NAME, SETTINGS_CONFIG
 PLAN_DYNAMIC_FIELDS = frozenset(
     {"instance_id", "manifest_sha256", "settings_store_config_sha256"}
 )
+# A reviewed catalog can add test mail while retaining the same account seed.
+# Both sides are independently checked against their hash-bound manifests in
+# install_client_binding; no other template identity field may change.
+PLAN_REBINDABLE_ARTIFACT_FIELDS = frozenset({"navigation_catalog_sha256"})
 PLAN_FIELDS = frozenset(
     """
     format_version tuple address port instance_id manifest_sha256 prior_run_id
@@ -107,6 +530,10 @@ SETTINGS_BINDING_ROLES = {
     "content_config_sha256": "content_config",
 }
 MANIFEST_PHASES = ["sdk", "gateway", "authentication", "initialization"]
+LEGACY_MANIFEST_FORMAT_VERSION = 2
+CURRENT_MANIFEST_FORMAT_VERSION = 3
+LEGACY_LISTENER_CAPABILITIES = ("sdk", "gateway", "authentication")
+CURRENT_LISTENER_CAPABILITIES = (*LEGACY_LISTENER_CAPABILITIES, "battle_udp")
 
 
 class BindingError(RuntimeError):
@@ -353,15 +780,19 @@ def _validate_sha_row(row: object, code: str) -> None:
     _check_path_text(row.get("path"))
 
 
-def _manifest_shape(manifest: object) -> None:
+def _manifest_shape(manifest: object, *, previous_binding: bool = False) -> None:
     if type(manifest) is not dict:
         _fail("manifest-invalid")
     _check_json_value(manifest)
     if len(_json_bytes(manifest)) > MAX_MANIFEST_BYTES:
         _fail("manifest-size-limit")
+    format_version = manifest.get("format_version")
     if (
-        type(manifest.get("format_version")) is not int
-        or manifest.get("format_version") != 2
+        type(format_version) is not int
+        or format_version not in (
+            (LEGACY_MANIFEST_FORMAT_VERSION, CURRENT_MANIFEST_FORMAT_VERSION)
+            if previous_binding else (CURRENT_MANIFEST_FORMAT_VERSION,)
+        )
         or manifest.get("phase") != "initialization"
         or manifest.get("enabled_phases") != MANIFEST_PHASES
         or manifest.get("disabled_phases") != ["hall"]
@@ -371,6 +802,26 @@ def _manifest_shape(manifest: object) -> None:
     roles = manifest.get("required_roles")
     artifacts = manifest.get("artifacts")
     modules = manifest.get("modules")
+    allowed_previous_module_counts = (
+        32, 33, 34, 38, 39, 44, 48, 50,
+        len(PRE_SEIZURE_MODULE_NAMES), len(PRE_BATTLE_MODULE_NAMES),
+        len(PRE_STORY_MODULE_NAMES), len(PRE_PROLOGUE_MODULE_NAMES),
+        len(PRE_EXPIRED_MODULE_NAMES), len(PRE_MAINLINE_MODULE_NAMES),
+        len(PRE_CAPTURED_MODULE_NAMES), len(CURRENT_MODULE_NAMES),
+        len(PRE_RANDOM_COMPAT_MODULE_NAMES), len(PRE_PROFILE_MODULE_NAMES),
+        len(PRE_GM_MODULE_NAMES), len(PRE_STORY_CHAT_MODULE_NAMES),
+        len(PRE_HALL_INTERACTION_MODULE_NAMES), len(PRE_MAIL_CATALOG_MODULE_NAMES),
+        len(PRE_ITEM_USE_MODULE_NAMES), len(PRE_BUSINESS_EXPANSION_MODULE_NAMES),
+        len(PRE_SAMPLE_COMPLETION_MODULE_NAMES), len(PRE_REMAINING_CATALOG_MODULE_NAMES),
+        len(PRE_EVIDENCE_MODULE_NAMES), len(PRE_TRUST_EXCHANGE_MODULE_NAMES),
+        len(PRE_CONTRACT_COMPLETION_MODULE_NAMES),
+        len(PRE_OFFLINE_COMPLETION_MODULE_NAMES),
+        len(PRE_CONTRACT_EXHAUSTION_MODULE_NAMES),
+        len(PRE_SAMPLE_INTEGRATION_MODULE_NAMES), len(PRE_COLLECTED_INTEGRATION_MODULE_NAMES),
+        len(PRE_SDK_IMAGES_MODULE_NAMES), len(PRE_SDK_PRODUCERS_MODULE_NAMES),
+        len(PRE_CANTEEN_DISPATCH_MODULE_NAMES), len(PRE_NORMAL_GUIDES_MODULE_NAMES),
+        len(PRE_CANTEEN_BUSINESS_MODULE_NAMES),
+    )
     if (
         type(roles) is not list
         or len(roles) != 22
@@ -380,7 +831,215 @@ def _manifest_shape(manifest: object) -> None:
         or len(artifacts) != 22
         or set(roles) != set(artifacts)
         or type(modules) is not dict
-        or len(modules) != 32
+        or len(modules) not in (
+            allowed_previous_module_counts if previous_binding
+            else (len(CURRENT_MODULE_NAMES),)
+        )
+        or (not previous_binding and set(modules) != CURRENT_MODULE_NAMES)
+        or (previous_binding and len(modules) == len(PRE_BATTLE_MODULE_NAMES)
+            and (format_version != LEGACY_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_BATTLE_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_BATTLE_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(CURRENT_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != CURRENT_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(CURRENT_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_NORMAL_GUIDES_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_NORMAL_GUIDES_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_NORMAL_GUIDES_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_CANTEEN_BUSINESS_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_CANTEEN_BUSINESS_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_CANTEEN_DISPATCH_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_CANTEEN_DISPATCH_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_CANTEEN_DISPATCH_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_SDK_IMAGES_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_SDK_IMAGES_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_SDK_IMAGES_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_SDK_PRODUCERS_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_SDK_PRODUCERS_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_SDK_PRODUCERS_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_COLLECTED_INTEGRATION_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_COLLECTED_INTEGRATION_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication") not in (
+                     list(PRE_COLLECTED_INTEGRATION_AUTHENTICATION_HANDLERS),
+                     list(PRE_ROOM_QUERY_AUTHENTICATION_HANDLERS))))
+        or (previous_binding and len(modules) == len(PRE_SAMPLE_INTEGRATION_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_SAMPLE_INTEGRATION_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_SAMPLE_INTEGRATION_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_CONTRACT_EXHAUSTION_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_CONTRACT_EXHAUSTION_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_OFFLINE_COMPLETION_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_OFFLINE_COMPLETION_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_OFFLINE_COMPLETION_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_CONTRACT_COMPLETION_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_CONTRACT_COMPLETION_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_CONTRACT_COMPLETION_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_EVIDENCE_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_EVIDENCE_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication") not in
+                    (list(PRE_EVIDENCE_AUTHENTICATION_HANDLERS),
+                     list(PRE_DRAW_SELECTION_AUTHENTICATION_HANDLERS))))
+        or (previous_binding and len(modules) == len(PRE_TRUST_EXCHANGE_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_TRUST_EXCHANGE_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_TRUST_EXCHANGE_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_REMAINING_CATALOG_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_REMAINING_CATALOG_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_REMAINING_CATALOG_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_SAMPLE_COMPLETION_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_SAMPLE_COMPLETION_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication") not in
+                    (list(PRE_WEEKLY_RESET_AUTHENTICATION_HANDLERS),
+                     list(PRE_WEEKLY_REWARD_AUTHENTICATION_HANDLERS),
+                     list(PRE_REMAINING_CATALOG_AUTHENTICATION_HANDLERS))))
+        or (previous_binding and len(modules) == len(PRE_BUSINESS_EXPANSION_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_BUSINESS_EXPANSION_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_BUSINESS_EXPANSION_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_ITEM_USE_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_ITEM_USE_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_BUSINESS_EXPANSION_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_MAIL_CATALOG_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_MAIL_CATALOG_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_BUSINESS_EXPANSION_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_GM_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_GM_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_GM_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_STORY_CHAT_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_STORY_CHAT_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_STORY_CHAT_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_HALL_INTERACTION_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_HALL_INTERACTION_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_HALL_INTERACTION_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_PROFILE_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_PROFILE_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication") not in
+                    (list(PRE_PROFILE_AUTHENTICATION_HANDLERS),
+                     list(PRE_RANK_AUTHENTICATION_HANDLERS))))
+        or (previous_binding and len(modules) == len(PRE_RANDOM_COMPAT_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_RANDOM_COMPAT_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_RANDOM_COMPAT_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_MAINLINE_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_MAINLINE_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_MAINLINE_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_CAPTURED_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_CAPTURED_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_CAPTURED_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_EXPIRED_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_EXPIRED_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_EXPIRED_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_PROLOGUE_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_PROLOGUE_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_PROLOGUE_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_STORY_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_STORY_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_STORY_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == len(PRE_SEIZURE_MODULE_NAMES)
+            and (set(modules) != PRE_SEIZURE_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication")
+                    != list(PRE_SEIZURE_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == 50
+            and (set(modules) != PRE_LOADOUT_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication") not in
+                    (list(PRE_INSTALL_AUTHENTICATION_HANDLERS), list(PRE_LOADOUT_AUTHENTICATION_HANDLERS))))
+        or (previous_binding and len(modules) == 44
+            and set(modules) != PRE_CHIP_MODULE_NAMES - {
+                "v5_server.business.h07_station",
+                "v5_server.business.h07_station_rules",
+                "v5_server.business.h07_equipment_enchant",
+                "v5_server.business.h07_equipment_enchant_rules",
+            })
+        or (previous_binding and len(modules) == 48
+            and (set(modules) != PRE_CHIP_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or manifest["handlers"].get("authentication") != list(PRE_CHIP_AUTHENTICATION_HANDLERS)))
+        or (previous_binding and len(modules) == 44
+            and (type(manifest.get("handlers")) is not dict
+                 or type(manifest["handlers"].get("authentication")) is not list
+                 or len(manifest["handlers"]["authentication"]) not in (80, 81)))
     ):
         _fail("manifest-role-count-invalid")
     for row in artifacts.values():
@@ -389,14 +1048,200 @@ def _manifest_shape(manifest: object) -> None:
         _validate_sha_row(row, "manifest-module-invalid")
     listeners = manifest.get("listeners")
     handlers = manifest.get("handlers")
+    expected_listener_capabilities = (
+        LEGACY_LISTENER_CAPABILITIES
+        if previous_binding and format_version == LEGACY_MANIFEST_FORMAT_VERSION
+        else CURRENT_LISTENER_CAPABILITIES
+    )
+    expected_handler_groups = set(expected_listener_capabilities)
     if (
         type(listeners) is not list
-        or len(listeners) != 3
+        or len(listeners) != len(expected_listener_capabilities)
         or type(handlers) is not dict
-        or set(handlers) != {"sdk", "gateway", "authentication"}
+        or set(handlers) != expected_handler_groups
         or any(type(handlers.get(key)) is not list for key in handlers)
-        or len(handlers["authentication"]) != 39
+        # Only a hash-bound replacement source may use historical contracts.
+        # Current runs bind the exact implemented module and handler contracts.
+        or len(handlers["authentication"]) not in (
+            (39, 41, 45, 46, 54, 57, 58, 59, 80, 81, 82, 83,
+             len(PRE_SEIZURE_AUTHENTICATION_HANDLERS), len(PRE_BATTLE_AUTHENTICATION_HANDLERS),
+             len(PRE_STORY_AUTHENTICATION_HANDLERS),
+             len(PRE_EXPIRED_AUTHENTICATION_HANDLERS), len(PRE_MAINLINE_AUTHENTICATION_HANDLERS),
+             len(PRE_CAPTURED_AUTHENTICATION_HANDLERS),
+             len(PRE_RANDOM_COMPAT_AUTHENTICATION_HANDLERS),
+             len(PRE_RANK_AUTHENTICATION_HANDLERS),
+             len(PRE_PROFILE_AUTHENTICATION_HANDLERS),
+             len(PRE_GM_AUTHENTICATION_HANDLERS),
+             len(PRE_STORY_CHAT_AUTHENTICATION_HANDLERS),
+             len(PRE_HALL_INTERACTION_AUTHENTICATION_HANDLERS),
+             len(PRE_WEEKLY_RESET_AUTHENTICATION_HANDLERS),
+             len(PRE_WEEKLY_REWARD_AUTHENTICATION_HANDLERS),
+             len(PRE_REMAINING_CATALOG_AUTHENTICATION_HANDLERS),
+             len(PRE_DRAW_SELECTION_AUTHENTICATION_HANDLERS),
+             len(PRE_EVIDENCE_AUTHENTICATION_HANDLERS),
+             len(PRE_TRUST_EXCHANGE_AUTHENTICATION_HANDLERS),
+             len(PRE_CONTRACT_COMPLETION_AUTHENTICATION_HANDLERS),
+             len(PRE_OFFLINE_COMPLETION_AUTHENTICATION_HANDLERS),
+             len(PRE_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS),
+             len(PRE_SAMPLE_INTEGRATION_AUTHENTICATION_HANDLERS),
+             len(PRE_ROOM_QUERY_AUTHENTICATION_HANDLERS),
+             len(PRE_COLLECTED_INTEGRATION_AUTHENTICATION_HANDLERS),
+             len(PRE_SDK_IMAGES_AUTHENTICATION_HANDLERS),
+             len(PRE_SDK_PRODUCERS_AUTHENTICATION_HANDLERS),
+             len(PRE_CANTEEN_DISPATCH_AUTHENTICATION_HANDLERS),
+             len(PRE_NORMAL_GUIDES_AUTHENTICATION_HANDLERS),
+             len(PRE_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS),
+             len(CURRENT_AUTHENTICATION_HANDLERS))
+            if previous_binding else (len(CURRENT_AUTHENTICATION_HANDLERS),)
+        )
+        or any(type(handler) is not int for handler in handlers["authentication"])
+        or (not previous_binding and tuple(handlers["authentication"]) != CURRENT_AUTHENTICATION_HANDLERS)
+        or (previous_binding and format_version == LEGACY_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_BATTLE_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_BATTLE_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_BATTLE_MODULE_NAMES))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_WEEKLY_RESET_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_WEEKLY_RESET_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_SAMPLE_COMPLETION_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_WEEKLY_REWARD_AUTHENTICATION_HANDLERS)
+            and set(modules) == PRE_SAMPLE_COMPLETION_MODULE_NAMES
+            and (tuple(handlers["authentication"]) != PRE_WEEKLY_REWARD_AUTHENTICATION_HANDLERS
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_REMAINING_CATALOG_AUTHENTICATION_HANDLERS)
+            and set(modules) in (PRE_REMAINING_CATALOG_MODULE_NAMES, PRE_SAMPLE_COMPLETION_MODULE_NAMES)
+            and (tuple(handlers["authentication"]) != PRE_REMAINING_CATALOG_AUTHENTICATION_HANDLERS
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_DRAW_SELECTION_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_DRAW_SELECTION_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_EVIDENCE_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_EVIDENCE_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_EVIDENCE_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_EVIDENCE_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_TRUST_EXCHANGE_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_TRUST_EXCHANGE_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_TRUST_EXCHANGE_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_OFFLINE_COMPLETION_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_OFFLINE_COMPLETION_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_OFFLINE_COMPLETION_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_CONTRACT_COMPLETION_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_CONTRACT_COMPLETION_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_CONTRACT_COMPLETION_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(CURRENT_AUTHENTICATION_HANDLERS)
+            and set(modules) == CURRENT_MODULE_NAMES
+            and (tuple(handlers["authentication"]) != CURRENT_AUTHENTICATION_HANDLERS
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_NORMAL_GUIDES_AUTHENTICATION_HANDLERS)
+            and set(modules) == PRE_NORMAL_GUIDES_MODULE_NAMES
+            and (tuple(handlers["authentication"]) != PRE_NORMAL_GUIDES_AUTHENTICATION_HANDLERS
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS)
+            and set(modules) == PRE_CANTEEN_BUSINESS_MODULE_NAMES
+            and (tuple(handlers["authentication"]) != PRE_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_ROOM_QUERY_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_ROOM_QUERY_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_COLLECTED_INTEGRATION_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_COLLECTED_INTEGRATION_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_COLLECTED_INTEGRATION_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_COLLECTED_INTEGRATION_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_SAMPLE_INTEGRATION_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_SAMPLE_INTEGRATION_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_SAMPLE_INTEGRATION_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"])
+                    != PRE_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_CONTRACT_EXHAUSTION_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_GM_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_GM_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_GM_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_STORY_CHAT_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_STORY_CHAT_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_STORY_CHAT_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_HALL_INTERACTION_AUTHENTICATION_HANDLERS)
+            and set(modules) == PRE_HALL_INTERACTION_MODULE_NAMES
+            and (tuple(handlers["authentication"]) != PRE_HALL_INTERACTION_AUTHENTICATION_HANDLERS
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_RANK_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_RANK_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_PROFILE_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_PROFILE_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_PROFILE_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_PROFILE_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_RANDOM_COMPAT_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_RANDOM_COMPAT_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_RANDOM_COMPAT_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_MAINLINE_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_MAINLINE_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_MAINLINE_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_CAPTURED_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_CAPTURED_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_CAPTURED_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_EXPIRED_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_EXPIRED_AUTHENTICATION_HANDLERS
+                 or set(modules) not in (PRE_EXPIRED_MODULE_NAMES, PRE_PROLOGUE_MODULE_NAMES)
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_STORY_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_STORY_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_STORY_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and len(handlers["authentication"]) == len(PRE_SEIZURE_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_SEIZURE_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_SEIZURE_MODULE_NAMES))
+        or (previous_binding and len(handlers["authentication"]) == 80
+            and tuple(handlers["authentication"]) != CURRENT_AUTHENTICATION_HANDLERS[:80])
+        or (previous_binding and len(handlers["authentication"]) == 81
+            and tuple(handlers["authentication"]) != PRE_CHIP_AUTHENTICATION_HANDLERS)
+        or (previous_binding and len(handlers["authentication"]) == 82
+            and (tuple(handlers["authentication"]) != PRE_INSTALL_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_LOADOUT_MODULE_NAMES))
+        or (previous_binding and len(handlers["authentication"]) == 83
+            and (tuple(handlers["authentication"]) != PRE_LOADOUT_AUTHENTICATION_HANDLERS
+                 or set(modules) != PRE_LOADOUT_MODULE_NAMES))
         or len(handlers["gateway"]) != 2
+        or (format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS)
     ):
         _fail("manifest-handler-count-invalid")
     for listener in listeners:
@@ -409,6 +1254,13 @@ def _manifest_shape(manifest: object) -> None:
             or not 1 <= listener["port"] <= 65535
         ):
             _fail("manifest-listener-invalid")
+
+    if (
+        tuple(listener["capability"] for listener in listeners)
+        != expected_listener_capabilities
+        or len({listener["port"] for listener in listeners}) != len(listeners)
+    ):
+        _fail("manifest-listener-invalid")
 
     cwd = _check_path_text(manifest.get("cwd"), must_exist="directory")
     runtime = manifest.get("runtime")
@@ -751,7 +1603,7 @@ def _validate_manifest_raw(manifest: dict, manifest_raw: bytes) -> str:
 def _plan_matches_template(plan: dict, template: dict) -> None:
     if set(plan) != set(template) or set(plan) != PLAN_FIELDS:
         _fail("plan-template-invalid")
-    for field in PLAN_FIELDS - PLAN_DYNAMIC_FIELDS:
+    for field in PLAN_FIELDS - PLAN_DYNAMIC_FIELDS - PLAN_REBINDABLE_ARTIFACT_FIELDS:
         if not _same_json(plan[field], template[field]):
             _fail("plan-template-drift")
 
@@ -837,7 +1689,7 @@ def install_client_binding(
     current_manifest = _strict_json(
         raw_by_name[MANIFEST_NAME], MAX_MANIFEST_BYTES, "current-manifest-invalid"
     )
-    _manifest_shape(current_manifest)
+    _manifest_shape(current_manifest, previous_binding=True)
     _manifest_run_paths(current_manifest)
     previous_manifest_path = Path(current_manifest["cwd"]) / "binding" / "phase-manifest.json"
     if _read_hash(previous_manifest_path, MAX_MANIFEST_BYTES) != old_manifest_hash:

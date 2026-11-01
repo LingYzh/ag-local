@@ -280,6 +280,160 @@ class H07NavigationTests(unittest.TestCase):
         self.assertNotIn("attachment_list", catalog.detail(MAIL_IDS[1], collected=True))
         self.assertIn("attachment_list", catalog.detail(MAIL_IDS[1]))
 
+    def test_format3_requires_and_validates_its_home_namespace(self):
+        self.assertIsNone(self.make_catalog().backhome_details)
+        legacy = copy.deepcopy(self.catalog_value)
+        legacy["backhome_details"] = {}
+        with self.assertRaises(InitializationError):
+            self.make_catalog(_json_bytes(legacy))
+        value = copy.deepcopy(self.catalog_value)
+        value["format_version"] = 3
+        with self.assertRaises(InitializationError):
+            self.make_catalog(_json_bytes(value))
+        value["backhome_details"] = {}
+        with self.assertRaises(InitializationError):
+            self.make_catalog(_json_bytes(value))
+        marker = object()
+        with patch("v5_server.business.h08_backhome_details.BackhomeDetailsCatalog",
+                   return_value=marker) as constructor:
+            catalog = self.make_catalog(_json_bytes(value))
+        self.assertIs(catalog.backhome_details, marker)
+        self.assertEqual(constructor.call_args.args[0], {})
+        value["additional_mails"] = []
+        with patch("v5_server.business.h08_backhome_details.BackhomeDetailsCatalog",
+                   return_value=marker), patch.object(NavigationCatalog, "_add_bound_mails") as add_mails:
+            self.assertIs(self.make_catalog(_json_bytes(value)).backhome_details, marker)
+            add_mails.assert_called_once_with(self.codec, [])
+
+    def test_only_local_fixture_zero_timeout_is_projected_as_fixed_uint32_max(self):
+        value = _catalog_value(self.codec)
+        value["format_version"] = 2
+
+        def addition(mail_id, ordinal, *, source, timeout):
+            summary = _mail_item(self.codec, mail_id, 1, ordinal)
+            summary.update({
+                "date": 1_700_000_000 + ordinal,
+                "attach_flag": 1,
+                "timeout_timestamp": timeout,
+                "attachment_list": [{"id": 1, "number": 3}],
+            })
+            detail = _mail_detail(mail_id, ordinal)
+            detail["attachment_list"] = [{"id": 1, "number": 3}]
+            result = {"summary": summary, "detail": detail}
+            if source == "local-test-fixture":
+                fixture = json.dumps(
+                    result, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+                ).encode("ascii")
+                return {
+                    "source": source,
+                    "fixture_sha256": hashlib.sha256(fixture).hexdigest(),
+                    **result,
+                }
+            return {
+                "capture_sha256": CAPTURE_SHA256,
+                "decoded_sha256": DECODED_SHA256,
+                **result,
+            }
+
+        perpetual_id = 710001
+        captured_zero_id = 710002
+        expired_positive_id = 710003
+        value["additional_mails"] = [
+            addition(perpetual_id, 10, source="local-test-fixture", timeout=0),
+            addition(captured_zero_id, 11, source="capture", timeout=0),
+            addition(
+                expired_positive_id, 12, source="local-test-fixture",
+                timeout=1_700_000_500,
+            ),
+        ]
+        raw = _json_bytes(value)
+        catalog = self.make_catalog(raw)
+        settings = {
+            "mail_reads": [],
+            "role_transactions": [],
+            "mail_collection": {
+                str(perpetual_id): {"collected": True, "collect_date": self.now},
+            },
+        }
+
+        projected = catalog.render_inbox(settings)
+        encoded = self.codec.encode("p30_pb.sc_30003", projected)
+        wire_list = self.codec.decode("p30_pb.sc_30003", encoded)
+        wire_by_id = {row["id"]: row for row in wire_list["mail_list"]}
+        self.assertEqual(wire_by_id[perpetual_id]["timeout_timestamp"], 0xFFFFFFFF)
+        self.assertEqual(wire_by_id[captured_zero_id]["timeout_timestamp"], 0)
+        self.assertEqual(
+            wire_by_id[expired_positive_id]["timeout_timestamp"], 1_700_000_500
+        )
+
+        filtered = catalog.render_inbox(settings, now=self.now)
+        filtered_ids = {row["id"] for row in filtered["mail_list"]}
+        self.assertIn(perpetual_id, filtered_ids)
+        self.assertNotIn(captured_zero_id, filtered_ids)
+        self.assertNotIn(expired_positive_id, filtered_ids)
+        self.assertEqual(
+            catalog.effective_timeout_timestamp(perpetual_id), 0xFFFFFFFF
+        )
+        self.assertIs(catalog.is_mail_expired(perpetual_id, self.now), False)
+        self.assertIs(catalog.is_mail_expired(captured_zero_id, self.now), True)
+        self.assertEqual(
+            catalog.render_summary(settings, now=self.now),
+            {"total_number": len(filtered["mail_list"]), "unread_number": 2},
+        )
+
+        # The immutable claim rule, normal detail, collected detail, and collection
+        # list do not carry the wire-only projection.
+        self.assertEqual(
+            catalog.attachment_claim_rule(perpetual_id)["timeout_timestamp"], 0
+        )
+        self.assertNotIn("timeout_timestamp", catalog.detail(perpetual_id))
+        self.assertNotIn("timeout_timestamp", catalog.detail(perpetual_id, collected=True))
+        collection = catalog.render_collection(settings)
+        self.assertEqual(collection["collect_total_num"], 1)
+        self.assertNotIn("timeout_timestamp", collection["collect_mail_list"][0])
+
+        # A new catalog instance and a later read return the same fixed value;
+        # the catalog bytes and source fixture remain unchanged.
+        reopened = self.make_catalog(raw)
+        later = reopened.render_inbox({"mail_reads": [perpetual_id]})
+        later_row = next(row for row in later["mail_list"] if row["id"] == perpetual_id)
+        self.assertEqual(later_row["timeout_timestamp"], 0xFFFFFFFF)
+        self.assertEqual(catalog.attachment_claim_rule(perpetual_id)["timeout_timestamp"], 0)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), catalog.sha256)
+
+    def test_expiry_projection_uses_open_closed_boundary_and_legacy_optional_now(self):
+        value = _catalog_value(self.codec)
+        value["inbox"]["mail_list"][0]["timeout_timestamp"] = self.now - 1
+        value["inbox"]["mail_list"][1]["timeout_timestamp"] = self.now
+        value["inbox"]["mail_list"][2]["timeout_timestamp"] = self.now + 1
+        value["inbox"]["mail_list"][2]["read_flag"] = 1
+        seed_records = _seed_records(self.codec, total=3, unread=2)
+        catalog = self.make_catalog(
+            _json_bytes(value), seed_records=seed_records
+        )
+        settings = {"mail_reads": [], "role_transactions": []}
+
+        projected = catalog.render_inbox(settings, now=self.now)
+        self.assertEqual([row["id"] for row in projected["mail_list"]], [MAIL_IDS[2]])
+        self.assertEqual(projected["total_num"], 1)
+        self.assertEqual(projected["mail_list"][0]["timeout_timestamp"], self.now + 1)
+        self.assertEqual(
+            catalog.render_summary(settings, now=self.now),
+            {"total_number": 1, "unread_number": 1},
+        )
+        self.assertIs(catalog.is_mail_expired(MAIL_IDS[0], self.now), True)
+        self.assertIs(catalog.is_mail_expired(MAIL_IDS[1], self.now - 1), False)
+        self.assertIs(catalog.is_mail_expired(MAIL_IDS[1], self.now), True)
+        self.assertIs(catalog.is_mail_expired(MAIL_IDS[1], self.now + 1), True)
+        self.assertIsNone(catalog.effective_timeout_timestamp(987654321))
+        self.assertIsNone(catalog.is_mail_expired(987654321, self.now))
+
+        self.assertEqual(len(catalog.render_inbox(settings)["mail_list"]), 3)
+        self.assertEqual(
+            catalog.render_summary(settings),
+            {"total_number": 3, "unread_number": 2},
+        )
+
     def test_catalog_accepts_omitted_or_empty_repeated_and_dynamic_count(self):
         for omitted in (True, False):
             with self.subTest(omitted=omitted):

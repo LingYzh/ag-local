@@ -1,0 +1,1366 @@
+{
+  "passed": true,
+  "recorded_utc": "2026-10-28T17:57:25.722601+00:00",
+  "parent_evidence": "D:\\ag-local\\docs\\refactor\\validation\\h08\\contract-completion-74.json",
+  "parent_evidence_sha256": "f4eaab3b98d106eb8bb337bcfd2e94f5d21a2045f3049156d92597b031c8ea12",
+  "baseline_revision": 568,
+  "baseline_transactions": 473,
+  "regression_tests": 1076,
+  "scope_frozen_by_user": true,
+  "new_rpc_count": 15,
+  "new_bound_module_count": 14,
+  "initial_binding": {
+    "passed": true,
+    "at_utc": "2026-10-28T16:53:18.049976+00:00",
+    "parent_profile_sha256": "45cf70b8f29e41467328afe9eb1db8256e75ec488cd8b809396badc4b8ecfc14",
+    "parent_manifest_sha256": "58a46218c19486c79eb17a54e40816825795ad540b833ec9f658b9209ee3fc93",
+    "profile_sha256": "9938098710cc7b48f18d82709e85059987c8fa86b31534f5178f2ba680659e96",
+    "manifest_sha256": "669a8a29bcc8c2283610fbf75f26abab170cec12363e526fbe4b098e6dd6e739",
+    "changed_modules": [
+      "v5_server.business.h06_local_login",
+      "v5_server.business.h07_account_snapshot",
+      "v5_server.business.h07_gear_rpc",
+      "v5_server.business.h07_local_initialization",
+      "v5_server.business.h07_local_resources",
+      "v5_server.business.h07_role_transactions",
+      "v5_server.business.h07_settings_store"
+    ],
+    "new_modules": [
+      "v5_server.business.h08_accumulate_sign",
+      "v5_server.business.h08_dance_sequences",
+      "v5_server.business.h08_dorm_preferences",
+      "v5_server.business.h08_equipment_decompose",
+      "v5_server.business.h08_equipment_decompose_rules",
+      "v5_server.business.h08_item_exchange",
+      "v5_server.business.h08_letter_read_marks",
+      "v5_server.business.h08_month_card_tip",
+      "v5_server.business.h08_race_collect",
+      "v5_server.business.h08_race_collect_rules",
+      "v5_server.business.h08_rogue_collection",
+      "v5_server.business.h08_shop_read_marks",
+      "v5_server.business.h08_transition",
+      "v5_server.business.h08_transition_rules"
+    ],
+    "source_sha256": {
+      "v5_server/business/h07_local_resources.py": "aad62ac4ee04b55f9cfc1f67420a9eea4f9aeb7bde5d12e5d9b09923af881977",
+      "v5_server/business/h07_account_snapshot.py": "2268455abc19d7e15510537fd97be227d7e1d636b5560a945e7fdcdbf2674d11",
+      "v5_server/business/h08_equipment_decompose_rules.py": "d07d524ad104670f128e5e91f923783a66addf6c2b682afea246e51437e6ae12",
+      "v5_server/business/h08_month_card_tip.py": "9812a48cb92f6b6327b71e63121ee9ff609d7cfee3aec5dd53d423639b4ce3fa",
+      "v5_server/business/h08_race_collect_rules.py": "3a1ab0e813596ae2772223e20e4cd6e29af393b4d434f2e74609391121483299",
+      "v5_server/business/h08_race_collect.py": "a8c0e405c26b96ccefe43355f651451881ac198e83f532e9c12a5ea0478f3efc",
+      "v5_server/business/h08_letter_read_marks.py": "3d89498e38f25210cb5a3d3ff520af471811352409aa7dc504b897cc59b9ce9a",
+      "v5_server/business/h08_dorm_preferences.py": "6c6e42ba22dbb9aacb0cb28e1dcbffb6c8a9f755085b65d20d714ccaf066eea7",
+      "v5_server/business/h08_transition.py": "577382ec3c431915777a20d93d6eb7f3ea608dab6c721cc34b285e7c8ff92309",
+      "v5_server/business/h06_local_login.py": "bf642fe56466c80c3dab4d1c94518022db9d120c21a2d52fd5ca72e0c9115de6",
+      "v5_server/business/h08_item_exchange.py": "db346f53c1cee054f84767ca046c94b84f1221742afd29b11fc7138fe55ad111",
+      "v5_server/business/h07_role_transactions.py": "7a2967913f32f7f6a80eebcd2fae404a81c10c90f981eebe99bc0872e0a2f0a9",
+      "v5_server/business/h08_equipment_decompose.py": "f88e7e45d213ec776fbc11125cff6d7b31817dbf50b4cb7ca812b1213cc022d5",
+      "v5_server/business/h08_accumulate_sign.py": "af51d711e7cc02c909f2df90f6cbef7e3c21c43143ef02ba4ea494c86e5bff84",
+      "v5_server/business/h07_settings_store.py": "62a02f4d818e7acd0bba8aeab1656045295f4e64cd253aff5449688072522d6f",
+      "v5_server/business/h07_local_initialization.py": "74ecdbc48add5e199852bece0fb97ecca95686f16a6fe1f54853ccc11a1313a6",
+      "v5_server/business/h08_transition_rules.py": "19e8003e17eae5714a80d95efc30e9cf63ddeefa286455fc4e8463df13d7ab50",
+      "v5_server/business/h08_dance_sequences.py": "ec0525c51c6976a702ab463281aca4ef1134ba9f06da9fb0a7cd4a19b1bf4fd2",
+      "v5_server/business/h07_gear_rpc.py": "72e02a41f4da7b87d004816b342683e95d46a18c0e7b1c6f0b0c6c7fb9929012",
+      "v5_server/business/h08_shop_read_marks.py": "3fb836f886cd8e05ad26d0b7288ca72db6f69111c6aa4070a344e453f1c4844f",
+      "v5_server/business/h08_rogue_collection.py": "77aafc560fcb94d326b1a347d3a80d7021e89c2214bd4d2aed1176b85e61705c"
+    },
+    "changed_launch_files": [
+      "tools/lab/local_service_binding.py",
+      "tools/lab/run_sdk_initialization_login.py",
+      "tools/lab/start-client-initialization-login.ps1"
+    ],
+    "module_count": 118,
+    "handler_count": 172,
+    "previous157_handler_prefix_preserved": true,
+    "actual_save_unchanged": true,
+    "save_revision": 568,
+    "role_transactions": 473,
+    "save_sha256": "77a63be9ff360ad3226f3b99a9c18029202f71a51d0232921da67a2ba653df73",
+    "role_rules_sha256": "93c19c9a0a69dd7d78aefd7113131621bd0e3d52074223103e54fe20370386ab",
+    "master_config_sha256": "3b9bc065199b3502ed1afb24e8b664363f39566b63c073941db67854d4ad7b9a",
+    "client_template_unchanged": true,
+    "other_artifacts_unchanged": true,
+    "package_rebuilt": false,
+    "executable_and_asar_unchanged": true,
+    "packaged_external_runtime_updated": true,
+    "package": {
+      "at": "2026-10-25T15:53:55.720Z",
+      "directory": "D:\\ag-local\\desktop\\out\\portable-baXYPm\\Masurca Regulus-win32-x64",
+      "executable": "D:\\ag-local\\desktop\\out\\portable-baXYPm\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+      "productName": "Masurca Regulus",
+      "version": "0.1.0",
+      "electron": "44.7.0",
+      "platform": "win32",
+      "architecture": "x64",
+      "asarSha256": "6b11449dafb4ba1aad0cfde96e8e9ece95043d1ce459de450e430d0f368cfba9",
+      "executableSha256": "064ea8347cb040822fb938b995309b386851ac1405956449705e6747f266fd01",
+      "localRuntimeSha256": "d83e15419ce15d03cc20f3fcd241316a04a49d32ad551e10aa419f9d50a83633",
+      "profileSha256": "9938098710cc7b48f18d82709e85059987c8fa86b31534f5178f2ba680659e96"
+    }
+  },
+  "binding": {
+    "passed": true,
+    "at_utc": "2026-10-28T17:48:25.595214+00:00",
+    "parent_profile_sha256": "9938098710cc7b48f18d82709e85059987c8fa86b31534f5178f2ba680659e96",
+    "parent_manifest_sha256": "669a8a29bcc8c2283610fbf75f26abab170cec12363e526fbe4b098e6dd6e739",
+    "profile_sha256": "75a9272160b5474338f9b44098b2ba0587451235ac73de2fb3ab4bd610df7b61",
+    "manifest_sha256": "bbd7def6fc0abdee6c1a57cb271fa5c1329a0fda0f3d53278c8701f64e91566e",
+    "manifest_path": "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\initialization-login-approved-letter-20261029-4446c1fbb58a4f2fa0a32089ccb89cb8\\binding\\phase-manifest.json",
+    "module_count": 118,
+    "handler_count": 172,
+    "changed_modules": [
+      "v5_server.business.h08_letter_read_marks"
+    ],
+    "handlers_unchanged": true,
+    "role_rules_sha256": "d3526514f3b8e9b2e7b9349216bde77720b0380ab405669788abf4fb36852c8a",
+    "master_config_sha256": "3b3a8d139bebc9045d04ad65d3e4bc8588df8a8c4cc4fc15199e06a90c59d415",
+    "save_revision": 576,
+    "role_transactions": 481,
+    "save_sha256": "a594d5d96a04d5470b574e7a072c8d7bc23347f39be0298e79617a29ed1b2614",
+    "actual_save_unchanged": true,
+    "executable_and_asar_unchanged": true,
+    "tests_sha256": "ca92a4c6af1fa1ba2d83fe9fc872b1c7f9662b2ab6a59ea075c08a2241596da4",
+    "integration_sha256": "bfba4f62e89f5e19b36bf39eaa38ad0ea7f1e2673c7f23be6d7041c9562f486e",
+    "reason": "Correct read intent to is_viewed=true; preserve all existing ledger entries",
+    "package": {
+      "at": "2026-10-25T15:53:55.720Z",
+      "directory": "D:\\ag-local\\desktop\\out\\portable-baXYPm\\Masurca Regulus-win32-x64",
+      "executable": "D:\\ag-local\\desktop\\out\\portable-baXYPm\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+      "productName": "Masurca Regulus",
+      "version": "0.1.0",
+      "electron": "44.7.0",
+      "platform": "win32",
+      "architecture": "x64",
+      "asarSha256": "6b11449dafb4ba1aad0cfde96e8e9ece95043d1ce459de450e430d0f368cfba9",
+      "executableSha256": "064ea8347cb040822fb938b995309b386851ac1405956449705e6747f266fd01",
+      "localRuntimeSha256": "40d6ab32af28eed44324d609074e12e12e74da8b40de787a91b6ccaf73bb5554",
+      "profileSha256": "75a9272160b5474338f9b44098b2ba0587451235ac73de2fb3ab4bd610df7b61"
+    }
+  },
+  "native": {
+    "passed": true,
+    "recorded_utc": "2026-10-28T17:55:35.508369+00:00",
+    "actor_model": "gpt-6.1-terra",
+    "actor_effort": "max",
+    "modules": 118,
+    "authentication_handlers": 172,
+    "screenshot_sha256": {
+      "native-terra/backhome-entry-response.jpg": "f63ca129cce8260e8b211763ed0b576b6536bb8856c5f5da642d5a85819ebf91",
+      "native-terra/cold-gear-remaining.jpg": "0282c3d8ef767de244129067587b5058ce1281ff3f3d55df3ba3cb1806f25864",
+      "native-terra/cold-gifts.jpg": "4e1cd72e899e917affdc29ae8d7bf3b533334975f1d966706ebfc10b85961dfe",
+      "native-terra/cold-gold-price.jpg": "8de99a0a461274959677f9c9f99a5454088cff573e53bbbc588bc2e74d6bc316",
+      "native-terra/cold-letter-list.jpg": "b124d104ebe6564cb4e09b0a8c7cecd0eca7d9381da78a84adda10b708884d48",
+      "native-terra/cold-sign-6-of-40.jpg": "d7f853b296b03e77e87c436d0f4824c8aaa5c3a868766f4f510eaa3ab21cb436",
+      "native-terra/cold-sign-open.jpg": "bf68f5179a69d4085ab77a0941814f76c07c08ce95c0d95fae5800d56e0f4ae7",
+      "native-terra/cold-transition-slot.jpg": "6279f2feaf28093b4a1036ef732b916169b5d0b1503cd7aa9b17d78c2caf87e4",
+      "native-terra/cold-transition-summary.jpg": "5f3aad22e575c268834a0144cb34a228269cfadf21181e3fea15a553e6435180",
+      "native-terra/cumulative-sign.jpg": "d16395e4e1b64ecce35a480632758c9cdac60ac4c6532bfdc623412c62fa26fc",
+      "native-terra/first-hall.jpg": "0a29de8a80eb0a39f19c7fc1045352a086d8ec77faabebbf9347c768958bc342",
+      "native-terra/gear-candidate.jpg": "5a422d378aca7ffa9e505c5f77cdb10d3b917256962b8e0662e3672af3e15fec",
+      "native-terra/gear-decompose-preview.jpg": "3180c6211ea223c892bbe1d674391e772c93057324f219840f365891dcf0290d",
+      "native-terra/gear-decompose-remaining.jpg": "7f7154082286ffc87ae5dcbd3a9297c5c878a987e354c419aff21f7eb227d118",
+      "native-terra/gear-decompose-result.jpg": "40782c4a7bf970e3f15494989f567f7edfe88215da49e704d0ede0441c2b88c6",
+      "native-terra/gift-forward-preview.jpg": "04c43f7fc630615d520b0f0f5517f3d7b0643f36b3205884a5dc075c0e1bd426",
+      "native-terra/gift-forward-result.jpg": "0fc2a0830ea7f739e0f8ae00350154acb705a77598ca984f6ba6d3c8f4c8221e",
+      "native-terra/gift-restored.jpg": "8abb2a470d6799baf6610eea51dcd803a96bf8889c6196f9ad8a76e93e6aea4f",
+      "native-terra/gift-reverse-preview.jpg": "5e444602a5f0cde5530d5cdc2cdd1fc0426cabd7489b9c4d41a6d9c4ee36cf98",
+      "native-terra/gift-reverse-result.jpg": "df0841a342ea2fd1915ca99aaaeab2b16b2cb7b18bf1b2ad4b736697d2eac141",
+      "native-terra/gold-preview.jpg": "fa65a78590242d304939386e590cf1bb619d2842bd16fbddee8cfaffb1be8e3f",
+      "native-terra/gold-purchase-result.jpg": "1e0dbae897eac8e1a64aa3fe262da30e29b361c9dd2f9bb5b6a22b5ed82533bc",
+      "native-terra/gold-second-price.jpg": "60fa5a3ceec490ac9c55e76ee84b5d361ae0491433ab587c1bbf93109e582a88",
+      "native-terra/letter-fix-after-repeat-list.jpg": "07c7c16a778150a8024107404e86b1d3c0e5e3661cf5ce1fc902929c82611ed2",
+      "native-terra/letter-fix-client-closed.jpg": "a28c3e5bccf2afa706eeabcccbf92e046c05d61a05ae6fb172c73e076aa53d8f",
+      "native-terra/letter-fix-cold-list.jpg": "feb0ea8abf8391bac4d0131fb20b97b4eb4922e73750fe76876d6eb9b875fd78",
+      "native-terra/letter-fix-repeat-read.jpg": "89d498af0cde54b6dc620b3a5bca51fb435eb5274a6a3429e15a0132bc7e0230",
+      "native-terra/letter-fix-service-stopped.jpg": "21734e170110fa32720d37a262d3e82f997cca6878e32a4d61ea1e92ab508950",
+      "native-terra/monthly-card-status.jpg": "7b0b9cf937892bbb62cfc0d3bd49cc74d3fc254c803bd6356aecb7d7e66444fe",
+      "native-terra/race-collection.jpg": "f9b78363e697497a361368f61eab44ed0f98c19a4e2816832f0fab8bab6cfc2a",
+      "native-terra/rogue-navigation.jpg": "2153fb9f5898419b94579fb599822fc2fea9db0423210fe14b466060a9ef81c0",
+      "native-terra/run1-client-closed.jpg": "477aa5f8bbab6e179622d1b218f8a2ff9663a01fcb75a0f9a1f06a9428828239",
+      "native-terra/run2-client-closed.jpg": "627782a672b22429ffd6f2d1b0314e11a503d91cb592d26c03e9213c768e7df9",
+      "native-terra/run2-service-stopped.jpg": "fac332879d758b21f47c0e62d339becca1ff5321292920183bbb559b04c2e3fb",
+      "native-terra/shop-engraving-tab.jpg": "09483e74cb05ac24e4a789593d5a5a80896f0c669b868fe909e72c2fc1dd3290",
+      "native-terra/shop-tabs.jpg": "4abed8fc285f9318eea8cdd6ceb51ad8eff6732be930d905650a8122537d40a5",
+      "native-terra/sign-6-of-40.jpg": "6196b680b1df056bb8dd937e4d3b7868908a19a3a2892f4b84807e48156a7ed8",
+      "native-terra/special-letter-list.jpg": "f961173025e4b675648e62015afb3c95f8632fb6c42a1060650db39f5fef5297",
+      "native-terra/special-letter-read.jpg": "db0323e6468d3bb54aaf34a1331d879d3a7fd82667d5067f3b0d7c500abebeb0",
+      "native-terra/transition-cost.jpg": "e83e36ceefe60011c0e26bf7a35032ee7e17e4ab7f95ef1f91ca4099cef1e854",
+      "native-terra/transition-point-purchased.jpg": "a17307eb5d1d6a8a94d6fd833adbfdd1c6e907fed91aa61e6c693db3aa8918b0",
+      "native-terra/transition-point-result.jpg": "7c8c4230f6c9d019af7e5141c8887fa06f8deb6cae223371f341a2feed880b5d",
+      "native-terra/transition-purchase-preview.jpg": "669e44d2e6789291164f2d968ed1b0e06e03c48c3201b8323ed1f7618368a76a",
+      "native-terra/transition-skill-selected.jpg": "89a4947380785bcdc7e7e6fe6b14a6e96d4ce476337604ae4e9064e67e8a8d6b",
+      "native-terra/transition-slot-mismatch.jpg": "3af18d7c57923cd2bb62dcfaaa80548c32f172ac21389b162d7231a3677207c0",
+      "native-terra/transition-summary-mismatch.jpg": "ff9b5eb5cc22ed9d072d50f5553a11d52d4945cdecfc4c9d517a4218b827092c"
+    },
+    "seed_records": 196,
+    "unique_providers": 158,
+    "client_template_version": 34,
+    "formal_revision": 576,
+    "audit_projection_time_from_observed_ledger": 1793207462,
+    "role_transactions": 481,
+    "formal_save_sha256": "a594d5d96a04d5470b574e7a072c8d7bc23347f39be0298e79617a29ed1b2614",
+    "original473_prefix_preserved": true,
+    "native_transactions": [
+      {
+        "items": [],
+        "kind": "gold_purchase",
+        "target_id": 2,
+        "timestamp": 1793206692
+      },
+      {
+        "items": [],
+        "kind": "item_exchange",
+        "request": {
+          "exchange_id": 3001301,
+          "num": 1
+        },
+        "target_id": 3001301,
+        "timestamp": 1793206785
+      },
+      {
+        "items": [],
+        "kind": "item_exchange",
+        "request": {
+          "exchange_id": 3001302,
+          "num": 1
+        },
+        "target_id": 3001302,
+        "timestamp": 1793206837
+      },
+      {
+        "items": [],
+        "kind": "equip_decompose",
+        "request": {
+          "equip_id_list": [
+            2327
+          ]
+        },
+        "target_id": 2327,
+        "timestamp": 1793206916
+      },
+      {
+        "items": [
+          {
+            "id": 2,
+            "num": 1200
+          },
+          {
+            "id": 41301,
+            "num": 16
+          }
+        ],
+        "kind": "transition_gift_pt_upgrade",
+        "request": {
+          "hero_id": 1017,
+          "lv_up_num": 1,
+          "slot_id": 1
+        },
+        "target_id": 1017,
+        "timestamp": 1793207071
+      },
+      {
+        "items": [],
+        "kind": "transition_skill_save",
+        "request": {
+          "hero_id": 1017,
+          "skill_list": [
+            {
+              "skill_id": 101,
+              "skill_level": 1
+            }
+          ],
+          "slot_id": 1
+        },
+        "target_id": 1017,
+        "timestamp": 1793207171
+      },
+      {
+        "items": [],
+        "kind": "letter_read_mark",
+        "request": {
+          "id": 31103
+        },
+        "target_id": 31103,
+        "timestamp": 1793207359
+      },
+      {
+        "items": [],
+        "kind": "accumulate_sign_open",
+        "request": {},
+        "target_id": 2,
+        "timestamp": 1793207461
+      }
+    ],
+    "native_kind_counts": {
+      "gold_purchase": 1,
+      "item_exchange": 2,
+      "equip_decompose": 1,
+      "transition_gift_pt_upgrade": 1,
+      "transition_skill_save": 1,
+      "letter_read_mark": 1,
+      "accumulate_sign_open": 1
+    },
+    "login_save_unchanged": true,
+    "first_login_revision": 568,
+    "independently_recomputed_wallet_equal": true,
+    "wallet_delta": {
+      "1": -10,
+      "2": 8800,
+      "30012": 0,
+      "30013": 0,
+      "40801": 1,
+      "40802": 1,
+      "41301": -16
+    },
+    "independently_recomputed_full_providers_equal": true,
+    "decomposed_equipment_ids": [
+      2327
+    ],
+    "hero1017_transition_star_bonus": 1,
+    "transition_bonus_skill_id": 401,
+    "cold_save_bytes_equal": true,
+    "native_runs": [
+      {
+        "service_instance": "a078647e-17e9-47a7-9f26-4ca075ee105c",
+        "client_run": "38a4cbf8-eeb1-4a3c-b8c0-023836854185",
+        "lifecycle": {
+          "start_and_exit_receipts_match_notes_and_controller": true,
+          "client_exit_code": 0,
+          "helper_exit_code": 0,
+          "controller_binding_receipt_verified": true,
+          "client_source_artifacts_matched": 8,
+          "profile_probe_verified": true,
+          "controller_profile_stage": "resource",
+          "controller_owner_client_started_flag": false
+        },
+        "safe_code_counts": [
+          {
+            "command": 10038,
+            "code": "gateway_relogin_ticket_issued",
+            "count": 1
+          },
+          {
+            "command": 10038,
+            "code": "gateway_ticket_issued",
+            "count": 2
+          },
+          {
+            "command": 10038,
+            "code": "new_session_ticket_issued",
+            "count": 1
+          },
+          {
+            "command": 10042,
+            "code": "local_auth_accepted",
+            "count": 2
+          },
+          {
+            "command": 10050,
+            "code": "heartbeat_replied",
+            "count": 307
+          },
+          {
+            "command": 10050,
+            "code": "tcp-io-error",
+            "count": 1
+          },
+          {
+            "command": 10200,
+            "code": "boundary_10200",
+            "count": 2
+          },
+          {
+            "command": 10200,
+            "code": "initialization_batch_ready",
+            "count": 2
+          },
+          {
+            "command": 13024,
+            "code": "equipment_decomposed",
+            "count": 1
+          },
+          {
+            "command": 14112,
+            "code": "transition_updated",
+            "count": 1
+          },
+          {
+            "command": 14114,
+            "code": "transition_updated",
+            "count": 2
+          },
+          {
+            "command": 15012,
+            "code": "local_resource_updated",
+            "count": 1
+          },
+          {
+            "command": 15022,
+            "code": "materials_exchanged",
+            "count": 2
+          },
+          {
+            "command": 17028,
+            "code": "accumulate_sign_opened",
+            "count": 1
+          },
+          {
+            "command": 19036,
+            "code": "gm_chat_unknown_ack_ignored",
+            "count": 2
+          },
+          {
+            "command": 27012,
+            "code": "chat_ui_notification_local_accepted",
+            "count": 7
+          },
+          {
+            "command": 27012,
+            "code": "local_chat_room_created",
+            "count": 8
+          },
+          {
+            "command": 30002,
+            "code": "local_mail_list_served",
+            "count": 9
+          },
+          {
+            "command": 30008,
+            "code": "local_mail_detail_read",
+            "count": 9
+          },
+          {
+            "command": 30018,
+            "code": "letter_read_mark_updated",
+            "count": 2
+          },
+          {
+            "command": 30020,
+            "code": "local_collect_mail_list_served",
+            "count": 9
+          },
+          {
+            "command": 32132,
+            "code": "owned_poster_selection_confirmed",
+            "count": 8
+          },
+          {
+            "command": 38014,
+            "code": "local_telemetry_discarded",
+            "count": 12
+          },
+          {
+            "command": 38016,
+            "code": "local_stay_time_discarded",
+            "count": 8
+          },
+          {
+            "command": 58002,
+            "code": "business_contract_pending",
+            "count": 1
+          },
+          {
+            "command": 58058,
+            "code": "unsupported-client-command",
+            "count": 1
+          }
+        ],
+        "request_commands": [
+          {
+            "command": 10038,
+            "count": 2
+          },
+          {
+            "command": 10042,
+            "count": 2
+          },
+          {
+            "command": 10050,
+            "count": 307
+          },
+          {
+            "command": 10200,
+            "count": 2
+          },
+          {
+            "command": 13024,
+            "count": 1
+          },
+          {
+            "command": 14112,
+            "count": 1
+          },
+          {
+            "command": 14114,
+            "count": 2
+          },
+          {
+            "command": 15012,
+            "count": 1
+          },
+          {
+            "command": 15022,
+            "count": 2
+          },
+          {
+            "command": 17028,
+            "count": 1
+          },
+          {
+            "command": 19036,
+            "count": 2
+          },
+          {
+            "command": 27012,
+            "count": 15
+          },
+          {
+            "command": 30002,
+            "count": 9
+          },
+          {
+            "command": 30008,
+            "count": 9
+          },
+          {
+            "command": 30018,
+            "count": 2
+          },
+          {
+            "command": 30020,
+            "count": 9
+          },
+          {
+            "command": 32132,
+            "count": 8
+          },
+          {
+            "command": 38014,
+            "count": 12
+          },
+          {
+            "command": 38016,
+            "count": 8
+          },
+          {
+            "command": 58002,
+            "count": 1
+          },
+          {
+            "command": 58058,
+            "count": 1
+          }
+        ],
+        "game_business_nonzero": [
+          {
+            "command": 58002,
+            "result": 2,
+            "count": 1
+          }
+        ],
+        "http_rejected": [
+          {
+            "status": 400,
+            "count": 20
+          }
+        ],
+        "safe_request_errors": [
+          {
+            "transport": "game",
+            "error": "game-result-rejected",
+            "count": 1
+          },
+          {
+            "transport": "game",
+            "error": "game-session-rejected",
+            "count": 1
+          },
+          {
+            "transport": "http",
+            "error": "http-rejected",
+            "count": 20
+          }
+        ]
+      },
+      {
+        "service_instance": "cdcd5354-826d-48a8-9a04-34edb2c1551d",
+        "client_run": "7114929a-4c78-4bd7-a533-684b0a76d18a",
+        "lifecycle": {
+          "start_and_exit_receipts_match_notes_and_controller": true,
+          "client_exit_code": 0,
+          "helper_exit_code": 0,
+          "controller_binding_receipt_verified": true,
+          "client_source_artifacts_matched": 8,
+          "profile_probe_verified": true,
+          "controller_profile_stage": "resource",
+          "controller_owner_client_started_flag": false
+        },
+        "safe_code_counts": [
+          {
+            "command": 10038,
+            "code": "gateway_ticket_issued",
+            "count": 1
+          },
+          {
+            "command": 10038,
+            "code": "new_session_ticket_issued",
+            "count": 1
+          },
+          {
+            "command": 10042,
+            "code": "local_auth_accepted",
+            "count": 1
+          },
+          {
+            "command": 10050,
+            "code": "heartbeat_replied",
+            "count": 134
+          },
+          {
+            "command": 10050,
+            "code": "tcp-io-error",
+            "count": 1
+          },
+          {
+            "command": 10200,
+            "code": "boundary_10200",
+            "count": 1
+          },
+          {
+            "command": 10200,
+            "code": "initialization_batch_ready",
+            "count": 1
+          },
+          {
+            "command": 17028,
+            "code": "accumulate_sign_opened",
+            "count": 1
+          },
+          {
+            "command": 19036,
+            "code": "gm_chat_unknown_ack_ignored",
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "code": "chat_ui_notification_local_accepted",
+            "count": 3
+          },
+          {
+            "command": 27012,
+            "code": "local_chat_room_created",
+            "count": 4
+          },
+          {
+            "command": 30002,
+            "code": "local_mail_list_served",
+            "count": 1
+          },
+          {
+            "command": 30008,
+            "code": "local_mail_detail_read",
+            "count": 1
+          },
+          {
+            "command": 30020,
+            "code": "local_collect_mail_list_served",
+            "count": 1
+          },
+          {
+            "command": 32132,
+            "code": "owned_poster_selection_confirmed",
+            "count": 4
+          },
+          {
+            "command": 38014,
+            "code": "local_telemetry_discarded",
+            "count": 6
+          },
+          {
+            "command": 38016,
+            "code": "local_stay_time_discarded",
+            "count": 3
+          }
+        ],
+        "request_commands": [
+          {
+            "command": 10038,
+            "count": 1
+          },
+          {
+            "command": 10042,
+            "count": 1
+          },
+          {
+            "command": 10050,
+            "count": 134
+          },
+          {
+            "command": 10200,
+            "count": 1
+          },
+          {
+            "command": 17028,
+            "count": 1
+          },
+          {
+            "command": 19036,
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "count": 7
+          },
+          {
+            "command": 30002,
+            "count": 1
+          },
+          {
+            "command": 30008,
+            "count": 1
+          },
+          {
+            "command": 30020,
+            "count": 1
+          },
+          {
+            "command": 32132,
+            "count": 4
+          },
+          {
+            "command": 38014,
+            "count": 6
+          },
+          {
+            "command": 38016,
+            "count": 3
+          }
+        ],
+        "game_business_nonzero": [],
+        "http_rejected": [
+          {
+            "status": 400,
+            "count": 18
+          }
+        ],
+        "safe_request_errors": [
+          {
+            "transport": "http",
+            "error": "http-rejected",
+            "count": 18
+          }
+        ]
+      },
+      {
+        "service_instance": "8ad8d637-1ccc-4858-921f-dbff980d5825",
+        "client_run": "db724ac8-97fd-4942-abab-21cde1fcc43a",
+        "lifecycle": {
+          "start_and_exit_receipts_match_notes_and_controller": true,
+          "client_exit_code": 0,
+          "helper_exit_code": 0,
+          "controller_binding_receipt_verified": true,
+          "client_source_artifacts_matched": 8,
+          "profile_probe_verified": true,
+          "controller_profile_stage": "resource",
+          "controller_owner_client_started_flag": false
+        },
+        "safe_code_counts": [
+          {
+            "command": 10038,
+            "code": "gateway_ticket_issued",
+            "count": 1
+          },
+          {
+            "command": 10038,
+            "code": "new_session_ticket_issued",
+            "count": 1
+          },
+          {
+            "command": 10042,
+            "code": "local_auth_accepted",
+            "count": 1
+          },
+          {
+            "command": 10050,
+            "code": "heartbeat_replied",
+            "count": 29
+          },
+          {
+            "command": 10050,
+            "code": "tcp-io-error",
+            "count": 1
+          },
+          {
+            "command": 10200,
+            "code": "boundary_10200",
+            "count": 1
+          },
+          {
+            "command": 10200,
+            "code": "initialization_batch_ready",
+            "count": 1
+          },
+          {
+            "command": 19036,
+            "code": "gm_chat_unknown_ack_ignored",
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "code": "chat_ui_notification_local_accepted",
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "code": "local_chat_room_created",
+            "count": 2
+          },
+          {
+            "command": 30002,
+            "code": "local_mail_list_served",
+            "count": 11
+          },
+          {
+            "command": 30008,
+            "code": "local_mail_detail_read",
+            "count": 11
+          },
+          {
+            "command": 30018,
+            "code": "letter_read_mark_updated",
+            "count": 1
+          },
+          {
+            "command": 30020,
+            "code": "local_collect_mail_list_served",
+            "count": 11
+          },
+          {
+            "command": 32132,
+            "code": "owned_poster_selection_confirmed",
+            "count": 2
+          },
+          {
+            "command": 38014,
+            "code": "local_telemetry_discarded",
+            "count": 2
+          }
+        ],
+        "request_commands": [
+          {
+            "command": 10038,
+            "count": 1
+          },
+          {
+            "command": 10042,
+            "count": 1
+          },
+          {
+            "command": 10050,
+            "count": 29
+          },
+          {
+            "command": 10200,
+            "count": 1
+          },
+          {
+            "command": 19036,
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "count": 3
+          },
+          {
+            "command": 30002,
+            "count": 11
+          },
+          {
+            "command": 30008,
+            "count": 11
+          },
+          {
+            "command": 30018,
+            "count": 1
+          },
+          {
+            "command": 30020,
+            "count": 11
+          },
+          {
+            "command": 32132,
+            "count": 2
+          },
+          {
+            "command": 38014,
+            "count": 2
+          }
+        ],
+        "game_business_nonzero": [],
+        "http_rejected": [
+          {
+            "status": 400,
+            "count": 18
+          }
+        ],
+        "safe_request_errors": [
+          {
+            "transport": "http",
+            "error": "http-rejected",
+            "count": 18
+          }
+        ]
+      }
+    ],
+    "service_stopped_normally": true,
+    "formal_unchanged_during_audit": true,
+    "profile_sha256": "75a9272160b5474338f9b44098b2ba0587451235ac73de2fb3ab4bd610df7b61",
+    "manifest_sha256": "bbd7def6fc0abdee6c1a57cb271fa5c1329a0fda0f3d53278c8701f64e91566e",
+    "native_limits": [
+      "58218\u300158126\u300158200\uff1a\u540e\u5b85\u5165\u53e3\u53d758002\u4e1a\u52a1\u8f6f\u9519\u8bef\u53ca\u540e\u7eed58058\u4e25\u683c\u4f1a\u8bdd\u62d2\u7edd\u963b\u585e\uff0c\u9501\u3001\u76ae\u80a4\u3001\u821e\u5e8f\u672a\u8fdb\u5165\u539f\u751f\u6b63\u5411\u6d41\u7a0b\u3002",
+      "88312\uff1a\u5f53\u524d\u6863\u9057\u7269\u5df2\u5168\u90e8\u8bfb\u5b8c\uff0c\u4e14\u6709\u9650\u5165\u53e3\u6838\u5bf9\u672a\u627e\u5230\u53ef\u9760\u53ef\u8fbe\u8def\u5f84\uff0c\u6ca1\u6709\u539f\u751f\u6b63\u5411\u65b0\u8bfb\u3002",
+      "20020\uff1a\u5546\u5e97\u6d4f\u89c8\u672a\u81ea\u7136\u89e6\u53d1\u8be5\u8bf7\u6c42\uff0c\u672a\u5236\u9020\u672a\u8bfb\u5546\u54c1\u3002",
+      "52022\uff1a\u6240\u89c1\u5956\u52b1\u5df2\u9886\u53d6\u6216\u8d44\u683c\u4e0d\u8db3\uff0c\u6ca1\u6709\u539f\u751f\u6b63\u5411\u9886\u53d6\u3002",
+      "17030\uff1a\u5f53\u524d6\u5929\u4e0d\u8db3\u9996\u4e2a40\u5929\u6761\u4ef6\uff0c\u6ca1\u6709\u9886\u53d6\u3002",
+      "34116\uff1a\u6708\u5361\u5df2\u751f\u6548\u3001\u5df2\u9886\u53d6\uff0c\u672a\u89c2\u5bdf\u5230\u81ea\u7136tip\u8bf7\u6c42\u3002",
+      "\u4ec5\u6309\u6388\u6743\u6267\u884c\u975e\u6218\u6597\u9a8c\u8bc1\uff1b\u6ca1\u6709\u6218\u6597\u80dc\u5229\u6216\u6218\u6597\u5185\u6548\u679c\u9a8c\u8bc1\u3002"
+    ],
+    "superseded_letter_limit": [
+      "30018\uff1a\u51b7\u542f\u52a8\u7ea2\u70b9\u91cd\u73b0\uff0c\u5df2\u786e\u8ba4\u4e3atrue/false\u6295\u5f71\u8bed\u4e49\u7f3a\u9677\uff1b\u672c\u6b21\u7ed3\u679c\u5931\u8d25\uff0c\u4fee\u590d\u540e\u9700\u5b9a\u70b9\u9a8c\u8bc1\u3002"
+    ],
+    "new_rpc_business_rejections": [],
+    "legacy_business_rejections": [
+      {
+        "command": 58002,
+        "result": 2,
+        "count": 1
+      }
+    ],
+    "legacy_unsupported_session_rejections": [
+      {
+        "command": 58058,
+        "code": "unsupported-client-command",
+        "count": 1
+      }
+    ],
+    "backhome_entry_blocked": true,
+    "credentialless_launches": 3,
+    "letter_read_flag_defect_resolved": true,
+    "original_failed_letter_ui_observation_preserved": true,
+    "letter_fix_no_new_transaction_or_raw_save_change": true,
+    "synthetic_grants": false,
+    "combat_played_by_agent": false
+  },
+  "letter_flag_correction": {
+    "from": false,
+    "to": true,
+    "native_cold_detected": true,
+    "original_failed_observation_preserved": true,
+    "existing_read_intent_preserved": true,
+    "formal_raw_unchanged": true
+  },
+  "integration": {
+    "passed": true,
+    "native_gameplay": false,
+    "synthetic_inventory": false,
+    "cases": {
+      "shop_read_mark": {
+        "shop_id": 58,
+        "only_is_need_tag_changed": true,
+        "repeated_read_no_write": true,
+        "unknown_rejected_without_write": true
+      },
+      "gold_purchase": {
+        "purchases": 2,
+        "costs": [
+          10,
+          20
+        ],
+        "gold_gained": 20000,
+        "counter_and_wallet_only": true,
+        "new_frames_with_same_body_are_distinct_purchases": true
+      },
+      "item_exchange": {
+        "round_trip": [
+          {
+            "exchange_id": 3001301,
+            "cost": {
+              "30012": 2
+            },
+            "reward": {
+              "30013": 1
+            }
+          },
+          {
+            "exchange_id": 3001302,
+            "cost": {
+              "30013": 1
+            },
+            "reward": {
+              "30012": 2
+            }
+          }
+        ],
+        "wallet_round_trip_equal": true,
+        "activity_and_overflow_zero_write": true
+      },
+      "race_collection": {
+        "configured_thresholds": 19,
+        "all_already_claimed_or_ineligible_reject_without_write": true,
+        "positive_claim_requires_fixture": true,
+        "baseline_claims_preserved": true
+      },
+      "special_letter": {
+        "id": 31103,
+        "already_read_true_no_write": true,
+        "repeat_no_write": true,
+        "unknown_rejected": true,
+        "local_persistence_model": true,
+        "positive_read_requires_false_fixture": true
+      },
+      "cumulative_sign": {
+        "version": 2,
+        "login_days_unchanged": 6,
+        "only_open_sign_changed": true,
+        "all8_ineligible_rewards_zero_write": true,
+        "positive_reward_requires_fixture": true
+      },
+      "other_read_preferences": {
+        "month_tip_already0_no_write": true,
+        "dance_empty_rejected_without_write": true,
+        "rogue_already_viewed_no_write": true,
+        "positive_transitions_require_fixture": true
+      },
+      "transition": {
+        "hero_id": 1017,
+        "slot_id": 1,
+        "points": [
+          0,
+          1
+        ],
+        "costs": {
+          "2": 1200,
+          "41301": 16
+        },
+        "no14007": true,
+        "skill_save_repeat_and_clear": true,
+        "over_budget_zero_write": true,
+        "battle_player_codec_carries_selected_transition": true,
+        "actual_combat_effect_requires_user": true
+      },
+      "dorm_hero_lock": {
+        "hero_id": 1017,
+        "lock_round_trip": [
+          0,
+          1,
+          0
+        ],
+        "only_is_lock_changed": true,
+        "no_wallet_or_furniture_changes": true,
+        "repeated_no_write": true,
+        "unknown_type_rejected": true
+      },
+      "dorm_hero_skin": {
+        "request": {
+          "hero_id": 1076,
+          "skin_id": 107602,
+          "source": 1
+        },
+        "lock_and_skin_interleaved": true,
+        "source1_and_source2_same_preference": true,
+        "repeat_no_write": true,
+        "invalid_source_rejected": true,
+        "only_hero_setting_changed": true
+      },
+      "equipment_decompose": {
+        "selected": {
+          "equip_id": 2327,
+          "prefab_id": 430079,
+          "same_prefab_total_count": 2,
+          "same_prefab_eligible_count": 2,
+          "same_prefab_owned_ids": [
+            2327,
+            2328
+          ],
+          "level": 1,
+          "unenhanced_base_state": true,
+          "star": 4,
+          "exp": 0,
+          "now_break_level": 0,
+          "is_lock": false,
+          "hero_id": 0,
+          "hero_slot_reference": false,
+          "saved_proposal_reference": false,
+          "refund": [
+            {
+              "id": 40801,
+              "num": 1
+            },
+            {
+              "id": 40802,
+              "num": 1
+            }
+          ]
+        },
+        "only_donor_and_exact_refunds_changed": true,
+        "removed_once": true,
+        "duplicate_zero_write": true,
+        "no14007_or13009_push": true
+      },
+      "existing_read_intent_corrected": {
+        "formal_copy_revision": 576,
+        "formal_copy_ledger": 481,
+        "read_intent_preserved": true,
+        "letter31103_is_viewed_true": true,
+        "repeat_rpc_zero_write": true,
+        "full_cold_providers_equal": true,
+        "no_formal_edit_or_rollback": true
+      }
+    },
+    "frames": {
+      "shop-read": [
+        20021
+      ],
+      "shop-read-repeat": [
+        20021
+      ],
+      "shop-read-unknown": [
+        20021
+      ],
+      "gold-buy-0": [
+        17023,
+        15007,
+        15013
+      ],
+      "gold-buy-1": [
+        17023,
+        15007,
+        15013
+      ],
+      "gold-buy-other-id": [
+        15013
+      ],
+      "material-exchange-3001301": [
+        17023,
+        15023
+      ],
+      "material-exchange-3001302": [
+        17023,
+        15023
+      ],
+      "material-exchange-reject-activity": [
+        15023
+      ],
+      "material-exchange-reject-overflow": [
+        15023
+      ],
+      "race-claim-reject-1-3": [
+        52023
+      ],
+      "race-claim-reject-1-6": [
+        52023
+      ],
+      "race-claim-reject-1-9": [
+        52023
+      ],
+      "race-claim-reject-1-12": [
+        52023
+      ],
+      "race-claim-reject-2-3": [
+        52023
+      ],
+      "race-claim-reject-2-6": [
+        52023
+      ],
+      "race-claim-reject-2-9": [
+        52023
+      ],
+      "race-claim-reject-3-3": [
+        52023
+      ],
+      "race-claim-reject-3-6": [
+        52023
+      ],
+      "race-claim-reject-3-9": [
+        52023
+      ],
+      "race-claim-reject-3-12": [
+        52023
+      ],
+      "race-claim-reject-4-3": [
+        52023
+      ],
+      "race-claim-reject-4-6": [
+        52023
+      ],
+      "race-claim-reject-4-9": [
+        52023
+      ],
+      "race-claim-reject-5-3": [
+        52023
+      ],
+      "race-claim-reject-5-6": [
+        52023
+      ],
+      "race-claim-reject-5-9": [
+        52023
+      ],
+      "race-claim-reject-9-3": [
+        52023
+      ],
+      "race-claim-reject-9-6": [
+        52023
+      ],
+      "special-letter-read": [
+        30019
+      ],
+      "special-letter-repeat": [
+        30019
+      ],
+      "special-letter-unknown": [
+        30019
+      ],
+      "cumulative-sign-open": [
+        17029
+      ],
+      "cumulative-sign-open-repeat": [
+        17029
+      ],
+      "cumulative-sign-ineligible-9": [
+        17031
+      ],
+      "cumulative-sign-ineligible-10": [
+        17031
+      ],
+      "cumulative-sign-ineligible-11": [
+        17031
+      ],
+      "cumulative-sign-ineligible-12": [
+        17031
+      ],
+      "cumulative-sign-ineligible-13": [
+        17031
+      ],
+      "cumulative-sign-ineligible-14": [
+        17031
+      ],
+      "cumulative-sign-ineligible-15": [
+        17031
+      ],
+      "cumulative-sign-ineligible-16": [
+        17031
+      ],
+      "month-card-tip-already-cleared": [
+        34117
+      ],
+      "dance-delete-empty": [
+        58201
+      ],
+      "rogue-relic-already-viewed": [
+        88313
+      ],
+      "transition-upgrade": [
+        17023,
+        14113
+      ],
+      "transition-skill-save": [
+        14115
+      ],
+      "transition-skill-repeat": [
+        14115
+      ],
+      "transition-skill-overbudget": [
+        14115
+      ],
+      "transition-skill-clear": [
+        14115
+      ],
+      "dorm-lock": [
+        58219
+      ],
+      "dorm-lock-repeat": [
+        58219
+      ],
+      "dorm-lock-unknown-type": [
+        58219
+      ],
+      "dorm-owned-skin": [
+        58127
+      ],
+      "dorm-owned-skin-repeat": [
+        58127
+      ],
+      "dorm-owned-skin-other-source-repeat": [
+        58127
+      ],
+      "dorm-owned-skin-invalid-source": [
+        58127
+      ],
+      "dorm-unlock": [
+        58219
+      ],
+      "equipment-decompose": [
+        17023,
+        13025
+      ],
+      "equipment-decompose-duplicate": [
+        13025
+      ]
+    },
+    "cold_replay_equal": true,
+    "original_ledger_prefix_preserved": true,
+    "unique_provider_commands": 158,
+    "seed_provider_count": 196,
+    "disposable_revision": 581,
+    "disposable_ledger": 486,
+    "formal_unchanged": true
+  },
+  "launcher_validation_sha256": "5a2f913a0449623a7b8e66a4bc7df18db83f18d734f13dc486114bae0328c657",
+  "source_gate_report_sha256": "ca92a4c6af1fa1ba2d83fe9fc872b1c7f9662b2ab6a59ea075c08a2241596da4",
+  "integration_report_sha256": "bfba4f62e89f5e19b36bf39eaa38ad0ea7f1e2673c7f23be6d7041c9562f486e",
+  "reviewed_artifact_sha256": {
+    "AGENTS.md": "9ee3b269a0099d66e60e7b80af44dba39a7a4abf271348d4ad6d6884ec73ba7c",
+    "docs/refactor/handoff-20261029-offline-completion.md": "42c050398a490a2cba612a1efe139141f71ec5bfd29a20d65457582ed038d248",
+    "docs/refactor/h08-offline-completion-20261029.md": "41a6b15608a1116dd33a884980f6b07136f205016bc50075f9a4f67ca99b5632",
+    "qa/h08-offline-completion-20261028/root-source-review.md": "4f3c82065a0e1ee348df5e390eb7d7a4dbcdf2aed93a39bc2ac1d0c05ccd05a8",
+    "qa/h08-offline-completion-20261028/reviewed-source.diff": "d689ea47f5c6012b3664cf2f995a6eda4bfedc8fd3c022ac752642acc5b62ae9",
+    "qa/h08-offline-completion-20261028/reviewed-source.json": "90da27cf91af1137ba0ec08d2a30c01395ed082166418a0295e4fcf78f3d5c44",
+    "qa/h08-offline-completion-20261028/consolidated-remaining.md": "e285bd316c2d1d24fba809f151b25dccf6bb6e7f986eea0450ea28a0dae906c2",
+    "qa/h08-offline-completion-20261028/economy/inventory.json": "47721fb2f4f9636f45eecad1332c4dba38a500f930dc56500800d84034a5b361",
+    "qa/h08-offline-completion-20261028/modes/inventory.md": "93eabf0eecccce1b556c54a627a240f67dd5d233d0e34ad87ad4429ec2efd499",
+    "qa/h08-offline-completion-20261028/modes/battle-acceptance.md": "e46a7aae7ef3154bc92aafe32099d6a8ea93ab4d683d0639857d0befa3fc7e7d",
+    "qa/h08-offline-completion-20261028/progression/offline-completion-inventory-20261029.md": "da21f86765b0ee6b10ca34ad49583be19fc73ff86b69fb608bc84373ab57f0b0",
+    "qa/h08-offline-completion-20261028/progression/transition-summary-ui-diagnosis.md": "afc1e4ceafd0e34042a0cc8f094d3af9b165f758dbeba0cc6664caaeacf6a859",
+    "qa/h08-offline-completion-20261028/transition-summary-diagnosis.json": "568b6d8222e59eea8efbfa7c22a6620dfd2234a91ae7ef661bfd7aace13362ec",
+    "qa/h08-offline-completion-20261028/backhome-error-contract.json": "a8ebecb234a09fb073d6c29ba0eaf5b3964e8f940cddc05230d5db41d17f5ef6",
+    "qa/h08-offline-completion-20261028/native-plan.md": "5d65c272534f285a395be37acf609389103c962446fb920482f03f3f9572c9ed",
+    "qa/h08-offline-completion-20261028/native-terra/native-notes.json": "abb98c1d2a88b0854758fb96b41fc407038095aace06262b4bb786a5e698b965",
+    "qa/h08-offline-completion-20261028/native-terra/letter-fix-notes.json": "c2e1a49f0057fdc1b8868d429e54cba265e7e6f1d5c14f414894d07b321453d0",
+    "qa/h08-offline-completion-20261028/letter-fix-baseline.json": "f0f464fd663010871702cf547a3fa8cb0dde963d2450c15a5ab6ad5a3beea738",
+    "qa/h08-offline-completion-20261028/amend-letter-binding.py": "7fdc993364cae2ff54ba527969f5ec9530ac3584deb40ffb9884c71b0b4726eb",
+    "qa/h08-offline-completion-20261028/native-audit.py": "6d21ae98589d8e1b81e6a300dc57507407b6523a99c601700ca3f407dea02326",
+    "qa/h08-offline-completion-20261028/closeout.py": "297b723ebb08649c018367b3697cde6c63449e809845d7c47dadedc25a2b2c59"
+  },
+  "manual_combat_pending": [
+    {
+      "type": 13,
+      "stage": 4031170,
+      "hero": 1170,
+      "action": "first clear and rewards"
+    },
+    {
+      "hero": 1017,
+      "slot": 1,
+      "equip_uid": 596,
+      "action": "transition actual combat effect"
+    }
+  ],
+  "minimum_capture": "58002 {nothing:1} and complete58003 on normal backhome entry",
+  "remaining_inventory": "qa/h08-offline-completion-20261028/consolidated-remaining.md",
+  "manual_save_edits": false,
+  "synthetic_grants": false,
+  "rollback": false,
+  "new_official_capture": false,
+  "whole_game_completion_claimed": false,
+  "commit_created": false
+}

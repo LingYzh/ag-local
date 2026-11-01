@@ -31,6 +31,13 @@ _REGISTER_TIMESTAMP = 1_700_000_000
 _UID_SIGN = "0123456789abcdef" * 2
 
 
+_GEAR_HANDLERS = (
+    13012, 13014, 13016, 13022, 13058, 46012, 46014, 46020, 46034,
+    67002, 67004, 67006, 67008, 67010, 13028, 13030, 13032, 13034,
+    13044, 13046, 13052, 13060,
+)
+
+
 def _initialization_context():
     package = voice_support._synthetic_package()
     indexes = {
@@ -68,8 +75,15 @@ def _initialization_context():
     manifest["handlers"] = dict(manifest["handlers"])
     manifest["handlers"]["sdk"] = list(initialization.HANDLERS)
     manifest["handlers"]["gateway"] = [10038, 10050]
-    manifest["handlers"]["authentication"] = [10042, 10200, 10050, 32108, 12026, 14034, 32132, 19036, 27012, 38014, 38016, 32054, 14042, 14102, 32044, 14046, 32016, 30002, 30008, 30020, 30014, 30022, 14106, 14108, 12002, 14104, 73020, 73016, 11010, 34024, 73012, 73014, 14100, 52004, 52014, 71106, 71108, 71114, 28010]
+    manifest["handlers"]["authentication"] = [10042, 10200, 10050, 32108, 12026, 14034, 32132, 19036, 27012, 38014, 38016, 32054, 14042, 14102, 32044, 14046, 32016, 30002, 30008, 30020, 30014, 30022, 14106, 14108, 12002, 14104, 73020, 73016, 11010, 34024, 73012, 73014, 14100, 52004, 52014, 71106, 71108, 71114, 28010, 28014, 28016, 12046, 15016, 17012, 67012, 20012, 30004, 14036, 46018, 14030, 14044, 34030, 34032, 34036]
     manifest["artifacts"] = dict(manifest["artifacts"])
+    manifest["handlers"]["authentication"].extend([12112, 14014, 46016, 34034, 14120])
+    manifest["handlers"]["authentication"].extend(_GEAR_HANDLERS)
+    manifest["handlers"]["authentication"].extend((50002, 50018, 14026, 14028, 14038, 14040, 50008, 50010, 50012, 13026, 13036, 13038, 13040, 63002, 63010, 43002, 43004))
+    manifest["handlers"]["authentication"].append(35014)
+    manifest["handlers"]["authentication"].extend((54030, 54032, 54300, 54034, 17018, 24014, 13054))
+    manifest["handlers"]["authentication"].extend((54038, 15024, 19030, 32042, 56002, 44016, 44024, 42004, 42002, 69002, 32012, 32014, 32032, 32034, 32114, 32116, 32120, 32038, 32056, 19034, 91002, 91006, 91014, 91016, 16012, 16018, 53004, 53006, 45202, 45104, 45102, 45112, 20014, 20016, 45204, 45106, 44028, 44030, 18034, 16016, 16020, 14012, 30006, 50014, 13018, 14032, 73010, 14118, 46032, 14116, 46030, 20020, 15012, 14112, 14114, 15022, 58218, 52022, 58126, 58200, 88312, 30018, 17028, 17030, 34116, 13024, 34012, 34118, 71116, 44014, 44032, 15020, 73022, 52016, 52018, 73018, 59004, 60054, 68156, 14510, 58002, 58058, 63000, 58054, 12024, 58010, 58180, 58216))
+    manifest["handlers"]["authentication"].extend((58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100))
     manifest["artifacts"]["local_session_config"] = dict(
         manifest["artifacts"]["local_session_config"],
         sha256=hashlib.sha256(session_raw).hexdigest(),
@@ -97,6 +111,15 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
         self.context, self.mix_identity, self.package, self.indexes = (
             _initialization_context()
         )
+        from tempfile import TemporaryDirectory
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        raw = json.dumps({'path': str(Path(temp.name) / 'settings.json')}).encode()
+        self.context['artifacts']['settings_store_config'] = raw
+        self.context['manifest']['artifacts']['settings_store_config']['sha256'] = hashlib.sha256(raw).hexdigest()
+        patcher = patch.object(initialization._sdk_images, 'LocalImageStore')
+        self.image_store_factory = patcher.start()
+        self.addCleanup(patcher.stop)
 
     def _pins(self):
         return voice_support._synthetic_pins(self.package, self.indexes)
@@ -109,7 +132,197 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
     def test_reward_asset_modules_are_bound_without_expanding_stage_roles(self):
         initialization_controller._validate_module_contract()
         self.assertEqual(len(initialization.ARTIFACT_ROLES), 22)
-        self.assertEqual(len(initialization_controller.MODULE_PATHS), 32)
+        self.assertEqual(len(initialization_controller.MODULE_PATHS), 151)
+        self.assertEqual(list(initialization_controller.MODULE_PATHS)[-14:], [
+            "v5_server.business.h08_hero_choice_rules",
+            "v5_server.business.h08_hero_choice",
+            "v5_server.business.h08_unclaimed_tips",
+            "v5_server.business.h08_dorm_layout",
+            "v5_server.business.h08_sdk_images",
+            "v5_server.business.h08_idol_pve",
+            "v5_server.business.h08_idol_score",
+            "v5_server.business.h08_canteen_claim",
+            "v5_server.business.h08_canteen_claim_rules",
+            "v5_server.business.h08_canteen_dispatch_rules",
+            "v5_server.business.h08_normal_guides",
+            "v5_server.business.h08_normal_guides_rules",
+            "v5_server.business.h08_canteen_business",
+            "v5_server.business.h08_canteen_business_rules",
+        ])
+        self.assertEqual(set(initialization_controller.MODULE_PATHS),
+                         initialization_controller.source_admission.CURRENT_MODULE_NAMES)
+        self.assertEqual(
+            initialization_controller.MODULE_PATHS[
+                "v5_server.business.h08_seizure_rewards"
+            ],
+            "v5_server/business/h08_seizure_rewards.py",
+        )
+        self.assertEqual(
+            initialization_controller.MODULE_PATHS[
+                "v5_server.business.h08_seizure_rules"
+            ],
+            "v5_server/business/h08_seizure_rules.py",
+        )
+        self.assertEqual(
+            initialization_controller.MODULE_PATHS[
+                "v5_server.business.h08_expired_materials"
+            ],
+            "v5_server/business/h08_expired_materials.py",
+        )
+        self.assertEqual(
+            list(initialization_controller.MODULE_PATHS)[-59:-16],
+            ["v5_server.business.h08_daily_shop",
+             "v5_server.business.h08_configured_shop_rules",
+             "v5_server.business.h08_configured_shop",
+             "v5_server.business.h08_item_grant_rules",
+             "v5_server.business.h08_item_grants",
+             "v5_server.business.h08_polyhedron_redpoint",
+             "v5_server.business.h07_hero_star_rules",
+             "v5_server.business.h08_hero_trial",
+             "v5_server.business.h07_hero_fragment_exchange",
+             "v5_server.business.h07_trust_exchange",
+             "v5_server.business.h07_weapon_modules",
+             "v5_server.business.h07_servant_exchange",
+             "v5_server.business.h08_shop_read_marks",
+             "v5_server.business.h08_transition",
+             "v5_server.business.h08_transition_rules",
+             "v5_server.business.h08_dorm_preferences",
+             "v5_server.business.h08_item_exchange",
+             "v5_server.business.h08_race_collect",
+             "v5_server.business.h08_race_collect_rules",
+             "v5_server.business.h08_dance_sequences",
+             "v5_server.business.h08_rogue_collection",
+             "v5_server.business.h08_letter_read_marks",
+             "v5_server.business.h08_accumulate_sign",
+             "v5_server.business.h08_month_card_tip",
+             "v5_server.business.h08_equipment_decompose",
+             "v5_server.business.h08_equipment_decompose_rules",
+             "v5_server.business.h08_recharge_rewards",
+             "v5_server.business.h08_recharge_rewards_rules",
+             "v5_server.business.h08_weekly_read_marks",
+             "v5_server.business.h08_diamond_exchange",
+             "v5_server.business.h08_relation_story_rewards",
+             "v5_server.business.h08_relation_story_reward_rules",
+             "v5_server.business.h08_loading_preferences",
+             "v5_server.business.h08_combo_skill_upgrade",
+             "v5_server.business.h08_combo_skill_upgrade_rules",
+             "v5_server.business.h08_newbie_level_rewards",
+             "v5_server.business.h08_newbie_level_reward_rules",
+             "v5_server.business.h08_activity_point_rewards",
+             "v5_server.business.h08_activity_point_reward_rules",
+             "v5_server.business.h08_skin_story_rewards",
+             "v5_server.business.h08_skin_story_reward_rules",
+             "v5_server.business.h08_oath_story_reads",
+             "v5_server.business.h08_oath_story_read_rules"],
+        )
+        self.assertEqual(
+            initialization_controller.MODULE_PATHS["v5_server.business.h08_item_use"],
+            "v5_server/business/h08_item_use.py",
+        )
+        for module_name in (
+            "h08_draw_queries", "h08_achievement_rules", "h08_achievement",
+            "h08_weekly_mode_rules", "h08_weekly_modes",
+            "h08_daily_shop_rules", "h08_daily_shop",
+            "h08_configured_shop_rules", "h08_configured_shop",
+            "h08_item_grant_rules", "h08_item_grants",
+            "h07_hero_star_rules", "h08_hero_trial",
+            "h07_hero_fragment_exchange",
+            "h07_trust_exchange",
+            "h08_recharge_rewards", "h08_recharge_rewards_rules",
+             "h08_weekly_read_marks", "h08_diamond_exchange",
+             "h08_skin_story_rewards", "h08_skin_story_reward_rules",
+             "h08_relation_story_rewards", "h08_relation_story_reward_rules",
+             "h08_loading_preferences", "h08_combo_skill_upgrade",
+             "h08_combo_skill_upgrade_rules", "h08_newbie_level_rewards",
+             "h08_newbie_level_reward_rules", "h08_activity_point_rewards",
+             "h08_activity_point_reward_rules", "h08_oath_story_reads",
+             "h08_oath_story_read_rules", "h08_normal_guides", "h08_normal_guides_rules",
+             "h08_canteen_business", "h08_canteen_business_rules",
+        ):
+            with self.subTest(module=module_name):
+                self.assertEqual(
+                    initialization_controller.MODULE_PATHS[
+                        "v5_server.business." + module_name
+                    ],
+                    "v5_server/business/" + module_name + ".py",
+                )
+        self.assertEqual(
+            initialization_controller.MODULE_PATHS["v5_server.business.h08_mail_catalog"],
+            "v5_server/business/h08_mail_catalog.py",
+        )
+        self.assertEqual(
+            initialization_controller.MODULE_PATHS["v5_server.business.h08_hall_interaction"],
+            "v5_server/business/h08_hall_interaction.py",
+        )
+        self.assertEqual(
+            initialization_controller.MODULE_PATHS["v5_server.business.h08_story_chat"],
+            "v5_server/business/h08_story_chat.py",
+        )
+        self.assertEqual(
+            initialization_controller.MODULE_PATHS["v5_server.business.h08_gm"],
+            "v5_server/business/h08_gm.py",
+        )
+        self.assertEqual(
+            initialization_controller.MODULE_PATHS["v5_server.business.h08_profile"],
+            "v5_server/business/h08_profile.py",
+        )
+        self.assertEqual(
+            [initialization_controller.MODULE_PATHS[name] for name in (
+                "v5_server.business.h08_equip_battle_rules",
+                "v5_server.business.h08_equip_battles",
+                "v5_server.business.h08_joint_rotation",
+            )],
+            [
+                "v5_server/business/h08_equip_battle_rules.py",
+                "v5_server/business/h08_equip_battles.py",
+                "v5_server/business/h08_joint_rotation.py",
+            ],
+        )
+        self.assertEqual(
+            initialization_controller.AUTHENTICATION_HANDLERS,
+            initialization.STAGE_CONTRACT.authentication_handlers,
+        )
+        self.assertEqual(
+            initialization_controller.AUTHENTICATION_HANDLERS[98:116],
+            (35014, 54030, 54032, 54300, 54034, 17018, 24014, 13054,
+             54038, 15024, 19030, 32042, 56002, 44016, 44024, 42004, 42002, 69002),
+        )
+        self.assertEqual(
+            initialization_controller.AUTHENTICATION_HANDLERS[116:123],
+            (32012, 32014, 32032, 32034, 32114, 32116, 32120),
+        )
+        self.assertEqual(
+            initialization_controller.AUTHENTICATION_HANDLERS[123:126],
+            (32038, 32056, 19034),
+        )
+        self.assertEqual(
+            initialization_controller.AUTHENTICATION_HANDLERS[126:130],
+            (91002, 91006, 91014, 91016),
+        )
+        self.assertEqual(
+            initialization_controller.AUTHENTICATION_HANDLERS[130:147],
+            (16012, 16018, 53004, 53006, 45202, 45104, 45102, 45112, 20014, 20016, 45204, 45106, 44028, 44030, 18034, 16016, 16020),
+        )
+        self.assertEqual(len(initialization_controller.AUTHENTICATION_HANDLERS), 203)
+        self.assertEqual(initialization_controller.AUTHENTICATION_HANDLERS[194:197],
+                         (58018, 58164, 58186))
+        self.assertEqual(initialization_controller.AUTHENTICATION_HANDLERS[197:198], (58102,))
+        self.assertEqual(initialization_controller.AUTHENTICATION_HANDLERS[198:199], (12012,))
+        self.assertEqual(initialization_controller.AUTHENTICATION_HANDLERS[199:], (58104, 58114, 58106, 58100))
+        self.assertEqual(initialization_controller.AUTHENTICATION_HANDLERS[186:189],
+                         (58002, 58058, 63000))
+        self.assertEqual(
+            initialization_controller.AUTHENTICATION_HANDLERS[157:186],
+            (20020, 15012, 14112, 14114, 15022, 58218, 52022, 58126, 58200,
+             88312, 30018, 17028, 17030, 34116, 13024, 34012, 34118, 71116,
+             44014, 44032, 15020, 73022, 52016, 52018, 73018, 59004, 60054, 68156, 14510),
+        )
+        self.assertEqual(
+            initialization_controller.AUTHENTICATION_HANDLERS[172:186],
+            (34012, 34118, 71116, 44014, 44032, 15020,
+             73022, 52016, 52018, 73018, 59004, 60054, 68156, 14510),
+        )
+        self.assertEqual(initialization_controller.AUTHENTICATION_HANDLERS[152], 73010)
         self.assertEqual(
             initialization_controller.MODULE_PATHS[
                 "v5_server.business.h07_archive_texts"
@@ -152,6 +365,43 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
             "v5_server/business/h07_task_rewards.py",
         )
         self.assertEqual(
+            initialization_controller.MODULE_PATHS["v5_server.business.h07_local_resources"],
+            "v5_server/business/h07_local_resources.py",
+        )
+        self.assertEqual(
+            initialization_controller.MODULE_PATHS["v5_server.business.h07_station_shop"],
+            "v5_server/business/h07_station_shop.py",
+        )
+        self.assertEqual(
+            [initialization_controller.MODULE_PATHS[name] for name in (
+                "v5_server.business.h07_character_growth",
+                "v5_server.business.h07_character_growth_rules",
+                "v5_server.business.h07_passport",
+                "v5_server.business.h07_mail_attachments",
+            )],
+            [
+                "v5_server/business/h07_character_growth.py",
+                "v5_server/business/h07_character_growth_rules.py",
+                "v5_server/business/h07_passport.py",
+                "v5_server/business/h07_mail_attachments.py",
+            ],
+        )
+        self.assertEqual(initialization.STAGE_CONTRACT.authentication_handlers[46:59],
+                         (30004, 14036, 46018, 14030, 14044, 34030, 34032, 34036,
+                          12112, 14014, 46016, 34034, 14120))
+        self.assertEqual(
+            initialization.STAGE_CONTRACT.authentication_handlers[59:],
+            (*_GEAR_HANDLERS, 50002, 50018, 14026, 14028, 14038, 14040, 50008, 50010, 50012, 13026, 13036, 13038, 13040, 63002, 63010, 43002, 43004, 35014, 54030, 54032, 54300, 54034, 17018, 24014, 13054, 54038, 15024, 19030, 32042, 56002, 44016, 44024, 42004, 42002, 69002, 32012, 32014, 32032, 32034, 32114, 32116, 32120, 32038, 32056, 19034, 91002, 91006, 91014, 91016, 16012, 16018, 53004, 53006, 45202, 45104, 45102, 45112, 20014, 20016, 45204, 45106, 44028, 44030, 18034, 16016, 16020, 14012, 30006, 50014, 13018, 14032, 73010, 14118, 46032, 14116, 46030, 20020, 15012, 14112, 14114, 15022, 58218, 52022, 58126, 58200, 88312, 30018, 17028, 17030, 34116, 13024, 34012, 34118, 71116, 44014, 44032, 15020, 73022, 52016, 52018, 73018, 59004, 60054, 68156, 14510, 58002, 58058, 63000, 58054, 12024, 58010, 58180, 58216, 58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100),
+        )
+        for name in ('h07_equipment', 'h07_equipment_rules', 'h07_servants',
+                     'h07_servants_rules', 'h07_gear_rpc'):
+            self.assertEqual(initialization_controller.MODULE_PATHS['v5_server.business.' + name],
+                             'v5_server/business/' + name + '.py')
+        for name in ('h07_station', 'h07_station_rules', 'h07_equipment_enchant',
+                     'h07_equipment_enchant_rules', 'h07_chips', 'h07_chips_rules'):
+            self.assertEqual(initialization_controller.MODULE_PATHS['v5_server.business.' + name],
+                             'v5_server/business/' + name + '.py')
+        self.assertEqual(
             initialization_controller._daily_sign.SIGN_CFG_ASSET_SHA256,
             "1e4ad411d26298dc3fc7820093caae7634e42a2eecfa552df47d93cc11140225",
         )
@@ -169,6 +419,58 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
             initialization_controller._continuous_rewards.OFFICIAL_REWARD_CAPTURE_SHA256,
             "b7c9aef770d30634352d2fd40ef7f139377b90fdbeca36c48da1ce6cee8ef3da",
         )
+
+    def test_source_contract_rejects_crossed_module_paths_and_handler_sequences(self):
+        wrong_path_map = dict(initialization_controller.MODULE_PATHS)
+        wrong_path_map["v5_server.business.h08_achievement"] = (
+            "v5_server/business/h08_achievement_rules.py"
+        )
+        with patch.object(initialization_controller, "MODULE_PATHS", wrong_path_map):
+            with self.assertRaises(initialization_controller.ControllerError):
+                initialization_controller._validate_module_contract()
+
+        wrong_trust_exchange_path = dict(initialization_controller.MODULE_PATHS)
+        wrong_trust_exchange_path["v5_server.business.h07_trust_exchange"] = (
+            "v5_server/business/h07_hero_fragment_exchange.py"
+        )
+        with patch.object(
+            initialization_controller, "MODULE_PATHS", wrong_trust_exchange_path
+        ):
+            with self.assertRaises(initialization_controller.ControllerError):
+                initialization_controller._validate_module_contract()
+
+        wrong_members = dict(initialization_controller.MODULE_PATHS)
+        wrong_members.pop("v5_server.business.h08_daily_shop")
+        wrong_members["v5_server.business.h08_replacement"] = (
+            "v5_server/business/h08_replacement.py"
+        )
+        with patch.object(initialization_controller, "MODULE_PATHS", wrong_members):
+            with self.assertRaises(initialization_controller.ControllerError):
+                initialization_controller._validate_module_contract()
+
+        wrong_trust_exchange_members = dict(initialization_controller.MODULE_PATHS)
+        wrong_trust_exchange_members.pop("v5_server.business.h07_trust_exchange")
+        wrong_trust_exchange_members["v5_server.business.h07_unreviewed"] = (
+            "v5_server/business/h07_unreviewed.py"
+        )
+        with patch.object(
+            initialization_controller, "MODULE_PATHS", wrong_trust_exchange_members
+        ):
+            with self.assertRaises(initialization_controller.ControllerError):
+                initialization_controller._validate_module_contract()
+
+        original_handlers = initialization_controller.AUTHENTICATION_HANDLERS
+        for label, replacement in (
+            ("reordered", (original_handlers[1], original_handlers[0], *original_handlers[2:])),
+            ("duplicate", (*original_handlers[:-1], original_handlers[-2])),
+            ("wrong-trust-exchange", (*original_handlers[:-1], 73011)),
+            ("missing", original_handlers[:-1]),
+        ):
+            with self.subTest(handler_case=label), patch.object(
+                initialization_controller, "AUTHENTICATION_HANDLERS", replacement
+            ):
+                with self.assertRaises(initialization_controller.ControllerError):
+                    initialization_controller._validate_module_contract()
 
     def test_prepare_preserves_legacy_settings_plan_compatibility(self):
         fake_plan = Mock()
@@ -199,6 +501,8 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
         ):
             result = initialization.prepare(self.context)
         self.assertIs(result[4], fake_plan)
+        self.image_store_factory.assert_called_once()
+        self.assertIs(fake_plan._sdk_images, self.image_store_factory.return_value)
         fake_plan.configure_settings.assert_called_once_with(
             self.context["artifacts"]["settings_store_config"]
         )
@@ -249,7 +553,8 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
             [entry[0] for entry in fake_plan.method_calls[:3]],
             ["configure_progression", "configure_navigation", "configure_settings"],
         )
-        self.assertEqual(len(initialization.HANDLERS), 21)
+        self.assertEqual(len(initialization.HANDLERS), 24)
+        self.assertEqual(initialization.HANDLERS[-3:], initialization._sdk_images.HANDLERS)
         self.assertEqual(initialization.STAGE_CONTRACT.phase, "initialization")
         self.assertEqual(initialization.STAGE_CONTRACT.broker_mode, "authentication")
         self.assertEqual(
@@ -258,7 +563,7 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
         )
         self.assertEqual(
             initialization.STAGE_CONTRACT.authentication_handlers,
-            (10042, 10200, 10050, 32108, 12026, 14034, 32132, 19036, 27012, 38014, 38016, 32054, 14042, 14102, 32044, 14046, 32016, 30002, 30008, 30020, 30014, 30022, 14106, 14108, 12002, 14104, 73020, 73016, 11010, 34024, 73012, 73014, 14100, 52004, 52014, 71106, 71108, 71114, 28010),
+            (10042, 10200, 10050, 32108, 12026, 14034, 32132, 19036, 27012, 38014, 38016, 32054, 14042, 14102, 32044, 14046, 32016, 30002, 30008, 30020, 30014, 30022, 14106, 14108, 12002, 14104, 73020, 73016, 11010, 34024, 73012, 73014, 14100, 52004, 52014, 71106, 71108, 71114, 28010, 28014, 28016, 12046, 15016, 17012, 67012, 20012, 30004, 14036, 46018, 14030, 14044, 34030, 34032, 34036, 12112, 14014, 46016, 34034, 14120) + _GEAR_HANDLERS + (50002, 50018, 14026, 14028, 14038, 14040, 50008, 50010, 50012, 13026, 13036, 13038, 13040, 63002, 63010, 43002, 43004, 35014, 54030, 54032, 54300, 54034, 17018, 24014, 13054, 54038, 15024, 19030, 32042, 56002, 44016, 44024, 42004, 42002, 69002, 32012, 32014, 32032, 32034, 32114, 32116, 32120, 32038, 32056, 19034, 91002, 91006, 91014, 91016, 16012, 16018, 53004, 53006, 45202, 45104, 45102, 45112, 20014, 20016, 45204, 45106, 44028, 44030, 18034, 16016, 16020, 14012, 30006, 50014, 13018, 14032, 73010, 14118, 46032, 14116, 46030, 20020, 15012, 14112, 14114, 15022, 58218, 52022, 58126, 58200, 88312, 30018, 17028, 17030, 34116, 13024, 34012, 34118, 71116, 44014, 44032, 15020, 73022, 52016, 52018, 73018, 59004, 60054, 68156, 14510, 58002, 58058, 63000, 58054, 12024, 58010, 58180, 58216, 58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100),
         )
         self.assertEqual(local.register_timestamp, _REGISTER_TIMESTAMP)
         self.assertEqual(local.uid_sign, _UID_SIGN)
@@ -372,7 +677,7 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
         bad["manifest"]["handlers"]["authentication"] = [10042, 10200, 10050, 32108]
         cases.append(("missing-bgm-handler", bad, "h06-handler-binding"))
 
-        for command in (14034, 32132, 19036, 27012, 38014, 38016, 32054, 14042, 14102, 32044, 14046, 32016, 30002, 30008, 30020, 30014, 30022, 14106, 14108, 12002, 14104, 73020, 73016, 11010, 34024, 73012, 73014, 14100, 52004, 52014, 71106, 71108, 71114, 28010):
+        for command in (14034, 32132, 19036, 27012, 38014, 38016, 32054, 14042, 14102, 32044, 14046, 32016, 30002, 30008, 30020, 30014, 30022, 14106, 14108, 12002, 14104, 73020, 73016, 11010, 34024, 73012, 73014, 14100, 52004, 52014, 71106, 71108, 71114, 28010, 28014, 28016, 12046, 15016, 17012, 67012, 20012, 30004, 14036, 46018, 14030, 14044, 34030, 34032, 34036, 12112, 14014, 46016, 34034, 14120, 54030, 54032, 54300, 54034, 17018, 24014, 13054, 54038, 15024, 19030, 32042, 56002, 44016, 44024, 32012, 32014, 32032, 32034, 32114, 32116, 32120, 32038, 32056, 19034, 91002, 91006, 91014, 91016, 16012, 16018, 53004, 53006, 45202, 45104, 45102, 45112, 20014, 20016, 45204, 45106, 44028, 44030, 18034, 16016, 16020, 14012, 30006, 50014, 13018, 14032, 73010, 14118, 46032, 14116, 46030, 20020, 15012, 14112, 14114, 15022, 58218, 52022, 58126, 58200, 88312, 30018, 17028, 17030, 34116, 13024, 34012, 34118, 71116, 44014, 44032, 15020, 73022, 52016, 52018, 73018, 59004, 60054, 68156, 14510, 58002, 58058, 63000, 58054, 12024, 58010, 58180, 58216, 58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100) + _GEAR_HANDLERS:
             bad = copy.deepcopy(self.context)
             handlers = bad["manifest"]["handlers"]["authentication"]
             handlers.remove(command)
@@ -381,6 +686,14 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
         bad = copy.deepcopy(self.context)
         bad["manifest"]["handlers"]["authentication"].append(99999)
         cases.append(("unimplemented-handler", bad, "h06-handler-binding"))
+
+        bad = copy.deepcopy(self.context)
+        bad["manifest"]["handlers"]["authentication"][-1] = 73011
+        cases.append(("wrong-trust-exchange-handler", bad, "h06-handler-binding"))
+
+        bad = copy.deepcopy(self.context)
+        bad["manifest"]["handlers"]["authentication"].pop()
+        cases.append(("missing-chip-handler", bad, "h06-handler-binding"))
 
         for name, context, expected in cases:
             with self.subTest(case=name), self.assertRaises(login.ProbeError) as caught:

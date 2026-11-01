@@ -263,6 +263,7 @@ class H07SettingsStoreTests(unittest.TestCase):
         module_path = str(Path(settings_store.__file__).resolve())
         writer_code = r'''
 import importlib.util, os, sys
+sys.path.insert(0, sys.argv[3])
 spec = importlib.util.spec_from_file_location("store", sys.argv[2])
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
@@ -292,7 +293,8 @@ store.commit_relation_unlock(500, 1)
 os._exit(0)
 '''
         writer = subprocess.run(
-            [sys.executable, "-I", "-B", "-c", writer_code, str(self.path), module_path],
+            [sys.executable, "-I", "-B", "-c", writer_code, str(self.path), module_path,
+             str(Path(module_path).parents[2])],
             check=False,
             capture_output=True,
             text=True,
@@ -302,6 +304,7 @@ os._exit(0)
 
         reader_code = r'''
 import importlib.util, json, sys
+sys.path.insert(0, sys.argv[3])
 spec = importlib.util.spec_from_file_location("store", sys.argv[2])
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
@@ -323,7 +326,8 @@ print(json.dumps(store.snapshot(), sort_keys=True))
 store.close()
 '''
         reader = subprocess.run(
-            [sys.executable, "-I", "-B", "-c", reader_code, str(self.path), module_path],
+            [sys.executable, "-I", "-B", "-c", reader_code, str(self.path), module_path,
+             str(Path(module_path).parents[2])],
             check=False,
             capture_output=True,
             text=True,

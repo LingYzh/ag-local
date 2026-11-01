@@ -1,0 +1,621 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-21T13:20:11.356131+00:00",
+  "scope": "official-station-equipment-evidence-intake",
+  "passed": true,
+  "capture_sha256": "2f0939908c869ad3691d4a361c9bdf3300fd254115b47308e3dd8c3312644550",
+  "capture_bytes": 291376296,
+  "decoded_sha256": "a4f48be8b89230a86c29a034fdb531021daef0ce67046d28349654d3950b0e93",
+  "schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+  "receipt_sha256": "744eca74cc413506f4a0d55ec509eec2e5f5a87146f74db2365c7396fd4a78a1",
+  "timeline_sha256": "9a292521698a153c21b0dd1756ed2296cdc3fa682512d192bde1d7b57a3227a2",
+  "sampler_sha256": "4796ba044fc70cf7babd42f32bb016147a136fdac90fc144173a1ff1d60ad0ab",
+  "decoder_source_sha256": "e552085b462e1b8558e2a1fe9721cf25eb8b651f906a25f505b681a286bae427",
+  "variant": "native-hotfix-20261020-307-321",
+  "analysis_passed": true,
+  "analysis_complete": true,
+  "decoded_business_frame_count": 799,
+  "request_count": 172,
+  "server_frame_count": 627,
+  "equivalent_game_flow_views": 3,
+  "equivalent_views_not_replayed_as_distinct_operations": true,
+  "skipped_protected_frames": 304,
+  "phases": [
+    {
+      "step": "login-hall",
+      "status": "done",
+      "start_utc": "2026-10-21T12:41:50.7686376Z",
+      "end_utc": "2026-10-21T12:43:43.3282156Z",
+      "request_count": 7,
+      "server_frame_count": 205
+    },
+    {
+      "step": "tasks-before",
+      "status": "done",
+      "start_utc": "2026-10-21T12:43:43.3357626Z",
+      "end_utc": "2026-10-21T12:44:14.4825471Z",
+      "request_count": 6,
+      "server_frame_count": 6
+    },
+    {
+      "step": "station-before",
+      "status": "done",
+      "start_utc": "2026-10-21T12:44:14.4862419Z",
+      "end_utc": "2026-10-21T12:44:28.7664554Z",
+      "request_count": 1,
+      "server_frame_count": 1
+    },
+    {
+      "step": "station-single-finish",
+      "status": "done",
+      "start_utc": "2026-10-21T12:44:28.7745149Z",
+      "end_utc": "2026-10-21T12:44:53.1961431Z",
+      "request_count": 2,
+      "server_frame_count": 4
+    },
+    {
+      "step": "station-batch-finish",
+      "status": "done",
+      "start_utc": "2026-10-21T12:44:53.2032065Z",
+      "end_utc": "2026-10-21T12:45:09.2802648Z",
+      "request_count": 4,
+      "server_frame_count": 14
+    },
+    {
+      "step": "station-weekly",
+      "status": "skipped",
+      "start_utc": "2026-10-21T12:45:09.2856198Z",
+      "end_utc": "2026-10-21T12:45:54.6445371Z",
+      "request_count": 0,
+      "server_frame_count": 0
+    },
+    {
+      "step": "station-unlock",
+      "status": "skipped",
+      "start_utc": "2026-10-21T12:45:54.6521365Z",
+      "end_utc": "2026-10-21T12:46:12.6684090Z",
+      "request_count": 0,
+      "server_frame_count": 0
+    },
+    {
+      "step": "station-skill",
+      "status": "skipped",
+      "start_utc": "2026-10-21T12:46:12.6753492Z",
+      "end_utc": "2026-10-21T12:46:25.2040330Z",
+      "request_count": 0,
+      "server_frame_count": 0
+    },
+    {
+      "step": "station-dispatch",
+      "status": "done",
+      "start_utc": "2026-10-21T12:46:25.2111106Z",
+      "end_utc": "2026-10-21T12:47:32.7787465Z",
+      "request_count": 5,
+      "server_frame_count": 15
+    },
+    {
+      "step": "station-reopen",
+      "status": "done",
+      "start_utc": "2026-10-21T12:47:32.7867387Z",
+      "end_utc": "2026-10-21T12:48:12.5882426Z",
+      "request_count": 0,
+      "server_frame_count": 0
+    },
+    {
+      "step": "servant-before",
+      "status": "done",
+      "start_utc": "2026-10-21T12:48:12.5978790Z",
+      "end_utc": "2026-10-21T12:49:28.0678505Z",
+      "request_count": 12,
+      "server_frame_count": 17
+    },
+    {
+      "step": "servant-equip-restore",
+      "status": "done",
+      "start_utc": "2026-10-21T12:49:28.0776693Z",
+      "end_utc": "2026-10-21T12:50:06.4269376Z",
+      "request_count": 3,
+      "server_frame_count": 2
+    },
+    {
+      "step": "servant-lock-restore",
+      "status": "done",
+      "start_utc": "2026-10-21T12:50:06.4348391Z",
+      "end_utc": "2026-10-21T12:50:27.2200445Z",
+      "request_count": 4,
+      "server_frame_count": 4
+    },
+    {
+      "step": "equip-before",
+      "status": "done",
+      "start_utc": "2026-10-21T12:50:27.2286204Z",
+      "end_utc": "2026-10-21T12:54:59.9779070Z",
+      "request_count": 9,
+      "server_frame_count": 17
+    },
+    {
+      "step": "equip-equip-restore",
+      "status": "done",
+      "start_utc": "2026-10-21T12:54:59.9864288Z",
+      "end_utc": "2026-10-21T12:55:50.0794181Z",
+      "request_count": 3,
+      "server_frame_count": 2
+    },
+    {
+      "step": "equip-lock-restore",
+      "status": "done",
+      "start_utc": "2026-10-21T12:55:50.0918597Z",
+      "end_utc": "2026-10-21T12:56:06.2136215Z",
+      "request_count": 4,
+      "server_frame_count": 4
+    },
+    {
+      "step": "equip-exp",
+      "status": "done",
+      "start_utc": "2026-10-21T12:56:06.2242319Z",
+      "end_utc": "2026-10-21T12:57:04.9456073Z",
+      "request_count": 2,
+      "server_frame_count": 3
+    },
+    {
+      "step": "equip-break",
+      "status": "done",
+      "start_utc": "2026-10-21T12:57:04.9582689Z",
+      "end_utc": "2026-10-21T12:57:43.0371690Z",
+      "request_count": 2,
+      "server_frame_count": 3
+    },
+    {
+      "step": "equip-one-key",
+      "status": "done",
+      "start_utc": "2026-10-21T12:57:43.0469392Z",
+      "end_utc": "2026-10-21T12:58:21.4045011Z",
+      "request_count": 2,
+      "server_frame_count": 7
+    },
+    {
+      "step": "tasks-after",
+      "status": "done",
+      "start_utc": "2026-10-21T12:58:21.4154016Z",
+      "end_utc": "2026-10-21T12:58:53.9464005Z",
+      "request_count": 9,
+      "server_frame_count": 8
+    },
+    {
+      "step": "task-single",
+      "status": "done",
+      "start_utc": "2026-10-21T12:58:53.9572372Z",
+      "end_utc": "2026-10-21T12:59:06.4236937Z",
+      "request_count": 2,
+      "server_frame_count": 3
+    },
+    {
+      "step": "task-batch",
+      "status": "done",
+      "start_utc": "2026-10-21T12:59:06.4349109Z",
+      "end_utc": "2026-10-21T12:59:28.0094665Z",
+      "request_count": 5,
+      "server_frame_count": 8
+    },
+    {
+      "step": "state-reopen-exit",
+      "status": "done",
+      "start_utc": "2026-10-21T12:59:28.0268202Z",
+      "end_utc": "2026-10-21T13:06:10.7870139Z",
+      "request_count": 90,
+      "server_frame_count": 304
+    }
+  ],
+  "rpc": [
+    {
+      "request_command": 10200,
+      "request_count": 1,
+      "response_command_candidate": 10201,
+      "response_count": 1,
+      "result_counts": {},
+      "matching_request_index_exact": true,
+      "phases": {
+        "login-hall": 1
+      }
+    },
+    {
+      "request_command": 11010,
+      "request_count": 2,
+      "response_command_candidate": 11011,
+      "response_count": 2,
+      "result_counts": {
+        "0": 2
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "login-hall": 2
+      }
+    },
+    {
+      "request_command": 13012,
+      "request_count": 2,
+      "response_command_candidate": 13013,
+      "response_count": 2,
+      "result_counts": {
+        "0": 2
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "equip-equip-restore": 2
+      }
+    },
+    {
+      "request_command": 13014,
+      "request_count": 1,
+      "response_command_candidate": 13015,
+      "response_count": 1,
+      "result_counts": {
+        "0": 1
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "equip-exp": 1
+      }
+    },
+    {
+      "request_command": 13016,
+      "request_count": 5,
+      "response_command_candidate": 13017,
+      "response_count": 5,
+      "result_counts": {
+        "0": 5
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "equip-lock-restore": 4,
+        "state-reopen-exit": 1
+      }
+    },
+    {
+      "request_command": 13022,
+      "request_count": 1,
+      "response_command_candidate": 13023,
+      "response_count": 1,
+      "result_counts": {
+        "0": 1
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "equip-break": 1
+      }
+    },
+    {
+      "request_command": 13028,
+      "request_count": 50,
+      "response_command_candidate": 13029,
+      "response_count": 50,
+      "result_counts": {
+        "0": 50
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "state-reopen-exit": 50
+      }
+    },
+    {
+      "request_command": 13030,
+      "request_count": 1,
+      "response_command_candidate": 13031,
+      "response_count": 1,
+      "result_counts": {
+        "0": 1
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "state-reopen-exit": 1
+      }
+    },
+    {
+      "request_command": 13032,
+      "request_count": 5,
+      "response_command_candidate": 13033,
+      "response_count": 5,
+      "result_counts": {
+        "0": 5
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "state-reopen-exit": 5
+      }
+    },
+    {
+      "request_command": 13034,
+      "request_count": 5,
+      "response_command_candidate": 13035,
+      "response_count": 5,
+      "result_counts": {
+        "0": 5
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "state-reopen-exit": 5
+      }
+    },
+    {
+      "request_command": 13044,
+      "request_count": 10,
+      "response_command_candidate": 13045,
+      "response_count": 10,
+      "result_counts": {
+        "0": 10
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "state-reopen-exit": 10
+      }
+    },
+    {
+      "request_command": 13046,
+      "request_count": 1,
+      "response_command_candidate": 13047,
+      "response_count": 1,
+      "result_counts": {
+        "0": 1
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "state-reopen-exit": 1
+      }
+    },
+    {
+      "request_command": 13052,
+      "request_count": 2,
+      "response_command_candidate": 13053,
+      "response_count": 2,
+      "result_counts": {
+        "0": 2
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "state-reopen-exit": 2
+      }
+    },
+    {
+      "request_command": 13058,
+      "request_count": 2,
+      "response_command_candidate": 13059,
+      "response_count": 2,
+      "result_counts": {
+        "0": 2
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "equip-one-key": 2
+      }
+    },
+    {
+      "request_command": 15024,
+      "request_count": 1,
+      "response_command_candidate": 15025,
+      "response_count": 1,
+      "result_counts": {
+        "0": 1
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "servant-before": 1
+      }
+    },
+    {
+      "request_command": 17018,
+      "request_count": 1,
+      "response_command_candidate": 17019,
+      "response_count": 2,
+      "result_counts": {
+        "0": 2
+      },
+      "matching_request_index_exact": false,
+      "phases": {
+        "servant-before": 1
+      }
+    },
+    {
+      "request_command": 19036,
+      "request_count": 1,
+      "response_command_candidate": 19037,
+      "response_count": 0,
+      "result_counts": {},
+      "matching_request_index_exact": false,
+      "phases": {
+        "login-hall": 1
+      }
+    },
+    {
+      "request_command": 27012,
+      "request_count": 25,
+      "response_command_candidate": 27013,
+      "response_count": 27,
+      "result_counts": {
+        "0": 27
+      },
+      "matching_request_index_exact": false,
+      "phases": {
+        "login-hall": 1,
+        "tasks-before": 4,
+        "station-before": 1,
+        "servant-before": 6,
+        "tasks-after": 5,
+        "task-single": 1,
+        "task-batch": 2,
+        "state-reopen-exit": 5
+      }
+    },
+    {
+      "request_command": 28010,
+      "request_count": 1,
+      "response_command_candidate": 28011,
+      "response_count": 1,
+      "result_counts": {
+        "0": 1
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "task-single": 1
+      }
+    },
+    {
+      "request_command": 28014,
+      "request_count": 2,
+      "response_command_candidate": 28015,
+      "response_count": 2,
+      "result_counts": {
+        "0": 2
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "task-batch": 2
+      }
+    },
+    {
+      "request_command": 32132,
+      "request_count": 13,
+      "response_command_candidate": 32133,
+      "response_count": 0,
+      "result_counts": {},
+      "matching_request_index_exact": false,
+      "phases": {
+        "login-hall": 1,
+        "tasks-before": 2,
+        "servant-before": 3,
+        "tasks-after": 3,
+        "task-batch": 1,
+        "state-reopen-exit": 3
+      }
+    },
+    {
+      "request_command": 34024,
+      "request_count": 1,
+      "response_command_candidate": 34025,
+      "response_count": 1,
+      "result_counts": {
+        "0": 1
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "login-hall": 1
+      }
+    },
+    {
+      "request_command": 38016,
+      "request_count": 19,
+      "response_command_candidate": 38017,
+      "response_count": 0,
+      "result_counts": {},
+      "matching_request_index_exact": false,
+      "phases": {
+        "station-single-finish": 1,
+        "servant-before": 1,
+        "servant-equip-restore": 1,
+        "equip-before": 5,
+        "equip-equip-restore": 1,
+        "equip-exp": 1,
+        "equip-break": 1,
+        "tasks-after": 1,
+        "state-reopen-exit": 7
+      }
+    },
+    {
+      "request_command": 46012,
+      "request_count": 3,
+      "response_command_candidate": 46013,
+      "response_count": 3,
+      "result_counts": {
+        "0": 3
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "equip-before": 3
+      }
+    },
+    {
+      "request_command": 46014,
+      "request_count": 4,
+      "response_command_candidate": 46015,
+      "response_count": 4,
+      "result_counts": {
+        "0": 4
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "servant-lock-restore": 4
+      }
+    },
+    {
+      "request_command": 46020,
+      "request_count": 2,
+      "response_command_candidate": 46021,
+      "response_count": 2,
+      "result_counts": {
+        "0": 2
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "servant-equip-restore": 2
+      }
+    },
+    {
+      "request_command": 46034,
+      "request_count": 1,
+      "response_command_candidate": 46035,
+      "response_count": 1,
+      "result_counts": {
+        "0": 1
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "equip-before": 1
+      }
+    },
+    {
+      "request_command": 67004,
+      "request_count": 5,
+      "response_command_candidate": 67005,
+      "response_count": 5,
+      "result_counts": {
+        "0": 5
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "station-dispatch": 5
+      }
+    },
+    {
+      "request_command": 67006,
+      "request_count": 5,
+      "response_command_candidate": 67007,
+      "response_count": 5,
+      "result_counts": {
+        "0": 5
+      },
+      "matching_request_index_exact": true,
+      "phases": {
+        "station-single-finish": 1,
+        "station-batch-finish": 4
+      }
+    }
+  ],
+  "user_reported_additions": {
+    "equip-before": [
+      "servant-refining-with-different-materials",
+      "weapon-one-key-growth"
+    ],
+    "state-reopen-exit": [
+      "equipment-enchant-reroll",
+      "enchant-effect-lock",
+      "enchant-confirmation",
+      "equipment-race-reconstruction",
+      "precise-reconstruction",
+      "equipment-reconstruction-transfer"
+    ]
+  },
+  "phase_names_are_context_not_operation_whitelist": true,
+  "success_does_not_prove_random_distribution_or_reward_formula": true,
+  "original_capture_retained": true,
+  "official_account_progress_imported": false,
+  "client_or_service_started_by_analysis": false
+}

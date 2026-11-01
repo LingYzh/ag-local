@@ -312,7 +312,7 @@ class H07RoleCollectionRpcTests(unittest.TestCase):
 
         with self.assertRaises(InitializationError) as caught:
             harness.request(52004, 1, 0, {"id_list": [_PICTURES[0]]})
-        self.assertEqual(caught.exception.code, "role-picture-inventory-overflow")
+        self.assertEqual(caught.exception.code, "role-inventory-wire-overflow")
         self.assertEqual(path.read_bytes(), before_bytes)
         self.assertEqual(harness.plan._settings_store.snapshot(), before)
         self.assertEqual(

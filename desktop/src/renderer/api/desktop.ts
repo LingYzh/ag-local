@@ -1,6 +1,10 @@
 import type { DesktopBridge, Result } from '../../shared/contracts';
 
-export async function callDesktop<K extends keyof DesktopBridge>(method: K): Promise<
+type NoArgumentMethod = {
+    [K in keyof DesktopBridge]: DesktopBridge[K] extends () => Promise<unknown> ? K : never
+}[keyof DesktopBridge];
+
+export async function callDesktop<K extends NoArgumentMethod>(method: K): Promise<
     Awaited<ReturnType<DesktopBridge[K]>> extends Result<infer T> ? T : never
 > {
     const bridge = window.apDesktop;

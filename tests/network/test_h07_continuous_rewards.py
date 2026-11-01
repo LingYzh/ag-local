@@ -93,6 +93,19 @@ class H07ContinuousRewardsTests(unittest.TestCase):
             (24, 100),
         )
 
+    def test_repeated_sign_preserves_cumulative_count_and_cycles_only_rewards(self):
+        for count, ordinal in ((7, 7), (8, 1), (14, 7), (15, 1), (21, 7), (22, 1)):
+            with self.subTest(count=count):
+                self.assertEqual(
+                    continuous_rewards.reward_for_cumulative_sign(4400101, count),
+                    continuous_rewards.reward_for_seven_day(4400101, ordinal),
+                )
+        for count in (0, -1, True, 1.0, '8', None, 0x100000000):
+            with self.subTest(count=count), self.assertRaises(ValueError):
+                continuous_rewards.reward_for_cumulative_sign(4400101, count)
+        with self.assertRaises(ValueError):
+            continuous_rewards.reward_for_cumulative_sign(4400102, 8)
+
     def test_supported_reward_ids_include_packaged_and_observed_rewards(self):
         expected = {24, 32, 38, 20003}
         expected.add(continuous_rewards.MONTHLY_CARD_REWARD[0])
@@ -151,6 +164,8 @@ class H07ContinuousRewardsTests(unittest.TestCase):
         ))
         activity_row = activity_cfg[str(continuous_rewards.SEVEN_DAY_ACTIVITY_ID)]
         config_ids = activity_row['config_list']
+        self.assertEqual(activity_row['repeated'], int(continuous_rewards.SEVEN_DAY_REPEATED))
+        self.assertEqual(len(config_ids), continuous_rewards.SEVEN_DAY_PERIOD)
         self.assertEqual(config_ids, list(range(30001, 30008)))
 
         expected = {}

@@ -1,0 +1,175 @@
+{
+  "format_version": 1,
+  "date": "2026-10-25",
+  "recorded_utc": "2026-10-24T18:19:39.883578+00:00",
+  "scope": "sticker persistence and first owned local GM workspace",
+  "engineering_passed": true,
+  "native_client_acceptance_pending": true,
+  "h08_complete": false,
+  "upstream": {
+    "repository": "Mint-ARK/Alpha-Persei-Cluster",
+    "commit": "8caf1863cd66ad45697aa7bdb00d69414d101e66",
+    "client_bundle_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+    "lua_executed": false
+  },
+  "sticker": {
+    "cause": "unsupported one-way 32038; previous seven profile settings already persisted",
+    "layout_command": 32038,
+    "layout_response_count": 0,
+    "show_command": 32056,
+    "show_response": 32057,
+    "checks": {
+      "32038_one_way_no_response": true,
+      "32038_repeat_idempotent": true,
+      "32038_request_index_advanced": true,
+      "32056_response_32057_success": true,
+      "actual_save_unchanged": true,
+      "all196_cold_reopen_bytes_equal": true,
+      "all196_cold_reopen_values_equal": true,
+      "all196_providers_encodable": true,
+      "dynamic_rules_pin_used": true,
+      "exact_revision375_baseline": true,
+      "other_providers_unchanged": true,
+      "seed_and_navigation_unchanged": true,
+      "seven_legacy_profile_fields_unchanged": true,
+      "temporary_save_only": true
+    },
+    "all_providers_cold_reopen_equal": 196
+  },
+  "gm": {
+    "single_owned_writer": true,
+    "fixed_bound_local_target": true,
+    "online_and_next_login_delivery": true,
+    "mail_item_count": 38,
+    "character_sender_count": 38,
+    "mail_plain_text_type": 2,
+    "mail_notification": 30001,
+    "character_chat_notification": 19039,
+    "cache_ack_command": 19036,
+    "cache_ack_is_user_read_state": false,
+    "same_operation_id_idempotent": true,
+    "stale_revision_rejected": true,
+    "claim_once_verified": true,
+    "player_plain_text_reply_persisted": true,
+    "ai_generation_enabled": false,
+    "limits": {
+      "authored_records": 100,
+      "history_shown": 20,
+      "attachments": 12,
+      "item_quantity": 1000000,
+      "store_bytes": 262144,
+      "ledger_transactions": 1024
+    },
+    "replay_checks": [
+      "Online 30001 uses real cursor, commit precedes wire, duplicate and conflict are safe",
+      "Real catalog list/detail/claim returns only requested resources once",
+      "Online native character push advances owned cursor and cache ACK prevents redelivery",
+      "Offline pending message, mail/read/claim and all196 providers survive cold reopen"
+    ]
+  },
+  "validation": {
+    "focused_regression": {
+      "passed": true,
+      "tests": 250
+    },
+    "final_gm_recheck": {
+      "passed": true,
+      "tests": 6,
+      "changes_after_full_regression": [
+        "current player echo profile",
+        "rules hash provenance"
+      ]
+    },
+    "powershell": [
+      {
+        "name": "Windows PowerShell 5.1",
+        "exit_code": 0,
+        "case_count": 734
+      },
+      {
+        "name": "PowerShell 7",
+        "exit_code": 0,
+        "case_count": 734
+      }
+    ],
+    "ui_first_visual_acceptance": true,
+    "embedded_ui_checks": 4,
+    "ui_errors": 0,
+    "typecheck_build_package": true,
+    "private_phase_smoke": {
+      "passed": true,
+      "temporary_copy_only": true,
+      "checks": {
+        "ready_status_verified": true,
+        "initial_view_shape_verified": true,
+        "plain_text_mail_sent": true,
+        "same_operation_duplicate": true,
+        "stale_cas_rejected": true,
+        "status_after_stale_cas": true,
+        "character_message_sent": true,
+        "cold_plan_reopened": true,
+        "cold_history_contains_both": true,
+        "graceful_shutdown_exit_zero": true,
+        "ports_free_after_close": true,
+        "stderr_empty": true
+      }
+    },
+    "real_controller_read_only_gm_smoke": {
+      "passed": true,
+      "ports_free": true,
+      "exit_code": 0,
+      "store_unchanged": true
+    },
+    "real_packaged_desktop": {
+      "passed": true,
+      "checks": 34,
+      "starts": 2,
+      "client_started": false,
+      "quit_shutdown_verified": true,
+      "exit_code": 0
+    },
+    "targeted_diff_check": true
+  },
+  "binding": {
+    "profile_sha256": "e8d8417af4bd0fb7f27f036919618e4f14e77c0f6644999302a35c7c3feacfdd",
+    "approved_manifest_sha256": "8d8f278a61752f32abebdf82836a24968a44bf0a0633ad37d5864a0ad0e45b98",
+    "role_rules_sha256": "2a18857829bf36e95296ff165c8bf852ae8b941308ac8295b424281b6ec91770",
+    "settings_config_sha256": "a585f3c1e3e696dc440e08fea07753061a0eb4787f302b0522759bb03205a6ad",
+    "client_template_sha256": "c9e902c77df3953164bb14883254702fd3d94ec6f73e932db695b4aa81cdfcaf",
+    "module_count": 82,
+    "authentication_handler_count": 126
+  },
+  "package": {
+    "version": "0.1.0",
+    "platform": "win32",
+    "architecture": "x64",
+    "asarSha256": "0b5722e97281b83f57523716e3267fcf0b4949e47181e03dac790de07bb6ff80",
+    "executableSha256": "a6cfd2d2b63017eefaae6a7d41197fbe1fab9168801314624e3f12f904107753",
+    "localRuntimeSha256": "4b84307436d2f8d1dff1104ae27cb1d3f453fb197111a9138538d0f37b9154ab",
+    "profileSha256": "e8d8417af4bd0fb7f27f036919618e4f14e77c0f6644999302a35c7c3feacfdd"
+  },
+  "preservation": {
+    "actual_save_revision": 375,
+    "actual_save_sha256": "00d6a74f16c7554d11bb2d75d1030d9d5fd3f43fb91035d8622b57e60c3ef62e",
+    "actual_save_unchanged": true,
+    "test_mail_or_message_inserted_into_actual_save": false,
+    "official_profile_or_credentials_copied": false,
+    "new_network_trust_changes": false,
+    "client_started": false,
+    "service_status": "stopped",
+    "exclusive_port_bind_verified_free": true
+  },
+  "evidence_sha256": {
+    "qa/h08-gm-stickers-20261025/tests.json": "c156b84f4ba9a06f3333cf7517b927bfc51c23e473ca033f7260e86e8237c021",
+    "qa/h08-gm-stickers-20261025/gm-final-tests.json": "bbaf28524b64fed505fe621ae0a98d62f469c7e6e4ac3efba9f1832122a62da8",
+    "qa/h08-gm-stickers-20261025/sticker-replay.json": "23c258ef1d857c7a588dfaf0975307ddbe20a7dd352388a88ee1bc4c8edd45a3",
+    "qa/h08-gm-stickers-20261025/gm-replay.json": "45cf7ebdfc441979c83239e45514ff32a661ce3f3ff8c2875ed9efd8468e8466",
+    "qa/h08-gm-stickers-20261025/inner-phase-smoke.json": "56a3139e764d00ffb5da38ccf8ab367f2e487152564c66db697ba87fb64c02fb",
+    "qa/h08-gm-stickers-20261025/controller-smoke.json": "7e4b5c4df948c8113f684c668eee7a91017e0a6dca5069f0364d79f0d19e0595",
+    "qa/h08-gm-stickers-20261025/binding.json": "b7e78bbdbe0e4d2ef6a23af9d9c86ec53c6daec641fa99d42560bd54ac6e15ee",
+    "qa/h08-gm-stickers-20261025/ps-validation.json": "4030ab87e3daf29961806ff341445f4babaebb3a2b26a6426bbd9b6ddc159f6d",
+    "qa/h08-gm-stickers-20261025/ui-preview/gm-service-integration.json": "128fc081967747599ffff4144ffd15ca40e6b80194bbe38f5b4621df67cb99f5",
+    "qa/h08-gm-stickers-20261025/ui-preview/root-review.json": "15504898c246bef4a6732b6cf56cab87cef7484b48edeebf6131bbbcaf1308d8",
+    "desktop/qa/h08-packaged/run-wffQ3X/local-game-smoke.json": "43fb5cf984d617495bedfeebff3455916683b180c6ec35d9283af8f5de69c2ac"
+  }
+}

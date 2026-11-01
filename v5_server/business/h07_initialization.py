@@ -851,6 +851,46 @@ class InitializationConnection:
         for response in responses:
             self.response_sent(response, responses)
 
+    def prepare_notifications(self, notifications) -> tuple[ServerFrame, ...]:
+        """Pre-encode an owned, unsolicited batch without publishing its cursor."""
+        with self._lock, self._plan._resume_lock:
+            state = self._plan._resume_state(self._base._broker)
+            if (self.kind != "game" or self.state != "initialized"
+                    or state.active_connection is not self
+                    or state.active_generation != self._resume_generation
+                    or state.generation != self._resume_generation
+                    or self._pending_response_batch is not None):
+                raise InitializationError("notification-session-unavailable")
+            if type(notifications) is not list or not 1 <= len(notifications) <= 64:
+                raise InitializationError("notification-batch-invalid")
+            if self._next_server_index + len(notifications) - 1 > MAX_SERVER_INDEX:
+                raise InitializationError("server-index-exhausted")
+            try:
+                return tuple(self._server_frame(command, self._plan._codec.encode(message, values),
+                            self._next_server_index + offset)
+                    for offset, (command, message, values) in enumerate(notifications))
+            except CodecError:
+                raise InitializationError("notification-body-invalid") from None
+
+    def publish_notifications(self, responses: tuple[ServerFrame, ...]) -> None:
+        """Reserve a preflighted batch after the corresponding durable commit."""
+        with self._lock, self._plan._resume_lock:
+            state = self._plan._resume_state(self._base._broker)
+            if (not responses or self.state != "initialized"
+                    or state.active_connection is not self
+                    or state.generation != self._resume_generation
+                    or state.active_generation != self._resume_generation
+                    or self._pending_response_batch is not None
+                    or any(response.index != 0 or response.server_index != self._next_server_index + offset
+                           for offset, response in enumerate(responses))):
+                raise InitializationError("notification-session-unavailable")
+            self._highest_server_index = responses[-1].server_index
+            self._next_server_index = responses[-1].server_index + 1
+            self._pending_response_batch = responses
+            self._pending_response_offset = 0
+            state.pending_game_response_connection = self
+            state.pending_game_response_generation = self._resume_generation
+
     def response_sent(
         self, response: ServerFrame, responses: tuple[ServerFrame, ...]
     ) -> None:
@@ -1415,11 +1455,41 @@ class InitializationConnection:
         except CodecError:
             self._reject(frame.command, "heartbeat-response-invalid")
         response = self._server_frame(10051, body, server_index)
+        notifications = []
+        pending_signature = None
+        from v5_server.business.h07_settings_store import SettingsStoreError
+        try:
+            from v5_server.business.h08_canteen_business import heartbeat_snapshot
+            snapshot = (heartbeat_snapshot(self._plan, now)
+                        if self.kind == "game" and self._state == "initialized" else None)
+        except (ValueError, InitializationError, SettingsStoreError):
+            # A business projection error must not invalidate the heartbeat.
+            # No account data or exception text is written to diagnostics.
+            self._events.append(SessionEvent(self._phase(), 10050, "canteen_business_tick_skipped"))
+            snapshot = None
+        if snapshot is not None:
+            tick, business, ingredients = snapshot
+            prior = getattr(self, "_canteen_business_push", None)
+            if prior is None or tick > prior[0]:
+                prior_ingredients = {} if prior is None else prior[1]
+                changed = [{"id": item, "num": amount} for item, amount in sorted(ingredients.items())
+                           if prior_ingredients.get(item) != amount]
+                values = []
+                if changed:
+                    values.append((17023, "p17_pb.sc_17023", {"back_home_list": changed}))
+                values.append((58023, "p58_pb.sc_58023", business))
+                if server_index + len(values) <= MAX_SERVER_INDEX:
+                    for offset, (command, message, payload) in enumerate(values, 1):
+                        push_body = self._plan._codec.encode(message, payload)
+                        notifications.append(self._server_frame(command, push_body, server_index + offset, index=0))
+                    pending_signature = (tick, ingredients)
         self._last_ack = frame.server_index
-        self._highest_server_index = server_index
-        self._next_server_index = server_index + 1
+        self._highest_server_index = server_index + len(notifications)
+        self._next_server_index = self._highest_server_index + 1
+        if pending_signature is not None:
+            self._canteen_business_push = pending_signature
         self._events.append(SessionEvent(self._phase(), 10050, "heartbeat_replied"))
-        return (response,)
+        return (response, *notifications)
 
     def _handle_initialization(self, frame: ClientFrame) -> tuple[ServerFrame, ...]:
         # H06 owns and validates the exact old-prefix 10200 boundary.
@@ -1434,15 +1504,42 @@ class InitializationConnection:
             self._reject(10200, "initialization-boundary-response-unexpected")
         now = self._plan._now()
         bodies = self._plan._encode_provider_bodies(now)
-        last_index = self._next_server_index + len(bodies) - 1
+        records = list(zip(self._plan._items, bodies, strict=True))
+        select_record = getattr(self._plan, "_initialization_record_enabled", None)
+        if callable(select_record):
+            selected = []
+            for record in records:
+                command = record[0][0]
+                enabled = select_record(command, now)
+                if type(enabled) is not bool:
+                    raise InitializationError("initialization-record-selection-invalid")
+                if enabled:
+                    selected.append(record)
+                else:
+                    self._events.append(SessionEvent(
+                        "initialization", command, "inactive_activity_initialization_skipped",
+                    ))
+            records = selected
+        if getattr(self._plan, "_role_transactions_enabled", False):
+            from v5_server.business.h08_weekly_modes import initialization_notifications as weekly_notifications
+            try:
+                for command, message, values in weekly_notifications(self._plan):
+                    records.append(((command, None, message), self._plan._codec.encode(message, values)))
+            except (CodecError, ValueError):
+                self._reject(10200, "weekly-initialization-invalid")
+            from v5_server.business.h08_gm import initialization_notifications
+            try:
+                for command, message, values in initialization_notifications(self._plan):
+                    records.append(((command, None, message), self._plan._codec.encode(message, values)))
+            except (CodecError, ValueError):
+                self._reject(10200, "gm-initialization-invalid")
+        last_index = self._next_server_index + len(records) - 1
         if last_index > MAX_SERVER_INDEX:
             self._reject(10200, "server-index-exhausted")
         # Every body is encoded before the response batch or connection state is exposed.
         frames = tuple(
             self._server_frame(command, body, self._next_server_index + offset)
-            for offset, ((command, _provider, _message), body) in enumerate(
-                zip(self._plan._items, bodies, strict=True)
-            )
+            for offset, ((command, _provider, _message), body) in enumerate(records)
         )
         self._highest_server_index = last_index
         self._next_server_index = last_index + 1

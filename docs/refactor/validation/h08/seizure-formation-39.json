@@ -1,0 +1,132 @@
+{
+  "format_version": 1,
+  "date": "2026-10-23",
+  "passed": true,
+  "scope": "persist accepted seizure current team; native test pending",
+  "native_client_validation": false,
+  "provider": 63005,
+  "provider_list": "teams_info_list",
+  "target": {
+    "team_type": 11,
+    "cont_id": 0,
+    "team_index": 0
+  },
+  "policy": "local compatibility snapshot on accepted 54030/type53 only; no new RPC",
+  "tests": {
+    "business": {
+      "run": 731,
+      "skipped": 2,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "battle": {
+      "run": 38,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "phase": {
+      "run": 26,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "binding": {
+      "run": 18,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "controller": {
+      "run": 15,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "passed": true
+    }
+  },
+  "account": {
+    "checks": {
+      "all_providers_encode": true,
+      "chip_provider_unchanged": true,
+      "cold_all_providers_encode": true,
+      "cold_current_team_matches": true,
+      "cold_provider_63005_matches": true,
+      "cold_replay_no_write": true,
+      "duplicate_entry_no_write": true,
+      "entry_success_persisted_type11_cont0_team0": true,
+      "non_target_formation_modes_and_named_proposals_unchanged": true,
+      "valid_hero_order_changed": true,
+      "wallet_unchanged": true
+    },
+    "source_revision": 288,
+    "actual_store_unchanged": true,
+    "provider_encode_count": 196
+  },
+  "binding": {
+    "passed": true,
+    "profile_sha256": "cb2361dc78a06b7331fc3e7503f28381e17615276007253aa4f2266bd795c5b0",
+    "approved_manifest_sha256": "61e1f959e5112c70d7540fa034747adc870cb14628e79849e357c65f309ac5ee",
+    "role_rules_sha256": "ccc7fb7b86a863cd9f793ee206fd88fec6ede643bf01350eb8bbab78d9f702c6",
+    "settings_config_sha256": "49df6e499be9e2be20725ec85915b680ecb825b98eb203d2ede6bfad1ba16b46",
+    "client_template_sha256": "56d1e7557a3dcddffab139e2cf2843aae07cf6e62480b03d087a7ed4f3cb3969",
+    "changed_modules": [
+      "v5_server.business.h07_formations",
+      "v5_server.business.h07_formations_rules",
+      "v5_server.business.h08_seizure_battle"
+    ],
+    "changed_launch_files": [],
+    "module_count": 68,
+    "authentication_handler_count": 103,
+    "manifest_format": 3,
+    "actual_store_unchanged": true,
+    "actual_revision": 288,
+    "actual_store_sha256": "e6307fc6ea233df622673d53175dec9d6f7fbbfb0ff06edf3ac165c2f984e586",
+    "account_seed_unchanged": true,
+    "listeners_unchanged": true,
+    "navigation_catalog_unchanged": true
+  },
+  "controlled_lifecycle": {
+    "passed": true,
+    "profile_sha256": "cb2361dc78a06b7331fc3e7503f28381e17615276007253aa4f2266bd795c5b0",
+    "store_sha256": "e6307fc6ea233df622673d53175dec9d6f7fbbfb0ff06edf3ac165c2f984e586",
+    "store_unchanged": true,
+    "instance": "ca713f27-9e62-4af1-8df0-fbec5fd0273b",
+    "output": "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\initialization-login-manual-ca713f27-9e62-4af1-8df0-fbec5fd0273b",
+    "client_started": false,
+    "gui_launched": false,
+    "controller_exit_code": 0
+  },
+  "source_sha256": {
+    "v5_server/business/h07_formations.py": "cd0edef9f892ed7e3f1ba44e71cf22f5edfaaaef9c1987b406f5c242a53117e7",
+    "v5_server/business/h07_formations_rules.py": "75a86704f96d51c07d4794aa7cfa011ddc84c47b52b5aff29c82f208886cb3b9",
+    "v5_server/business/h08_seizure_battle.py": "e68ca047f89152f157a5d9248748cb35f1bdd510675cf3717d530c0f8b41459c",
+    "tests/network/test_h07_formations.py": "9539397d19be1c9fc7e97a34cfe5534f6b63bf06cf18c11fc1723071a4dbd55b",
+    "tests/network/test_h08_seizure_battle.py": "5d9677eeaa25ac2b3396a15643b40de6d06e6e065e5ff7fe583debd84a7bf9c7",
+    "tests/network/test_h08_story_replay_rpc.py": "9405fbcc042d0ee51617c6fd02ad809325f3e4bfd9c96df0aa77cf7abb6300b0"
+  },
+  "local_evidence_sha256": {
+    "run-evidence.json": "3fe43e524c2429871d0a24bf02f3e5522e49b7a8ca070fa225c943fb38f013db",
+    "research/summary.json": "38545940cdc73132d9e0a8d1229b658d5554a7b5fadcd5c413f1d96e92f8438a",
+    "account-replay.json": "10c6822ef5cf2079ab1055a60258187ccbe797f6194f924b84ed889f1822b49f",
+    "tests.json": "964e410afb89ff9132d8670d8042c43231658d4f0bcde10dc49bb1f5aaf55a44",
+    "binding.json": "7397f8039a20e44376098314bb4e63746515bf309d54fa7a9278096d03493a05",
+    "controller-smoke.json": "a9d57d5e771f8f735eda516d46daadb4c7e85e2fbe88a68f660080baa281878c",
+    "package-runtime-refresh.json": "ea37b73ce87f12947062cc2cfbb187fb4c4638afd75879520dd74f32093d84d0"
+  },
+  "desktop": {
+    "source_changed": false,
+    "external_runtime_refreshed": true,
+    "asar_unchanged": true
+  },
+  "service_state": "stopped",
+  "limits": [
+    "adjustment without entry/save message is not visible to server",
+    "prologue first-clear not included in formation fix",
+    "native acceptance pending"
+  ]
+}

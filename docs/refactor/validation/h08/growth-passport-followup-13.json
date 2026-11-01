@@ -1,0 +1,206 @@
+{
+  "format_version": 1,
+  "date": "2026-10-21",
+  "recorded_utc": "2026-10-20T18:16:10.928396+00:00",
+  "scope": "native-exp-rpcs-weak-guide-entry-and-additional-local-material-mail",
+  "engineering_passed": true,
+  "new_features_native_acceptance": false,
+  "native_feedback_instances": [
+    "5f6c5e52-c39e-4dd2-b796-1e0b920ee7e2",
+    "eaf22f0e-f285-47ee-bef6-af66f0803c5f"
+  ],
+  "new_handlers": [
+    12112,
+    14014,
+    46016
+  ],
+  "contract": {
+    "module_count": 39,
+    "authentication_handler_count": 57,
+    "weak_guide_allowed_ids": 31,
+    "material_mail_id": 900000000004,
+    "material_ids": [
+      40302,
+      40303,
+      40304,
+      40305,
+      40306,
+      40307,
+      40308,
+      40309
+    ],
+    "material_quantity_each": 2000,
+    "all_old_mail_and_progress_intents_preserved": true,
+    "hero_lowest_tier_refund": "500-to-999 remainder refused without resource debit; capture pending",
+    "weapon_gold": "accepted-experience-only",
+    "servant_feed": "nonempty-list-refused-without-disconnecting",
+    "passport_after_guide_native_acceptance": false,
+    "arbitrary_exchange_shop_purchase": false
+  },
+  "tests": {
+    "h07": {
+      "run": 450,
+      "passed": 448,
+      "permission_skipped": 2
+    },
+    "growth": 17,
+    "weak_guides": 8,
+    "mail_catalog": 4,
+    "growth_task_events": 4,
+    "local_binding": 14,
+    "local_service": 13,
+    "phase_runtime": 23,
+    "protected_evidence": 6,
+    "powershell_51_initialization": 593,
+    "powershell_7_initialization": 593,
+    "powershell_51_sampler": 114,
+    "powershell_7_sampler": 114,
+    "actual_save_copy_replay": {
+      "source_store_sha256": "cd0f89eed8227cc837d5ceb8b0c9096cb27a2e24931a637d2e23660e2f26e74c",
+      "source_revision": 138,
+      "scope": "actual-seed-and-save-copy; real-codec-rpc; no game or listeners",
+      "material_mail": {
+        "items": 8,
+        "each": 2000,
+        "duplicate_no_grant": true,
+        "previous_progress_retained": true
+      },
+      "weak_guide": {
+        "persisted": true,
+        "duplicate_no_write": true,
+        "unknown_refused_without_disconnect": true,
+        "no_wallet_effect": true
+      },
+      "growth": [
+        {
+          "kind": "hero_exp",
+          "commands": [
+            17023,
+            14015
+          ],
+          "accepted_exp": 1000,
+          "inventory_verified": true
+        },
+        {
+          "kind": "weapon_exp",
+          "commands": [
+            28007,
+            17023,
+            46017
+          ],
+          "accepted_exp": 100,
+          "inventory_verified": true
+        }
+      ],
+      "passport": {
+        "status": true,
+        "daily_claim": true,
+        "buy_one_level": true,
+        "paid_and_free_claim": true,
+        "duplicate_reward_no_write": true,
+        "native_after_guide_acceptance": false
+      },
+      "restart": {
+        "all_providers_identical": true,
+        "duplicate_mail_and_guide_no_write": true
+      },
+      "passed": true,
+      "actual_store_unchanged": true
+    },
+    "controller": {
+      "passed": true,
+      "owned_status_shutdown": true,
+      "client_started": false,
+      "exit_code": 0
+    }
+  },
+  "binding": {
+    "profile_sha256": "abb0291fda6edc3fe361e038d8c6ec0dcbf88af93c2020405e41b907aa1d1a4a",
+    "approved_manifest_sha256": "0041e3e5e0de25a69ab4cd8d4136764dd8aa5fed1ffbfec445c1cd7388c88e7e",
+    "role_rules_sha256": "fd09e5119d0d2d78e98d328379f4552369c335a440f3d60be79fdef6f95dbe8b",
+    "settings_config_sha256": "a5b521ca254eb0b9f335269faec8a1b2616b4cec2dad7c14715197a5c5c78e9f",
+    "navigation_catalog_sha256": "90cd6b47f09514c92e844b15cad947c33e1176787def0adb2a4e4adf8194af70",
+    "changed_modules": [
+      "v5_server.business.h06_local_login",
+      "v5_server.business.h07_account_snapshot",
+      "v5_server.business.h07_local_initialization",
+      "v5_server.business.h07_settings_store",
+      "v5_server.business.h07_role_transactions",
+      "v5_server.business.h07_task_rewards",
+      "v5_server.business.h07_character_growth",
+      "v5_server.business.h07_character_growth_rules",
+      "v5_server.business.h07_mail_attachments"
+    ],
+    "new_modules": [
+      "v5_server.business.h07_client_guides"
+    ],
+    "module_count": 39,
+    "authentication_handler_count": 57,
+    "client_plan_template_sha256": "f9c5b9e2484dcd7dd28acff89d534dda59221789e7a8e1e046f523cae4df54ae",
+    "client_catalog_copy_sha256": "90cd6b47f09514c92e844b15cad947c33e1176787def0adb2a4e4adf8194af70",
+    "actual_store_unchanged": true,
+    "store_sha256": "cd0f89eed8227cc837d5ceb8b0c9096cb27a2e24931a637d2e23660e2f26e74c",
+    "revision": 138
+  },
+  "packaging": {
+    "external_runtime_only": true,
+    "asar_unchanged": true,
+    "executable_unchanged": true,
+    "asar_sha256": "57399ba47194591e269a8d3f35a5b902219c9cbf030dd5b74b18236d59e0e3c2",
+    "executable_sha256": "75f5e2fa9a2f14dafbcef55c9066aa8074c02f2f90e84bbb6ba8326a73fa44b0",
+    "local_runtime_sha256": "5bfffbde7d40deefe23361a6cc34946d553e6d5550d83485debd65f83f00492e"
+  },
+  "source_sha256": {
+    "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+    "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+    "v5_server/business/h06_session.py": "1fa15e038ea0838a3a6f5c780b91ac32ccd252b3c49e8dd67b8bf2dfd8160e48",
+    "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+    "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+    "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+    "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+    "v5_server/business/h05_tls_resources_probe.py": "4f0ad9d4593482a44a3a5556246b0689c8cdb2a9079c6b67a009d8964802385e",
+    "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+    "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac",
+    "v5_server/business/h05_tls_token_login.py": "785b3a0d3d02a9994bfcd4e88248363b036af9466c957532bc3a61909ff02f8a",
+    "v5_server/business/local_mix_identity.py": "35b6f044edeef382269442d6dc3cabe2e99587ad00500e50d6d1a4c1f136255a",
+    "v5_server/business/h05_tls_mix_login.py": "1aae564ad9b2ae0c770b8c06bede4838e833e76ef51ebcfa75ed561645551dc3",
+    "v5_server/business/h06_local_login.py": "5ee0324e47f5388185d891a0a2f5ad1815ed5dcecbce755168b016c2444b257b",
+    "v5_server/business/h06_local_voice_login.py": "127755283f8f9ca1c62e748de06731f1861cbaa1561557a089f3d6207262cb38",
+    "v5_server/business/h06_local_authentication.py": "2d854e45199f2f21eccfaf0891fa4b55553036556d4eaa35d02eb67c0a7fbfee",
+    "v5_server/business/h07_initialization.py": "17103fa5f47f54f1712193896b9570e6e6b850b0194e3f7f9482b81c5fec8a87",
+    "v5_server/business/h07_progression.py": "691e5425c21264da4387b7803d7298f8df87cbfbe52b3595005b57362b37ab0f",
+    "v5_server/business/h07_account_snapshot.py": "eea6180f999fd5f7ee8ac15b19a8698f54489ecce6c7299607d922b7cab01289",
+    "v5_server/business/h07_local_initialization.py": "02e48b2c3b4a771849fa9e775b9565a1d0cb30324925311d4b8c84978f6dc1cf",
+    "v5_server/business/h07_daily_sign_rewards.py": "e2e82369f02c0f0c6d9d3fe5466a558f2971319af0de9279f10709e513840c69",
+    "v5_server/business/h07_continuous_rewards.py": "44c370f754bfcd7493c592603eaf6c083c7a401b01e3fdcba43639c7ff7d67cf",
+    "v5_server/business/h07_settings_store.py": "3683d26798f980142452be9a674787778e1c6ed54f5a116b198410dfa8e76602",
+    "v5_server/business/h07_navigation.py": "65c66233b643b762e412831aaea87e8fd5206c253e918bfbd27f4424ba4ffcbc",
+    "v5_server/business/h07_archive_texts.py": "02a7310b6a68c4926a97cc25c9a97b6e86124b1d1ac40557b0ec3079ce9bbba1",
+    "v5_server/business/h07_trust_gifts.py": "6a992a43286e808990f41009a738192babaee6e8c4617d0e7d3f7b835f0b84c3",
+    "v5_server/business/h07_role_transactions.py": "efd4e397026ff43cfbf603832cfc3de04afbae7f2f7361430d4377b726e98e12",
+    "v5_server/business/h07_favor_gifts.py": "4bc61aff47f29cb15571667e254bc0944cfedc369360594a9af6d7d1c42476f2",
+    "v5_server/business/h07_role_stories.py": "c18e1d03311d7769e9465924ac5353b78bdbccb9b74a79f8e9a8100c94a231a6",
+    "v5_server/business/h07_role_collections.py": "cd5ae2ab4e63e76402a574e0b629e0f56cbaa0377a68ff4707a0a17477591b13",
+    "v5_server/business/h07_role_archive_rules.py": "83e7172e50fad59a87d1f2d8cdac3c077d19dc95288d23ce191a2b9dfce94a29",
+    "v5_server/business/h07_task_rewards.py": "8772c78c5528875fd4033b5a9a87081c6706282dc2f6db7e3f86f9f7ea556be0",
+    "v5_server/business/h07_local_resources.py": "523a736229d5c7f074c260fb7a783541062c5a7efde9ea7012467aed81104871",
+    "v5_server/business/h07_station_shop.py": "fe467529583bb1809932d19f69471696a529e23e432144c6fd016e7eb15c271c",
+    "v5_server/business/h07_character_growth.py": "910736d4416d5c44712be9dc88ebe5051a07733c419159887d8746acc00564ce",
+    "v5_server/business/h07_character_growth_rules.py": "3b31c787eb2635ff05b44c0c8eedac5b54e7963612ef3db34913a5015116f397",
+    "v5_server/business/h07_passport.py": "bd1acf742a0fea782b0e50b56ff47ce6a7502fe159f956953ef40d04aa0160c6",
+    "v5_server/business/h07_mail_attachments.py": "fa459df36d5621ecd96244087447521a08e49d1692746785eb65915facde88d6",
+    "v5_server/business/h07_client_guides.py": "121abb11f2f9ab4020c7e97ee6c6757ad384f7ec16d127bb0326277b53045522",
+    "tools/lab/run_local_service.py": "061ba0a5c0dd32c1d1a15231dd7b68c5f3d62dfcf3f185ac4472c695ada3d9a4",
+    "tools/lab/local_service_binding.py": "216131363de32698636928f3ac1e53037c40a67c4aa60dd18440b27411b8c1e5",
+    "tools/lab/run_sdk_initialization_login.py": "7d2ee603e2dc12d70bed5ff0e7be402bd4752df9fd992c1ce29d0a244eb2f337",
+    "tools/runtime/build_phase_manifest.py": "65e8e908973658dbd9a9acef37fe870c73f1abe0eba3c6f7a9a00070f187a3ec",
+    "tools/lab/start-local-service.ps1": "a145b99b758823c1c46944d9887a66d9793f6acc75d599fa8d4aafcedc407d7b",
+    "tools/lab/start-client-initialization-login.ps1": "70119bfde2ab9d326d73969181b7eec29be76b3907aa570be0d9a86cd3a836a1",
+    "Start-Local-Service.bat": "1151b561896a267cec1818e3ff0ed07aa83b6922647a260922cadbd6e87b9271"
+  },
+  "sampler_sha256": "23fd395c1530f871ad4c2f40aba7749dc9a796922c9c0440ce4bec6d7338f491",
+  "no_official_capture_or_client_launched": true,
+  "actual_save_unchanged": true,
+  "actual_revision": 138,
+  "actual_save_sha256": "cd0f89eed8227cc837d5ceb8b0c9096cb27a2e24931a637d2e23660e2f26e74c"
+}

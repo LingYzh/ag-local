@@ -5,6 +5,8 @@ import { isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { IPC_CHANNELS } from '../shared/contracts';
 import type { Result } from '../shared/contracts';
+import { normalizeGmSendRequest } from '../shared/gm-contracts';
+import { normalizeRequestLogQuery } from '../shared/request-log-contracts';
 import { fault } from '../shared/validation';
 import { isBundleResource, isTrustedRenderer } from './security';
 import { ServiceSupervisor } from './service-supervisor';
@@ -108,6 +110,18 @@ function registerBridge(): void {
         }
         return null;
     });
+    ipcMain.handle(IPC_CHANNELS.localRequests, async (event, ...args): Promise<Result<unknown>> => {
+        if (!window || event.sender !== window.webContents || args.length !== 1
+            || !isTrustedRenderer(event.senderFrame?.url ?? '', expectedUrl,
+                event.senderFrame === window.webContents.mainFrame)) {
+            return { ok: false, error: { code: 'IPC_FORBIDDEN', detail: 'Only the local main frame may use the desktop bridge' } };
+        }
+        try {
+            return { ok: true, value: await gameService().getRequests(normalizeRequestLogQuery(args[0])) };
+        } catch (error) {
+            return { ok: false, error: fault(error) };
+        }
+    });
     handle(IPC_CHANNELS.clientStatus, () => clientLauncher().getStatus());
     handle(IPC_CHANNELS.clientLaunch, () => clientLauncher().launch(), true);
     handle(IPC_CHANNELS.choose, async () => {
@@ -148,6 +162,33 @@ function registerBridge(): void {
         if (!selectedClient) throw { code: 'CLIENT_NOT_SELECTED', detail: '请先选择客户端目录。' };
         return supervisor.inventory(selectedClient);
     }, true);
+    ipcMain.handle(IPC_CHANNELS.gmView, async (event, ...args): Promise<Result<unknown>> => {
+        if (!window || event.sender !== window.webContents || args.length !== 0
+            || !isTrustedRenderer(event.senderFrame?.url ?? '', expectedUrl,
+                event.senderFrame === window.webContents.mainFrame)) {
+            return { ok: false, error: { code: 'IPC_FORBIDDEN', detail: 'Only the local main frame may use the desktop bridge' } };
+        }
+        try {
+            closeGuard.assertOpen();
+            return { ok: true, value: await gameService().gmView() };
+        } catch (error) {
+            return { ok: false, error: fault(error) };
+        }
+    });
+    ipcMain.handle(IPC_CHANNELS.gmSend, async (event, ...args): Promise<Result<unknown>> => {
+        if (!window || event.sender !== window.webContents || args.length !== 1
+            || !isTrustedRenderer(event.senderFrame?.url ?? '', expectedUrl,
+                event.senderFrame === window.webContents.mainFrame)) {
+            return { ok: false, error: { code: 'IPC_FORBIDDEN', detail: 'Only the local main frame may use the desktop bridge' } };
+        }
+        try {
+            closeGuard.assertOpen();
+            const request = normalizeGmSendRequest(args[0]);
+            return { ok: true, value: await gameService().gmSend(request) };
+        } catch (error) {
+            return { ok: false, error: fault(error) };
+        }
+    });
 }
 
 async function createWindow(): Promise<void> {

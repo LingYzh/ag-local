@@ -26,7 +26,7 @@ $taskContentConfigMasterPath = Join-Path $taskConfigSourceRoot 'h07-content-conf
 $taskSeedMasterPath = Join-Path $taskConfigSourceRoot 'local-hall-seed-v5.json'
 $taskLoginPlanMasterPath = Join-Path $taskConfigSourceRoot 'h07-login-plan-v5.json'
 $taskSettingsStoreConfigMasterPath = Join-Path $taskConfigSourceRoot 'h07-settings-store-config-v7.json'
-$taskNavigationCatalogMasterPath = Join-Path $taskConfigSourceRoot 'h07-navigation-catalog-v1.json'
+$taskNavigationCatalogMasterPath = Join-Path $taskConfigSourceRoot 'h07-navigation-catalog-v5-backhome-20261031.json'
 $taskProgressionCatalogMasterPath = Join-Path $taskConfigSourceRoot 'h07-progression-catalog-v1.json'
 $taskMixIdentityMasterPath = Join-Path $taskConfigSourceRoot 'local-mix-identity-v2.json'
 $taskSessionConfigMasterPath = Join-Path $taskConfigSourceRoot 'local-initialization-session.json'
@@ -38,7 +38,7 @@ $taskContentConfigPath = Join-Path $taskDataRoot 'h07-content-config-v5.json'
 $taskInitializationSeedPath = Join-Path $taskDataRoot 'local-hall-seed-v5.json'
 $taskLoginPlanPath = Join-Path $taskDataRoot 'h07-login-plan-v5.json'
 $taskSettingsStoreConfigPath = Join-Path $taskDataRoot 'h07-settings-store-config-v7.json'
-$taskNavigationCatalogPath = Join-Path $taskDataRoot 'h07-navigation-catalog-v1.json'
+$taskNavigationCatalogPath = Join-Path $taskDataRoot 'h07-navigation-catalog-v4-supplies-20261022.json'
 $taskProgressionCatalogPath = Join-Path $taskDataRoot 'h07-progression-catalog-v1.json'
 $taskMixIdentityPath = Join-Path $taskDataRoot 'local-mix-identity-v2.json'
 $taskSessionConfigPath = Join-Path $taskDataRoot 'local-initialization-session.json'
@@ -121,7 +121,10 @@ $taskHandlers = @(
     'GET https://open.ys4fun.com/mix-sdk-api/pass/game/notice/getCurrent',
     'POST https://open.ys4fun.com/sdk-api/pass/gamecfg/getInfo',
     'POST https://open.ys4fun.com/sdk-api/pass/game/notice/getCurrent',
-    'GET https://open.ys4fun.com/mix-sdk-api/pass/game/agreementupdate/getLatest'
+    'GET https://open.ys4fun.com/mix-sdk-api/pass/game/agreementupdate/getLatest',
+    'GET https://open.ys4fun.com/mix-sdk-api/pass/oss/getStsUploadToken',
+    'PUT https://open.ys4fun.com/aglocal-media/v1/*',
+    'GET https://open.ys4fun.com/aglocal-media/v1/*'
 )
 
 function Test-TaskExactFields {
@@ -262,7 +265,7 @@ function Get-TaskMixSourceDirectory {
 function Assert-TaskMixManifest {
     param([object]$Plan, [object]$Manifest)
     if (-not (Test-TaskExactFields $Manifest $taskManifestRootFields) -or
-        -not (Test-TaskIntegerValue $Manifest.format_version) -or $Manifest.format_version -ne 2 -or
+        -not (Test-TaskIntegerValue $Manifest.format_version) -or $Manifest.format_version -ne 3 -or
         $Manifest.phase -isnot [string] -or $Manifest.phase -cne 'initialization' -or
         -not (Test-TaskExactStringSequence $Manifest.enabled_phases @('sdk','gateway','authentication','initialization')) -or
         $Manifest.entry -isnot [string] -or $Manifest.entry -cne 'v5_server.business.h07_local_initialization' -or
@@ -277,30 +280,40 @@ function Assert-TaskMixManifest {
         -not (Test-TaskExactFields $Manifest.artifacts $taskArtifactRoles)) {
         throw 'SDK initialization-login manifest artifact role set mismatch.'
     }
-    if ($Manifest.listeners -isnot [array] -or $Manifest.listeners.Count -ne 3) {
+    if ($Manifest.listeners -isnot [array] -or $Manifest.listeners.Count -ne 4) {
         throw 'SDK initialization-login manifest listener set mismatch.'
     }
     $taskListenerContracts = @(
         @{capability='sdk';port=$Plan.port},
         @{capability='gateway';port=$Plan.gateway_port},
-        @{capability='authentication';port=$Plan.game_port}
+        @{capability='authentication';port=$Plan.game_port},
+        @{capability='battle_udp';port=$null}
     )
+    $taskListenerPorts = @()
     for ($taskIndex = 0; $taskIndex -lt $taskListenerContracts.Count; $taskIndex++) {
         $taskListener = $Manifest.listeners[$taskIndex]
         $taskExpectedListener = $taskListenerContracts[$taskIndex]
         if (-not (Test-TaskExactFields $taskListener @('capability','address','port')) -or
             $taskListener.capability -isnot [string] -or $taskListener.capability -cne $taskExpectedListener.capability -or
             $taskListener.address -isnot [string] -or $taskListener.address -cne '127.0.0.1' -or
-            -not (Test-TaskIntegerValue $taskListener.port) -or $taskListener.port -ne $taskExpectedListener.port) {
+            -not (Test-TaskIntegerValue $taskListener.port) -or $taskListener.port -lt 1 -or $taskListener.port -gt 65535 -or
+            ($taskIndex -lt 3 -and $taskListener.port -ne $taskExpectedListener.port) -or
+            ($taskListenerPorts -contains [int]$taskListener.port)) {
             throw 'SDK initialization-login manifest listener binding mismatch.'
         }
+        $taskListenerPorts += [int]$taskListener.port
     }
-    if (-not (Test-TaskExactFields $Manifest.handlers @('sdk','gateway','authentication')) -or
+    if (-not (Test-TaskExactFields $Manifest.handlers @('sdk','gateway','authentication','battle_udp')) -or
         $Manifest.handlers.sdk -isnot [array] -or $Manifest.handlers.sdk.Count -ne $taskHandlers.Count -or
         $Manifest.handlers.gateway -isnot [array] -or $Manifest.handlers.gateway.Count -ne 2 -or
+        $Manifest.handlers.battle_udp -isnot [array] -or $Manifest.handlers.battle_udp.Count -ne 4 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.battle_udp[0]) -or $Manifest.handlers.battle_udp[0] -ne 100 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.battle_udp[1]) -or $Manifest.handlers.battle_udp[1] -ne 123 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.battle_udp[2]) -or $Manifest.handlers.battle_udp[2] -ne 130 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.battle_udp[3]) -or $Manifest.handlers.battle_udp[3] -ne 132 -or
         -not (Test-TaskIntegerValue $Manifest.handlers.gateway[0]) -or $Manifest.handlers.gateway[0] -ne 10038 -or
         -not (Test-TaskIntegerValue $Manifest.handlers.gateway[1]) -or $Manifest.handlers.gateway[1] -ne 10050 -or
-         $Manifest.handlers.authentication -isnot [array] -or $Manifest.handlers.authentication.Count -ne 39 -or
+          $Manifest.handlers.authentication -isnot [array] -or $Manifest.handlers.authentication.Count -ne 203 -or
         -not (Test-TaskIntegerValue $Manifest.handlers.authentication[0]) -or $Manifest.handlers.authentication[0] -ne 10042 -or
         -not (Test-TaskIntegerValue $Manifest.handlers.authentication[1]) -or $Manifest.handlers.authentication[1] -ne 10200 -or
         -not (Test-TaskIntegerValue $Manifest.handlers.authentication[2]) -or $Manifest.handlers.authentication[2] -ne 10050 -or
@@ -339,7 +352,171 @@ function Assert-TaskMixManifest {
         -not (Test-TaskIntegerValue $Manifest.handlers.authentication[35]) -or $Manifest.handlers.authentication[35] -ne 71106 -or
         -not (Test-TaskIntegerValue $Manifest.handlers.authentication[36]) -or $Manifest.handlers.authentication[36] -ne 71108 -or
         -not (Test-TaskIntegerValue $Manifest.handlers.authentication[37]) -or $Manifest.handlers.authentication[37] -ne 71114 -or
-        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[38]) -or $Manifest.handlers.authentication[38] -ne 28010) {
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[38]) -or $Manifest.handlers.authentication[38] -ne 28010 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[39]) -or $Manifest.handlers.authentication[39] -ne 28014 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[40]) -or $Manifest.handlers.authentication[40] -ne 28016 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[41]) -or $Manifest.handlers.authentication[41] -ne 12046 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[42]) -or $Manifest.handlers.authentication[42] -ne 15016 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[43]) -or $Manifest.handlers.authentication[43] -ne 17012 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[44]) -or $Manifest.handlers.authentication[44] -ne 67012 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[45]) -or $Manifest.handlers.authentication[45] -ne 20012 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[46]) -or $Manifest.handlers.authentication[46] -ne 30004 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[47]) -or $Manifest.handlers.authentication[47] -ne 14036 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[48]) -or $Manifest.handlers.authentication[48] -ne 46018 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[49]) -or $Manifest.handlers.authentication[49] -ne 14030 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[50]) -or $Manifest.handlers.authentication[50] -ne 14044 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[51]) -or $Manifest.handlers.authentication[51] -ne 34030 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[52]) -or $Manifest.handlers.authentication[52] -ne 34032 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[53]) -or $Manifest.handlers.authentication[53] -ne 34036 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[54]) -or $Manifest.handlers.authentication[54] -ne 12112 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[55]) -or $Manifest.handlers.authentication[55] -ne 14014 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[56]) -or $Manifest.handlers.authentication[56] -ne 46016 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[57]) -or $Manifest.handlers.authentication[57] -ne 34034 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[58]) -or $Manifest.handlers.authentication[58] -ne 14120 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[59]) -or $Manifest.handlers.authentication[59] -ne 13012 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[60]) -or $Manifest.handlers.authentication[60] -ne 13014 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[61]) -or $Manifest.handlers.authentication[61] -ne 13016 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[62]) -or $Manifest.handlers.authentication[62] -ne 13022 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[63]) -or $Manifest.handlers.authentication[63] -ne 13058 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[64]) -or $Manifest.handlers.authentication[64] -ne 46012 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[65]) -or $Manifest.handlers.authentication[65] -ne 46014 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[66]) -or $Manifest.handlers.authentication[66] -ne 46020 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[67]) -or $Manifest.handlers.authentication[67] -ne 46034 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[68]) -or $Manifest.handlers.authentication[68] -ne 67002 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[69]) -or $Manifest.handlers.authentication[69] -ne 67004 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[70]) -or $Manifest.handlers.authentication[70] -ne 67006 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[71]) -or $Manifest.handlers.authentication[71] -ne 67008 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[72]) -or $Manifest.handlers.authentication[72] -ne 67010 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[73]) -or $Manifest.handlers.authentication[73] -ne 13028 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[74]) -or $Manifest.handlers.authentication[74] -ne 13030 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[75]) -or $Manifest.handlers.authentication[75] -ne 13032 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[76]) -or $Manifest.handlers.authentication[76] -ne 13034 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[77]) -or $Manifest.handlers.authentication[77] -ne 13044 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[78]) -or $Manifest.handlers.authentication[78] -ne 13046 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[79]) -or $Manifest.handlers.authentication[79] -ne 13052 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[80]) -or $Manifest.handlers.authentication[80] -ne 13060 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[81]) -or $Manifest.handlers.authentication[81] -ne 50002 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[82]) -or $Manifest.handlers.authentication[82] -ne 50018 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[83]) -or $Manifest.handlers.authentication[83] -ne 14026 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[84]) -or $Manifest.handlers.authentication[84] -ne 14028 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[85]) -or $Manifest.handlers.authentication[85] -ne 14038 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[86]) -or $Manifest.handlers.authentication[86] -ne 14040 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[87]) -or $Manifest.handlers.authentication[87] -ne 50008 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[88]) -or $Manifest.handlers.authentication[88] -ne 50010 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[89]) -or $Manifest.handlers.authentication[89] -ne 50012 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[90]) -or $Manifest.handlers.authentication[90] -ne 13026 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[91]) -or $Manifest.handlers.authentication[91] -ne 13036 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[92]) -or $Manifest.handlers.authentication[92] -ne 13038 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[93]) -or $Manifest.handlers.authentication[93] -ne 13040 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[94]) -or $Manifest.handlers.authentication[94] -ne 63002 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[95]) -or $Manifest.handlers.authentication[95] -ne 63010 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[96]) -or $Manifest.handlers.authentication[96] -ne 43002 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[97]) -or $Manifest.handlers.authentication[97] -ne 43004 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[98]) -or $Manifest.handlers.authentication[98] -ne 35014 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[99]) -or $Manifest.handlers.authentication[99] -ne 54030 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[100]) -or $Manifest.handlers.authentication[100] -ne 54032 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[101]) -or $Manifest.handlers.authentication[101] -ne 54300 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[102]) -or $Manifest.handlers.authentication[102] -ne 54034 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[103]) -or $Manifest.handlers.authentication[103] -ne 17018 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[104]) -or $Manifest.handlers.authentication[104] -ne 24014 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[105]) -or $Manifest.handlers.authentication[105] -ne 13054 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[106]) -or $Manifest.handlers.authentication[106] -ne 54038 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[107]) -or $Manifest.handlers.authentication[107] -ne 15024 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[108]) -or $Manifest.handlers.authentication[108] -ne 19030 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[109]) -or $Manifest.handlers.authentication[109] -ne 32042 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[110]) -or $Manifest.handlers.authentication[110] -ne 56002 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[111]) -or $Manifest.handlers.authentication[111] -ne 44016 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[112]) -or $Manifest.handlers.authentication[112] -ne 44024 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[113]) -or $Manifest.handlers.authentication[113] -ne 42004 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[114]) -or $Manifest.handlers.authentication[114] -ne 42002 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[115]) -or $Manifest.handlers.authentication[115] -ne 69002 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[116]) -or $Manifest.handlers.authentication[116] -ne 32012 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[117]) -or $Manifest.handlers.authentication[117] -ne 32014 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[118]) -or $Manifest.handlers.authentication[118] -ne 32032 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[119]) -or $Manifest.handlers.authentication[119] -ne 32034 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[120]) -or $Manifest.handlers.authentication[120] -ne 32114 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[121]) -or $Manifest.handlers.authentication[121] -ne 32116 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[122]) -or $Manifest.handlers.authentication[122] -ne 32120 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[123]) -or $Manifest.handlers.authentication[123] -ne 32038 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[124]) -or $Manifest.handlers.authentication[124] -ne 32056 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[125]) -or $Manifest.handlers.authentication[125] -ne 19034 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[126]) -or $Manifest.handlers.authentication[126] -ne 91002 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[127]) -or $Manifest.handlers.authentication[127] -ne 91006 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[128]) -or $Manifest.handlers.authentication[128] -ne 91014 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[129]) -or $Manifest.handlers.authentication[129] -ne 91016 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[130]) -or $Manifest.handlers.authentication[130] -ne 16012 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[131]) -or $Manifest.handlers.authentication[131] -ne 16018 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[132]) -or $Manifest.handlers.authentication[132] -ne 53004 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[133]) -or $Manifest.handlers.authentication[133] -ne 53006 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[134]) -or $Manifest.handlers.authentication[134] -ne 45202 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[135]) -or $Manifest.handlers.authentication[135] -ne 45104 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[136]) -or $Manifest.handlers.authentication[136] -ne 45102 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[137]) -or $Manifest.handlers.authentication[137] -ne 45112 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[138]) -or $Manifest.handlers.authentication[138] -ne 20014 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[139]) -or $Manifest.handlers.authentication[139] -ne 20016 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[140]) -or $Manifest.handlers.authentication[140] -ne 45204 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[141]) -or $Manifest.handlers.authentication[141] -ne 45106 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[142]) -or $Manifest.handlers.authentication[142] -ne 44028 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[143]) -or $Manifest.handlers.authentication[143] -ne 44030 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[144]) -or $Manifest.handlers.authentication[144] -ne 18034 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[145]) -or $Manifest.handlers.authentication[145] -ne 16016 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[146]) -or $Manifest.handlers.authentication[146] -ne 16020 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[147]) -or $Manifest.handlers.authentication[147] -ne 14012 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[148]) -or $Manifest.handlers.authentication[148] -ne 30006 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[149]) -or $Manifest.handlers.authentication[149] -ne 50014 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[150]) -or $Manifest.handlers.authentication[150] -ne 13018 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[151]) -or $Manifest.handlers.authentication[151] -ne 14032 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[152]) -or $Manifest.handlers.authentication[152] -ne 73010 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[153]) -or $Manifest.handlers.authentication[153] -ne 14118 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[154]) -or $Manifest.handlers.authentication[154] -ne 46032 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[155]) -or $Manifest.handlers.authentication[155] -ne 14116 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[156]) -or $Manifest.handlers.authentication[156] -ne 46030 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[157]) -or $Manifest.handlers.authentication[157] -ne 20020 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[158]) -or $Manifest.handlers.authentication[158] -ne 15012 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[159]) -or $Manifest.handlers.authentication[159] -ne 14112 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[160]) -or $Manifest.handlers.authentication[160] -ne 14114 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[161]) -or $Manifest.handlers.authentication[161] -ne 15022 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[162]) -or $Manifest.handlers.authentication[162] -ne 58218 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[163]) -or $Manifest.handlers.authentication[163] -ne 52022 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[164]) -or $Manifest.handlers.authentication[164] -ne 58126 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[165]) -or $Manifest.handlers.authentication[165] -ne 58200 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[166]) -or $Manifest.handlers.authentication[166] -ne 88312 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[167]) -or $Manifest.handlers.authentication[167] -ne 30018 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[168]) -or $Manifest.handlers.authentication[168] -ne 17028 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[169]) -or $Manifest.handlers.authentication[169] -ne 17030 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[170]) -or $Manifest.handlers.authentication[170] -ne 34116 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[171]) -or $Manifest.handlers.authentication[171] -ne 13024 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[172]) -or $Manifest.handlers.authentication[172] -ne 34012 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[173]) -or $Manifest.handlers.authentication[173] -ne 34118 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[174]) -or $Manifest.handlers.authentication[174] -ne 71116 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[175]) -or $Manifest.handlers.authentication[175] -ne 44014 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[176]) -or $Manifest.handlers.authentication[176] -ne 44032 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[177]) -or $Manifest.handlers.authentication[177] -ne 15020 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[178]) -or $Manifest.handlers.authentication[178] -ne 73022 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[179]) -or $Manifest.handlers.authentication[179] -ne 52016 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[180]) -or $Manifest.handlers.authentication[180] -ne 52018 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[181]) -or $Manifest.handlers.authentication[181] -ne 73018 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[182]) -or $Manifest.handlers.authentication[182] -ne 59004 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[183]) -or $Manifest.handlers.authentication[183] -ne 60054 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[184]) -or $Manifest.handlers.authentication[184] -ne 68156 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[185]) -or $Manifest.handlers.authentication[185] -ne 14510 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[186]) -or $Manifest.handlers.authentication[186] -ne 58002 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[187]) -or $Manifest.handlers.authentication[187] -ne 58058 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[188]) -or $Manifest.handlers.authentication[188] -ne 63000 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[189]) -or $Manifest.handlers.authentication[189] -ne 58054 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[190]) -or $Manifest.handlers.authentication[190] -ne 12024 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[191]) -or $Manifest.handlers.authentication[191] -ne 58010 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[192]) -or $Manifest.handlers.authentication[192] -ne 58180 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[193]) -or $Manifest.handlers.authentication[193] -ne 58216 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[194]) -or $Manifest.handlers.authentication[194] -ne 58018 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[195]) -or $Manifest.handlers.authentication[195] -ne 58164 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[196]) -or $Manifest.handlers.authentication[196] -ne 58186 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[197]) -or $Manifest.handlers.authentication[197] -ne 58102 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[198]) -or $Manifest.handlers.authentication[198] -ne 12012 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[199]) -or $Manifest.handlers.authentication[199] -ne 58104 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[200]) -or $Manifest.handlers.authentication[200] -ne 58114 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[201]) -or $Manifest.handlers.authentication[201] -ne 58106 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[202]) -or $Manifest.handlers.authentication[202] -ne 58100) {
         throw 'SDK initialization-login manifest handler set mismatch.'
     }
     for ($taskIndex = 0; $taskIndex -lt $taskHandlers.Count; $taskIndex++) {
@@ -348,20 +525,157 @@ function Assert-TaskMixManifest {
         }
     }
     $taskModuleNames = @(
-        'v5_server','v5_server.business','v5_server.business.h06_session','v5_server.network',
-        'v5_server.network.codec','v5_server.network.framing','v5_server.business.h05_tls_base_probe',
-        'v5_server.business.h05_tls_resources_probe','v5_server.business.local_sdk_cache_seed',
-        'v5_server.business.h05_tls_token_probe','v5_server.business.h05_tls_token_login',
-        'v5_server.business.h05_tls_mix_login','v5_server.business.local_mix_identity',
-        'v5_server.business.h06_local_login','v5_server.business.h06_local_voice_login',
-        'v5_server.business.h06_local_authentication','v5_server.business.h07_initialization',
-        'v5_server.business.h07_progression','v5_server.business.h07_account_snapshot','v5_server.business.h07_local_initialization',
-        'v5_server.business.h07_daily_sign_rewards','v5_server.business.h07_continuous_rewards',
-        'v5_server.business.h07_settings_store','v5_server.business.h07_navigation',
-        'v5_server.business.h07_archive_texts','v5_server.business.h07_trust_gifts',
-        'v5_server.business.h07_role_transactions','v5_server.business.h07_favor_gifts',
-        'v5_server.business.h07_role_stories','v5_server.business.h07_role_collections',
-        'v5_server.business.h07_role_archive_rules','v5_server.business.h07_task_rewards'
+        'v5_server',
+        'v5_server.business',
+        'v5_server.business.h06_session',
+        'v5_server.network',
+        'v5_server.network.codec',
+        'v5_server.network.framing',
+        'v5_server.business.h05_tls_base_probe',
+        'v5_server.business.h05_tls_resources_probe',
+        'v5_server.business.local_sdk_cache_seed',
+        'v5_server.business.h05_tls_token_probe',
+        'v5_server.business.h05_tls_token_login',
+        'v5_server.business.local_mix_identity',
+        'v5_server.business.h05_tls_mix_login',
+        'v5_server.business.h06_local_login',
+        'v5_server.business.h06_local_voice_login',
+        'v5_server.business.h06_local_authentication',
+        'v5_server.business.h07_initialization',
+        'v5_server.business.h07_progression',
+        'v5_server.business.h07_account_snapshot',
+        'v5_server.business.h07_local_initialization',
+        'v5_server.business.h07_daily_sign_rewards',
+        'v5_server.business.h07_continuous_rewards',
+        'v5_server.business.h07_settings_store',
+        'v5_server.business.h07_navigation',
+        'v5_server.business.h07_archive_texts',
+        'v5_server.business.h07_trust_gifts',
+        'v5_server.business.h07_role_transactions',
+        'v5_server.business.h07_favor_gifts',
+        'v5_server.business.h07_role_stories',
+        'v5_server.business.h07_role_collections',
+        'v5_server.business.h07_role_archive_rules',
+        'v5_server.business.h07_task_rewards',
+        'v5_server.business.h07_local_resources',
+        'v5_server.business.h07_station_shop',
+        'v5_server.business.h07_character_growth',
+        'v5_server.business.h07_character_growth_rules',
+        'v5_server.business.h07_passport',
+        'v5_server.business.h07_mail_attachments',
+        'v5_server.business.h07_client_guides',
+        'v5_server.business.h07_equipment',
+        'v5_server.business.h07_equipment_rules',
+        'v5_server.business.h07_servants',
+        'v5_server.business.h07_servants_rules',
+        'v5_server.business.h07_gear_rpc',
+        'v5_server.business.h07_station',
+        'v5_server.business.h07_station_rules',
+        'v5_server.business.h07_equipment_enchant',
+        'v5_server.business.h07_equipment_enchant_rules',
+        'v5_server.business.h07_chips',
+        'v5_server.business.h07_chips_rules',
+        'v5_server.business.h07_astrolabe',
+        'v5_server.business.h07_astrolabe_rules',
+        'v5_server.business.h07_mimir_plans',
+        'v5_server.business.h07_equipment_plans',
+        'v5_server.business.h07_formations',
+        'v5_server.business.h07_formations_rules',
+        'v5_server.business.h07_battle_target',
+        'v5_server.business.h08_seizure_rewards',
+        'v5_server.business.h08_seizure_rules',
+        'v5_server.network.battle_wire',
+        'v5_server.network.battle_report',
+        'v5_server.network.battle_channel',
+        'v5_server.network.battle_endpoint',
+        'v5_server.business.h08_battle_session',
+        'v5_server.business.h08_battle_player',
+        'v5_server.business.h08_seizure_battle',
+        'v5_server.business.h08_story_rules',
+        'v5_server.business.h08_story_replay',
+        'v5_server.business.h08_prologue_rules',
+        'v5_server.business.h08_expired_materials',
+        'v5_server.business.h08_chapter_rewards',
+        'v5_server.business.h08_battle_preferences',
+        'v5_server.business.h08_resource_battles',
+        'v5_server.business.h08_resource_battle_rules',
+        'v5_server.business.h08_resource_battle_rpc',
+        'v5_server.business.h08_captured_queries',
+        'v5_server.business.h08_captured_selections',
+        'v5_server.business.h08_equip_battle_rules',
+        'v5_server.business.h08_equip_battles',
+        'v5_server.business.h08_joint_rotation',
+        'v5_server.business.h08_profile',
+        'v5_server.business.h08_gm',
+        'v5_server.business.h08_story_chat',
+        'v5_server.business.h08_hall_interaction',
+        'v5_server.business.h08_mail_catalog',
+        'v5_server.business.h08_item_use',
+        'v5_server.business.h08_draw_queries',
+        'v5_server.business.h08_achievement_rules',
+        'v5_server.business.h08_achievement',
+        'v5_server.business.h08_weekly_mode_rules',
+        'v5_server.business.h08_weekly_modes',
+        'v5_server.business.h08_daily_shop_rules',
+        'v5_server.business.h08_daily_shop',
+        'v5_server.business.h08_configured_shop_rules',
+        'v5_server.business.h08_configured_shop',
+        'v5_server.business.h08_item_grant_rules',
+        'v5_server.business.h08_item_grants',
+        'v5_server.business.h08_polyhedron_redpoint',
+        'v5_server.business.h07_hero_star_rules',
+        'v5_server.business.h08_hero_trial',
+        'v5_server.business.h07_hero_fragment_exchange',
+        'v5_server.business.h07_trust_exchange',
+        'v5_server.business.h07_weapon_modules',
+        'v5_server.business.h07_servant_exchange',
+        'v5_server.business.h08_shop_read_marks',
+        'v5_server.business.h08_transition',
+        'v5_server.business.h08_transition_rules',
+        'v5_server.business.h08_dorm_preferences',
+        'v5_server.business.h08_item_exchange',
+        'v5_server.business.h08_race_collect',
+        'v5_server.business.h08_race_collect_rules',
+        'v5_server.business.h08_dance_sequences',
+        'v5_server.business.h08_rogue_collection',
+        'v5_server.business.h08_letter_read_marks',
+        'v5_server.business.h08_accumulate_sign',
+        'v5_server.business.h08_month_card_tip',
+        'v5_server.business.h08_equipment_decompose',
+        'v5_server.business.h08_equipment_decompose_rules',
+        'v5_server.business.h08_recharge_rewards',
+        'v5_server.business.h08_recharge_rewards_rules',
+        'v5_server.business.h08_weekly_read_marks',
+        'v5_server.business.h08_diamond_exchange',
+        'v5_server.business.h08_relation_story_rewards',
+        'v5_server.business.h08_relation_story_reward_rules',
+        'v5_server.business.h08_loading_preferences',
+        'v5_server.business.h08_combo_skill_upgrade',
+        'v5_server.business.h08_combo_skill_upgrade_rules',
+        'v5_server.business.h08_newbie_level_rewards',
+        'v5_server.business.h08_newbie_level_reward_rules',
+        'v5_server.business.h08_activity_point_rewards',
+        'v5_server.business.h08_activity_point_reward_rules',
+        'v5_server.business.h08_skin_story_rewards',
+        'v5_server.business.h08_skin_story_reward_rules',
+        'v5_server.business.h08_oath_story_reads',
+        'v5_server.business.h08_oath_story_read_rules',
+        'v5_server.business.h08_backhome_details',
+        'v5_server.business.h08_draw_details_rules',
+        'v5_server.business.h08_hero_choice_rules',
+        'v5_server.business.h08_hero_choice',
+        'v5_server.business.h08_unclaimed_tips',
+        'v5_server.business.h08_dorm_layout',
+        'v5_server.business.h08_sdk_images',
+        'v5_server.business.h08_idol_pve',
+        'v5_server.business.h08_idol_score',
+        'v5_server.business.h08_canteen_claim',
+        'v5_server.business.h08_canteen_claim_rules',
+        'v5_server.business.h08_canteen_dispatch_rules',
+        'v5_server.business.h08_normal_guides',
+        'v5_server.business.h08_normal_guides_rules',
+        'v5_server.business.h08_canteen_business',
+        'v5_server.business.h08_canteen_business_rules'
     )
     $taskModulePaths = @(
         (Join-Path $taskRepo 'v5_server\__init__.py'),
@@ -375,8 +689,8 @@ function Assert-TaskMixManifest {
         (Join-Path $taskRepo 'v5_server\business\local_sdk_cache_seed.py'),
         (Join-Path $taskRepo 'v5_server\business\h05_tls_token_probe.py'),
         (Join-Path $taskRepo 'v5_server\business\h05_tls_token_login.py'),
-        (Join-Path $taskRepo 'v5_server\business\h05_tls_mix_login.py'),
         (Join-Path $taskRepo 'v5_server\business\local_mix_identity.py'),
+        (Join-Path $taskRepo 'v5_server\business\h05_tls_mix_login.py'),
         (Join-Path $taskRepo 'v5_server\business\h06_local_login.py'),
         (Join-Path $taskRepo 'v5_server\business\h06_local_voice_login.py'),
         (Join-Path $taskRepo 'v5_server\business\h06_local_authentication.py'),
@@ -395,9 +709,128 @@ function Assert-TaskMixManifest {
         (Join-Path $taskRepo 'v5_server\business\h07_role_stories.py'),
         (Join-Path $taskRepo 'v5_server\business\h07_role_collections.py'),
         (Join-Path $taskRepo 'v5_server\business\h07_role_archive_rules.py'),
-        (Join-Path $taskRepo 'v5_server\business\h07_task_rewards.py')
+        (Join-Path $taskRepo 'v5_server\business\h07_task_rewards.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_local_resources.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_station_shop.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_character_growth.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_character_growth_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_passport.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_mail_attachments.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_client_guides.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_equipment.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_equipment_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_servants.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_servants_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_gear_rpc.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_station.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_station_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_equipment_enchant.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_equipment_enchant_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_chips.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_chips_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_astrolabe.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_astrolabe_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_mimir_plans.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_equipment_plans.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_formations.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_formations_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_battle_target.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_seizure_rewards.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_seizure_rules.py'),
+        (Join-Path $taskRepo 'v5_server\network\battle_wire.py'),
+        (Join-Path $taskRepo 'v5_server\network\battle_report.py'),
+        (Join-Path $taskRepo 'v5_server\network\battle_channel.py'),
+        (Join-Path $taskRepo 'v5_server\network\battle_endpoint.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_battle_session.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_battle_player.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_seizure_battle.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_story_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_story_replay.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_prologue_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_expired_materials.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_chapter_rewards.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_battle_preferences.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_resource_battles.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_resource_battle_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_resource_battle_rpc.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_captured_queries.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_captured_selections.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_equip_battle_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_equip_battles.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_joint_rotation.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_profile.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_gm.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_story_chat.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_hall_interaction.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_mail_catalog.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_item_use.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_draw_queries.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_achievement_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_achievement.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_weekly_mode_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_weekly_modes.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_daily_shop_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_daily_shop.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_configured_shop_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_configured_shop.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_item_grant_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_item_grants.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_polyhedron_redpoint.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_hero_star_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_hero_trial.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_hero_fragment_exchange.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_trust_exchange.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_weapon_modules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_servant_exchange.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_shop_read_marks.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_transition.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_transition_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_dorm_preferences.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_item_exchange.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_race_collect.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_race_collect_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_dance_sequences.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_rogue_collection.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_letter_read_marks.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_accumulate_sign.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_month_card_tip.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_equipment_decompose.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_equipment_decompose_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_recharge_rewards.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_recharge_rewards_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_weekly_read_marks.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_diamond_exchange.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_relation_story_rewards.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_relation_story_reward_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_loading_preferences.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_combo_skill_upgrade.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_combo_skill_upgrade_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_newbie_level_rewards.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_newbie_level_reward_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_activity_point_rewards.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_activity_point_reward_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_skin_story_rewards.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_skin_story_reward_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_oath_story_reads.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_oath_story_read_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_backhome_details.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_draw_details_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_hero_choice_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_hero_choice.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_unclaimed_tips.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_dorm_layout.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_sdk_images.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_idol_pve.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_idol_score.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_canteen_claim.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_canteen_claim_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_canteen_dispatch_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_normal_guides.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_normal_guides_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_canteen_business.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_canteen_business_rules.py')
     )
-    if ($taskModuleNames.Count -ne 32 -or $taskModulePaths.Count -ne 32 -or
+    if ($taskModuleNames.Count -ne 151 -or $taskModulePaths.Count -ne 151 -or
         $Manifest.modules -isnot [Management.Automation.PSCustomObject] -or
         -not (Test-TaskExactFields $Manifest.modules $taskModuleNames) -or
         $Manifest.runtime -isnot [Management.Automation.PSCustomObject] -or
@@ -605,7 +1038,7 @@ function Assert-TaskInitializationJsonCopies {
             throw 'Initialization artifact copy does not match the plan hash.'
         }
         try {
-            $taskValue = ConvertFrom-TaskJsonStrict (ConvertFrom-TaskUtf8Bytes $taskBytes)
+            $taskValue = ConvertFrom-TaskJsonBytesStrict $taskBytes
         } catch {
             throw 'Initialization artifact copy is not valid strict JSON.'
         }
@@ -643,7 +1076,7 @@ function Assert-TaskSettingsStoreConfig {
     if ((Get-TaskBytesSha256 $taskBytes) -cne $Plan.settings_store_config_sha256) {
         throw 'Lab settings-store config copy does not match the plan.'
     }
-    try { $taskConfig = ConvertFrom-TaskJsonStrict (ConvertFrom-TaskUtf8Bytes $taskBytes) }
+    try { $taskConfig = ConvertFrom-TaskJsonBytesStrict $taskBytes }
     catch { throw ('Settings-store config is not strict JSON: ' + $_.Exception.Message) }
     $taskSettingsConfigFields = @(
         'format_version','path','binding','archive_text_policy','navigation_catalog_sha256','progression_catalog_sha256',
@@ -1013,16 +1446,35 @@ function Test-TaskJsonHasDuplicateKeys {
 }
 
 function ConvertFrom-TaskJsonStrict {
-    param([string]$Text)
-    if (Test-TaskJsonHasDuplicateKeys $Text) { throw 'Duplicate or malformed JSON keys refused.' }
-    return ConvertFrom-Json -InputObject $Text -ErrorAction Stop
+    param([string]$Text, [string]$RawBytesSha256)
+    # Cache only duplicate-key validation, keyed by the hash of freshly read bytes.
+    # ConvertFrom-Json still creates a new object for every call; retain at most 64 digests.
+    $taskDigestCacheable = $RawBytesSha256 -cmatch '\A[0-9a-f]{64}\z'
+    if ($taskDigestCacheable -and $null -eq $script:taskStrictJsonValidatedHashes) {
+        $script:taskStrictJsonValidatedHashes = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
+    }
+    $taskDigestValidated = $taskDigestCacheable -and $script:taskStrictJsonValidatedHashes.Contains($RawBytesSha256)
+    if (-not $taskDigestValidated -and (Test-TaskJsonHasDuplicateKeys $Text)) {
+        throw 'Duplicate or malformed JSON keys refused.'
+    }
+    $taskValue = ConvertFrom-Json -InputObject $Text -ErrorAction Stop
+    if ($taskDigestCacheable -and -not $taskDigestValidated -and $script:taskStrictJsonValidatedHashes.Count -lt 64) {
+        $null = $script:taskStrictJsonValidatedHashes.Add($RawBytesSha256)
+    }
+    return $taskValue
+}
+
+function ConvertFrom-TaskJsonBytesStrict {
+    param([byte[]]$Bytes, [switch]$AllowBom)
+    $taskDigest = Get-TaskBytesSha256 $Bytes
+    $taskText = ConvertFrom-TaskUtf8Bytes $Bytes -AllowBom:$AllowBom
+    return ConvertFrom-TaskJsonStrict $taskText $taskDigest
 }
 
 function Get-TaskJsonFile {
     param([string]$Path, [long]$MaximumBytes, [switch]$AllowBom)
     $taskBytes = Read-TaskBoundedBytes $Path $MaximumBytes
-    $taskText = ConvertFrom-TaskUtf8Bytes $taskBytes -AllowBom:$AllowBom
-    return ConvertFrom-TaskJsonStrict $taskText
+    return ConvertFrom-TaskJsonBytesStrict $taskBytes -AllowBom:$AllowBom
 }
 
 function Get-TaskBytesSha256 {
@@ -1097,7 +1549,12 @@ using System.Security;
 public static class AGLocalDesktopCredentialApi {
     private const int ErrorCancelled = 1223;
     private const int ErrorInsufficientBuffer = 122;
+    private const int ErrorNotFound = 1168;
     private const uint CredUiWinGeneric = 1;
+    private const uint CredTypeGeneric = 1;
+    private const uint CredPersistLocalMachine = 2;
+    private const uint Logon32LogonInteractive = 2;
+    private const uint Logon32ProviderDefault = 0;
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct CREDUI_INFO {
@@ -1108,15 +1565,33 @@ public static class AGLocalDesktopCredentialApi {
         public IntPtr hbmBanner;
     }
 
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct CREDENTIAL {
+        public uint Flags;
+        public uint Type;
+        [MarshalAs(UnmanagedType.LPWStr)] public string TargetName;
+        [MarshalAs(UnmanagedType.LPWStr)] public string Comment;
+        public long LastWritten;
+        public uint CredentialBlobSize;
+        public IntPtr CredentialBlob;
+        public uint Persist;
+        public uint AttributeCount;
+        public IntPtr Attributes;
+        [MarshalAs(UnmanagedType.LPWStr)] public string TargetAlias;
+        [MarshalAs(UnmanagedType.LPWStr)] public string UserName;
+    }
+
     public sealed class CredentialResult {
         public string UserName { get; private set; }
         public string Domain { get; private set; }
         public SecureString Password { get; private set; }
+        public bool WasReadFromCredentialManager { get; private set; }
 
-        internal CredentialResult(string userName, string domain, SecureString password) {
+        internal CredentialResult(string userName, string domain, SecureString password, bool wasReadFromCredentialManager) {
             UserName = userName;
             Domain = domain;
             Password = password;
+            WasReadFromCredentialManager = wasReadFromCredentialManager;
         }
     }
 
@@ -1153,6 +1628,31 @@ public static class AGLocalDesktopCredentialApi {
     [DllImport("user32.dll", EntryPoint = "IsWindow", SetLastError = false)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool IsWindow(IntPtr windowHandle);
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, EntryPoint = "CredReadW", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CredReadW(string targetName, uint type, uint flags, out IntPtr credential);
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, EntryPoint = "CredWriteW", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CredWriteW(ref CREDENTIAL credential, uint flags);
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, EntryPoint = "CredDeleteW", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CredDeleteW(string targetName, uint type, uint flags);
+
+    [DllImport("advapi32.dll", EntryPoint = "CredFree", SetLastError = false)]
+    private static extern void CredFree(IntPtr buffer);
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, EntryPoint = "LogonUserW", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool LogonUserW(
+        string userName, string domainName, IntPtr password,
+        uint logonType, uint logonProvider, out IntPtr token);
+
+    [DllImport("kernel32.dll", EntryPoint = "CloseHandle", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CloseHandle(IntPtr handle);
 
     private static void ZeroBuffer(IntPtr buffer, uint byteCount) {
         if (buffer == IntPtr.Zero || byteCount == 0) return;
@@ -1191,6 +1691,135 @@ public static class AGLocalDesktopCredentialApi {
         } catch {
             result.Dispose();
             throw;
+        }
+    }
+
+    private static string GetStoredTargetName() {
+        return "MasurcaRegulus/LocalClient/v1/" + Environment.MachineName + "/AGLocalLab";
+    }
+
+    private static string GetStoredUserName() {
+        return Environment.MachineName + "\\AGLocalLab";
+    }
+
+    private static bool IsStoredCredentialShapeValid(
+        uint type, string targetName, string userName, uint persist,
+        uint flags, uint attributeCount, IntPtr attributes,
+        string targetAlias, uint blobSize, IntPtr blob) {
+        return type == CredTypeGeneric &&
+            String.Equals(targetName, GetStoredTargetName(), StringComparison.Ordinal) &&
+            String.Equals(userName, GetStoredUserName(), StringComparison.Ordinal) &&
+            persist == CredPersistLocalMachine && flags == 0 &&
+            attributeCount == 0 && attributes == IntPtr.Zero &&
+            String.IsNullOrEmpty(targetAlias) &&
+            blob != IntPtr.Zero && blobSize > 0 && blobSize <= 2560 && (blobSize & 1) == 0;
+    }
+
+    private static bool HasEmbeddedNull(IntPtr buffer, int characterCount) {
+        if (buffer == IntPtr.Zero || characterCount < 0) return true;
+        for (int index = 0; index < characterCount; index++) {
+            if (Marshal.ReadInt16(buffer, checked(index * 2)) == 0) return true;
+        }
+        return false;
+    }
+
+    public static CredentialResult ReadStored() {
+        IntPtr credentialBuffer = IntPtr.Zero;
+        CREDENTIAL credential = new CREDENTIAL();
+        bool credentialRead = false;
+        try {
+            if (!CredReadW(GetStoredTargetName(), CredTypeGeneric, 0, out credentialBuffer)) {
+                int error = Marshal.GetLastWin32Error();
+                if (error == ErrorNotFound) return null;
+                throw new InvalidOperationException("Windows Credential Manager read failed.");
+            }
+            if (credentialBuffer == IntPtr.Zero)
+                throw new InvalidOperationException("Windows Credential Manager returned an invalid record.");
+            credential = (CREDENTIAL)Marshal.PtrToStructure(credentialBuffer, typeof(CREDENTIAL));
+            credentialRead = true;
+            if (!IsStoredCredentialShapeValid(
+                credential.Type, credential.TargetName, credential.UserName, credential.Persist,
+                credential.Flags, credential.AttributeCount, credential.Attributes,
+                credential.TargetAlias, credential.CredentialBlobSize, credential.CredentialBlob) ||
+                HasEmbeddedNull(credential.CredentialBlob, checked((int)(credential.CredentialBlobSize / 2)))) {
+                throw new InvalidOperationException("Windows Credential Manager record failed validation.");
+            }
+            SecureString password = ReadSecureText(credential.CredentialBlob, credential.CredentialBlobSize / 2);
+            try {
+                return new CredentialResult("AGLocalLab", Environment.MachineName, password, true);
+            } catch {
+                password.Dispose();
+                throw;
+            }
+        } finally {
+            if (credentialBuffer != IntPtr.Zero) {
+                if (credentialRead && credential.CredentialBlob != IntPtr.Zero && credential.CredentialBlobSize > 0) {
+                    uint clearLength = Math.Min(credential.CredentialBlobSize, 2560u);
+                    ZeroBuffer(credential.CredentialBlob, clearLength);
+                }
+                CredFree(credentialBuffer);
+                credentialBuffer = IntPtr.Zero;
+            }
+        }
+    }
+
+    public static void ValidateAndStore(CredentialResult credential) {
+        if (credential == null || credential.Password == null ||
+            !String.Equals(credential.UserName, "AGLocalLab", StringComparison.Ordinal) ||
+            !String.Equals(credential.Domain, Environment.MachineName, StringComparison.OrdinalIgnoreCase) ||
+            credential.Password.Length < 1 || credential.Password.Length > 1280) {
+            throw new UnauthorizedAccessException("Only complete local AGLocalLab credentials can be stored.");
+        }
+
+        IntPtr passwordBuffer = IntPtr.Zero;
+        IntPtr token = IntPtr.Zero;
+        bool tokenOpened = false;
+        try {
+            passwordBuffer = Marshal.SecureStringToGlobalAllocUnicode(credential.Password);
+            if (HasEmbeddedNull(passwordBuffer, credential.Password.Length))
+                throw new UnauthorizedAccessException("Local AGLocalLab credentials failed validation.");
+            if (!LogonUserW("AGLocalLab", Environment.MachineName, passwordBuffer,
+                Logon32LogonInteractive, Logon32ProviderDefault, out token)) {
+                throw new UnauthorizedAccessException("Local AGLocalLab credentials failed validation.");
+            }
+            tokenOpened = true;
+            if (!CloseHandle(token)) {
+                throw new InvalidOperationException("Local AGLocalLab credential validation could not be completed.");
+            }
+            token = IntPtr.Zero;
+            tokenOpened = false;
+
+            CREDENTIAL stored = new CREDENTIAL();
+            stored.Flags = 0;
+            stored.Type = CredTypeGeneric;
+            stored.TargetName = GetStoredTargetName();
+            stored.Comment = null;
+            stored.LastWritten = 0;
+            stored.CredentialBlobSize = checked((uint)credential.Password.Length * 2u);
+            stored.CredentialBlob = passwordBuffer;
+            stored.Persist = CredPersistLocalMachine;
+            stored.AttributeCount = 0;
+            stored.Attributes = IntPtr.Zero;
+            stored.TargetAlias = null;
+            stored.UserName = GetStoredUserName();
+            if (stored.CredentialBlobSize == 0 || stored.CredentialBlobSize > 2560 ||
+                !CredWriteW(ref stored, 0)) {
+                throw new InvalidOperationException("Windows Credential Manager write failed.");
+            }
+        } finally {
+            if (tokenOpened && token != IntPtr.Zero) CloseHandle(token);
+            if (passwordBuffer != IntPtr.Zero) {
+                Marshal.ZeroFreeGlobalAllocUnicode(passwordBuffer);
+                passwordBuffer = IntPtr.Zero;
+            }
+        }
+    }
+
+    public static void DeleteStored() {
+        if (!CredDeleteW(GetStoredTargetName(), CredTypeGeneric, 0)) {
+            int error = Marshal.GetLastWin32Error();
+            if (error != ErrorNotFound)
+                throw new InvalidOperationException("Windows Credential Manager delete failed.");
         }
     }
 
@@ -1335,7 +1964,7 @@ public static class AGLocalDesktopCredentialApi {
             CREDUI_INFO info = new CREDUI_INFO();
             info.cbSize = Marshal.SizeOf(typeof(CREDUI_INFO));
             info.hwndParent = ownerWindowHandle;
-            info.pszMessageText = "Enter only the isolated AGLocalLab Windows password.";
+            info.pszMessageText = "Enter the isolated AGLocalLab Windows password. It will be saved in Windows Credential Manager after verification.";
             info.pszCaptionText = "Masurca Regulus";
             uint authPackage = 0;
             bool save = false;
@@ -1380,7 +2009,7 @@ public static class AGLocalDesktopCredentialApi {
 
             SecureString password = ReadSecureText(passwordBuffer, passwordCapacity);
             try {
-                return new CredentialResult(userName, domain, password);
+                return new CredentialResult(userName, domain, password, false);
             } catch {
                 password.Dispose();
                 throw;
@@ -1401,10 +2030,46 @@ public static class AGLocalDesktopCredentialApi {
 '@ -ErrorAction Stop | Out-Null
 }
 
+function Assert-TaskDesktopCredentialIdentity {
+    param([object]$Credential)
+    if ($null -eq $Credential -or $Credential.UserName -isnot [string] -or $Credential.UserName -cne 'AGLocalLab' -or
+        $Credential.Domain -isnot [string] -or $Credential.Domain -ine [Environment]::MachineName -or
+        $null -eq $Credential.Password -or $Credential.Password -isnot [Security.SecureString] -or
+        $Credential.Password.Length -lt 1 -or $Credential.Password.Length -gt 1280) {
+        throw 'Rejected native client credentials.'
+    }
+}
+
+function Resolve-TaskDesktopCredential {
+    param([scriptblock]$ReadStored, [scriptblock]$PromptCredential, [scriptblock]$ValidateAndStore)
+    $taskCredential = $null
+    $taskCredentialHandedOff = $false
+    try {
+        $taskCredential = & $ReadStored
+        if ($null -eq $taskCredential) {
+            $taskCredential = & $PromptCredential
+            if ($null -eq $taskCredential) { return $null }
+            Assert-TaskDesktopCredentialIdentity $taskCredential
+            $null = & $ValidateAndStore $taskCredential
+        } else {
+            Assert-TaskDesktopCredentialIdentity $taskCredential
+        }
+        $taskCredentialHandedOff = $true
+        return $taskCredential
+    } finally {
+        if (-not $taskCredentialHandedOff -and $null -ne $taskCredential -and
+            $taskCredential.Password -is [Security.SecureString]) {
+            $taskCredential.Password.Dispose()
+        }
+    }
+}
+
 function Get-TaskDesktopCredential {
     param([long]$OwnerWindowHandle)
     Initialize-TaskDesktopCredentialApi
-    return [AGLocalDesktopCredentialApi]::Prompt([IntPtr]$OwnerWindowHandle)
+    return Resolve-TaskDesktopCredential -ReadStored { [AGLocalDesktopCredentialApi]::ReadStored() } `
+        -PromptCredential { [AGLocalDesktopCredentialApi]::Prompt([IntPtr]$OwnerWindowHandle) } `
+        -ValidateAndStore { param($TaskCredential) [AGLocalDesktopCredentialApi]::ValidateAndStore($TaskCredential) }
 }
 
 function Write-TaskDesktopProtocol {
@@ -1574,7 +2239,7 @@ function Get-TaskRouteHealth {
         if ($taskOffset -gt 4096) { throw 'Authentication login health response exceeds its bound.' }
         $taskBytes = New-Object byte[] $taskOffset
         [Array]::Copy($taskBuffer, $taskBytes, $taskOffset)
-        $taskHealth = ConvertFrom-TaskJsonStrict (ConvertFrom-TaskUtf8Bytes $taskBytes)
+        $taskHealth = ConvertFrom-TaskJsonBytesStrict $taskBytes
     } finally { $taskResponse.Dispose() }
     Assert-TaskMixHealthIdentity $Plan $taskHealth
     return $taskHealth
@@ -1640,7 +2305,7 @@ function Assert-TaskPriorProfileMatch {
 }
 
 function Assert-TaskMixStaticBindings {
-    param([object]$Plan, [switch]$InspectStoreDirectory)
+    param([object]$Plan, [switch]$InspectStoreDirectory, [bool]$VerifyClientFiles = $true)
     Assert-TaskRoutePlan $Plan
     if ((Get-TaskBoundFileHash $taskManifestPath $taskMaximumManifestBytes) -cne $Plan.manifest_sha256) {
         throw 'SDK authentication-login manifest copy changed.'
@@ -1656,18 +2321,18 @@ function Assert-TaskMixStaticBindings {
     $taskConfigBytes = Read-TaskBoundedBytes $taskConfigPath $taskMaximumConfigBytes
     $taskConfigHash = Get-TaskBytesSha256 $taskConfigBytes
     if ($taskConfigHash -cne $taskManifest.artifacts.sdk_probe_config.sha256) { throw 'SDK authentication-login config copy changed.' }
-    $taskConfig = ConvertFrom-TaskJsonStrict (ConvertFrom-TaskUtf8Bytes $taskConfigBytes)
+    $taskConfig = ConvertFrom-TaskJsonBytesStrict $taskConfigBytes
     Assert-TaskAuthenticationLoginConfig $Plan $taskManifest $taskConfig
 
     $taskSeedBytes = Read-TaskBoundedBytes $taskSeedPath $taskMaximumSeedBytes
     if ((Get-TaskBytesSha256 $taskSeedBytes) -cne $Plan.local_sdk_cache_seed_sha256) { throw 'Local SDK seed changed.' }
-    $taskSeed = Assert-TaskSeedObject (ConvertFrom-TaskJsonStrict (ConvertFrom-TaskUtf8Bytes $taskSeedBytes))
+    $taskSeed = Assert-TaskSeedObject (ConvertFrom-TaskJsonBytesStrict $taskSeedBytes)
     if ($taskSeed.seed_id -cne $Plan.local_seed_id) { throw 'Local SDK seed identifier changed.' }
 
     $taskMixIdentityBytes = Read-TaskBoundedBytes $taskMixIdentityPath $taskMaximumMixIdentityBytes
     $taskMixIdentityCopyHash = Get-TaskBytesSha256 $taskMixIdentityBytes
     try {
-        $taskMixIdentity = ConvertFrom-TaskJsonStrict (ConvertFrom-TaskUtf8Bytes $taskMixIdentityBytes)
+        $taskMixIdentity = ConvertFrom-TaskJsonBytesStrict $taskMixIdentityBytes
     } catch {
         throw 'Local Mix identity document is invalid.'
     }
@@ -1680,7 +2345,7 @@ function Assert-TaskMixStaticBindings {
         throw 'Local gateway session config or protobuf schema changed.'
     }
     try {
-        $taskSessionConfig = ConvertFrom-TaskJsonStrict (ConvertFrom-TaskUtf8Bytes $taskSessionBytes)
+        $taskSessionConfig = ConvertFrom-TaskJsonBytesStrict $taskSessionBytes
     } catch {
         throw 'Local gateway session config document is invalid.'
     }
@@ -1736,11 +2401,12 @@ function Assert-TaskMixStaticBindings {
     foreach ($taskBinding in $taskBindings) {
         if ((Get-TaskBoundFileHash $taskBinding.Path 1048576) -cne $taskBinding.Hash) { throw 'TLS trust or certificate binding changed.' }
     }
-    foreach ($taskProtectedInput in (Get-TaskProtectedInputs)) {
-        foreach ($taskInputRoot in @('D:\AetherGazerStarter\AetherGazer',(Join-Path $taskRoot 'clients\5.3.1-307-321'))) {
-            $taskInputPath = Join-Path $taskInputRoot $taskProtectedInput.Path
+    if ($VerifyClientFiles) {
+        $taskCloneInputRoot = Join-Path $taskRoot 'clients\5.3.1-307-321'
+        foreach ($taskProtectedInput in (Get-TaskProtectedInputs)) {
+            $taskInputPath = Join-Path $taskCloneInputRoot $taskProtectedInput.Path
             if ((Get-TaskBoundFileHash $taskInputPath 2147483648) -cne $taskProtectedInput.SHA) {
-                throw 'Protected original or clone game input changed.'
+                throw 'Protected isolated clone game input changed.'
             }
         }
     }
@@ -1875,8 +2541,11 @@ function Wait-TaskDesktopHelperHandle {
     if ($null -eq $Process) { return }
     while ($true) {
         try {
-            $Process.WaitForExit()
-            return
+            # The parameterless overload also waits for redirected async streams.
+            # A descendant may retain those handles after this helper has exited.
+            # Only the owned process handle is the lifecycle signal here; child
+            # receipts, rather than stdout content, carry the validated result.
+            if ($Process.WaitForExit(250)) { return }
         } catch {
             try {
                 if ($Process.HasExited) { return }
@@ -1890,6 +2559,8 @@ function Complete-TaskDesktopHelperLifecycle {
     param([object]$Process)
     if ($null -eq $Process) { return }
     Wait-TaskDesktopHelperHandle -Process $Process
+    try { $Process.CancelOutputRead() } catch { }
+    try { $Process.CancelErrorRead() } catch { }
     $Process.Dispose()
 }
 
@@ -1902,6 +2573,16 @@ function Get-TaskDesktopProcessStartFailureCode {
         }
     }
     return 'CLIENT_LAUNCH_FAILED'
+}
+
+function Get-TaskDesktopCredentialStartFailureCode {
+    param([object]$Exception, [object]$Credential, [scriptblock]$DeleteStored)
+    $taskFailureCode = Get-TaskDesktopProcessStartFailureCode -Exception $Exception
+    if ($taskFailureCode -ceq 'CLIENT_CREDENTIALS_INVALID' -and $null -ne $Credential -and
+        $Credential.WasReadFromCredentialManager -eq $true -and $null -ne $DeleteStored) {
+        try { $null = & $DeleteStored } catch { }
+    }
+    return $taskFailureCode
 }
 
 function Invoke-TaskDesktopParent {
@@ -1924,6 +2605,8 @@ function Invoke-TaskDesktopParent {
     $taskDesktopStartedAt = $null
     $taskDesktopRunId = $null
     $taskDesktopFailureReceiptPath = $null
+    $taskDesktopStageWatch = [Diagnostics.Stopwatch]::StartNew()
+    $taskDesktopStartupDurations = [ordered]@{}
 
     try {
         if (-not $CheckingAlreadyReported) {
@@ -1937,12 +2620,14 @@ function Invoke-TaskDesktopParent {
         Assert-TaskGatewayListeners $taskPlan
         $taskDesktopFailureCode = 'CLIENT_BINDING_CHANGED'
         $null = Assert-TaskDesktopBinding $taskPlan $ExpectedInstanceId $ExpectedManifestSha256
-        Assert-TaskNetworkGuard
 
         $taskDesktopPhase = 'credentials'
+        $taskDesktopStartupDurations['parent_checking_ms'] = $taskDesktopStageWatch.ElapsedMilliseconds
+        $taskDesktopStageWatch.Restart()
         $taskDesktopFailureCode = 'CLIENT_CREDENTIALS_INVALID'
         Write-TaskDesktopProtocol -Kind 'progress' -OperationId $OperationId -InstanceId $ExpectedInstanceId -ManifestSha256 $ExpectedManifestSha256 -Stage 'credentials'
         $taskCredentialResult = Get-TaskDesktopCredential $OwnerWindowHandle
+        $taskDesktopStartupDurations['credentials_wait_ms'] = $taskDesktopStageWatch.ElapsedMilliseconds
         if ($null -eq $taskCredentialResult) {
             Write-TaskDesktopProtocol -Kind 'cancelled' -OperationId $OperationId -InstanceId $ExpectedInstanceId -ManifestSha256 $ExpectedManifestSha256
             $ExitCode.Value = 0
@@ -1956,6 +2641,7 @@ function Invoke-TaskDesktopParent {
         }
 
         $taskDesktopPhase = 'launching'
+        $taskDesktopStageWatch.Restart()
         $taskDesktopFailureCode = 'CLIENT_LAUNCH_FAILED'
         Write-TaskDesktopProtocol -Kind 'progress' -OperationId $OperationId -InstanceId $ExpectedInstanceId -ManifestSha256 $ExpectedManifestSha256 -Stage 'launching'
         $taskDesktopRunId = [Guid]::NewGuid().ToString('D').ToLowerInvariant()
@@ -1974,7 +2660,6 @@ function Invoke-TaskDesktopParent {
         Assert-TaskRoutePlan $taskPlan
         Assert-TaskGatewayListeners $taskPlan
         $null = Assert-TaskDesktopBinding $taskPlan $ExpectedInstanceId $ExpectedManifestSha256
-        Assert-TaskNetworkGuard
 
         $taskDesktopFailureCode = 'CLIENT_LAUNCH_FAILED'
         $taskStartInfo = New-Object Diagnostics.ProcessStartInfo
@@ -1995,7 +2680,8 @@ function Invoke-TaskDesktopParent {
         try {
             $taskHelper = Start-TaskOwnedProcess $taskStartInfo
         } catch {
-            $taskDesktopFailureCode = Get-TaskDesktopProcessStartFailureCode -Exception $_.Exception
+            $taskDesktopFailureCode = Get-TaskDesktopCredentialStartFailureCode -Exception $_.Exception `
+                -Credential $taskCredentialResult -DeleteStored { [AGLocalDesktopCredentialApi]::DeleteStored() }
             throw
         }
         $taskDesktopMayHaveStarted = $true
@@ -2052,10 +2738,20 @@ function Invoke-TaskDesktopParent {
         $taskClientRecord = Wait-TaskDesktopReceipt $taskClientRecordPath
         Assert-TaskAuthenticationClientReceipt $taskPlan $taskDesktopRunId $taskClientRecord
         Write-TaskDesktopProtocol -Kind 'started' -OperationId $OperationId -InstanceId $ExpectedInstanceId -ManifestSha256 $ExpectedManifestSha256 -RunId $taskDesktopRunId -StartedAt $taskDesktopStartedAt
+        $taskDesktopStartupDurations['launching_ms'] = $taskDesktopStageWatch.ElapsedMilliseconds
+        # Diagnostic timings are optional; never alter the lifecycle decision.
+        try {
+            Write-TaskJsonCreateNew (Join-Path $taskRun 'desktop-startup-timings.json') ([ordered]@{
+                format_version = 1
+                durations_ms = $taskDesktopStartupDurations
+                credentials_wait_includes_user_input = $true
+                global_static_preflight_included = $false
+            })
+        } catch { }
 
         $taskDesktopPhase = 'monitor'
         $taskDesktopFailureCode = 'CLIENT_MONITOR_FAILED'
-        $taskHelper.WaitForExit()
+        Wait-TaskDesktopHelperHandle -Process $taskHelper
         $taskHelperExitCode = $taskHelper.ExitCode
         if ($taskHelperExitCode -isnot [int]) { throw 'Desktop helper exit state is unavailable.' }
         Write-TaskJsonCreateNew (Join-Path $taskRun 'helper-status.json') ([ordered]@{
@@ -2238,7 +2934,7 @@ function Assert-TaskAuthenticationClientReceipt {
         'probe_manifest_sha256','local_sdk_cache_seed_sha256','local_seed_id','sdk_token_response_sha256','local_mix_identity_sha256',
         'local_session_config_sha256','schema_sha256','content_config_sha256','seed_sha256','login_plan_sha256',
         'cache_verify_run_id','base_certificate_verify_run_id','open_certificate_verify_run_id',
-        'critical_original_and_clone_inputs_verified','critical_client_inputs','network_guard_verified','proxy_mode',
+        'critical_clone_inputs_verified','critical_client_inputs','network_guard_verified','proxy_mode',
         'proxy_endpoint','observed_request','expected_http_status','sdk_passed','hall_passed','business_passed',
         'business_acceptance','gateway_login_acceptance'
     )
@@ -2260,7 +2956,7 @@ function Assert-TaskAuthenticationClientReceipt {
         $Record.cache_verify_run_id -isnot [string] -or $Record.cache_verify_run_id -cnotmatch '\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z' -or
         $Record.base_certificate_verify_run_id -isnot [string] -or $Record.base_certificate_verify_run_id -cnotmatch '\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z' -or
         $Record.open_certificate_verify_run_id -isnot [string] -or $Record.open_certificate_verify_run_id -cnotmatch '\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z' -or
-        $Record.critical_original_and_clone_inputs_verified -isnot [bool] -or -not $Record.critical_original_and_clone_inputs_verified -or
+        $Record.critical_clone_inputs_verified -isnot [bool] -or -not $Record.critical_clone_inputs_verified -or
         @($Record.critical_client_inputs).Count -ne 5 -or
         $Record.network_guard_verified -isnot [bool] -or -not $Record.network_guard_verified -or
         $Record.proxy_mode -cne 'loopback-process-environment-only' -or
@@ -2350,7 +3046,7 @@ if (-not $Child) {
         Assert-TaskPlainPath $taskOutputParent
         $taskPlan = Get-TaskJsonFile $taskPlanPath $taskMaximumPlanBytes
         Assert-TaskRoutePlan $taskPlan
-        $taskOwner = Assert-TaskMixStaticBindings $taskPlan -InspectStoreDirectory
+        $taskOwner = Assert-TaskMixStaticBindings $taskPlan -InspectStoreDirectory -VerifyClientFiles:($Mode -eq 'Preview')
         Assert-TaskMixPrivateMaster $taskPlan
     } catch {
         if ($Desktop) {
@@ -2468,6 +3164,11 @@ $taskStage = 'child_preflight'
 $taskDesktopGameProcess = $null
 $taskDesktopGameStarted = $false
 $taskDesktopStartedAt = $null
+if ($Desktop) {
+    $taskDesktopChildStartupWatch = [Diagnostics.Stopwatch]::StartNew()
+    $taskDesktopChildStageWatch = [Diagnostics.Stopwatch]::StartNew()
+    $taskDesktopChildStartupDurations = [ordered]@{}
+}
 try {
     Assert-TaskPlainPath $taskRoot
     Assert-TaskPlainPath $taskDataRoot
@@ -2475,7 +3176,7 @@ try {
     Assert-TaskPlainPath $taskRun
     Assert-TaskPlainPath $taskRunTemp
     $taskChildRecordNames = @('profile-probe.json','helper-status.json','cache-verification.json','client-observation.json','failure.json')
-    if ($Desktop) { $taskChildRecordNames += @('desktop-client-started.json','desktop-client-exited.json','desktop-client-failure.json') }
+    if ($Desktop) { $taskChildRecordNames += @('desktop-client-started.json','desktop-client-exited.json','desktop-client-failure.json','desktop-child-startup-timings.json') }
     foreach ($taskRecordName in $taskChildRecordNames) {
         if (Test-Path -LiteralPath (Join-Path $taskRun $taskRecordName)) { throw 'New parent-managed run directory required.' }
     }
@@ -2489,7 +3190,13 @@ try {
     $taskPlan = Get-TaskJsonFile $taskPlanPath $taskMaximumPlanBytes
     Assert-TaskRoutePlan $taskPlan
     $taskStage = 'static_bindings'
-    $taskOwner = Assert-TaskMixStaticBindings $taskPlan
+    # No game code is loaded by the read-only profile/certificate/cache probes.
+    # Hash the large protected client inputs once, in pre_client_health below.
+    $taskOwner = Assert-TaskMixStaticBindings $taskPlan -VerifyClientFiles:$false
+    if ($Desktop) {
+        $taskDesktopChildStartupDurations['initial_static_bindings_ms'] = $taskDesktopChildStageWatch.ElapsedMilliseconds
+        $taskDesktopChildStageWatch.Restart()
+    }
     $taskStage = 'actual_profile'
     $taskProfile = Get-TaskActualProfile $taskOwner $taskRunTemp
     Assert-TaskPriorProfileMatch $taskPlan $taskProfile
@@ -2498,12 +3205,22 @@ try {
     $taskStage = 'route_health'
     Assert-TaskGatewayListeners $taskPlan
     $null = Get-TaskRouteHealth $taskPlan
-    $taskStage = 'network_guard'
-    Assert-TaskNetworkGuard
+    if ($Desktop) {
+        $taskDesktopChildStartupDurations['profile_route_health_ms'] = $taskDesktopChildStageWatch.ElapsedMilliseconds
+        $taskDesktopChildStageWatch.Restart()
+    }
     $taskStage = 'base_certificate_verify'
     $taskBaseTrustRunId = Invoke-TaskCertificateVerify $taskBaseTrustTool $taskPlan.certificate_thumbprint $taskPlan.certificate_der_sha256 $taskOwner
+    if ($Desktop) {
+        $taskDesktopChildStartupDurations['base_certificate_verify_ms'] = $taskDesktopChildStageWatch.ElapsedMilliseconds
+        $taskDesktopChildStageWatch.Restart()
+    }
     $taskStage = 'open_certificate_verify'
     $taskOpenTrustRunId = Invoke-TaskCertificateVerify $taskOpenTrustTool $taskPlan.open_certificate_thumbprint $taskPlan.open_certificate_der_sha256 $taskOwner
+    if ($Desktop) {
+        $taskDesktopChildStartupDurations['open_certificate_verify_ms'] = $taskDesktopChildStageWatch.ElapsedMilliseconds
+        $taskDesktopChildStageWatch.Restart()
+    }
     $taskProfileRecord = [ordered]@{
         format_version = 1
         run_id = $RunId
@@ -2520,8 +3237,13 @@ try {
     Write-TaskJsonCreateNew (Join-Path $taskRun 'profile-probe.json') $taskProfileRecord
 
     $taskStage = 'sdk_cache_verify'
+    if ($Desktop) { $taskDesktopChildStageWatch.Restart() }
     Assert-TaskCloneClosed
     $taskCacheVerifyRunId = Invoke-TaskSdkCacheVerify $taskPlan $taskOwner $taskProfile $taskRun
+    if ($Desktop) {
+        $taskDesktopChildStartupDurations['sdk_cache_verify_ms'] = $taskDesktopChildStageWatch.ElapsedMilliseconds
+        $taskDesktopChildStageWatch.Restart()
+    }
     $taskStage = 'pre_client_health'
     $taskOwner = Assert-TaskMixStaticBindings $taskPlan
     $taskProfile = Get-TaskActualProfile $taskOwner $taskRunTemp
@@ -2529,7 +3251,15 @@ try {
     Assert-TaskCloneClosed
     Assert-TaskGatewayListeners $taskPlan
     $null = Get-TaskRouteHealth $taskPlan
+    if ($Desktop) {
+        $taskDesktopChildStartupDurations['final_static_profile_route_ms'] = $taskDesktopChildStageWatch.ElapsedMilliseconds
+        $taskDesktopChildStageWatch.Restart()
+    }
     Assert-TaskNetworkGuard
+    if ($Desktop) {
+        $taskDesktopChildStartupDurations['network_guard_ms'] = $taskDesktopChildStageWatch.ElapsedMilliseconds
+        $taskDesktopChildStageWatch.Restart()
+    }
 
     $taskClientDirectory = [IO.Path]::GetDirectoryName($taskExpectedClient)
     Assert-TaskPlainPath $taskExpectedClient
@@ -2558,7 +3288,9 @@ try {
     $taskGameInfo.EnvironmentVariables['no_proxy'] = ''
     if ($Desktop) {
         $taskStage = 'desktop_binding_recheck'
-        Assert-TaskNetworkGuard
+        # The full guard was verified in pre_client_health immediately above.
+        # No external helper or credential prompt runs between that check and
+        # process creation; do not repeat the expensive NetSecurity subprocess.
         $taskPlan = Get-TaskJsonFile $taskPlanPath $taskMaximumPlanBytes
         Assert-TaskRoutePlan $taskPlan
         Assert-TaskCloneClosed
@@ -2566,11 +3298,24 @@ try {
         $null = Assert-TaskDesktopBinding $taskPlan $ExpectedInstanceId $ExpectedManifestSha256
     }
     $taskStage = 'client_start'
+    if ($Desktop) {
+        $taskDesktopChildStartupDurations['final_bindings_and_process_setup_ms'] = $taskDesktopChildStageWatch.ElapsedMilliseconds
+        $taskDesktopChildStartupDurations['child_until_process_call_ms'] = $taskDesktopChildStartupWatch.ElapsedMilliseconds
+        $taskDesktopChildStageWatch.Restart()
+    }
     $taskGameProcess = Start-TaskOwnedProcess $taskGameInfo
     if ($Desktop) {
+        $taskDesktopChildStartupDurations['game_process_create_ms'] = $taskDesktopChildStageWatch.ElapsedMilliseconds
+        $taskDesktopChildStartupDurations['child_until_process_start_ms'] = $taskDesktopChildStartupWatch.ElapsedMilliseconds
         $taskDesktopGameProcess = $taskGameProcess
         $taskDesktopGameStarted = $true
         $taskDesktopStartedAt = $taskGameProcess.StartTime.ToUniversalTime().ToString('o', [Globalization.CultureInfo]::InvariantCulture)
+        try {
+            Write-TaskJsonCreateNew (Join-Path $taskRun 'desktop-child-startup-timings.json') ([ordered]@{
+                format_version = 1
+                durations_ms = $taskDesktopChildStartupDurations
+            })
+        } catch { }
     }
     $taskClientStartedAt = [DateTime]::UtcNow.ToString('o')
     if ($Desktop) { $taskClientStartedAt = $taskDesktopStartedAt }
@@ -2595,7 +3340,7 @@ try {
         cache_verify_run_id = $taskCacheVerifyRunId
         base_certificate_verify_run_id = $taskBaseTrustRunId
         open_certificate_verify_run_id = $taskOpenTrustRunId
-        critical_original_and_clone_inputs_verified = $true
+        critical_clone_inputs_verified = $true
         critical_client_inputs = @(Get-TaskProtectedInputs | ForEach-Object { [pscustomobject]@{Path=$_.Path;SHA=$_.SHA} })
         network_guard_verified = $true
         proxy_mode = 'loopback-process-environment-only'

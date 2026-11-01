@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
@@ -87,6 +88,11 @@ class H07PublicSdkQueryTests(unittest.TestCase):
         self.context, self.mix_identity, self.package, self.indexes = (
             initialization_support._initialization_context()
         )
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        config = json.dumps({'path': str(Path(temp.name) / 'settings.json')}).encode()
+        self.context['artifacts']['settings_store_config'] = config
+        self.context['manifest']['artifacts']['settings_store_config']['sha256'] = hashlib.sha256(config).hexdigest()
         mix_digest = hashlib.sha256(
             self.context["artifacts"]["local_mix_identity"]
         ).hexdigest()
@@ -108,12 +114,16 @@ class H07PublicSdkQueryTests(unittest.TestCase):
                 ),
             ),
             patch.object(initialization, "InitializationPlan", return_value=Mock()),
+            patch.object(initialization._sdk_images, "LocalImageStore"),
         ):
             _broker, _local, self.prepared, _rows, _plan = initialization.prepare(
                 self.context
             )
         self.extension = self.prepared.extension
-        self.delegate = self.extension._extension._mix_extension
+        self.assertIsInstance(self.extension, initialization._sdk_images.SdkImageExtension)
+        self.public_extension = self.extension.delegate
+        self.assertIsInstance(self.public_extension, initialization._PublicSdkQueriesExtension)
+        self.delegate = self.public_extension._extension._mix_extension
 
     def _call(
         self,
@@ -149,8 +159,9 @@ class H07PublicSdkQueryTests(unittest.TestCase):
                 "GET https://open.ys4fun.com/mix-sdk-api/pass/game/agreementupdate/getLatest",
             ),
         )
-        self.assertEqual(initialization.HANDLERS, (*voice.HANDLERS, *initialization.PUBLIC_QUERY_HANDLERS))
-        self.assertEqual(len(initialization.HANDLERS), 21)
+        self.assertEqual(initialization.HANDLERS, (*voice.HANDLERS, *initialization.PUBLIC_QUERY_HANDLERS, *initialization.SDK_IMAGE_HANDLERS))
+        self.assertEqual(initialization.SDK_IMAGE_HANDLERS, initialization._sdk_images.HANDLERS)
+        self.assertEqual(len(initialization.HANDLERS), 24)
         self.assertIn(38016, initialization.STAGE_CONTRACT.authentication_handlers)
 
     def test_all_four_public_routes_return_the_fixed_bodies(self):

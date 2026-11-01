@@ -1,0 +1,222 @@
+{
+  "format_version": 1,
+  "generated_at": "2026-10-25T08:36:21.950304+00:00",
+  "passed": true,
+  "scope": "P0 shop branch diagnostics plus verified official general-business segmented sampler",
+  "diagnostics": {
+    "command": 20012,
+    "event": "phase_request",
+    "numeric_fields_only": [
+      "shop_id",
+      "buy_source",
+      "buy_id",
+      "buy_num",
+      "buy_type",
+      "row_count"
+    ],
+    "reason_is_fixed_whitelist": true,
+    "costs_balances_payloads_and_exception_text_excluded": true,
+    "existing_response_codes_order_and_transactions_preserved": true,
+    "old_rejection_cannot_be_reconstructed": true,
+    "request_journal_contract_unchanged": true
+  },
+  "python_validation": {
+    "count": 128,
+    "suites": [
+      "tests.network.test_h07_station_shop",
+      "tests.network.test_request_telemetry",
+      "tests.network.test_h07_local_initialization",
+      "tests.network.test_h07_role_transaction_store",
+      "tests.lab.test_local_service_binding",
+      "tests.controlled_service.test_phase_runtime",
+      "tests.lab.test_request_journal"
+    ],
+    "tests_record_sha256": "7d1a2ff59571be383da46b926ff41c166890ca81d5ad3a14e3155327188cb169"
+  },
+  "exact_revision477_copy_comparison": {
+    "passed": true,
+    "wire_frames_and_temporary_save_bytes_equal": true,
+    "all196_provider_encodings_equal": true,
+    "cold_reopen_equal": true,
+    "actual_save_unchanged": true,
+    "source_revision": 477,
+    "branches": [
+      "unknown-shop",
+      "cost-mismatch",
+      "existing-station-purchase"
+    ]
+  },
+  "working_tree_preservation": {
+    "passed": true,
+    "changed_existing_files": [
+      "docs/refactor/business-progress.md",
+      "docs/refactor/handoff-20261025-current-state.md",
+      "docs/refactor/upstream-gap-and-next-sampling-20261025.md",
+      "tests/network/test_h07_station_shop.py",
+      "tests/network/test_request_telemetry.py",
+      "tools/lab/start-official-sdk-sample.ps1",
+      "tools/validation/test_mainline_sampling.ps1",
+      "tools/validation/test_official_hall_navigation_sample.ps1",
+      "v5_server/business/h07_local_initialization.py",
+      "v5_server/business/h07_station_shop.py"
+    ],
+    "other_existing_worktree_files_unchanged": true,
+    "preexisting_working_files": 333
+  },
+  "general_shop_contract": {
+    "path": "qa/h08-general-shop-research-20261025/contract.json",
+    "sha256": "6d4febe0e7eae0a84d1f199b96a29cc750ee9e3d087668d93c108d9b589138e6",
+    "general_purchase_success_samples_found": 0,
+    "existing_shop99_success_samples": 3,
+    "shop10_and_shop13_status_rows_match_static_counts": true,
+    "currency40_requires_its_own_provider_contract": true,
+    "notification_order_task_effects_and_refresh_pending": true
+  },
+  "sampler": {
+    "passed": true,
+    "source_sha256": "f75907c4a98193146524ad55cc2bf370decc5ffaff9bab7fced664c9e0fa1316",
+    "ascii_source": true,
+    "purpose": "general-business",
+    "checks": [
+      {
+        "host": "5.1.26100.9168",
+        "test": "test_mainline_sampling.ps1",
+        "assertions": 46,
+        "source_sha256": "3be423b3a5a63d3bd52d5be0dfd0a0187f9b306a9f28f59b498bfdfc4ca4db69"
+      },
+      {
+        "host": "5.1.26100.9168",
+        "test": "test_official_hall_navigation_sample.ps1",
+        "assertions": 216,
+        "source_sha256": "28544da67f5658d4ac9c0090ad8a956cfec4d4150c0cf26c3f30c355fee204ac"
+      },
+      {
+        "host": "7.6.5",
+        "test": "test_mainline_sampling.ps1",
+        "assertions": 46,
+        "source_sha256": "3be423b3a5a63d3bd52d5be0dfd0a0187f9b306a9f28f59b498bfdfc4ca4db69"
+      },
+      {
+        "host": "7.6.5",
+        "test": "test_official_hall_navigation_sample.ps1",
+        "assertions": 216,
+        "source_sha256": "28544da67f5658d4ac9c0090ad8a956cfec4d4150c0cf26c3f30c355fee204ac"
+      }
+    ],
+    "prepared": [
+      {
+        "directory": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\a6063017-1c22-4e9f-ab6c-cc45fa68fbc4",
+        "steps": 22,
+        "plan_sha256": "64150bf20643d525d010c1ba7f5501d4bfd8fb12733ba0dc8f1880abf5ec3d8a",
+        "record_sha256": "be89ed479971638aeb726671e9a02f00abc54f66272a1735de0ebc5a46aba9e8",
+        "timeline_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "all7_current_client_input_hashes_match": true,
+        "client_started": false,
+        "account_data_imported": false
+      },
+      {
+        "directory": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\851f6a54-8b01-40d0-a0f0-1d9961799e6f",
+        "steps": 22,
+        "plan_sha256": "ad2e3410fdebfaee37cc2aff90e092121e6e7146d288cd030e3e587e0bf8941c",
+        "record_sha256": "654f4cfb551fe1cb89e148ff79ee70b72fe01c123eeab8949802fada0d3f8b40",
+        "timeline_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "all7_current_client_input_hashes_match": true,
+        "client_started": false,
+        "account_data_imported": false
+      }
+    ],
+    "preview_verified_by_worker": {
+      "hosts": [
+        "Windows PowerShell 5.1",
+        "pwsh 7.6.5"
+      ],
+      "mode": "Preview",
+      "purpose": "general-business",
+      "variant": "native-hotfix-20261020-307-321",
+      "observed_tuple": {
+        "app": 307,
+        "resource": 321,
+        "version": "5.3.1"
+      },
+      "executable": "D:\\AetherGazerStarter\\AetherGazer\\AetherGazer.exe",
+      "plan_name": "general-business-plan.json",
+      "timeline_name": "general-business-timeline.json",
+      "capture_name": "general-business.pcapng",
+      "general_business_sampling_requested": true,
+      "manual_password_login_allowed": true,
+      "hall_observation_requested": true,
+      "packet_capture_automatic": false,
+      "client_started": false,
+      "interactive": false,
+      "normal_official_profile": true,
+      "network_or_trust_changes": false,
+      "automatic_termination": false
+    },
+    "game_client_started": false,
+    "manual_capture_only": true,
+    "host_native_utility_module_explicitly_imported": true
+  },
+  "binding": {
+    "passed": true,
+    "at_utc": "2026-10-25T08:27:01.066195+00:00",
+    "changed_modules": [
+      "v5_server.business.h07_local_initialization",
+      "v5_server.business.h07_station_shop"
+    ],
+    "changed_launch_files": [],
+    "module_count": 85,
+    "handler_count": 130,
+    "client_template_unchanged": true,
+    "all_artifacts_and_game_rules_unchanged": true,
+    "actual_save_unchanged": true,
+    "save_revision": 477,
+    "save_sha256": "046e22a24a6f1174edead33d13d7c967cfe2b0ded64825e206635768a5de1615",
+    "profile_sha256": "1616f32e8d8a283d319471488b933ebcb31fc33a72bfc47faad9787ce2eff5c9",
+    "manifest_sha256": "1ab04e2187e18727f1c3e07ddd0414c436cea2f9186de160da9bbae71591280b",
+    "packaged_external_runtime_updated": true,
+    "package_rebuilt": false,
+    "executable_and_asar_unchanged": true,
+    "package": {
+      "at": "2026-10-25T07:06:39.526Z",
+      "directory": "D:\\ag-local\\desktop\\out\\portable-5jUzTy\\Masurca Regulus-win32-x64",
+      "executable": "D:\\ag-local\\desktop\\out\\portable-5jUzTy\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+      "productName": "Masurca Regulus",
+      "version": "0.1.0",
+      "electron": "44.7.0",
+      "platform": "win32",
+      "architecture": "x64",
+      "asarSha256": "6e3d367876d8ee4912309150ab407d943b62b9dad77594e1bbc72a0444c9c7a1",
+      "executableSha256": "b8267c167e98225f3247f6e83854064dab8fed27d94359eecd13ab5b90e11522",
+      "localRuntimeSha256": "3199f9b045b590056de63c7fed70d5861529bd76c86009d55413b1951ee5dd7a",
+      "profileSha256": "1616f32e8d8a283d319471488b933ebcb31fc33a72bfc47faad9787ce2eff5c9"
+    }
+  },
+  "controllers": [
+    {
+      "instance": "dc560f39-12fa-4ef7-8868-fdc85db776b3",
+      "sha256": "aa08be72cbf4eca2641700f579e557922e29fdac19675ce611beace06f116923",
+      "exit_code": 0,
+      "listeners_released": true
+    },
+    {
+      "instance": "fe0657c3-3c58-49b6-a092-1d7d76dec713",
+      "sha256": "c104285f8f980c01eb9e94271be4b740259f5fb661b085b1516e619cc89b7c16",
+      "exit_code": 0,
+      "listeners_released": true
+    }
+  ],
+  "packaged_checks": {
+    "count": 52,
+    "path": "desktop\\qa\\h08-packaged\\run-DYyaSV\\local-game-smoke.json",
+    "sha256": "6404e82b96230476f3bd213882c359a15e62f248158b7b7182c93b9358e6a35d",
+    "application_quit_verified": true
+  },
+  "actual_save_unchanged": true,
+  "actual_revision": 477,
+  "role_transactions": 391,
+  "actual_save_sha256": "046e22a24a6f1174edead33d13d7c967cfe2b0ded64825e206635768a5de1615",
+  "service_stopped": true,
+  "game_client_started": false,
+  "general_shop_purchases_newly_admitted": false,
+  "next_user_action": "Optional official-client general-business sampling; no draw or payment"
+}

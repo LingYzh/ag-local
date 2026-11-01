@@ -1,0 +1,407 @@
+{
+  "format_version": 1,
+  "generated_at": "2026-10-25T05:40:32.579793+00:00",
+  "passed": true,
+  "native_source_instance": "8cedbb76-39ba-47ff-854c-3984e7cbd8a4",
+  "native_weekly_claim_user_confirmed": true,
+  "native_weekly_reset_and_duplicate_after_reset": "pending real reset time",
+  "manual_service_automatic_expiry_removed": true,
+  "controller_and_desktop_request_id_history_bounded": 8192,
+  "request_log": {
+    "cache_limit": 2000,
+    "page_limit": 100,
+    "poll_seconds_when_visible": 1,
+    "metadata_only": true,
+    "stopped_cache_in_same_window": true,
+    "new_instance_isolation": true,
+    "disk_failure_does_not_stop_stdout_drain": true,
+    "stop_drain_total_deadline_seconds": 2
+  },
+  "python_validation": {
+    "initial_matrix_passed": 238,
+    "controller_followup_passed": 26,
+    "note": "Followup overlaps matrix and adds disk failure isolation; counts are not summed."
+  },
+  "desktop_validation": {
+    "passed": 132,
+    "skipped": 1,
+    "typecheck": true,
+    "production_package": true,
+    "component_smoke_checks": [
+      "Synthetic request entries render metadata with bounded 100-row pagination",
+      "Search filters the full retained cache, including rows on later pages",
+      "Search matches a numeric command identifier",
+      "Failure and slow-request filters can be combined and cleared",
+      "Follow can pause/resume independently from manual refresh",
+      "Request table remains contained in its horizontal scroller at 390px"
+    ],
+    "real_smoke_checks": [
+      "approved configuration and actual save metadata available before startup",
+      "sandbox and eighteen semantic bridge methods",
+      "separate client entry starts idle and requires an owned ready service",
+      "dedicated library navigation renders in the real desktop",
+      "actual UI action: 启动服务",
+      "starting the real service never launches the client or opens credential UI",
+      "actual service ready without claiming native hall acceptance",
+      "real request page returned through the allowlisted desktop bridge",
+      "real startup HTTP health request is recorded with result 200",
+      "independent status over real desktop IPC",
+      "stored progress summary preserved",
+      "real GM bridge and owned control return the bound local catalogs",
+      "actual UI action: 运行记录",
+      "actual UI action: 请求流水",
+      "real request row is visible in the running request-log tab",
+      "actual UI action: 服务总览",
+      "actual UI action: GM 工作台",
+      "real GM workspace renders within the console",
+      "actual UI action: 环境与存档",
+      "real environment section rendered",
+      "actual UI action: 服务总览",
+      "actual UI action: 组件预览",
+      "opening library docs preserves the owned service",
+      "actual UI action: 返回服务总览",
+      "returning from docs restores the same running instance",
+      "actual UI action: 停止服务",
+      "normal stop confirms process exit and releases ownership",
+      "real request page returned through the allowlisted desktop bridge",
+      "stopped instance request cache remains queryable",
+      "actual UI action: 运行记录",
+      "actual UI action: 请求流水",
+      "actual UI action: 服务总览",
+      "actual UI action: 启动服务",
+      "starting the real service never launches the client or opens credential UI",
+      "actual service ready without claiming native hall acceptance",
+      "real request page returned through the allowlisted desktop bridge",
+      "real startup HTTP health request is recorded with result 200",
+      "independent status over real desktop IPC",
+      "stored progress summary preserved",
+      "real GM bridge and owned control return the bound local catalogs",
+      "second instance remains owned until application quit",
+      "full restart creates a new private instance",
+      "real request page returned through the allowlisted desktop bridge",
+      "second instance request page contains no rows from the previous service instance",
+      "actual save bytes unchanged across desktop restart",
+      "application quit will exercise controlled shutdown of a running instance",
+      "application quit stops its running instance through the private lifecycle",
+      "both controller reports confirm exit0, identity and listener release",
+      "actual save bytes remain unchanged after application exit"
+    ]
+  },
+  "binding": {
+    "passed": true,
+    "profile_sha256": "cb65d156e868a921eb30bccda221d7d42dae257b18a56d255ea02e29fa8ddb3c",
+    "approved_manifest_sha256": "d8b1a1247e4be05dc0f742684d1838ac09a49ea380d653995b106bfd121c10ef",
+    "role_rules_sha256": "3f883aab6779577befbe9ca697f0a9310d97176042b03e6423ff798b4fa1bb86",
+    "settings_config_sha256": "120110e6840f32dae40cc48cf8de5373ed9c6303e74a8839a5a3334eabcbb67d",
+    "client_template_sha256": "fb7c8a3f2dc6cf79f93176f3230e8d0b304cfcabb9ce00787ccd79565956f496",
+    "changed_modules": [
+      "v5_server.business.h05_tls_resources_probe",
+      "v5_server.business.h07_account_snapshot",
+      "v5_server.business.h07_local_initialization",
+      "v5_server.business.h07_role_transactions",
+      "v5_server.business.h07_gear_rpc",
+      "v5_server.network.battle_endpoint"
+    ],
+    "changed_launch_files": [
+      "tools/lab/run_local_service.py"
+    ],
+    "module_count": 84,
+    "authentication_handler_count": 130,
+    "actual_store_unchanged": true,
+    "actual_revision": 458,
+    "actual_store_sha256": "6e6e9a8e9a7767e750a535832861cf03ad39614a77f245c39e678ff883fd6af6",
+    "journal_failure_isolation": true
+  },
+  "package": {
+    "at": "2026-10-25T05:38:58.696Z",
+    "directory": "D:\\ag-local\\desktop\\out\\portable-HW7mLo\\Masurca Regulus-win32-x64",
+    "executable": "D:\\ag-local\\desktop\\out\\portable-HW7mLo\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+    "productName": "Masurca Regulus",
+    "version": "0.1.0",
+    "electron": "44.7.0",
+    "platform": "win32",
+    "architecture": "x64",
+    "asarSha256": "962f7ac5fdd161dbdb852664b6f4d2db0b5601e24ff6f6ce64c9107e506dd518",
+    "executableSha256": "415816b690a983581a3ee816abf35059865b1efa4eda497c48dee873c8b1217c",
+    "localRuntimeSha256": "c8c42759ec55128765fd0bd842a51dc0e1e832cc7360b924a03ae1337c1985a2",
+    "profileSha256": "cb65d156e868a921eb30bccda221d7d42dae257b18a56d255ea02e29fa8ddb3c"
+  },
+  "real_smoke_report": "desktop/qa/h08-packaged/run-SYEhhf/local-game-smoke.json",
+  "real_smoke_sha256": "3a221cf58689b0a478510a005a3351c3b72232e210a5417a135810cd7b410373",
+  "controllers": [
+    {
+      "instance": "f98d0141-f2b3-4dc0-8e77-77f6eb1bd0e0",
+      "report_sha256": "1821f1e8e0819f365910cf7f2acf7efc751c3b712916eb679871d414e90f7c68",
+      "exit_code": 0,
+      "listeners_released": true
+    },
+    {
+      "instance": "a6f7f2e5-4e6e-4389-bfd0-a6532fa89bab",
+      "report_sha256": "1de77950bd79570800afa4e41dc1992381785e3115c30eb63e63f71a8b868483",
+      "exit_code": 0,
+      "listeners_released": true
+    }
+  ],
+  "performance": {
+    "source_revision": 458,
+    "source_rows": 370,
+    "source_sha256": "6e6e9a8e9a7767e750a535832861cf03ad39614a77f245c39e678ff883fd6af6",
+    "final_rows": {
+      "revision": 494,
+      "role_transaction_rows": 403
+    },
+    "all_request_outputs_equal": true,
+    "all_196_final_provider_encodings_equal": true,
+    "final_temp_save_bytes_equal": true,
+    "cold_replay_equal_in_both_workers": true,
+    "source_unchanged": true,
+    "timing_note": "One serial pair of offline exact-copy runs; no cProfile. Host load and filesystem writes vary. Initialization measured after configure_settings, not fresh process startup. settings_snapshot_only excludes supervisor/control/status UI overhead.",
+    "groups": {
+      "initialization_196_providers_and_encoding": {
+        "count": 6,
+        "before_median_ms": 407.563,
+        "after_median_ms": 325.285,
+        "median_reduction_percent": 20.2,
+        "before_range_ms": [
+          372.505,
+          550.249
+        ],
+        "after_range_ms": [
+          301.583,
+          401.128
+        ]
+      },
+      "new_story_checkpoints": {
+        "count": 7,
+        "before_median_ms": 162.6,
+        "after_median_ms": 112.542,
+        "median_reduction_percent": 30.8,
+        "before_range_ms": [
+          142.126,
+          223.594
+        ],
+        "after_range_ms": [
+          102.833,
+          149.495
+        ]
+      },
+      "hall_touch_mixed": {
+        "count": 8,
+        "before_median_ms": 267.053,
+        "after_median_ms": 194.227,
+        "median_reduction_percent": 27.3,
+        "before_range_ms": [
+          129.038,
+          463.229
+        ],
+        "after_range_ms": [
+          111.134,
+          395.327
+        ]
+      },
+      "hall_touch_24_daily_writes": {
+        "count": 24,
+        "before_median_ms": 262.132,
+        "after_median_ms": 213.923,
+        "median_reduction_percent": 18.4,
+        "before_range_ms": [
+          215.49,
+          440.375
+        ],
+        "after_range_ms": [
+          183.952,
+          375.094
+        ]
+      },
+      "joint_query": {
+        "count": 12,
+        "before_median_ms": 34.568,
+        "after_median_ms": 28.341,
+        "median_reduction_percent": 18.0,
+        "before_range_ms": [
+          27.883,
+          45.173
+        ],
+        "after_range_ms": [
+          24.429,
+          37.406
+        ]
+      },
+      "battle_target_query": {
+        "count": 4,
+        "before_median_ms": 42.163,
+        "after_median_ms": 32.337,
+        "median_reduction_percent": 23.3,
+        "before_range_ms": [
+          32.743,
+          43.507
+        ],
+        "after_range_ms": [
+          23.81,
+          37.307
+        ]
+      },
+      "station_weekly": {
+        "count": 8,
+        "before_median_ms": 117.292,
+        "after_median_ms": 68.824,
+        "median_reduction_percent": 41.3,
+        "before_range_ms": [
+          82.636,
+          184.288
+        ],
+        "after_range_ms": [
+          58.443,
+          100.644
+        ]
+      },
+      "mail_query": {
+        "count": 12,
+        "before_median_ms": 3.026,
+        "after_median_ms": 2.797,
+        "median_reduction_percent": 7.5,
+        "before_range_ms": [
+          2.596,
+          5.471
+        ],
+        "after_range_ms": [
+          2.568,
+          4.334
+        ]
+      },
+      "gm_view": {
+        "count": 3,
+        "before_median_ms": 1.177,
+        "after_median_ms": 2.239,
+        "median_reduction_percent": -90.2,
+        "before_range_ms": [
+          1.113,
+          1.224
+        ],
+        "after_range_ms": [
+          1.476,
+          2.275
+        ]
+      },
+      "settings_snapshot_only": {
+        "count": 3,
+        "before_median_ms": 1.091,
+        "after_median_ms": 1.742,
+        "median_reduction_percent": -59.7,
+        "before_range_ms": [
+          0.981,
+          1.379
+        ],
+        "after_range_ms": [
+          1.067,
+          2.107
+        ]
+      },
+      "chat_enter_leave": {
+        "count": 8,
+        "before_median_ms": 0.074,
+        "after_median_ms": 0.058,
+        "median_reduction_percent": 22.1,
+        "before_range_ms": [
+          0.028,
+          0.141
+        ],
+        "after_range_ms": [
+          0.023,
+          0.107
+        ]
+      },
+      "poster_confirmation": {
+        "count": 4,
+        "before_median_ms": 0.091,
+        "after_median_ms": 0.081,
+        "median_reduction_percent": 12.0,
+        "before_range_ms": [
+          0.058,
+          0.164
+        ],
+        "after_range_ms": [
+          0.035,
+          0.083
+        ]
+      },
+      "daily_seven_monthly_sign": {
+        "count": 12,
+        "before_median_ms": 40.072,
+        "after_median_ms": 27.655,
+        "median_reduction_percent": 31.0,
+        "before_range_ms": [
+          35.044,
+          2505.097
+        ],
+        "after_range_ms": [
+          23.331,
+          2493.948
+        ]
+      }
+    },
+    "code_hashes": {
+      "h07_role_transactions.py": {
+        "before": "2fc3dd04ec98c50d1950f928f3e3a5ac19de32d5d12c6bfc39d3819bd5c6e458",
+        "after": "007c800ebc227e25ea2098a6d0ffa955f0249c903c31a2739f6af06da0caea41"
+      },
+      "h07_account_snapshot.py": {
+        "before": "5288bc512c26ccb7194feebe9868accc810e19fde0996ce55f23075680ff7872",
+        "after": "acfe59aff5434dcdc59fc9986952919dc62f563e17dbd33901b065cbaf18dc8f"
+      },
+      "h07_gear_rpc.py": {
+        "before": "b2e0fde0c3a66caffab36419e780efd0f10ca2b999105186fcc507a04f8cf1ba",
+        "after": "2903c0098d458675ebd4c42c2ceaec9f5b0bc50f3c32402bdc1c4f3e58603d15"
+      }
+    },
+    "station_success": {
+      "exact_copied_source_sha256": "6e6e9a8e9a7767e750a535832861cf03ad39614a77f245c39e678ff883fd6af6",
+      "all_four_operations_succeeded_both_workers": true,
+      "response_bytes_equal": true,
+      "final_temp_save_bytes_equal": true,
+      "final_provider_encoding_equal": true,
+      "cached_cold_equal": true,
+      "synthetic_clock_and_fixed_trusted_qa_entropy": true,
+      "source_unchanged": true,
+      "operations": [
+        {
+          "label": "finish-existing",
+          "before_ms": 224.719,
+          "after_ms": 218.944
+        },
+        {
+          "label": "dispatch",
+          "before_ms": 234.014,
+          "after_ms": 199.637
+        },
+        {
+          "label": "finish-next-week",
+          "before_ms": 218.421,
+          "after_ms": 171.101
+        },
+        {
+          "label": "weekly-success",
+          "before_ms": 293.185,
+          "after_ms": 175.34
+        }
+      ]
+    },
+    "residual_limits": [
+      "These are offline business+protobuf+save timings, not client UI/network latency.",
+      "Daily/weekly synthetic clock jumps affect only disposable copies; system time and live save never changed.",
+      "A new daily reward changes strict replay context; first successful seven-day and monthly claims still take about 2.5s and 2.3s due to cold role replay. This has not been weakened.",
+      "GM view and settings snapshot are about 1-2ms and do not call role replay; this does not time supervisor/UI status overhead.",
+      "Single serial pair on one host; short sub-ms paths and disk writes can fluctuate."
+    ]
+  },
+  "actual_save_unchanged": true,
+  "actual_revision": 458,
+  "actual_save_sha256": "6e6e9a8e9a7767e750a535832861cf03ad39614a77f245c39e678ff883fd6af6",
+  "service_stopped": true,
+  "game_client_started": false,
+  "limitations": [
+    "Native client timings remain to be measured with the new request stream.",
+    "First valid seven-day/monthly claim after context change still cold-replays for about 2.5/2.3 seconds.",
+    "Native command 32018 remains unsupported and is recorded for later interface work."
+  ]
+}

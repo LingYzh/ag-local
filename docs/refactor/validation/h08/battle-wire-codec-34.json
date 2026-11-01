@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "tests": 10,
+  "source_sha256": {
+    "v5_server/network/battle_wire.py": "43cfcd58a147e951847b5265f10f4508a97c7bd3bc65ecd1f248ea271ab6c32d",
+    "tests/network/test_battle_wire.py": "027e94f18b37b262c9356dc09b2a3bf02be04dd205d578c0769c4080693d281e",
+    "qa/h08-battle-next-20261022/wire-codec/audit_mapped_roundtrips.py": "98bb7659e778bc2d5fcae9a1e232f9924ce4756a2172b60df5072191ceccf1f7"
+  },
+  "capture_sha256": "adab4fa55f8983864e6fc370a93a581f8d5dcc746243e0b43110a0b17b83f426",
+  "decoded_sha256": "c7e1e8fe9813efa152696d013c36abcb22e47d44c5d36f3a7fc04816871d5557",
+  "roundtrip": {
+    "mapped_control": 168,
+    "mapped_type4": 128028,
+    "roundtrip_control": 168,
+    "roundtrip_sha256": "919001d19c54b540bda94e8a296e9e50a7f12576bc054d22dce95c261d31827f",
+    "roundtrip_type4": 128028
+  },
+  "listeners_started": false,
+  "actual_store_accessed": false
+}

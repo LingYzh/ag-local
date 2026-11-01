@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "local_date": "2026-10-20",
+  "user_instance": "b470791d-2364-4496-8dd8-b629934c2846",
+  "user_requested_stop": true,
+  "native_daily_single_claim_acceptance": true,
+  "native_daily_batch_claim_acceptance": null,
+  "native_daily_boxes_acceptance": null,
+  "observed_single_claim_count": 1,
+  "unsupported_commands": [
+    12046,
+    15016,
+    17012,
+    67012
+  ],
+  "unsupported_feature_mapping_confirmed": false,
+  "user_reported_followups": [
+    "弥弥观测站",
+    "三种增加吨吨值的方式",
+    "每日与周常条件的功能闭环"
+  ],
+  "service_stopped": true,
+  "game_or_service_launched_this_turn": false,
+  "business_code_changed_this_turn": false,
+  "store": {
+    "revision": 108,
+    "role_transactions": 40,
+    "sha256": "7928d11de8d8ed3f6168f31a8e7ad47ac773d958245e51df5175a1d28ad51c2b"
+  },
+  "evidence_sha256": {
+    "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\initialization-login-manual-b470791d-2364-4496-8dd8-b629934c2846\\controller-report.json": "11fbfb6d9003eb2817fa1605b25026f4fb8a1ecd193e70f745a6e1af2ab15cd2",
+    "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\initialization-login-manual-b470791d-2364-4496-8dd8-b629934c2846\\service-events.jsonl": "eb86e8147053c36ae5d0fa58ca4ec66d648ee923718bc1f2c3a1a5436a66d47f",
+    "D:\\ag-local-lab\\logs\\5.3.1-307-321\\initialization-login-7fe4e2cf-5fe0-4aca-b4b0-2260f83a2fd4\\desktop-client-exited.json": "096d400e117cc14f2986b61269c7c08b94f1e6c9669b0b6cc63e029f42d61a26"
+  },
+  "handoff": "docs/refactor/handoff-20261020-daily-followup.md"
+}

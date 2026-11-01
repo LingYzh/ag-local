@@ -124,11 +124,19 @@ class H07MissingArchiveProjectionTests(unittest.TestCase):
         self.assertIn(1084, self.plan._archive_ids)
 
         initial_ack = self.frames[-1].server_index
-        with self.assertRaises(InitializationError) as caught:
-            self._request(
-                12002, 1, initial_ack, "p12_pb.cs_12002", {"story_id": 210840101},
-            )
-        self.assertEqual(caught.exception.code, "progression-story-not-supported")
+        settings_before_rejection = self.plan._settings_store.snapshot()
+        rejected_story = self._request(
+            12002, 1, initial_ack, "p12_pb.cs_12002", {"story_id": 210840101},
+        )
+        self.assertEqual(
+            [(frame.command, frame.index, frame.server_index) for frame in rejected_story],
+            [(12003, 1, initial_ack + 1)],
+        )
+        self.assertEqual(self._decode(12003, rejected_story[0]), {"result": 2})
+        self.assertEqual(self.game.events[-1].code, "business_operation_rejected")
+        self.assertEqual(self.game.state, "initialized")
+        self.assertEqual((self.game._last_request_index, self.game._last_ack), (1, initial_ack))
+        self.assertEqual(self.plan._settings_store.snapshot(), settings_before_rejection)
 
         self.game, self.frames = self.base._initialized_game()
         initial_ack = self.frames[-1].server_index

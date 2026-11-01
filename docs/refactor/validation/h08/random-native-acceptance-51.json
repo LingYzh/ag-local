@@ -1,0 +1,116 @@
+{
+  "format_version": 1,
+  "date": "2026-10-24",
+  "scope": "equipment battle and joint rotation native follow-up",
+  "user_acceptance": {
+    "passed": true,
+    "reward_totals_manually_reconciled": false
+  },
+  "runs": [
+    {
+      "instance": "90fd465d-f484-4778-b3cb-b2d626d527fc",
+      "stopped": true,
+      "service_exit_code": 0,
+      "listeners_released": true,
+      "events_sha256": "7614a6eb498cd75999fc9d78b7c9159be9a994a94ba95593b980e4d4e3b60afe",
+      "stderr_bytes": 0,
+      "commands": {
+        "10038": 2,
+        "10042": 1,
+        "10200": 2,
+        "19036": 1,
+        "32132": 3,
+        "10050": 92,
+        "27012": 5,
+        "43002": 8,
+        "38014": 9,
+        "17012": 3,
+        "54038": 3,
+        "54030": 2,
+        "54300": 2,
+        "54032": 2,
+        "13054": 1,
+        "42004": 5,
+        "38016": 1,
+        "13012": 1
+      },
+      "business_rejections": {},
+      "connection_rejections": {
+        "tcp-io-error": 1
+      },
+      "http_rejections": {
+        "400": 18
+      },
+      "resource_status": {
+        "200": 1,
+        "206": 5
+      }
+    },
+    {
+      "instance": "8148820f-fd9b-4d94-8dd0-1a0d9b1e4519",
+      "stopped": true,
+      "service_exit_code": 0,
+      "listeners_released": true,
+      "events_sha256": "459b96f26af5dc38decb93d037a83f3ce5ed1bfceeb932fa74db0e7544471b5d",
+      "stderr_bytes": 0,
+      "commands": {
+        "10038": 2,
+        "10042": 1,
+        "10200": 2,
+        "19036": 1,
+        "32132": 2,
+        "10050": 16,
+        "27012": 3,
+        "43002": 2
+      },
+      "business_rejections": {},
+      "connection_rejections": {
+        "tcp-io-error": 1
+      },
+      "http_rejections": {
+        "400": 18
+      },
+      "resource_status": {
+        "200": 1,
+        "206": 5
+      }
+    }
+  ],
+  "client_runs": [
+    {
+      "instance": "90fd465d-f484-4778-b3cb-b2d626d527fc",
+      "run": "initialization-login-b73102a5-5247-4ecb-bf56-da293db049f2",
+      "observation_sha256": "bc3e4678666ca4e54dacdcb4754bb4ab1019214fa2459b3b2c0fc30e40939ffc",
+      "player_log_sha256": "fcd82177b6620de6a0395d782c4d98f236774917dc1eae4d207e1cf9c613b140",
+      "lua_exceptions": 0,
+      "null_reference_exceptions": 0,
+      "http_404_lines": 0
+    },
+    {
+      "instance": "8148820f-fd9b-4d94-8dd0-1a0d9b1e4519",
+      "run": "initialization-login-dc568ebf-b34a-4eff-b36b-cde1198d7588",
+      "observation_sha256": "08f0d5a97694cfd9b2196dedc7d912d8b58b0fb00c95e0e0cb28c9e7a8c07318",
+      "player_log_sha256": "2a6e0c5693589ef81b04422bcaef61e9a69372034e922cb1ba34470f9bebc604",
+      "lua_exceptions": 0,
+      "null_reference_exceptions": 0,
+      "http_404_lines": 0
+    }
+  ],
+  "save": {
+    "revision": 367,
+    "sha256": "13678a4961a9f4df0dd9f7f74d510588e893194363db968a429fc82c18dcff4d",
+    "prior_revision": 352,
+    "prior_ledger_prefix_preserved": true,
+    "new_transaction_kinds": {
+      "stamina_item": 3,
+      "equip_sweep": 2,
+      "equip_battle": 2,
+      "battle_auto_decompose": 1,
+      "joint_refresh": 5,
+      "joint_sweep": 1,
+      "equip_wear": 1
+    }
+  },
+  "service_kept_stopped": true,
+  "save_written_by_audit": false
+}

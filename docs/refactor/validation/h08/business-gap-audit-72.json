@@ -1,0 +1,255 @@
+{
+  "format_version": 1,
+  "report_number": 72,
+  "recorded_utc": "2026-10-27T14:01:48.408987+00:00",
+  "scope": "unimplemented business evidence sufficiency audit; bounded known families, not every client event",
+  "audit_only": true,
+  "business_implementation_changed": false,
+  "runtime_binding_modified": false,
+  "formal_save_modified": false,
+  "service_started_or_stopped": false,
+  "native_business_acceptance": false,
+  "code_regression_tests_run": false,
+  "baseline": {
+    "modules": 98,
+    "authentication_handlers": 147,
+    "providers": 196,
+    "template_version": 34,
+    "formal_revision": 553,
+    "role_transactions": 461,
+    "formal_save_sha256": "0ce432d9a227e7fa625ed645c02e1b3204c718d1fa58a89693b9ee6102e7b169",
+    "profile_sha256": "bcf85b41ad216d126067ddccabba5b2972d45d4f398a441e4ece279dcfb96baa",
+    "base_manifest_sha256": "6fc2490bdb4621fde470a642d6c38515dff477a81af7f2033561831dfea6c467",
+    "current_record_sha256": "cd32d59dd2ad3e2d5c680db207a6c275f3520584c6ec76373565cfd44f7f09ac",
+    "service_status": "stopped"
+  },
+  "ready_game_businesses": [
+    {
+      "command": 14012,
+      "scope": "one phase star advancement for already unlocked configured heroes"
+    },
+    {
+      "command": 17018,
+      "scope": "54 missing configured exchanges for existing authoritative invalid queue only",
+      "new_rules": 54
+    },
+    {
+      "command": 30006,
+      "scope": "single owned read ordinary mail, no attachments, no collection or purchase template"
+    },
+    {
+      "command": 54030,
+      "type": 13,
+      "stage": 4031170,
+      "scope": "first victory only; fixed NPC, zero entry cost, captured first-clear progress and rewards",
+      "rewards": [
+        [
+          1,
+          30
+        ],
+        [
+          2,
+          3000
+        ]
+      ],
+      "entry_cost": 0
+    }
+  ],
+  "ready_engineering": [
+    "GM readonly actual inventory/hero summary and verifiable backup export"
+  ],
+  "insufficient_evidence_labels": {
+    "offline": "continue retained decoded values and frozen action/data/config research before recapture",
+    "sample": "missing verified official before/after state or transaction branch",
+    "local_model": "compatibility and product model require definition, not automatic reuse of upstream simulator"
+  },
+  "captured_index_caveat": {
+    "distinct_client_commands": 107,
+    "stage_excluded": [
+      10700
+    ],
+    "interpretation": "admission only, not complete business coverage; 16018 returns failure and branches remain limited",
+    "old_upstream_op_classes": 269,
+    "old_upstream_interpretation": "candidate index only, not official rule or completion percentage"
+  },
+  "verification": {
+    "passed": true,
+    "audit_only": true,
+    "native_gameplay": false,
+    "production_sources_unchanged": true,
+    "launch_sources_unchanged": true,
+    "profile_manifest_and_service_record_unchanged": true,
+    "service_kept_stopped": true,
+    "formal_revision": 553,
+    "role_transactions": 461,
+    "formal_save_sha256": "0ce432d9a227e7fa625ed645c02e1b3204c718d1fa58a89693b9ee6102e7b169",
+    "expiry_configured": 56,
+    "expiry_supported_with_exchange": 2,
+    "expiry_missing_rules": 54,
+    "star_phase_rows": 26,
+    "star_template_rows": 150,
+    "bounded_ready_game_businesses": 4,
+    "hero_trial_stage": 4031170,
+    "hero_trial_entry_cost": 0,
+    "hero_trial_first_clear_rewards": [
+      [
+        1,
+        30
+      ],
+      [
+        2,
+        3000
+      ]
+    ],
+    "hero_trial_decoded_sha256": "c7e1e8fe9813efa152696d013c36abcb22e47d44c5d36f3a7fc04816871d5557",
+    "extracted_static_assets_checked": 4,
+    "captured_distinct_client_commands": 107,
+    "excluded_captured_commands": [
+      10700
+    ],
+    "documentation_links_checked": 14,
+    "code_tests_run": false,
+    "note": "static data assertions and source/hash checks only; no business implementation or native acceptance claimed"
+  },
+  "sources": [
+    {
+      "path": "qa/h08-business-gap-audit-20261027/baseline.json",
+      "sha256": "7b18d22f1973d192d0d9a286dbd7a43925b99add0d8253ca0585caa3b51e598c"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/operation-index.json",
+      "sha256": "202a0214a436b4709a6aa09a68994065450282a910283a4a8c9b3eb111b18e17"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/captured-index.json",
+      "sha256": "130ce9280ecd79aa14582be950cb50b1e3a78291704d7029c6ccb9b2eb9ac520"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/economy-findings.md",
+      "sha256": "f77e2a0adc4d8273728cd3d958cb8b3607938f6de62405ee88b101acc3fbefeb"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/economy-expired-rules.json",
+      "sha256": "5b153cbbf0994e567201a0415d9698bf6bc45c8a4a89a385ba577ab9c7119156"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/progression-findings.md",
+      "sha256": "f54d3dec97319f378b6544bd6db21d4a0dc6af87dbe7abf35a4f4b850be01e8a"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/mail-delete-evidence.json",
+      "sha256": "30b7cef9dd4411e65a473dd696dcc25257a0af7031937aa9f230b59ee8df69de"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/battle-findings.md",
+      "sha256": "005cfe5d93eca0fcd151e2165139885718a88f5dcd1eb0b34a2af5a7b59fb868"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/verification.json",
+      "sha256": "a4d010a59a4ea0b77562ff4fa308061447c447a5aa496dab92a1cd6396c62337"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/inventory.py",
+      "sha256": "f0b2a258e2f93e87bcecf594c4a372ba498abfbc72e8dfe4d23dc644874edc97"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/captured-index.py",
+      "sha256": "4d42b120bc4372168e0151ee6faa08ac0ae2c71c9417cfe5252597c7cbe8f51e"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/mail-delete-evidence.py",
+      "sha256": "38c1dd013e14f84c04f2cd76d24b447dc5cdcb428f1f7e598c6b1e497d0dd492"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/verify-audit.py",
+      "sha256": "203bce5d0b16ce3b94e8c1bd037cc5e54ec69a7f3720a9c384ca934cffc37212"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/finalize-audit.py",
+      "sha256": "416353f9aca00514994674f3aa563801267f84435246264d20a6af31b0e0f368"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/battle-source/extracted/manifest.json",
+      "sha256": "18590dd86a476129056b6fd7f52a8b791ef7717279fc78827f9d6460ae0859d0"
+    },
+    {
+      "path": "docs/refactor/business-gap-audit-20261027.md",
+      "sha256": "78a57f31efd11494afb4d833ee1633ccadf460aab49e20b70dc836598cd1dfa5"
+    },
+    {
+      "path": "docs/refactor/handoff-20261025-current-state.md",
+      "sha256": "24b2f487544b43aaf2e82526d329f0657964066a225235034c35555ea94cf2b5"
+    },
+    {
+      "path": "docs/refactor/business-progress.md",
+      "sha256": "bee5d2abb1729393c0221ff4bcb487b2a63c6bf1ecc9ca76719965f347563f7e"
+    },
+    {
+      "path": "docs/refactor/upstream-gap-and-next-sampling-20261025.md",
+      "sha256": "1b07d7193f76cee49d86c41dcbc581ff2bf09c6db350de8f3a833b9d780481bc"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/battle-source/extracted/BattleBaseStageTemplate.lua.bytes",
+      "sha256": "3caa64ce83892c9ed3f0779c4a042f2432bc75f04d3e97fa9831160dd5da38f1"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/battle-source/extracted/BattleBaseStageTemplate.lua.traces.json",
+      "sha256": "d7f008fabf75e62eb468da5cc6f60376b28f8dfa9f13e05d917678d1dac824e8"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/battle-source/extracted/BattleBaseTeachStageTemplate.lua.bytes",
+      "sha256": "5753c8cb7b079f8f5731803bd5c3fcb66821672812d951a0a67a3aa6c5125d83"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/battle-source/extracted/BattleBaseTeachStageTemplate.lua.traces.json",
+      "sha256": "d8950681d090d1eea74b1d37c89e66d8b03442468f77ad48e2049e682ed67fb8"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/battle-source/extracted/BattleHeroTeachStageTemplate.lua.bytes",
+      "sha256": "58214bb3d63f17ec05bea62dcfd52e5ea2243bfbbce1ccd3a1b79ce5cdac36f8"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/battle-source/extracted/BattleHeroTeachStageTemplate.lua.traces.json",
+      "sha256": "c041a6b969632c556e8cb211a3b8b38b5e246d4c6adf8ce498f0f7ac0cff20fa"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/battle-source/extracted/BattleStageFactory.lua.bytes",
+      "sha256": "ed67ab807a6490249d2727558e1009751314d5e5011b96cd1b786fe893e0449f"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/battle-source/extracted/BattleStageFactory.lua.traces.json",
+      "sha256": "f6be19488341d96b056a9f2bade70c92e33c1d020e61898a74176c473e0916fe"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/battle-source/extract_selected_static_assets.py",
+      "sha256": "f9b07294f9e5e39137d767aabeca1fdaf78c9aaf13d72d3c7da407de44d3eca3"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/battle-source/inspect_hero_trial_capture.py",
+      "sha256": "b18d3ea4abf069c1b2a060e721bb91cbf53a97fc9a37e75da24d79edff72b28c"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/battle-source/inspect_hero_trial_shape.py",
+      "sha256": "6f3f9e549bb8d3e91d8d91b1ac7b61eb83528e909a4bda2be27bfa3968e0815c"
+    },
+    {
+      "path": "qa/h08-business-gap-audit-20261027/battle-source/verify_static_evidence.py",
+      "sha256": "217c7d2c223f490427142c43f7f2ff8d7e2832541f44a6bb24e09742cb4757fc"
+    },
+    {
+      "path": "docs/refactor/validation/h08/loadout-battle-capture-29.json",
+      "sha256": "12a5c9ac0f35075e4d4f26a85f3a5eec49758ea0edf27e51eb3a1c66bc076081"
+    },
+    {
+      "path": "qa/h08-loadout-battle-20261022/tcp-summary.json",
+      "sha256": "b83d0a70352737812da5631d29949feeebeb130dc49e8be52e55ca680a8b60a0"
+    }
+  ],
+  "limits": [
+    "Ready entries are planned bounded implementations, not delivered behavior.",
+    "First-clear hero trial proof does not establish retries, damage test, other stages or repeat awards.",
+    "Expired exchange mappings do not establish automatic expiry from normal inventory.",
+    "Already implemented but naturally untriggerable flows are recorded as validation limits separately.",
+    "No raw account payload, SDK credential, battle ticket or private communication body is copied here."
+  ]
+}

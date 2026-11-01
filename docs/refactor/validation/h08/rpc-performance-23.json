@@ -1,0 +1,391 @@
+{
+  "format_version": 1,
+  "created_utc": "2026-10-21T16:47:41.253176+00:00",
+  "passed": true,
+  "observed_instance": "0c57f636-2350-4a2c-be8a-e2d0b6fc4b8f",
+  "native_retest_pending": true,
+  "hero_rebuild": {
+    "command": 13046,
+    "stores_hero_id_in_race": true,
+    "same_faction_allowed": true,
+    "native_capture_sha256": "a4f48be8b89230a86c29a034fdb531021daef0ce67046d28349654d3950b0e93",
+    "native_success_request": {
+      "equip_id": 1440,
+      "hero_id": 1284
+    },
+    "native_equipment_race_after": 1284
+  },
+  "performance": {
+    "source_revision": 194,
+    "source_ledger_rows": 122,
+    "baseline_equip_rpc_ms": [
+      5651.5,
+      6049.99,
+      5791.36
+    ],
+    "reference_and_optimized_operations": {
+      "reference": [
+        {
+          "command": 13016,
+          "result": 0,
+          "rpc_ms": 5174.35
+        },
+        {
+          "command": 13044,
+          "result": 0,
+          "rpc_ms": 5668.21
+        },
+        {
+          "command": 13028,
+          "result": 0,
+          "rpc_ms": 6004.73
+        },
+        {
+          "command": 13030,
+          "result": 0,
+          "rpc_ms": 6230.92
+        },
+        {
+          "command": 13046,
+          "result": 0,
+          "rpc_ms": 6854.26
+        },
+        {
+          "command": 13046,
+          "result": 2,
+          "rpc_ms": 4693.55
+        },
+        {
+          "command": 67006,
+          "result": 0,
+          "rpc_ms": 6637.16
+        },
+        {
+          "command": 67006,
+          "result": 2,
+          "rpc_ms": 5155.49
+        },
+        {
+          "command": 67004,
+          "result": 0,
+          "rpc_ms": 6475.63
+        },
+        {
+          "command": 67006,
+          "result": 2,
+          "rpc_ms": 4019.76
+        }
+      ],
+      "optimized": [
+        {
+          "command": 13016,
+          "result": 0,
+          "rpc_ms": 1003.37
+        },
+        {
+          "command": 13044,
+          "result": 0,
+          "rpc_ms": 298.84
+        },
+        {
+          "command": 13028,
+          "result": 0,
+          "rpc_ms": 204.26
+        },
+        {
+          "command": 13030,
+          "result": 0,
+          "rpc_ms": 210.73
+        },
+        {
+          "command": 13046,
+          "result": 0,
+          "rpc_ms": 277.99
+        },
+        {
+          "command": 13046,
+          "result": 2,
+          "rpc_ms": 85.02
+        },
+        {
+          "command": 67006,
+          "result": 0,
+          "rpc_ms": 186.16
+        },
+        {
+          "command": 67006,
+          "result": 2,
+          "rpc_ms": 84.86
+        },
+        {
+          "command": 67004,
+          "result": 0,
+          "rpc_ms": 186.82
+        },
+        {
+          "command": 67006,
+          "result": 2,
+          "rpc_ms": 75.05
+        }
+      ]
+    },
+    "frames_save_reopened_providers_identical": true,
+    "station_batches": [
+      {
+        "count": 1,
+        "rpc": [
+          {
+            "command": 67006,
+            "ms": 712.74
+          },
+          {
+            "command": 67004,
+            "ms": 161.86
+          }
+        ],
+        "claims_total_ms": 712.74,
+        "dispatches_total_ms": 161.86,
+        "individually_committed": true,
+        "reopened_equal": true
+      },
+      {
+        "count": 3,
+        "rpc": [
+          {
+            "command": 67006,
+            "ms": 822.78
+          },
+          {
+            "command": 67006,
+            "ms": 204.46
+          },
+          {
+            "command": 67006,
+            "ms": 213.06
+          },
+          {
+            "command": 67004,
+            "ms": 203.44
+          },
+          {
+            "command": 67004,
+            "ms": 180.3
+          },
+          {
+            "command": 67004,
+            "ms": 261.31
+          }
+        ],
+        "claims_total_ms": 1240.3,
+        "dispatches_total_ms": 645.05,
+        "individually_committed": true,
+        "reopened_equal": true
+      },
+      {
+        "count": 5,
+        "rpc": [
+          {
+            "command": 67006,
+            "ms": 961.37
+          },
+          {
+            "command": 67006,
+            "ms": 236.9
+          },
+          {
+            "command": 67006,
+            "ms": 276.33
+          },
+          {
+            "command": 67006,
+            "ms": 291.88
+          },
+          {
+            "command": 67006,
+            "ms": 347.32
+          },
+          {
+            "command": 67004,
+            "ms": 198.67
+          },
+          {
+            "command": 67004,
+            "ms": 198.81
+          },
+          {
+            "command": 67004,
+            "ms": 184.67
+          },
+          {
+            "command": 67004,
+            "ms": 195.83
+          },
+          {
+            "command": 67004,
+            "ms": 198.07
+          }
+        ],
+        "claims_total_ms": 2113.8,
+        "dispatches_total_ms": 976.05,
+        "individually_committed": true,
+        "reopened_equal": true
+      }
+    ],
+    "timing_scope": "direct production RPC and durable save path; disposable copies; excludes client/UI/network",
+    "cold_first_request_included": true,
+    "every_request_committed_individually": true,
+    "plan_local_exact_typed_prefix_checkpoint": true,
+    "no_ledger_compaction": true
+  },
+  "verification": {
+    "suites": {
+      "h07": {
+        "run": 589,
+        "skipped": 2,
+        "failures": 0,
+        "errors": 0,
+        "passed": true
+      },
+      "phase_runtime": {
+        "run": 23,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "passed": true
+      },
+      "service_binding_controller": {
+        "run": 28,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    "powershell": [
+      {
+        "runtime": "powershell51",
+        "exit_code": 0,
+        "cases": 614,
+        "child_legacy_module_path_isolated": true,
+        "log_sha256": "d9e4b2f8df9b3c5ca4fc5523b15f9c41238276e4278c3c472c871c0433d39c5d"
+      },
+      {
+        "runtime": "powershell7",
+        "exit_code": 0,
+        "cases": 614,
+        "child_legacy_module_path_isolated": false,
+        "log_sha256": "d9e4b2f8df9b3c5ca4fc5523b15f9c41238276e4278c3c472c871c0433d39c5d"
+      }
+    ],
+    "changed_modules": {
+      "v5_server.business.h07_account_snapshot": {
+        "path": "D:\\ag-local\\v5_server\\business\\h07_account_snapshot.py",
+        "sha256": "9d01f3f5890727445b4e14994cbec3eea947208a0b04aeaa463e3377e6a1f57d"
+      },
+      "v5_server.business.h07_role_transactions": {
+        "path": "D:\\ag-local\\v5_server\\business\\h07_role_transactions.py",
+        "sha256": "ae666ea804ffa4a8243f3c9b0233de08018175f17b5973eab7a2ba4ed93cc892"
+      },
+      "v5_server.business.h07_task_rewards": {
+        "path": "D:\\ag-local\\v5_server\\business\\h07_task_rewards.py",
+        "sha256": "50db4a4df8d882d5d81dff14551f1ba5afa92a7add68744f665c7bd643413b5b"
+      },
+      "v5_server.business.h07_equipment": {
+        "path": "D:\\ag-local\\v5_server\\business\\h07_equipment.py",
+        "sha256": "14238f481302ce4d0f416211334dfa681620a5e3b1f5a357d482b03b1f84dba3"
+      },
+      "v5_server.business.h07_servants": {
+        "path": "D:\\ag-local\\v5_server\\business\\h07_servants.py",
+        "sha256": "51a091780e79dee3be31cc113353be049371dd787f63cd4e8ecdf6fdeba9f50d"
+      },
+      "v5_server.business.h07_gear_rpc": {
+        "path": "D:\\ag-local\\v5_server\\business\\h07_gear_rpc.py",
+        "sha256": "03f8da0c1a13e91b9447a90fc2531efd252e33e309751d90926f6a2e0c10d535"
+      },
+      "v5_server.business.h07_station": {
+        "path": "D:\\ag-local\\v5_server\\business\\h07_station.py",
+        "sha256": "28e3d66a93d21b74ddffcbe070066af5ec9beef7a353803e0828eac005198da0"
+      },
+      "v5_server.business.h07_equipment_enchant": {
+        "path": "D:\\ag-local\\v5_server\\business\\h07_equipment_enchant.py",
+        "sha256": "655797db7cb5b784375218fd584f27da050cd7f78202e335c274620c5d0472b3"
+      },
+      "v5_server.business.h07_equipment_enchant_rules": {
+        "path": "D:\\ag-local\\v5_server\\business\\h07_equipment_enchant_rules.py",
+        "sha256": "85d9c162a856fb729626c3199d2b467e5cce00c2a01d8354dbf966940d7e6579"
+      }
+    },
+    "regression_source_sha256": {
+      "tests/network/test_h07_equipment.py": "05b991ec3a824b9d66a00945615f2ddaecdcc775bc0288cc79245097e59555a2",
+      "tests/network/test_h07_equipment_enchant.py": "9d21ee1057b709a64eeb487d2fabb5eb482ff121948d427d05abf38ad3827102",
+      "tests/network/test_h07_gear_rpc.py": "fae3a8d663d945c70a4d0175a401921b821668e2926a28f5f32635918506d7c5",
+      "tests/network/test_h07_replay_checkpoint.py": "ac7fb26541d6e76cf6b36b47a5561947e89f5b56c5ad216c00b7d1ccdd5b7f0d",
+      "tests/network/test_h07_role_checkpoint.py": "c0af0ae7ea1cef695546e3b0334b1576a9a63ef6d8699d86701564cf6a826ae2",
+      "tests/network/test_h07_servants.py": "a29d53640ab119a49377aa18de39ae77447890e2fa96d1108ed94e26c7e39ace",
+      "tests/network/test_h07_station.py": "13e5dfece6ca29ad5cb097838af1f600bd8060fc16dc29e90c9f8ea162ad869e",
+      "tests/network/test_h07_task_checkpoint.py": "8872bbc3b1b8bd8f5e691b14915d07e7a408ace7fa9a81177a7a46db7dcb74b1"
+    }
+  },
+  "binding": {
+    "profile_sha256": "1a06d42a62ff41b57f13a8f59809e8274d1fc47a62693d2490a6b742b0e02af5",
+    "approved_manifest_sha256": "1c46e40833be55e99518d09abb085c9c2fb2eca8eed9ed8e80da5d0deb2b0e4e",
+    "role_rules_sha256": "0615b6bc4a47a2a8fef4c611e0a4ed8cbde2f5c4ced9e22a179f56f46d55b913",
+    "settings_config_sha256": "249135b634ffba01b3d9bb231b3b44475a727009b0f7380dd8289801d5d2f88a",
+    "client_template_sha256": "18fad7810035b68957c88b711c324721445ba49a86341f8a0413e616f468bfd8",
+    "module_count": 48,
+    "handler_count": 81,
+    "unchanged_executable_sha256": "75f5e2fa9a2f14dafbcef55c9066aa8074c02f2f90e84bbb6ba8326a73fa44b0",
+    "unchanged_asar_sha256": "57399ba47194591e269a8d3f35a5b902219c9cbf030dd5b74b18236d59e0e3c2",
+    "runtime_file_count": 3964,
+    "all_pinned_runtime_files_unchanged": true,
+    "external_runtime_only": true
+  },
+  "user_selected_rollback": {
+    "passed": true,
+    "user_selected_revision": 170,
+    "revision_before": 194,
+    "revision_after": 170,
+    "reverted_intent_count": 24,
+    "current_save_backup_preserved": true,
+    "same_account_binding": true,
+    "before_sha256": "cb6f7c5ec97e41c5699f28afb8fef69d790c1d911c2190ddbf0a0c29b8b7b675",
+    "after_sha256": "1d5421b835e41498c182cc36458b7c4018286ade42f885a62d6571bbdbbc5b33",
+    "all_providers_equal_to_validated_backup_after_reopen": true,
+    "controller_and_save_exclusive_locks_used": true,
+    "service_stopped": true
+  },
+  "controller_smoke": {
+    "passed": true,
+    "profile_sha256": "1a06d42a62ff41b57f13a8f59809e8274d1fc47a62693d2490a6b742b0e02af5",
+    "store_sha256": "1d5421b835e41498c182cc36458b7c4018286ade42f885a62d6571bbdbbc5b33",
+    "store_unchanged": true,
+    "instance": "42e34a8a-f6a2-42e6-baec-10285c96a07d",
+    "output": "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\initialization-login-manual-42e34a8a-f6a2-42e6-baec-10285c96a07d",
+    "client_started": false,
+    "gui_launched": false,
+    "controller_exit_code": 0
+  },
+  "private_qa_sha256": {
+    "profile_rpc.py": "e53a4170b5b98791974ecd7f33127ef0fd9e7a1f090a8fdceb8e416e9ee4418e",
+    "parity_benchmark.py": "09090bfb465de3492333ae4c4ca57194df51c2acd4ff24444a7caa6bebc1212c",
+    "batch_station.py": "04c941cf791b287fa9be4ac4cb7761902b4675c5b7b9c1666b61a7125fd4f449",
+    "run-verification.py": "1c06862ae5bb8c07916a3c2646fc031a09fdec3f1207f44a644a40ae598aef43",
+    "rebind_runtime.py": "5034d40bbe06f4c52a6b01aab7bf06a9b840a8d3d5b0f77c15d5812fc7fa2d06",
+    "restore_revision170.py": "12e4e869cc7b35cf7e18d97587002e5b5a3b9f4db3f34f80a682db41a540f7ca",
+    "refresh-package-runtime.py": "0c8b222bb3e9dfcbb342e296c3c9a5f7a0038c56ba72e8059a7e215a68b6398d",
+    "controller-smoke.py": "0ad31d2550bb6ce010d3d224521313b3f198547c7febada05c1423a567f17ed1",
+    "validate_powershell.py": "e467e43cead4f64d21b19f59f9d085c7a73e8472fe245b1e111f32efd4b36652",
+    "baseline.json": "a80ea1a6aaa8c148b5316b8528f92c4cfb737e60defb0ac09d9bb6bc23ddda85",
+    "baseline-profile.txt": "e26a81956c896bdfe078ed854c8329a9d54d5135880a21d4a1492772b4233672",
+    "parity-benchmark.json": "a2806791beff931588c5e7c421ebbe7bf4a1fe657f3b92e612f3cb30efdc7e76",
+    "station-batch.json": "05a6b3fd818d4f68760ef55336fcd0c868a58170b70be1df5fcaf9948047fe56",
+    "tests.json": "15d35b04d3850eeb757fe1fee742d7161d5ad2cd6fe7955dbf048e84bbfb0571",
+    "powershell-final.json": "162d6cf9997a84241413026c29a9df4152a7d0b97f2760121053b733ec1e6dba",
+    "binding.json": "7dd84cc44db9a94573471d5c0fcc5931e3531973e0af3e9b42ed9e95b9aeaa01",
+    "rollback.json": "72bc7cbafa32451accbf2737e3559854bca51a68fd23125ac9dbf55d4cb713dd",
+    "controller-smoke.json": "2c2a978de8a85323182d28fe1c274d554f68bf35f7229c466fe5e09b5a1f0571",
+    "runtime-extra-cache/receipt.json": "5184acf61f110f03aed8cf559634eaab0dce47f94e4688892bae048bef8ef5fd"
+  },
+  "raw_account_values_in_report": false,
+  "official_capture_not_imported": true
+}

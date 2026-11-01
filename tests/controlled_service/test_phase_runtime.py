@@ -88,6 +88,15 @@ class PhaseAdmissionTests(unittest.TestCase):
             contract["artifacts"][role] = spec(path)
         return contract
 
+    def initialization_v3_contract(self):
+        contract = self.initialization_contract()
+        contract["format_version"] = 3
+        contract["listeners"].append(
+            {"capability": "battle_udp", "address": "127.0.0.1", "port": 18186}
+        )
+        contract["handlers"]["battle_udp"] = [100, 123, 130, 132]
+        return contract
+
     def test_current_stage_admits_without_future_roles(self):
         manifest, finder, artifacts = self.admitted()
         self.assertEqual(manifest["phase"], "sdk")
@@ -117,6 +126,31 @@ class PhaseAdmissionTests(unittest.TestCase):
                          {"sdk", "gateway", "authentication"})
         self.assertEqual(set(artifacts), set(contract["required_roles"]))
         self.assertEqual(finder.sources["v5_server.probe"][0], self.entry.read_bytes())
+
+    def test_initialization_v3_admits_fourth_battle_udp_listener(self):
+        contract = self.initialization_v3_contract()
+        manifest, _finder, _artifacts = self.admitted(contract)
+        self.assertEqual(manifest["format_version"], 3)
+        self.assertEqual(
+            [row["capability"] for row in manifest["listeners"]],
+            ["sdk", "gateway", "authentication", "battle_udp"],
+        )
+        self.assertEqual(
+            manifest["listeners"][3],
+            {"capability": "battle_udp", "address": "127.0.0.1", "port": 18186},
+        )
+        self.assertEqual(manifest["handlers"]["battle_udp"], [100, 123, 130, 132])
+
+    def test_initialization_v3_rejects_missing_or_colliding_battle_udp_listener(self):
+        missing = self.initialization_v3_contract()
+        missing["listeners"].pop()
+        with self.assertRaisesRegex(runtime.AdmissionError, "PHASE_CAPABILITY_MISMATCH"):
+            self.admitted(missing)
+
+        collision = self.initialization_v3_contract()
+        collision["listeners"][3]["port"] = collision["listeners"][2]["port"]
+        with self.assertRaisesRegex(runtime.AdmissionError, "LISTENER_PORT_COLLISION"):
+            self.admitted(collision)
 
     def test_initialization_v2_rejects_invalid_phase_declarations_and_roles(self):
         invalid = []
@@ -166,6 +200,64 @@ class PhaseAdmissionTests(unittest.TestCase):
         contract["modules"]["v5_server.probe"]["sha256"] = "0" * 64
         with self.assertRaisesRegex(runtime.AdmissionError, "FILE_HASH_MISMATCH"):
             self.admitted(contract)
+
+    def test_mail_catalog_uses_verified_bytes_and_rejects_missing_or_changed_declarations(self):
+        name = "v5_server.business.h08_mail_catalog"
+        contract = self.initialization_contract()
+        package = Path(contract["modules"]["v5_server"]["path"])
+        catalog = self.root / "h08_mail_catalog.py"
+        catalog.write_bytes(b"VALUE = 'verified catalog'\n")
+        contract["modules"]["v5_server.business"] = spec(package)
+        contract["modules"][name] = spec(catalog)
+        _, finder, _ = self.admitted(contract)
+        catalog.write_bytes(b"VALUE = 'unapproved replacement'\n")
+        module_spec = finder.find_spec(name)
+        module = importlib.util.module_from_spec(module_spec)
+        finder.exec_module(module)
+        self.assertEqual(module.VALUE, "verified catalog")
+        with self.assertRaisesRegex(runtime.AdmissionError, "FILE_HASH_MISMATCH"):
+            self.admitted(contract)
+        del contract["modules"][name]
+        _, previous_finder, _ = self.admitted(contract)
+        with self.assertRaisesRegex(runtime.AdmissionError, "UNDECLARED_MODULE"):
+            previous_finder.find_spec(name)
+
+    def test_item_use_module_uses_verified_bytes_and_rejects_missing_declaration(self):
+        name = "v5_server.business.h08_item_use"
+        contract = self.initialization_contract()
+        package = Path(contract["modules"]["v5_server"]["path"])
+        item_use = self.root / "h08_item_use.py"
+        item_use.write_bytes(b"VALUE = 'verified item use'\n")
+        contract["modules"]["v5_server.business"] = spec(package)
+        contract["modules"][name] = spec(item_use)
+        _, finder, _ = self.admitted(contract)
+        item_use.write_bytes(b"VALUE = 'unapproved replacement'\n")
+        module_spec = finder.find_spec(name)
+        module = importlib.util.module_from_spec(module_spec)
+        finder.exec_module(module)
+        self.assertEqual(module.VALUE, "verified item use")
+        with self.assertRaisesRegex(runtime.AdmissionError, "FILE_HASH_MISMATCH"):
+            self.admitted(contract)
+        del contract["modules"][name]
+        _, previous_finder, _ = self.admitted(contract)
+        with self.assertRaisesRegex(runtime.AdmissionError, "UNDECLARED_MODULE"):
+            previous_finder.find_spec(name)
+
+    def test_builder_hash_binds_mail_catalog_without_importing_its_source(self):
+        config = self.initialization_config()
+        catalog = self.root / "h08_mail_catalog.py"
+        catalog.write_bytes(b"raise RuntimeError('catalog must not run during build')\n")
+        name = "v5_server.business.h08_mail_catalog"
+        config["modules"][name] = str(catalog)
+        interpreter = self.base / "python.exe"
+        observed = {"base": str(self.base), "paths": [str(self.base / "stdlib.zip"), str(self.base)],
+                    "python": "3.14.6", "implementation": "CPython"}
+        with patch.object(manifest_builder.subprocess, "run", return_value=SimpleNamespace(stdout=json.dumps(observed))):
+            manifest_spec, _ = manifest_builder.build(
+                config, interpreter, hashlib.sha256(interpreter.read_bytes()).hexdigest(),
+                self.root / "mail-catalog-snapshot", self.root)
+        manifest = json.loads(Path(manifest_spec["path"]).read_text(encoding="utf-8"))
+        self.assertEqual(manifest["modules"][name], spec(catalog))
 
     def test_v2_admission_failure_does_not_import_entry_or_emit_ready(self):
         contract = self.initialization_contract()
@@ -231,6 +323,129 @@ class PhaseAdmissionTests(unittest.TestCase):
             legacy_manifest = json.loads(Path(legacy_spec["path"]).read_text(encoding="utf-8"))
             self.assertEqual(legacy_manifest["format_version"], 1)
             self.assertNotIn("enabled_phases", legacy_manifest)
+
+    def test_builder_emits_v3_when_battle_udp_is_declared(self):
+        interpreter = self.base / "python.exe"
+        config = self.initialization_config()
+        config["listeners"].append(
+            {"capability": "battle_udp", "address": "127.0.0.1", "port": 18186}
+        )
+        config["handlers"]["battle_udp"] = [100, 123, 130, 132]
+        observed = {
+            "base": str(self.base),
+            "paths": [str(self.base / "stdlib.zip"), str(self.base)],
+            "python": "3.14.6",
+            "implementation": "CPython",
+        }
+        with patch.object(
+            manifest_builder.subprocess,
+            "run",
+            return_value=SimpleNamespace(stdout=json.dumps(observed)),
+        ):
+            manifest_spec, _ = manifest_builder.build(
+                config,
+                interpreter,
+                hashlib.sha256(interpreter.read_bytes()).hexdigest(),
+                self.root / "init-v3-snapshot",
+                self.root,
+            )
+        manifest = json.loads(Path(manifest_spec["path"]).read_text(encoding="utf-8"))
+        self.assertEqual(manifest["format_version"], 3)
+        self.assertEqual(
+            [row["capability"] for row in manifest["listeners"]],
+            ["sdk", "gateway", "authentication", "battle_udp"],
+        )
+        self.assertEqual(manifest["handlers"]["battle_udp"], [100, 123, 130, 132])
+
+    def test_builder_reuses_hash_approved_runtime_without_probe_or_walk(self):
+        interpreter = self.base / "python.exe"
+        config = {"phase": "sdk", "entry": "v5_server.probe", "modules": {}, "artifacts": {},
+                  "listeners": [{"capability": "sdk", "address": "127.0.0.1", "port": 18102}],
+                  "handlers": {"sdk": ["synthetic_sdk"]}}
+        approved_runtime = copy.deepcopy(self.contract["runtime"])
+        approved_lock = Path(approved_runtime["lock"]["path"]).read_bytes()
+        output = self.root / "approved-runtime-snapshot"
+        expected_hash = hashlib.sha256(interpreter.read_bytes()).hexdigest()
+
+        with (patch.object(manifest_builder.subprocess, "run", side_effect=AssertionError("probe called")),
+              patch.object(manifest_builder.os, "walk", side_effect=AssertionError("walk called"))):
+            manifest_spec, _ = manifest_builder.build(
+                config, interpreter, expected_hash, output, self.root,
+                approved_runtime=approved_runtime)
+
+        manifest = json.loads(Path(manifest_spec["path"]).read_text(encoding="utf-8"))
+        self.assertEqual(manifest["runtime"]["executable"], approved_runtime["executable"])
+        self.assertEqual(manifest["runtime"]["base_prefix"], approved_runtime["base_prefix"])
+        self.assertEqual(manifest["runtime"]["search_paths"], approved_runtime["search_paths"])
+        self.assertEqual(manifest["runtime"]["files"], approved_runtime["files"])
+        self.assertEqual((output / "runtime-lock.json").read_bytes(), approved_lock)
+        self.assertEqual(manifest["runtime"]["lock"]["sha256"], hashlib.sha256(approved_lock).hexdigest())
+
+    def test_default_builder_lock_bytes_keep_platform_newlines(self):
+        interpreter = self.base / "python.exe"
+        lib = self.base / "stdlib.zip"
+        observed = {"base": str(self.base), "paths": [str(lib), str(self.base)],
+                    "python": "3.14.6", "implementation": "CPython"}
+        probe = SimpleNamespace(stdout=json.dumps(observed))
+        config = {"phase": "sdk", "entry": "v5_server.probe", "modules": {}, "artifacts": {},
+                  "listeners": [{"capability": "sdk", "address": "127.0.0.1", "port": 18102}],
+                  "handlers": {"sdk": ["synthetic_sdk"]}}
+        output = self.root / "default-lock-newline-snapshot"
+        with patch.object(manifest_builder.subprocess, "run", return_value=probe):
+            manifest_spec, _ = manifest_builder.build(
+                config, interpreter, hashlib.sha256(interpreter.read_bytes()).hexdigest(),
+                output, self.root)
+
+        lock = {"format_version": 1, "implementation": "CPython", "python": "3.14.6",
+                "installed_dependencies": [], "site_enabled": False}
+        expected_path = self.root / "expected-runtime-lock.json"
+        expected_path.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
+        expected = expected_path.read_bytes()
+        self.assertEqual((output / "runtime-lock.json").read_bytes(), expected)
+        manifest = json.loads(Path(manifest_spec["path"]).read_text(encoding="utf-8"))
+        self.assertEqual(manifest["runtime"]["lock"]["sha256"], hashlib.sha256(expected).hexdigest())
+
+    def test_builder_rejects_approved_executable_or_lock_mismatch(self):
+        interpreter = self.base / "python.exe"
+        expected_hash = hashlib.sha256(interpreter.read_bytes()).hexdigest()
+        config = {"phase": "sdk", "entry": "v5_server.probe", "modules": {}, "artifacts": {},
+                  "listeners": [{"capability": "sdk", "address": "127.0.0.1", "port": 18102}],
+                  "handlers": {"sdk": ["synthetic_sdk"]}}
+        approved_runtime = copy.deepcopy(self.contract["runtime"])
+        approved_runtime["executable"]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "approved interpreter declaration mismatch"):
+            manifest_builder.build(config, interpreter, expected_hash,
+                                   self.root / "bad-approved-executable", self.root,
+                                   approved_runtime=approved_runtime)
+
+        approved_runtime = copy.deepcopy(self.contract["runtime"])
+        approved_runtime["lock"]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "approved runtime lock hash mismatch"):
+            manifest_builder.build(config, interpreter, expected_hash,
+                                   self.root / "bad-approved-lock", self.root,
+                                   approved_runtime=approved_runtime)
+
+    def test_builder_rejects_approved_runtime_lock_with_extra_structure(self):
+        interpreter = self.base / "python.exe"
+        expected_hash = hashlib.sha256(interpreter.read_bytes()).hexdigest()
+        config = {"phase": "sdk", "entry": "v5_server.probe", "modules": {}, "artifacts": {},
+                  "listeners": [{"capability": "sdk", "address": "127.0.0.1", "port": 18102}],
+                  "handlers": {"sdk": ["synthetic_sdk"]}}
+        approved_runtime = copy.deepcopy(self.contract["runtime"])
+        lock_path = Path(approved_runtime["lock"]["path"])
+        original_lock = lock_path.read_bytes()
+        try:
+            lock_path.write_text(json.dumps({
+                "format_version": 1, "implementation": "CPython", "python": "3.14.6",
+                "installed_dependencies": [], "site_enabled": False, "unexpected": True,
+            }), encoding="utf-8")
+            approved_runtime["lock"]["sha256"] = hashlib.sha256(lock_path.read_bytes()).hexdigest()
+            with self.assertRaisesRegex(ValueError, "approved runtime lock structure invalid"):
+                manifest_builder.build(config, interpreter, expected_hash,
+                                       self.root / "bad-approved-lock-structure", self.root,
+                                       approved_runtime=approved_runtime)
+        finally:
+            lock_path.write_bytes(original_lock)
 
     def test_builder_rejects_unsafe_initialization_declarations(self):
         interpreter = self.base / "python.exe"

@@ -1,0 +1,289 @@
+{
+  "format_version": 1,
+  "date": "2026-10-25",
+  "recorded_utc": "2026-10-25T00:47:59.921574+00:00",
+  "scope": "configuration-driven station weekly reward, approved upstream local timing",
+  "engineering_passed": true,
+  "native_acceptance_pending": true,
+  "h08_complete": false,
+  "user_decision": "claim once after current-week accumulation; Monday05:00 reset; record difference from client timing display",
+  "request": 67008,
+  "response": 67009,
+  "notifications": [
+    17023,
+    67001
+  ],
+  "transaction_kind": "station_weekly_reward",
+  "rules": {
+    "required_accumulated_days": [
+      1,
+      7
+    ],
+    "once_per_logical_week": true,
+    "timezone": "UTC+08:00",
+    "weekly_reset": "Monday05:00",
+    "unclaimed_previous_week_carried": false,
+    "multiplier_by_days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6,
+      8,
+      10
+    ],
+    "base_rewards_by_level": {
+      "1": [
+        [
+          55,
+          100
+        ],
+        [
+          54,
+          300
+        ]
+      ],
+      "2": [
+        [
+          55,
+          300
+        ],
+        [
+          54,
+          600
+        ]
+      ],
+      "3": [
+        [
+          55,
+          400
+        ],
+        [
+          54,
+          800
+        ]
+      ],
+      "4": [
+        [
+          55,
+          600
+        ],
+        [
+          54,
+          1000
+        ]
+      ],
+      "5": [
+        [
+          55,
+          800
+        ],
+        [
+          54,
+          1200
+        ]
+      ]
+    },
+    "level_uses_current_projected_exploration_experience": true,
+    "weekly_time_retained_after_claim": true,
+    "queues_daily_counts_scene_and_total_explore_retained": true,
+    "official_claim_timing_reconstructed": false,
+    "early_queue_finish_enabled": false,
+    "client_display_gate_differs": true,
+    "client_callback_temporary_count_reset_does_not_modify_persisted_count": true,
+    "response_preview_clock_matches_current_station_provider": true
+  },
+  "validation": {
+    "regression_tests": 180,
+    "skips": 0,
+    "exact_revision443_replay": {
+      "passed": true,
+      "source_revision": 443,
+      "actual_save_unchanged": true,
+      "actual_store_sha256": "178bbf9b9694c4f7bfacaebf6dc7c659bd117e451f577d70e0d5b804ebc2a7f7",
+      "service_started": false,
+      "client_started": false,
+      "socket_opened": false,
+      "test_clock_changes_only_on_temporary_copy": true,
+      "checks": [
+        "exact443 current-week claim: exact wallet delta, result list and pushes, single atomic row",
+        "same-session duplicate rejects without writes or disconnect",
+        "all196 cold reopen equal; duplicate remains rejected after reconnect",
+        "Monday04:59:59 already claimed; 05:00 reset has no carried reward and cannot claim empty week",
+        "new-week naturally due queue finish creates one accumulated day; weekly reward can be claimed once again"
+      ],
+      "reward_list": [
+        {
+          "id": 55,
+          "num": 2400
+        },
+        {
+          "id": 54,
+          "num": 3600
+        }
+      ],
+      "weekly_time_retained": 3,
+      "final_copy_revision": 446,
+      "all196_cold_reopen_equal": true
+    },
+    "controller": {
+      "passed": true,
+      "profile_sha256": "41119dd9eeca2e39a4c188e307a30eeb03ab7b0c4360ba943fe8bdd91c845ba3",
+      "store_sha256": "178bbf9b9694c4f7bfacaebf6dc7c659bd117e451f577d70e0d5b804ebc2a7f7",
+      "store_unchanged": true,
+      "revision": 443,
+      "gm_view_roundtrip": true,
+      "business_error_then_status": true,
+      "item_count": 41,
+      "character_count": 38,
+      "client_started": false,
+      "controller_exit_code": 0,
+      "service_stopped": true,
+      "ports_free": true,
+      "stderr_bytes": 0
+    },
+    "package_preview": {
+      "product": "Masurca Regulus",
+      "package_verified": true,
+      "desktop_started": false,
+      "service_started": false
+    },
+    "source_sha256": {
+      "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+      "v5_server/bootstrap/controlled_service.py": "718c548b0f48bcab231050f9e9e0a5515feff0da687ee975e4c2e3f68ecd6b4d",
+      "v5_server/bootstrap/phase_runtime.py": "98802d75ab4fe628601f2c14fb06fe165bc45727922cb9cb3c35fa5a3634a3eb",
+      "v5_server/bootstrap/__init__.py": "a38381c7e7bf07b543335f67630ea8a5b059ed2af3028d7a600b2d3c80e19fa1",
+      "v5_server/business/h05_proxy_probe.py": "257c7997e9b0c70d4b15fa2294a6cf7c47b862ca77754555cab72f47cbcba525",
+      "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+      "v5_server/business/h05_tls_captcha_bridge.py": "db36ac3a56ed953a0e5c5f0afd41f24d860bc511c89529ad711383a61c270aae",
+      "v5_server/business/h05_tls_mix_login.py": "1aae564ad9b2ae0c770b8c06bede4838e833e76ef51ebcfa75ed561645551dc3",
+      "v5_server/business/h05_tls_resources_probe.py": "78b5b0440fb75d9d2ed27f151c13792c4ffa16181b05a4505040a73486acc93e",
+      "v5_server/business/h05_tls_startup_probe.py": "719aa48f58a72c12a5a9d751d7ad5046db933c569fc9ae72713995b89f9345af",
+      "v5_server/business/h05_tls_token_login.py": "785b3a0d3d02a9994bfcd4e88248363b036af9466c957532bc3a61909ff02f8a",
+      "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac",
+      "v5_server/business/h06_local_authentication.py": "2d854e45199f2f21eccfaf0891fa4b55553036556d4eaa35d02eb67c0a7fbfee",
+      "v5_server/business/h06_local_login.py": "ca42e6e3f64cbecf4482a6bf8391928f6487115d13cedfe9a8a83cef4c0dfd29",
+      "v5_server/business/h06_local_voice_login.py": "127755283f8f9ca1c62e748de06731f1861cbaa1561557a089f3d6207262cb38",
+      "v5_server/business/h06_service.py": "98bc4b37c02f23f34db8b2777d98b6666e0fb0066e1e8ab9556c636be5a3024b",
+      "v5_server/business/h06_session.py": "1fa15e038ea0838a3a6f5c780b91ac32ccd252b3c49e8dd67b8bf2dfd8160e48",
+      "v5_server/business/h07_account_snapshot.py": "5288bc512c26ccb7194feebe9868accc810e19fde0996ce55f23075680ff7872",
+      "v5_server/business/h07_archive_texts.py": "02a7310b6a68c4926a97cc25c9a97b6e86124b1d1ac40557b0ec3079ce9bbba1",
+      "v5_server/business/h07_astrolabe.py": "64140b48358a7a38ee9b90e861bf6634fb9621fe7b5fc207f50cd5da40228afb",
+      "v5_server/business/h07_astrolabe_rules.py": "82bf00f49833d0a3122986e7d3b98a90dfbd0c85f2993f4d5b7f9a56545f54dd",
+      "v5_server/business/h07_battle_target.py": "09e2e5fa950de6eac1995b717099f53a68ac997a3640ccaa97b02f888f3dbab3",
+      "v5_server/business/h07_character_growth.py": "ea1af81ef1fdb35b462b59a2ae9983a60096facf4652f35059f03f26c91286e0",
+      "v5_server/business/h07_character_growth_rules.py": "af9d6d70b8eedbbca62e1f42123c08104953249309a643cad41946efff005b0a",
+      "v5_server/business/h07_chips.py": "28afaab0551c29ec4ecf7bbc5c1f2f081328b157d481d0623dc8bedaf1fc4b82",
+      "v5_server/business/h07_chips_rules.py": "0151b8f270b5e5c6b69875d87937944bfa9b45f000dfa2d16eaaf601d731c9c9",
+      "v5_server/business/h07_client_guides.py": "b69894d66c852a6bedd7c9d8288a58df2cb827f5d87f6183d54d58935eb2d61a",
+      "v5_server/business/h07_continuous_rewards.py": "44c370f754bfcd7493c592603eaf6c083c7a401b01e3fdcba43639c7ff7d67cf",
+      "v5_server/business/h07_daily_sign_rewards.py": "e2e82369f02c0f0c6d9d3fe5466a558f2971319af0de9279f10709e513840c69",
+      "v5_server/business/h07_equipment.py": "3970ae0f6d3aa7e5f66721193478b0eae07ff02251f1664ca336318f23e88e6f",
+      "v5_server/business/h07_equipment_enchant.py": "655797db7cb5b784375218fd584f27da050cd7f78202e335c274620c5d0472b3",
+      "v5_server/business/h07_equipment_enchant_rules.py": "85d9c162a856fb729626c3199d2b467e5cce00c2a01d8354dbf966940d7e6579",
+      "v5_server/business/h07_equipment_plans.py": "660767be2d98388cc381de2fa4e0ad1b59222bdf51e138e8bcca9ca4a1bb1e17",
+      "v5_server/business/h07_equipment_rules.py": "eab658ffad1dc825cfda1189cbf6c59a2857578af47cddd6b2b6c1355d4add1d",
+      "v5_server/business/h07_favor_gifts.py": "4bc61aff47f29cb15571667e254bc0944cfedc369360594a9af6d7d1c42476f2",
+      "v5_server/business/h07_formations.py": "cd0edef9f892ed7e3f1ba44e71cf22f5edfaaaef9c1987b406f5c242a53117e7",
+      "v5_server/business/h07_formations_rules.py": "75a86704f96d51c07d4794aa7cfa011ddc84c47b52b5aff29c82f208886cb3b9",
+      "v5_server/business/h07_gear_rpc.py": "b2e0fde0c3a66caffab36419e780efd0f10ca2b999105186fcc507a04f8cf1ba",
+      "v5_server/business/h07_initialization.py": "0c2fdfa0eab2491e8ba32448bed4309fa09d4dfb39821eb890c6c40544ef1190",
+      "v5_server/business/h07_local_initialization.py": "2c1b280cb94279906aa7f417f7f5d7a12df698ffd0040543cab7b6c0b2be439b",
+      "v5_server/business/h07_local_resources.py": "26d8d2d650ff57b40a84f4d698b30fd2c4ab7f109f2c6ccb8e120e5c00124c4c",
+      "v5_server/business/h07_mail_attachments.py": "e3b95d2fcc07daa19f84bf2b7ce86bb772de25675feac9b3d057b454cd0c1139",
+      "v5_server/business/h07_mimir_plans.py": "c394d405ac6bb4d60060bdf2faa79ed79053fd198a1822615ebd7149ffc06599",
+      "v5_server/business/h07_navigation.py": "02b3098b9fee2494ef37994c9338df9b8be49e577c2ae26fb497c1566cdf6e89",
+      "v5_server/business/h07_passport.py": "ed72670fcda31b0ccf467526196de7eb6482dae99d8980f2ac43910a389a1303",
+      "v5_server/business/h07_progression.py": "67b7b84a72e5847447b45a71d38dc586d26ab5d38cec6a87f9b45053d84e0070",
+      "v5_server/business/h07_role_archive_rules.py": "83e7172e50fad59a87d1f2d8cdac3c077d19dc95288d23ce191a2b9dfce94a29",
+      "v5_server/business/h07_role_collections.py": "cd5ae2ab4e63e76402a574e0b629e0f56cbaa0377a68ff4707a0a17477591b13",
+      "v5_server/business/h07_role_stories.py": "c18e1d03311d7769e9465924ac5353b78bdbccb9b74a79f8e9a8100c94a231a6",
+      "v5_server/business/h07_role_transactions.py": "2fc3dd04ec98c50d1950f928f3e3a5ac19de32d5d12c6bfc39d3819bd5c6e458",
+      "v5_server/business/h07_servants.py": "4f1f211236b98820829d998af9ae751f607182a337a33f5df06e11640e63106a",
+      "v5_server/business/h07_servants_rules.py": "ca952bdd06248ee90a6b9f8dd69ab5cd4b0e4d68d30f0937d5bea09fc6a1eb91",
+      "v5_server/business/h07_settings_store.py": "a2c062ba78aa7b0f36f8ef8efb6c284d2546a8f05051aff4b8343bd604761d84",
+      "v5_server/business/h07_station.py": "f44e7c9f318e3bb8c2e2f8791f85ca4af39d5d4e2fd509fb397439612cba90a2",
+      "v5_server/business/h07_station_rules.py": "7528c64bc7563b1b350a2fa4a6c8ca292dbbcb6bb7383dded906b12acadb5735",
+      "v5_server/business/h07_station_shop.py": "a83b730e40f527ef67beb8409d636b8abbe63e319d0e31973c2c63029b9ec5db",
+      "v5_server/business/h07_task_rewards.py": "d6731c37893c314dea449e4144a9480653a5a45b00fe7d85ce20087b677dfa53",
+      "v5_server/business/h07_trust_gifts.py": "6a992a43286e808990f41009a738192babaee6e8c4617d0e7d3f7b835f0b84c3",
+      "v5_server/business/h08_battle_player.py": "3f4c100ca5dd97d2255d5723b59198d7a46f5869b07f1ffae337d4ec2fc69a77",
+      "v5_server/business/h08_battle_preferences.py": "928046e3bf754f5f2e866460d8185f698bd484b1250a6ac692285d665200dc66",
+      "v5_server/business/h08_battle_session.py": "30247ca7a43d0c9aa675c3de7f7f0b6c2b94a4aad7cc3400e6ef9ba07ab269c9",
+      "v5_server/business/h08_captured_queries.py": "e776ec3cd6f264b9d3ec1452c6a40bf51a8ad3b4e12e4e7f426bca2a3653f5da",
+      "v5_server/business/h08_captured_selections.py": "703715a631bc25c6e70c95fd50c4f361ff9710fcc7d6a4ed2b42d025dcee3179",
+      "v5_server/business/h08_chapter_rewards.py": "62f607402e035508b3ebf2aad9aa1ff616083f972736a9d0def314b66cd7ea8d",
+      "v5_server/business/h08_equip_battles.py": "c86884b4f8af4e6018e863ca52244d363251408e24ce3cc890a0bc657cab5e56",
+      "v5_server/business/h08_equip_battle_rules.py": "71a7245952423fae386cc828a1f4ae0177af349e1dbbb788f178f9f0a1bf41ad",
+      "v5_server/business/h08_expired_materials.py": "f3a576c173b79e212a8f37a0a069cd8282c947cb614f23d04e79b9816c3c798b",
+      "v5_server/business/h08_gm.py": "2e91a7db8aaea2089e2e1ece4c2af9ce5945f51cd66bad10f3579d16fab904fe",
+      "v5_server/business/h08_hall_interaction.py": "8ae8c8f939229c5aab1e61b0e5db6fb3cdb8608d0ba340dcdc1be5d3a72fdd6d",
+      "v5_server/business/h08_joint_rotation.py": "b755d67262bb665f26b9d7ce276dd3c1939dbe1f4bdb1f06fe9bfef2b24c3381",
+      "v5_server/business/h08_profile.py": "e5052c002605c13ee8827b7679750549962b4d8ec5d0369908e0e4b0f186c2a0",
+      "v5_server/business/h08_prologue_rules.py": "866cbee40237563592b6cd8a9ea69ac64742a118a67c3e080aac5dd9d16f35f2",
+      "v5_server/business/h08_resource_battles.py": "21a37d0441ef317f244c1f7425879374c04f08f4e071246926e9aa4e7fb57086",
+      "v5_server/business/h08_resource_battle_rpc.py": "2dd3deec9386f0e10bf32739075033b59462819bf40c5a50e3dd9a4d037b7d43",
+      "v5_server/business/h08_resource_battle_rules.py": "36f666d0c2d41234ff1b9b45bc7b2122317e4d13162ad1cd9fc231b4dbc82795",
+      "v5_server/business/h08_seizure_battle.py": "73771026f61c491ac2318b9f797b6227c7c816c73283033221049db4032f1334",
+      "v5_server/business/h08_seizure_rewards.py": "377e528aa3825d0c2865f653569190ad937182d4557ce897ecca19a93886192d",
+      "v5_server/business/h08_seizure_rules.py": "ac0b55c7af8c00bfc130c1a8c8b68f279ed5d944ed4d78b38e73ea671e7f5570",
+      "v5_server/business/h08_story_chat.py": "e536bebfee5984fd1615f33edfb6eb88105d1b85684e204bf8746410b033b0bf",
+      "v5_server/business/h08_story_replay.py": "bdb2bec6faf1079d39c0a42c01330cd82c03f1a06c1d6e6944e7d60cb1503980",
+      "v5_server/business/h08_story_rules.py": "c20847014fe3af4153ee770c9106ea3a504ebbafd107d9873186eae73a0e7423",
+      "v5_server/business/local_mix_identity.py": "35b6f044edeef382269442d6dc3cabe2e99587ad00500e50d6d1a4c1f136255a",
+      "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+      "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+      "v5_server/network/battle_channel.py": "de49faebccd78760941e5a08305dad1c09e925013097582086790fef3e4133ee",
+      "v5_server/network/battle_endpoint.py": "77e2a2d00627b1993b83a386cd985c2995ce190da4dbe5007843a7664aa8ca30",
+      "v5_server/network/battle_report.py": "d3ca7e3580cf43970b0b9bf43e9b1504e1ac72ecfa9145136dd8015568cb3898",
+      "v5_server/network/battle_wire.py": "43cfcd58a147e951847b5265f10f4508a97c7bd3bc65ecd1f248ea271ab6c32d",
+      "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+      "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+      "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+      "v5_server/tools/static_protocol/bundle.py": "58c02acf9d3197340118233b068f95dfe011545a91a7da109b03247407e9c32e",
+      "v5_server/tools/static_protocol/bytecode.py": "61a2ad5b3ae3d5c3a7db7877e303b3218add5277fa188360602e86f004d5ec67",
+      "v5_server/tools/static_protocol/cli.py": "c1bbd6a8230b932b07cdb3c2e3bdcf1b7288fba655d782677e925669b46496ad",
+      "v5_server/tools/static_protocol/extract.py": "29ec71c3ef32e33d8889f9d906d628cc32177716533a26eaa194ca280ce2a0a4",
+      "v5_server/tools/static_protocol/schema_ir.py": "ef4638df639bd696775db30acd7e6a27da2abd1c4b4707d0763392aec8a1962c",
+      "v5_server/tools/static_protocol/static_vm.py": "19739c0af44bc5469931e34165e348a4d5789270a4819522d39a0bf653b082da",
+      "v5_server/tools/static_protocol/__init__.py": "fb14b76de212d386a29efdebf8f3d32af859344ccb1831fd3d58bc0614fe731c",
+      "tools/lab/run_local_service.py": "bcd63a3aebdbbe78e269a1d458587866ed549c6e2262994b40d8069050dbbc95",
+      "tools/lab/local_service_binding.py": "24e05e44c761b0f8790d6238e5717df0774ded82cab64208eaea1cc18691440f",
+      "tools/lab/run_sdk_initialization_login.py": "ab61930ed3f02a9d12966491c3c480bab00c5a7c4ea461df2b1a735a55c1f8bf",
+      "tools/lab/start-client-initialization-login.ps1": "6ea4248490324e368e788bb5eba901df1ad7e9e01c4932a733592ad2f71164e8"
+    }
+  },
+  "runtime": {
+    "passed": true,
+    "profile_sha256": "41119dd9eeca2e39a4c188e307a30eeb03ab7b0c4360ba943fe8bdd91c845ba3",
+    "approved_manifest_sha256": "acb79d4824b9cc898f81e91d849ed1d1d157e58f7dc4187d51280d988cd1269f",
+    "role_rules_sha256": "3f883aab6779577befbe9ca697f0a9310d97176042b03e6423ff798b4fa1bb86",
+    "settings_config_sha256": "120110e6840f32dae40cc48cf8de5373ed9c6303e74a8839a5a3334eabcbb67d",
+    "client_template_sha256": "fb7c8a3f2dc6cf79f93176f3230e8d0b304cfcabb9ce00787ccd79565956f496",
+    "changed_modules": [
+      "v5_server.business.h07_gear_rpc",
+      "v5_server.business.h07_station",
+      "v5_server.business.h07_station_rules"
+    ],
+    "changed_launch_files": [],
+    "module_count": 84,
+    "authentication_handler_count": 130,
+    "actual_store_unchanged": true,
+    "actual_revision": 443,
+    "actual_store_sha256": "178bbf9b9694c4f7bfacaebf6dc7c659bd117e451f577d70e0d5b804ebc2a7f7"
+  },
+  "package": {
+    "external_runtime_only": true,
+    "profile_sha256": "41119dd9eeca2e39a4c188e307a30eeb03ab7b0c4360ba943fe8bdd91c845ba3",
+    "asar_unchanged": true,
+    "executable_unchanged": true,
+    "local_runtime_sha256": "a6795eb221688a79c4a4e930c44a9ad72834af5d3a84ef8b58eaf512e824ec6a"
+  },
+  "final_state": {
+    "service_stopped": true,
+    "native_client_started": false,
+    "actual_save_revision": 443,
+    "actual_save_bytes_unchanged": true
+  }
+}

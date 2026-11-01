@@ -1,0 +1,172 @@
+"""Pinned servant and weapon-servant rules from inert current-client assets."""
+from hashlib import sha256
+import json
+
+from v5_server.business.h07_character_growth_rules import HERO_RULES
+
+BUNDLE_SHA256 = 'd39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019'
+CAPTURE_SHA256 = '2f0939908c869ad3691d4a361c9bdf3300fd254115b47308e3dd8c3312644550'
+DECODED_SHA256 = 'a4f48be8b89230a86c29a034fdb531021daef0ce67046d28349654d3950b0e93'
+SCHEMA_SHA256 = '917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0'
+SOURCE_SHA256 = {'GameSetting.lua': '42cad091ec23059971a2450fd9cac870c83ba4bbc6bc9fac65c087d91ec3ed81', 'HeroCfg.lua': 'a506de2244fc4b9b8f88dfad45ec5445c83a07df4e3b8b876f8b7d4c152e414f', 'HeroTools.lua': '7116103716b455f65a77ce0a7a6d9b3157e5c07447425ba148d7d23829ec6d30', 'ItemCfg.lua': 'dcf532198f7eea7f33a5f0d6d5663e1fca9c6efcdfe6350feb9cea3f547f1c09', 'ServantAction.lua': '37c478c466af2e15eae47bb540fb36bc34cf5e74ffa50672754751fbeae0a895', 'ServantTools.lua': 'f7020a326e2dd7e71f74fad0e95ebb1c3cd48e4ac1183b14a253d7c8f4aedbb6', 'WeaponEffectCfg.lua': '6a36010e71374ef2cecb08df821e3ec06f4215c178e461dfdaa19edaa2fa6af5', 'WeaponServantCfg.lua': '9d2ed512ed7d18939dc107d5a17069711c562eeb50622789f9e1f0a1c4e9b9fa', 'WeaponServantData.lua': 'e358a889e70e9a3b5bde6c76a18a9b281a6adde6e18e42a8afd65872069a3214'}
+TRACE_SHA256 = {'GameSetting.lua': '146677d9dfe3d4e5f1ad0b36bd864d32bea41971fe5b7d4bae4af27603dfef15', 'HeroTools.lua': '3bf311a7ce9d03239ae7e48a6c2fc12a66500b83622b91b35ab3c6eba6e5b18f', 'ItemCfg.lua': 'f032fe139b1a71262f502964673f594dbc7bf1195cfe4e1b87216b5aef8aa44d', 'ServantAction.lua': 'c45e7f1e4b486e2f43c2a2eba771bdfff46e416acf06fac6d1169a1c83f531d4', 'ServantTools.lua': '6d508faf659bf315775071dfdd9a9c659179e301269f08bd3747189b00e731eb', 'WeaponEffectCfg.lua': '883c777285ffd16f6743c28475aabcc9eec19ce3202e530bb6a6d64be2ffc1a3', 'WeaponServantCfg.lua': '0d66d2b145a4ce8222b2dbfb639711635025955038441101a76314bf328c8ab2', 'WeaponServantData.lua': '4b2fcdb785b963ff51e00cf7c02777a98ecbf860236c195b059c6db367253f86'}
+
+# id: (starlevel, type, race, exclusive_hero_id_or_None)
+SERVANT_CONFIG = {
+    2310001: (3, 1, 1, None),
+    2320001: (3, 1, 2, None),
+    2330001: (3, 1, 3, None),
+    2340001: (3, 1, 4, None),
+    2350001: (3, 1, 5, None),
+    2390001: (3, 1, 9, None),
+    2410001: (4, 1, 1, None),
+    2410002: (4, 1, 1, None),
+    2420001: (4, 1, 2, None),
+    2420002: (4, 1, 2, None),
+    2430001: (4, 1, 3, None),
+    2430002: (4, 1, 3, None),
+    2440001: (4, 1, 4, None),
+    2440002: (4, 1, 4, None),
+    2450001: (4, 1, 5, None),
+    2450002: (4, 1, 5, None),
+    2490001: (4, 1, 9, None),
+    2490002: (4, 1, 9, None),
+    2510000: (5, 3, 1, None),
+    2510001: (5, 2, 1, 1038),
+    2510002: (5, 2, 1, 1039),
+    2510003: (5, 2, 1, 1059),
+    2510004: (5, 2, 1, 1041),
+    2510005: (5, 2, 1, 1042),
+    2510006: (5, 2, 1, 1067),
+    2510007: (5, 2, 1, 1097),
+    2510008: (5, 2, 1, 1096),
+    2510009: (5, 2, 1, 1138),
+    2510010: (5, 2, 1, 1139),
+    2510012: (5, 2, 1, 1197),
+    2510013: (5, 2, 1, 1022),
+    2510014: (5, 2, 1, 1021),
+    2510999: (5, 1, 1, None),
+    2520000: (5, 3, 2, None),
+    2520001: (5, 2, 2, 1019),
+    2520002: (5, 2, 2, 1011),
+    2520003: (5, 2, 2, 1024),
+    2520004: (5, 2, 2, 1035),
+    2520005: (5, 2, 2, 1111),
+    2520006: (5, 2, 2, 1119),
+    2520007: (5, 2, 2, 1017),
+    2520008: (5, 2, 2, 1015),
+    2520009: (5, 2, 2, 1095),
+    2520010: (5, 2, 2, 1034),
+    2520011: (5, 2, 2, 1211),
+    2520012: (5, 2, 2, 1047),
+    2520013: (5, 2, 2, 1044),
+    2520999: (5, 1, 2, None),
+    2530000: (5, 3, 3, None),
+    2530001: (5, 2, 3, 1099),
+    2530002: (5, 2, 3, 1048),
+    2530003: (5, 2, 3, 1066),
+    2530004: (5, 2, 3, 1093),
+    2530005: (5, 2, 3, 1148),
+    2530006: (5, 2, 3, 1050),
+    2530007: (5, 2, 3, 1199),
+    2530008: (5, 2, 3, 1058),
+    2530009: (5, 2, 3, 1055),
+    2530010: (5, 2, 3, 1158),
+    2530011: (5, 2, 3, 1049),
+    2530012: (5, 2, 3, 1150),
+    2530013: (5, 2, 3, 1248),
+    2530014: (5, 2, 3, 1166),
+    2530999: (5, 1, 3, None),
+    2540000: (5, 3, 4, None),
+    2540001: (5, 2, 4, 1080),
+    2540002: (5, 2, 4, 1084),
+    2540003: (5, 2, 4, 1094),
+    2540004: (5, 2, 4, 1037),
+    2540005: (5, 2, 4, 1184),
+    2540006: (5, 2, 4, 1028),
+    2540008: (5, 2, 4, 1032),
+    2540009: (5, 2, 4, 1033),
+    2540010: (5, 2, 4, 1081),
+    2540011: (5, 2, 4, 1132),
+    2540012: (5, 2, 4, 1284),
+    2540013: (5, 2, 4, 1133),
+    2540014: (5, 2, 4, 1085),
+    2540015: (5, 2, 4, 1194),
+    2540016: (5, 2, 4, 1137),
+    2540999: (5, 1, 4, None),
+    2550000: (5, 3, 5, None),
+    2550001: (5, 2, 5, 1027),
+    2550002: (5, 2, 5, 1013),
+    2550004: (5, 2, 5, 1026),
+    2550005: (5, 2, 5, 1056),
+    2550006: (5, 2, 5, 1068),
+    2550007: (5, 2, 5, 1016),
+    2550008: (5, 2, 5, 1127),
+    2550009: (5, 2, 5, 1052),
+    2550010: (5, 2, 5, 1020),
+    2550011: (5, 2, 5, 1156),
+    2550012: (5, 2, 5, 1089),
+    2550013: (5, 2, 5, 1083),
+    2550014: (5, 2, 5, 1043),
+    2550996: (5, 2, 5, 1046),
+    2550997: (5, 2, 5, 1045),
+    2550998: (5, 1, 5, None),
+    2550999: (5, 1, 5, None),
+    2590000: (5, 3, 9, None),
+    2590001: (5, 2, 9, 1070),
+    2590003: (5, 2, 9, 1075),
+    2590004: (5, 2, 9, 1071),
+    2590005: (5, 2, 9, 1072),
+    2590006: (5, 2, 9, 1076),
+    2590007: (5, 2, 9, 1074),
+    2590008: (5, 2, 9, 1060),
+    2590009: (5, 2, 9, 1061),
+    2590010: (5, 2, 9, 1012),
+    2590011: (5, 2, 9, 1073),
+    2590012: (5, 2, 9, 1053),
+    2590013: (5, 2, 9, 1170),
+    2590014: (5, 2, 9, 1054),
+    2590015: (5, 2, 9, 1077),
+    2590999: (5, 1, 9, None),
+}
+
+PROMOTE_MAX_BY_STAR = {3: 4, 4: 4, 5: 4}
+HERO_RACE = {hero_id: config['race'] for hero_id, config in HERO_RULES.items()}
+SLEEP_SERVANT_TYPE = 3
+GOLD_COST_BY_STAR = {
+    3: (1000, 2000, 3000, 4000),
+    4: (1000, 2000, 3000, 4000),
+    5: (2000, 3000, 4000, 5000),
+}
+STANDARD_MATERIAL_COST_BY_STAGE = ((41201, 1), (41201, 10))
+EXCLUSIVE_MATERIAL_COST = ((41201, 30),)
+GOLD_ITEM_ID = 2
+MATERIAL_ITEM_SOURCES = {2: 15009, 41201: 17009}
+PROMOTION_MATERIAL_ITEM = 41201
+PROMOTION_MATERIAL_CATEGORY = (6, 612)
+
+_RULES_PAYLOAD = {
+    'refinement_semantics_version': 2,
+    'bundle_sha256': BUNDLE_SHA256,
+    'capture_sha256': CAPTURE_SHA256,
+    'decoded_sha256': DECODED_SHA256,
+    'schema_sha256': SCHEMA_SHA256,
+    'source_sha256': SOURCE_SHA256,
+    'trace_sha256': TRACE_SHA256,
+    'servant_config': SERVANT_CONFIG,
+    'hero_race': HERO_RACE,
+    'sleep_servant_type': SLEEP_SERVANT_TYPE,
+    'promote_max_by_star': PROMOTE_MAX_BY_STAR,
+    'gold_cost_by_star': GOLD_COST_BY_STAR,
+    'standard_material_cost_by_stage': STANDARD_MATERIAL_COST_BY_STAGE,
+    'exclusive_material_cost': EXCLUSIVE_MATERIAL_COST,
+    'gold_item_id': GOLD_ITEM_ID,
+    'material_item_sources': MATERIAL_ITEM_SOURCES,
+    'promotion_material_category': PROMOTION_MATERIAL_CATEGORY,
+    'wear_policy': 'owned servant; matching HeroCfg.race and WeaponServantCfg.race; type 3 sleep servants rejected; no servant_id=0 unequip',
+    'refined_type_0_policy': 'target must be a configured non-sleep servant below its star promotion cap; consume one distinct unlocked, unequipped owned donor with the same configured servant id; charge target-stage gold only; increase target stage by exactly one regardless of donor stage',
+    'refined_type_1_policy': 'material-only; type 3 target unsupported; special hero fixed exclusive cost; ordinary stage-indexed cost where configured',
+}
+RULES_SHA256 = sha256(json.dumps(
+    _RULES_PAYLOAD, sort_keys=True, separators=(',', ':'), ensure_ascii=True,
+).encode("ascii")).hexdigest()

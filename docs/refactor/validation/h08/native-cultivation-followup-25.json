@@ -1,0 +1,54 @@
+{
+  "format_version": 1,
+  "date_utc_plus_8": "2026-10-22",
+  "scope": "record-only-user-request; no implementation or binding changes",
+  "observed_instance": "bf9a9f40-dbfb-496e-950f-2852951f4ca7",
+  "client_run_id": "7fc1258e-8061-4495-bb31-ea115a035dc8",
+  "instance_and_manifest_link_verified": true,
+  "manifest_sha256": "12ba55f5b415dfb42661d207c1d26963c81d456a96684e7f6d1d382fc58d6283",
+  "profile_sha256": "61f9cf29c12d8d7a9527bf554d8a7c6c6dccf311809be70442d7477c500b602d",
+  "service_events": {
+    "bytes": 229645,
+    "sha256": "468a932c8710f42de7558fc688bbb98c8e9cb57b811c898059d2e4e0a4863ce5",
+    "successful_commands": [
+      {"command": 13014, "code": "equipment_updated", "count": 1},
+      {"command": 13058, "code": "equipment_updated", "count": 1},
+      {"command": 50002, "code": "chip_unlocked", "count": 2},
+      {"command": 30002, "code": "local_mail_list_served", "count": 27},
+      {"command": 30008, "code": "local_mail_detail_read", "count": 36}
+    ],
+    "mail_attachment_claim_30004_observed": false,
+    "rejections": [
+      {"phase": "initialization", "command": 50018, "code": "unsupported-client-command"},
+      {"phase": "gateway", "command": 10050, "code": "tcp-io-error", "state": "gateway_issued"}
+    ],
+    "request_bodies_not_retained": true
+  },
+  "client_log": {
+    "bytes": 1041796,
+    "sha256": "3ad087bcd347a7b35b8ed1017592615e410d7ad9901cab5aa77700ad7b1e63e3",
+    "exit_receipt_present": true,
+    "raw_content_not_copied": true
+  },
+  "pending": [
+    {"id": "N03", "issue": "upgrade material refund popup absent", "user_reported": true, "inventory_refund_verified": false, "nonzero_refund_trigger_verified": false},
+    {"id": "N04", "issue": "chip installation command 50018 unimplemented", "user_reported": true, "server_rejection_confirmed": true},
+    {"id": "N05", "issue": "mail repeatedly shown as expired before claim request", "user_reported": true, "time_configuration_root_cause_confirmed": false}
+  ],
+  "source_sha256": {
+    "v5_server/business/h07_mail_attachments.py": "720b5d0e2756c85a97692f299ce64b78d08e7075df37a2195c5491db5317670b",
+    "v5_server/business/h07_equipment.py": "835501897bb1dbefe6104bf014e4d7bf23deca309b70144d0a0731ab5173c3a9",
+    "v5_server/business/h07_gear_rpc.py": "9f1621ea3d0a0f09836d84058015bbae4382d8b927a686f9efa61e306bf4efac",
+    "v5_server/business/h07_chips.py": "277ca0c74a78f46bbfa35bd8784ddd2f09711cf6a29b87eb03c6f83e51cbb21d"
+  },
+  "service": {"status": "stopped", "passed": true, "exit_code": 0, "listeners_released": true},
+  "store_revision_observed": 225,
+  "implementation_changed": false,
+  "runtime_binding_changed": false,
+  "mail_catalog_changed": false,
+  "save_written_by_agent": false,
+  "rollback_performed": false,
+  "service_started_or_stopped_by_agent": false,
+  "pending_issues_fixed": false,
+  "raw_account_values_in_report": false
+}

@@ -1,0 +1,2348 @@
+{
+  "format_version": 1,
+  "generated_at": "2026-10-25T06:07:11.850919+00:00",
+  "passed": true,
+  "catalog": {
+    "format": 1,
+    "catalog_sha256": "983784cf3209e4d06c3ad107adf6d65f37c97d62e073b11e67cc30f7d8c92c8f",
+    "source_hashes": {
+      "ItemCfg.lua": "dcf532198f7eea7f33a5f0d6d5663e1fca9c6efcdfe6350feb9cea3f547f1c09",
+      "ItemConst.lua": "449c5aab363719bcca904d5495e74657825aad29ee1d8a77ffb7ed242cf05240",
+      "ItemAction.lua": "7118f99de45e513b7e8039511b13320508697fa48d39d33caa340e961ce815d5",
+      "MaterialData.lua": "b10467ac22af68e80a359693be5d7a1b8953ce4760ccdc838bfb283e432e58c3",
+      "CurrencyAction.lua": "9a9ba02dde2a52f750b04e36b7587fe51980355c9e2361fe1c7c67ca80edf9fe",
+      "CurrencyData.lua": "8f184a2807af04907d7b122770b591141ff05ef4c612a35f0082e02d191364cb"
+    },
+    "total_items": 4137,
+    "accepted_count": 623,
+    "accepted_by_category": {
+      "currency": 49,
+      "ticket": 6,
+      "memento": 19,
+      "consumable": 20,
+      "gift_pack": 338,
+      "affection_gift": 68,
+      "growth_material": 38,
+      "equipment_material": 11,
+      "event_material": 21,
+      "module_material": 53
+    },
+    "accepted_by_type": {
+      "1": 55,
+      "6": 132,
+      "4": 30,
+      "5": 338,
+      "10": 68
+    },
+    "excluded_by_reason": {
+      "derived-progression-or-shared-provider-counter": 17,
+      "expiring-ticket-instance-or-template": 4,
+      "expiry-rule-requires-time-valid": 313,
+      "owned-instance-or-separate-asset-provider": 3167,
+      "parameter-template-or-scene-unlock-asset": 4,
+      "expiring-consumable-instance-or-template": 3,
+      "random-box-requires-instance-rand-item-state": 3,
+      "immediate-use-hero-selection": 2,
+      "display-only-placeholder": 1
+    }
+  },
+  "catalog_limitations": [
+    "Only independently stackable permanent balances accepted.",
+    "Unopened boxes remain boxes; opening and consumption endpoints are separate.",
+    "Asset instances, unlocks, expiry and derived progression counters remain excluded."
+  ],
+  "ui": {
+    "checks": [
+      "4096 items render at most 20 candidates; pagination, name and numeric ID search, category intersection, clear, keyboard selection, selected name preservation and duplicate disabling pass",
+      "Light/dark and 390px have no horizontal overflow",
+      "12-item limit, quantity validation and busy lock preserve attachment and submit boundaries",
+      "Repeated submit creates exactly one synthetic history entry with the selected attachments"
+    ],
+    "measurements": {
+      "filter4096Milliseconds": 22,
+      "maximumMountedCandidates": 20
+    },
+    "errors": []
+  },
+  "control_limits": {
+    "input_bytes": 65536,
+    "response_bytes": 1048576,
+    "gm_view_utf8_bytes": 491520,
+    "gm_catalog_items": 2048
+  },
+  "performance": {
+    "source_revision": 463,
+    "source_rows": 380,
+    "source_sha256": "60150715de6ab838df7c2a94571f0d77c9c749a7a914e97d4b153f9717bb4a95",
+    "scope": "offline business dispatch + protobuf + synchronous atomic temp-save writes; excludes client/UI/network",
+    "single_serial_pair": false,
+    "output_equivalent": true,
+    "ledger_equivalent": true,
+    "final_save_bytes_equal": true,
+    "final_all196_encoding_equal": true,
+    "cold_replay_equal_both_workers": true,
+    "rows": [
+      {
+        "label": "initialization-warm-196",
+        "before_ms": 462.145,
+        "after_ms": 380.23,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "initialization-forced-cold-196",
+        "before_ms": 2898.703,
+        "after_ms": 2794.155,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "initialization-hot-0",
+        "before_ms": 349.315,
+        "after_ms": 415.521,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "initialization-hot-1",
+        "before_ms": 308.127,
+        "after_ms": 373.752,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "initialization-hot-2",
+        "before_ms": 293.972,
+        "after_ms": 355.648,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "equipment-plan-save",
+        "before_ms": 393.271,
+        "after_ms": 292.132,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "equipment-plan-apply-six",
+        "before_ms": 443.241,
+        "after_ms": 223.982,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "equipment-lock",
+        "before_ms": 334.964,
+        "after_ms": 311.217,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "hero-experience",
+        "before_ms": 2053.038,
+        "after_ms": 1286.978,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "task-success",
+        "before_ms": 246.604,
+        "after_ms": 268.071,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "task-duplicate",
+        "before_ms": 21.196,
+        "after_ms": 21.581,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "query-30002",
+        "before_ms": 3.171,
+        "after_ms": 2.562,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "query-42002",
+        "before_ms": 22.659,
+        "after_ms": 23.815,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "query-43002",
+        "before_ms": 22.694,
+        "after_ms": 22.934,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "query-67008",
+        "before_ms": 57.811,
+        "after_ms": 63.97,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "gm-view",
+        "before_ms": 1.259,
+        "after_ms": 1.366,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "gm-mail-write",
+        "before_ms": 2444.143,
+        "after_ms": 1500.307,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "gm-mail-duplicate",
+        "before_ms": 2.006,
+        "after_ms": 1.175,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "gm-mail-claim",
+        "before_ms": 2173.54,
+        "after_ms": 1589.876,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "gm-mail-claim-duplicate",
+        "before_ms": 3.153,
+        "after_ms": 2.214,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "resource-sweep",
+        "before_ms": 268.058,
+        "after_ms": 231.014,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "seven-day-first",
+        "before_ms": 33.809,
+        "after_ms": 30.666,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "monthly-first",
+        "before_ms": 2183.406,
+        "after_ms": 2150.192,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "daily-first",
+        "before_ms": 2329.908,
+        "after_ms": 1995.608,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "monthly-duplicate",
+        "before_ms": 2252.052,
+        "after_ms": 2255.488,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "ledger-growth-touch-0",
+        "before_ms": 1525.492,
+        "after_ms": 1156.94,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "ledger-growth-touch-1",
+        "before_ms": 199.536,
+        "after_ms": 208.049,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "ledger-growth-touch-2",
+        "before_ms": 198.874,
+        "after_ms": 359.652,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "ledger-growth-touch-3",
+        "before_ms": 186.083,
+        "after_ms": 262.678,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "ledger-growth-touch-4",
+        "before_ms": 274.911,
+        "after_ms": 239.971,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "ledger-growth-touch-5",
+        "before_ms": 212.36,
+        "after_ms": 229.657,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "ledger-growth-touch-6",
+        "before_ms": 178.802,
+        "after_ms": 285.817,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "ledger-growth-touch-7",
+        "before_ms": 211.43,
+        "after_ms": 214.483,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "ledger-growth-touch-8",
+        "before_ms": 194.579,
+        "after_ms": 381.465,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "ledger-growth-touch-9",
+        "before_ms": 251.766,
+        "after_ms": 211.139,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "ledger-growth-touch-10",
+        "before_ms": 315.994,
+        "after_ms": 225.921,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "ledger-growth-touch-11",
+        "before_ms": 259.808,
+        "after_ms": 274.729,
+        "output_equal": true,
+        "ledger_equal": true
+      },
+      {
+        "label": "initialization-grown",
+        "before_ms": 433.627,
+        "after_ms": 414.585,
+        "output_equal": true,
+        "ledger_equal": true
+      }
+    ],
+    "source_files": {
+      "h07_equipment.py": "582de3a1f74f7f9e1b6ebebc91cbe1aa14dfb960dc774834b53c049450e74559",
+      "h07_equipment_plans.py": "65ffdada51901417160a0f1964ae88d77a3a4c470330d943cb7e7c0d772533fe",
+      "h07_account_snapshot.py": "af23c7d3ed500d5c035570ab91674369efb2e008903d07d190193b71a5a383a1",
+      "h08_gm.py": "c04b244656ec406466c1cd448519b6b279c3095c384cfc7db9ae016b342726e3",
+      "h07_mail_attachments.py": "c9ed7a40553d082f49e4937f3ea17e2fbf5ee586011633576fd71cf1e733e16c"
+    },
+    "limits": [
+      "Offline real copied save timings exclude client/UI/network and queue latency.",
+      "Fixture RPC timings use small synthetic ledgers; not representative of grown live saves.",
+      "Two serial pairs have filesystem/host variability. Hot queries and growth writes are mixed, so no broad percentage speedup claim.",
+      "Cold baseline is forced cache miss after plan configuration, not fresh process or service startup.",
+      "Seven-day/monthly/daily claims succeeded. A claim changes base reward context; the following role projection pays the cold replay cost.",
+      "Station dispatch/finish and manual battle settlements are covered by existing fixture RPCs and prior station exact-copy audit, not this real-copy pair."
+    ],
+    "worker_sources_stable": true,
+    "pair1": {
+      "initialization-warm-196": {
+        "before_ms": 351.871,
+        "after_ms": 439.768,
+        "equal": true
+      },
+      "initialization-forced-cold-196": {
+        "before_ms": 3545.385,
+        "after_ms": 2953.199,
+        "equal": true
+      },
+      "initialization-hot-0": {
+        "before_ms": 398.592,
+        "after_ms": 509.372,
+        "equal": true
+      },
+      "initialization-hot-1": {
+        "before_ms": 304.702,
+        "after_ms": 374.045,
+        "equal": true
+      },
+      "initialization-hot-2": {
+        "before_ms": 332.073,
+        "after_ms": 377.651,
+        "equal": true
+      },
+      "equipment-plan-save": {
+        "before_ms": 472.752,
+        "after_ms": 385.558,
+        "equal": true
+      },
+      "equipment-plan-apply-six": {
+        "before_ms": 477.769,
+        "after_ms": 330.337,
+        "equal": true
+      },
+      "equipment-lock": {
+        "before_ms": 282.527,
+        "after_ms": 336.702,
+        "equal": true
+      },
+      "hero-experience": {
+        "before_ms": 2232.264,
+        "after_ms": 1766.824,
+        "equal": true
+      },
+      "task-success": {
+        "before_ms": 294.425,
+        "after_ms": 292.858,
+        "equal": true
+      },
+      "task-duplicate": {
+        "before_ms": 35.985,
+        "after_ms": 31.679,
+        "equal": true
+      },
+      "query-30002": {
+        "before_ms": 3.76,
+        "after_ms": 3.04,
+        "equal": true
+      },
+      "query-42002": {
+        "before_ms": 47.735,
+        "after_ms": 36.698,
+        "equal": true
+      },
+      "query-43002": {
+        "before_ms": 37.778,
+        "after_ms": 37.049,
+        "equal": true
+      },
+      "query-67008": {
+        "before_ms": 82.348,
+        "after_ms": 90.246,
+        "equal": true
+      },
+      "gm-view": {
+        "before_ms": 1.642,
+        "after_ms": 1.627,
+        "equal": true
+      },
+      "gm-mail-write": {
+        "before_ms": 2565.479,
+        "after_ms": 2304.006,
+        "equal": true
+      },
+      "gm-mail-duplicate": {
+        "before_ms": 1.237,
+        "after_ms": 2.293,
+        "equal": true
+      },
+      "gm-mail-claim": {
+        "before_ms": 2821.367,
+        "after_ms": 2287.545,
+        "equal": true
+      },
+      "gm-mail-claim-duplicate": {
+        "before_ms": 1.756,
+        "after_ms": 1.839,
+        "equal": true
+      },
+      "resource-sweep": {
+        "before_ms": 313.77,
+        "after_ms": 280.263,
+        "equal": true
+      },
+      "seven-day-first": {
+        "before_ms": 48.487,
+        "after_ms": 38.861,
+        "equal": true
+      },
+      "monthly-first": {
+        "before_ms": 2844.325,
+        "after_ms": 2325.11,
+        "equal": true
+      },
+      "daily-first": {
+        "before_ms": 2740.148,
+        "after_ms": 1720.85,
+        "equal": true
+      },
+      "monthly-duplicate": {
+        "before_ms": 2526.617,
+        "after_ms": 1817.998,
+        "equal": true
+      },
+      "ledger-growth-touch-0": {
+        "before_ms": 1341.261,
+        "after_ms": 1110.114,
+        "equal": true
+      },
+      "ledger-growth-touch-1": {
+        "before_ms": 219.29,
+        "after_ms": 265.748,
+        "equal": true
+      },
+      "ledger-growth-touch-2": {
+        "before_ms": 220.92,
+        "after_ms": 269.361,
+        "equal": true
+      },
+      "ledger-growth-touch-3": {
+        "before_ms": 191.942,
+        "after_ms": 442.61,
+        "equal": true
+      },
+      "ledger-growth-touch-4": {
+        "before_ms": 294.975,
+        "after_ms": 254.074,
+        "equal": true
+      },
+      "ledger-growth-touch-5": {
+        "before_ms": 235.453,
+        "after_ms": 267.901,
+        "equal": true
+      },
+      "ledger-growth-touch-6": {
+        "before_ms": 234.646,
+        "after_ms": 252.581,
+        "equal": true
+      },
+      "ledger-growth-touch-7": {
+        "before_ms": 230.674,
+        "after_ms": 257.695,
+        "equal": true
+      },
+      "ledger-growth-touch-8": {
+        "before_ms": 193.424,
+        "after_ms": 280.338,
+        "equal": true
+      },
+      "ledger-growth-touch-9": {
+        "before_ms": 208.836,
+        "after_ms": 217.394,
+        "equal": true
+      },
+      "ledger-growth-touch-10": {
+        "before_ms": 292.887,
+        "after_ms": 199.621,
+        "equal": true
+      },
+      "ledger-growth-touch-11": {
+        "before_ms": 198.86,
+        "after_ms": 234.857,
+        "equal": true
+      },
+      "initialization-grown": {
+        "before_ms": 348.252,
+        "after_ms": 438.924,
+        "equal": true
+      }
+    },
+    "measurement_order": "pair1 after then before; pair2 before then after; no cProfile in either",
+    "two_serial_pairs": true,
+    "final_ledger": {
+      "revision": 485,
+      "role_transaction_rows": 399
+    },
+    "attempted_rpc_results": [
+      {
+        "label": "equipment-plan-save",
+        "command": 13036,
+        "result": 0
+      },
+      {
+        "label": "equipment-plan-apply-six",
+        "command": 13026,
+        "result": [
+          {
+            "equip_id": 0,
+            "result": 0
+          },
+          {
+            "equip_id": 0,
+            "result": 0
+          },
+          {
+            "equip_id": 0,
+            "result": 0
+          },
+          {
+            "equip_id": 0,
+            "result": 0
+          },
+          {
+            "equip_id": 0,
+            "result": 0
+          },
+          {
+            "equip_id": 0,
+            "result": 0
+          }
+        ]
+      },
+      {
+        "label": "equipment-lock",
+        "command": 13016,
+        "result": 0
+      },
+      {
+        "label": "hero-experience",
+        "command": 14014,
+        "result": 0
+      },
+      {
+        "label": "task-success",
+        "command": 28010,
+        "result": 0
+      },
+      {
+        "label": "task-duplicate",
+        "command": 28010,
+        "result": 0
+      },
+      {
+        "label": "query-30002",
+        "command": 30002,
+        "result": null
+      },
+      {
+        "label": "query-42002",
+        "command": 42002,
+        "result": null
+      },
+      {
+        "label": "query-43002",
+        "command": 43002,
+        "result": 0
+      },
+      {
+        "label": "query-67008",
+        "command": 67008,
+        "result": 2
+      },
+      {
+        "label": "gm-mail-claim",
+        "command": 30004,
+        "result": 0
+      },
+      {
+        "label": "gm-mail-claim-duplicate",
+        "command": 30004,
+        "result": 0
+      },
+      {
+        "label": "resource-sweep",
+        "command": 54038,
+        "result": 0
+      },
+      {
+        "label": "seven-day-first",
+        "command": 11010,
+        "result": 0
+      },
+      {
+        "label": "monthly-first",
+        "command": 34024,
+        "result": 0
+      },
+      {
+        "label": "daily-first",
+        "command": 11010,
+        "result": 0
+      },
+      {
+        "label": "monthly-duplicate",
+        "command": 34024,
+        "result": 1
+      },
+      {
+        "label": "ledger-growth-touch-0",
+        "command": 32054,
+        "result": 0
+      },
+      {
+        "label": "ledger-growth-touch-1",
+        "command": 32054,
+        "result": 0
+      },
+      {
+        "label": "ledger-growth-touch-2",
+        "command": 32054,
+        "result": 0
+      },
+      {
+        "label": "ledger-growth-touch-3",
+        "command": 32054,
+        "result": 0
+      },
+      {
+        "label": "ledger-growth-touch-4",
+        "command": 32054,
+        "result": 0
+      },
+      {
+        "label": "ledger-growth-touch-5",
+        "command": 32054,
+        "result": 0
+      },
+      {
+        "label": "ledger-growth-touch-6",
+        "command": 32054,
+        "result": 0
+      },
+      {
+        "label": "ledger-growth-touch-7",
+        "command": 32054,
+        "result": 0
+      },
+      {
+        "label": "ledger-growth-touch-8",
+        "command": 32054,
+        "result": 0
+      },
+      {
+        "label": "ledger-growth-touch-9",
+        "command": 32054,
+        "result": 0
+      },
+      {
+        "label": "ledger-growth-touch-10",
+        "command": 32054,
+        "result": 0
+      },
+      {
+        "label": "ledger-growth-touch-11",
+        "command": 32054,
+        "result": 0
+      }
+    ],
+    "fixture_audit": {
+      "passed": false,
+      "tests": 883,
+      "failures": 1,
+      "errors": 0,
+      "modules": [
+        "test_h07_account_snapshot",
+        "test_h07_archive_texts",
+        "test_h07_astrolabe",
+        "test_h07_battle_target",
+        "test_h07_character_growth",
+        "test_h07_chips",
+        "test_h07_client_guides",
+        "test_h07_continuous_rewards",
+        "test_h07_continuous_rewards_rpc",
+        "test_h07_continuous_rewards_store",
+        "test_h07_daily_sign_rewards",
+        "test_h07_daily_sign_rpc",
+        "test_h07_daily_sign_store",
+        "test_h07_equipment",
+        "test_h07_equipment_enchant",
+        "test_h07_equipment_inherit",
+        "test_h07_favor_gift_rpc",
+        "test_h07_favor_gifts",
+        "test_h07_formations",
+        "test_h07_gear_rpc",
+        "test_h07_growth_task_events",
+        "test_h07_initialization",
+        "test_h07_loadout_plans",
+        "test_h07_local_initialization",
+        "test_h07_local_resources",
+        "test_h07_mail_attachments",
+        "test_h07_mail_test_catalog",
+        "test_h07_missing_archive_projection",
+        "test_h07_navigation",
+        "test_h07_passport",
+        "test_h07_passport_rpc",
+        "test_h07_passport_weekly_tasks",
+        "test_h07_progression",
+        "test_h07_public_sdk_queries",
+        "test_h07_relogin",
+        "test_h07_replay_checkpoint",
+        "test_h07_role_account_projection",
+        "test_h07_role_archive_rpc",
+        "test_h07_role_archive_rules",
+        "test_h07_role_checkpoint",
+        "test_h07_role_collection_rpc",
+        "test_h07_role_stories",
+        "test_h07_role_transaction_store",
+        "test_h07_role_transactions_rpc",
+        "test_h07_servants",
+        "test_h07_station",
+        "test_h07_station_shop",
+        "test_h07_station_weekly_rpc",
+        "test_h07_task_checkpoint",
+        "test_h07_task_reward_rpc",
+        "test_h07_task_rewards",
+        "test_h07_trust_gifts",
+        "test_h07_weapon_one_key",
+        "test_h08_battle_player",
+        "test_h08_captured_queries",
+        "test_h08_captured_selections",
+        "test_h08_equip_battles",
+        "test_h08_expired_materials",
+        "test_h08_gm",
+        "test_h08_hall_interaction",
+        "test_h08_hall_interaction_rpc",
+        "test_h08_joint_rotation",
+        "test_h08_mail_catalog",
+        "test_h08_mainline_clear",
+        "test_h08_profile",
+        "test_h08_prologue_rpc",
+        "test_h08_prologue_session",
+        "test_h08_random_battle_rpc",
+        "test_h08_resource_battle_rpc",
+        "test_h08_resource_progress_chunks",
+        "test_h08_seizure_battle",
+        "test_h08_seizure_reward_rpc",
+        "test_h08_seizure_rewards",
+        "test_h08_seizure_scores",
+        "test_h08_story_chat",
+        "test_h08_story_replay",
+        "test_h08_story_replay_rpc"
+      ],
+      "commands": {
+        "10038": {
+          "calls": 134,
+          "returned": 134,
+          "result_zero": 134,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.114,
+          "max_returned_ms": 0.717
+        },
+        "10042": {
+          "calls": 134,
+          "returned": 134,
+          "result_zero": 134,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.098,
+          "max_returned_ms": 0.557
+        },
+        "10050": {
+          "calls": 45,
+          "returned": 45,
+          "result_zero": 0,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.006,
+          "max_returned_ms": 0.067
+        },
+        "10200": {
+          "calls": 133,
+          "returned": 133,
+          "result_zero": 0,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.454,
+          "max_returned_ms": 1.983
+        },
+        "10700": {
+          "calls": 1,
+          "returned": 1,
+          "result_zero": 0,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.003,
+          "max_returned_ms": 0.003
+        },
+        "11010": {
+          "calls": 136,
+          "returned": 130,
+          "result_zero": 36,
+          "expected_error_or_rejection_calls": 6,
+          "median_returned_ms": 0.005,
+          "max_returned_ms": 8.863
+        },
+        "12002": {
+          "calls": 406,
+          "returned": 396,
+          "result_zero": 29,
+          "expected_error_or_rejection_calls": 36,
+          "median_returned_ms": 0.001,
+          "max_returned_ms": 5.037
+        },
+        "12026": {
+          "calls": 4,
+          "returned": 4,
+          "result_zero": 2,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.011,
+          "max_returned_ms": 3.581
+        },
+        "12046": {
+          "calls": 3,
+          "returned": 3,
+          "result_zero": 2,
+          "expected_error_or_rejection_calls": 1,
+          "median_returned_ms": 0.241,
+          "max_returned_ms": 0.6
+        },
+        "12112": {
+          "calls": 40,
+          "returned": 40,
+          "result_zero": 6,
+          "expected_error_or_rejection_calls": 10,
+          "median_returned_ms": 0.015,
+          "max_returned_ms": 4.095
+        },
+        "13014": {
+          "calls": 12,
+          "returned": 12,
+          "result_zero": 6,
+          "expected_error_or_rejection_calls": 2,
+          "median_returned_ms": 2.399,
+          "max_returned_ms": 6.145
+        },
+        "13016": {
+          "calls": 12,
+          "returned": 12,
+          "result_zero": 8,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 4.72,
+          "max_returned_ms": 6.116
+        },
+        "13026": {
+          "calls": 3,
+          "returned": 3,
+          "result_zero": 0,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 4.392,
+          "max_returned_ms": 4.41
+        },
+        "13028": {
+          "calls": 9,
+          "returned": 9,
+          "result_zero": 6,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 4.684,
+          "max_returned_ms": 5.527
+        },
+        "13030": {
+          "calls": 9,
+          "returned": 9,
+          "result_zero": 6,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 4.89,
+          "max_returned_ms": 7.436
+        },
+        "13044": {
+          "calls": 9,
+          "returned": 9,
+          "result_zero": 6,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 4.884,
+          "max_returned_ms": 6.397
+        },
+        "13052": {
+          "calls": 12,
+          "returned": 12,
+          "result_zero": 4,
+          "expected_error_or_rejection_calls": 4,
+          "median_returned_ms": 1.159,
+          "max_returned_ms": 4.959
+        },
+        "13054": {
+          "calls": 3,
+          "returned": 3,
+          "result_zero": 2,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 7.056,
+          "max_returned_ms": 7.093
+        },
+        "13058": {
+          "calls": 9,
+          "returned": 9,
+          "result_zero": 4,
+          "expected_error_or_rejection_calls": 2,
+          "median_returned_ms": 0.462,
+          "max_returned_ms": 4.972
+        },
+        "13060": {
+          "calls": 3,
+          "returned": 3,
+          "result_zero": 2,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 4.431,
+          "max_returned_ms": 4.447
+        },
+        "14014": {
+          "calls": 1,
+          "returned": 1,
+          "result_zero": 1,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.445,
+          "max_returned_ms": 0.445
+        },
+        "14030": {
+          "calls": 1,
+          "returned": 1,
+          "result_zero": 1,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.407,
+          "max_returned_ms": 0.407
+        },
+        "14034": {
+          "calls": 4,
+          "returned": 4,
+          "result_zero": 2,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.019,
+          "max_returned_ms": 3.919
+        },
+        "14036": {
+          "calls": 2,
+          "returned": 2,
+          "result_zero": 1,
+          "expected_error_or_rejection_calls": 1,
+          "median_returned_ms": 0.169,
+          "max_returned_ms": 0.25
+        },
+        "14044": {
+          "calls": 1,
+          "returned": 1,
+          "result_zero": 1,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.314,
+          "max_returned_ms": 0.314
+        },
+        "14046": {
+          "calls": 6,
+          "returned": 2,
+          "result_zero": 2,
+          "expected_error_or_rejection_calls": 4,
+          "median_returned_ms": 3.427,
+          "max_returned_ms": 3.435
+        },
+        "14100": {
+          "calls": 191,
+          "returned": 167,
+          "result_zero": 11,
+          "expected_error_or_rejection_calls": 24,
+          "median_returned_ms": 0.002,
+          "max_returned_ms": 4.623
+        },
+        "14102": {
+          "calls": 110,
+          "returned": 95,
+          "result_zero": 20,
+          "expected_error_or_rejection_calls": 15,
+          "median_returned_ms": 0.001,
+          "max_returned_ms": 4.725
+        },
+        "14104": {
+          "calls": 9,
+          "returned": 8,
+          "result_zero": 6,
+          "expected_error_or_rejection_calls": 1,
+          "median_returned_ms": 2.79,
+          "max_returned_ms": 3.293
+        },
+        "14106": {
+          "calls": 3,
+          "returned": 3,
+          "result_zero": 3,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 3.097,
+          "max_returned_ms": 3.111
+        },
+        "14108": {
+          "calls": 3,
+          "returned": 3,
+          "result_zero": 3,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 3.133,
+          "max_returned_ms": 3.147
+        },
+        "14120": {
+          "calls": 6,
+          "returned": 3,
+          "result_zero": 1,
+          "expected_error_or_rejection_calls": 5,
+          "median_returned_ms": 0.248,
+          "max_returned_ms": 0.257
+        },
+        "15016": {
+          "calls": 3,
+          "returned": 3,
+          "result_zero": 2,
+          "expected_error_or_rejection_calls": 1,
+          "median_returned_ms": 0.451,
+          "max_returned_ms": 0.473
+        },
+        "15024": {
+          "calls": 4,
+          "returned": 4,
+          "result_zero": 3,
+          "expected_error_or_rejection_calls": 1,
+          "median_returned_ms": 0.018,
+          "max_returned_ms": 0.072
+        },
+        "17012": {
+          "calls": 10,
+          "returned": 10,
+          "result_zero": 4,
+          "expected_error_or_rejection_calls": 6,
+          "median_returned_ms": 0.371,
+          "max_returned_ms": 0.509
+        },
+        "17018": {
+          "calls": 18,
+          "returned": 16,
+          "result_zero": 6,
+          "expected_error_or_rejection_calls": 6,
+          "median_returned_ms": 0.412,
+          "max_returned_ms": 5.545
+        },
+        "19030": {
+          "calls": 2,
+          "returned": 2,
+          "result_zero": 1,
+          "expected_error_or_rejection_calls": 1,
+          "median_returned_ms": 0.015,
+          "max_returned_ms": 0.017
+        },
+        "19034": {
+          "calls": 15,
+          "returned": 12,
+          "result_zero": 9,
+          "expected_error_or_rejection_calls": 6,
+          "median_returned_ms": 3.959,
+          "max_returned_ms": 4.412
+        },
+        "19036": {
+          "calls": 9,
+          "returned": 9,
+          "result_zero": 0,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.049,
+          "max_returned_ms": 3.237
+        },
+        "20012": {
+          "calls": 10,
+          "returned": 10,
+          "result_zero": 1,
+          "expected_error_or_rejection_calls": 9,
+          "median_returned_ms": 0.062,
+          "max_returned_ms": 0.68
+        },
+        "27012": {
+          "calls": 6,
+          "returned": 5,
+          "result_zero": 1,
+          "expected_error_or_rejection_calls": 1,
+          "median_returned_ms": 0.004,
+          "max_returned_ms": 0.045
+        },
+        "28010": {
+          "calls": 440,
+          "returned": 436,
+          "result_zero": 42,
+          "expected_error_or_rejection_calls": 38,
+          "median_returned_ms": 0.002,
+          "max_returned_ms": 7.586
+        },
+        "28014": {
+          "calls": 396,
+          "returned": 392,
+          "result_zero": 28,
+          "expected_error_or_rejection_calls": 44,
+          "median_returned_ms": 0.002,
+          "max_returned_ms": 5.614
+        },
+        "28016": {
+          "calls": 88,
+          "returned": 88,
+          "result_zero": 8,
+          "expected_error_or_rejection_calls": 8,
+          "median_returned_ms": 0.002,
+          "max_returned_ms": 5.866
+        },
+        "30002": {
+          "calls": 47,
+          "returned": 35,
+          "result_zero": 0,
+          "expected_error_or_rejection_calls": 12,
+          "median_returned_ms": 0.003,
+          "max_returned_ms": 0.706
+        },
+        "30004": {
+          "calls": 69,
+          "returned": 68,
+          "result_zero": 27,
+          "expected_error_or_rejection_calls": 6,
+          "median_returned_ms": 0.011,
+          "max_returned_ms": 4.826
+        },
+        "30008": {
+          "calls": 25,
+          "returned": 19,
+          "result_zero": 6,
+          "expected_error_or_rejection_calls": 6,
+          "median_returned_ms": 0.001,
+          "max_returned_ms": 3.388
+        },
+        "30014": {
+          "calls": 21,
+          "returned": 18,
+          "result_zero": 18,
+          "expected_error_or_rejection_calls": 3,
+          "median_returned_ms": 3.311,
+          "max_returned_ms": 4.018
+        },
+        "30020": {
+          "calls": 3,
+          "returned": 3,
+          "result_zero": 0,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.043,
+          "max_returned_ms": 0.052
+        },
+        "30022": {
+          "calls": 3,
+          "returned": 3,
+          "result_zero": 3,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.087,
+          "max_returned_ms": 0.106
+        },
+        "32012": {
+          "calls": 3,
+          "returned": 3,
+          "result_zero": 2,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 3.928,
+          "max_returned_ms": 3.955
+        },
+        "32014": {
+          "calls": 6,
+          "returned": 6,
+          "result_zero": 4,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 3.772,
+          "max_returned_ms": 4.064
+        },
+        "32016": {
+          "calls": 14,
+          "returned": 4,
+          "result_zero": 4,
+          "expected_error_or_rejection_calls": 10,
+          "median_returned_ms": 3.795,
+          "max_returned_ms": 4.165
+        },
+        "32032": {
+          "calls": 19,
+          "returned": 13,
+          "result_zero": 5,
+          "expected_error_or_rejection_calls": 8,
+          "median_returned_ms": 0.957,
+          "max_returned_ms": 4.526
+        },
+        "32034": {
+          "calls": 7,
+          "returned": 7,
+          "result_zero": 5,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 4.078,
+          "max_returned_ms": 4.187
+        },
+        "32038": {
+          "calls": 12,
+          "returned": 12,
+          "result_zero": 0,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.722,
+          "max_returned_ms": 362.796
+        },
+        "32042": {
+          "calls": 2,
+          "returned": 2,
+          "result_zero": 1,
+          "expected_error_or_rejection_calls": 1,
+          "median_returned_ms": 0.045,
+          "max_returned_ms": 0.06
+        },
+        "32044": {
+          "calls": 4,
+          "returned": 2,
+          "result_zero": 2,
+          "expected_error_or_rejection_calls": 2,
+          "median_returned_ms": 0.037,
+          "max_returned_ms": 0.043
+        },
+        "32054": {
+          "calls": 28,
+          "returned": 28,
+          "result_zero": 21,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 1.317,
+          "max_returned_ms": 4.447
+        },
+        "32056": {
+          "calls": 6,
+          "returned": 6,
+          "result_zero": 2,
+          "expected_error_or_rejection_calls": 2,
+          "median_returned_ms": 0.623,
+          "max_returned_ms": 3.995
+        },
+        "32108": {
+          "calls": 6,
+          "returned": 5,
+          "result_zero": 2,
+          "expected_error_or_rejection_calls": 1,
+          "median_returned_ms": 0.007,
+          "max_returned_ms": 3.741
+        },
+        "32114": {
+          "calls": 3,
+          "returned": 3,
+          "result_zero": 2,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 3.803,
+          "max_returned_ms": 3.817
+        },
+        "32116": {
+          "calls": 6,
+          "returned": 6,
+          "result_zero": 4,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 3.903,
+          "max_returned_ms": 4.096
+        },
+        "32120": {
+          "calls": 7,
+          "returned": 7,
+          "result_zero": 5,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 3.787,
+          "max_returned_ms": 4.042
+        },
+        "32132": {
+          "calls": 2,
+          "returned": 2,
+          "result_zero": 0,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.012,
+          "max_returned_ms": 0.023
+        },
+        "34024": {
+          "calls": 16,
+          "returned": 16,
+          "result_zero": 4,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.034,
+          "max_returned_ms": 3.836
+        },
+        "34030": {
+          "calls": 14,
+          "returned": 14,
+          "result_zero": 0,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.005,
+          "max_returned_ms": 0.3
+        },
+        "34032": {
+          "calls": 42,
+          "returned": 42,
+          "result_zero": 8,
+          "expected_error_or_rejection_calls": 4,
+          "median_returned_ms": 0.005,
+          "max_returned_ms": 6.132
+        },
+        "34034": {
+          "calls": 91,
+          "returned": 89,
+          "result_zero": 14,
+          "expected_error_or_rejection_calls": 12,
+          "median_returned_ms": 0.005,
+          "max_returned_ms": 18.942
+        },
+        "34036": {
+          "calls": 35,
+          "returned": 35,
+          "result_zero": 4,
+          "expected_error_or_rejection_calls": 6,
+          "median_returned_ms": 0.005,
+          "max_returned_ms": 6.165
+        },
+        "35014": {
+          "calls": 27,
+          "returned": 25,
+          "result_zero": 8,
+          "expected_error_or_rejection_calls": 10,
+          "median_returned_ms": 0.449,
+          "max_returned_ms": 5.483
+        },
+        "42002": {
+          "calls": 6,
+          "returned": 6,
+          "result_zero": 0,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.321,
+          "max_returned_ms": 0.389
+        },
+        "42004": {
+          "calls": 16,
+          "returned": 16,
+          "result_zero": 8,
+          "expected_error_or_rejection_calls": 2,
+          "median_returned_ms": 3.357,
+          "max_returned_ms": 7.47
+        },
+        "44016": {
+          "calls": 1,
+          "returned": 1,
+          "result_zero": 0,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.001,
+          "max_returned_ms": 0.001
+        },
+        "44024": {
+          "calls": 4,
+          "returned": 4,
+          "result_zero": 2,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 1.958,
+          "max_returned_ms": 3.936
+        },
+        "46012": {
+          "calls": 15,
+          "returned": 15,
+          "result_zero": 8,
+          "expected_error_or_rejection_calls": 2,
+          "median_returned_ms": 4.552,
+          "max_returned_ms": 5.749
+        },
+        "46014": {
+          "calls": 24,
+          "returned": 20,
+          "result_zero": 10,
+          "expected_error_or_rejection_calls": 6,
+          "median_returned_ms": 0.819,
+          "max_returned_ms": 4.833
+        },
+        "46016": {
+          "calls": 2,
+          "returned": 2,
+          "result_zero": 1,
+          "expected_error_or_rejection_calls": 1,
+          "median_returned_ms": 0.142,
+          "max_returned_ms": 0.254
+        },
+        "46018": {
+          "calls": 1,
+          "returned": 1,
+          "result_zero": 1,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.212,
+          "max_returned_ms": 0.212
+        },
+        "46020": {
+          "calls": 15,
+          "returned": 15,
+          "result_zero": 8,
+          "expected_error_or_rejection_calls": 2,
+          "median_returned_ms": 1.011,
+          "max_returned_ms": 6.377
+        },
+        "46034": {
+          "calls": 4,
+          "returned": 4,
+          "result_zero": 1,
+          "expected_error_or_rejection_calls": 3,
+          "median_returned_ms": 0.055,
+          "max_returned_ms": 0.453
+        },
+        "50002": {
+          "calls": 9,
+          "returned": 9,
+          "result_zero": 4,
+          "expected_error_or_rejection_calls": 2,
+          "median_returned_ms": 0.439,
+          "max_returned_ms": 5.092
+        },
+        "50008": {
+          "calls": 6,
+          "returned": 4,
+          "result_zero": 2,
+          "expected_error_or_rejection_calls": 2,
+          "median_returned_ms": 1.867,
+          "max_returned_ms": 3.755
+        },
+        "50018": {
+          "calls": 27,
+          "returned": 27,
+          "result_zero": 12,
+          "expected_error_or_rejection_calls": 6,
+          "median_returned_ms": 0.586,
+          "max_returned_ms": 4.422
+        },
+        "52004": {
+          "calls": 130,
+          "returned": 118,
+          "result_zero": 8,
+          "expected_error_or_rejection_calls": 12,
+          "median_returned_ms": 0.001,
+          "max_returned_ms": 4.96
+        },
+        "52014": {
+          "calls": 52,
+          "returned": 50,
+          "result_zero": 6,
+          "expected_error_or_rejection_calls": 2,
+          "median_returned_ms": 0.002,
+          "max_returned_ms": 4.278
+        },
+        "54030": {
+          "calls": 132,
+          "returned": 132,
+          "result_zero": 99,
+          "expected_error_or_rejection_calls": 33,
+          "median_returned_ms": 0.631,
+          "max_returned_ms": 3.86
+        },
+        "54032": {
+          "calls": 152,
+          "returned": 152,
+          "result_zero": 111,
+          "expected_error_or_rejection_calls": 41,
+          "median_returned_ms": 4.608,
+          "max_returned_ms": 13.734
+        },
+        "54034": {
+          "calls": 50,
+          "returned": 50,
+          "result_zero": 40,
+          "expected_error_or_rejection_calls": 10,
+          "median_returned_ms": 0.461,
+          "max_returned_ms": 0.87
+        },
+        "54038": {
+          "calls": 60,
+          "returned": 58,
+          "result_zero": 46,
+          "expected_error_or_rejection_calls": 14,
+          "median_returned_ms": 12.393,
+          "max_returned_ms": 19.437
+        },
+        "56002": {
+          "calls": 3,
+          "returned": 2,
+          "result_zero": 0,
+          "expected_error_or_rejection_calls": 1,
+          "median_returned_ms": 0.028,
+          "max_returned_ms": 0.038
+        },
+        "67002": {
+          "calls": 12,
+          "returned": 10,
+          "result_zero": 0,
+          "expected_error_or_rejection_calls": 6,
+          "median_returned_ms": 0.049,
+          "max_returned_ms": 0.154
+        },
+        "67004": {
+          "calls": 9,
+          "returned": 9,
+          "result_zero": 6,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 5.488,
+          "max_returned_ms": 9.698
+        },
+        "67006": {
+          "calls": 21,
+          "returned": 21,
+          "result_zero": 10,
+          "expected_error_or_rejection_calls": 4,
+          "median_returned_ms": 0.978,
+          "max_returned_ms": 7.201
+        },
+        "67008": {
+          "calls": 27,
+          "returned": 27,
+          "result_zero": 6,
+          "expected_error_or_rejection_calls": 12,
+          "median_returned_ms": 0.598,
+          "max_returned_ms": 5.655
+        },
+        "67010": {
+          "calls": 4,
+          "returned": 4,
+          "result_zero": 0,
+          "expected_error_or_rejection_calls": 2,
+          "median_returned_ms": 0.019,
+          "max_returned_ms": 0.055
+        },
+        "67012": {
+          "calls": 2,
+          "returned": 2,
+          "result_zero": 2,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.253,
+          "max_returned_ms": 0.326
+        },
+        "69002": {
+          "calls": 11,
+          "returned": 6,
+          "result_zero": 2,
+          "expected_error_or_rejection_calls": 9,
+          "median_returned_ms": 0.018,
+          "max_returned_ms": 0.142
+        },
+        "71106": {
+          "calls": 48,
+          "returned": 42,
+          "result_zero": 2,
+          "expected_error_or_rejection_calls": 6,
+          "median_returned_ms": 0.001,
+          "max_returned_ms": 3.267
+        },
+        "71108": {
+          "calls": 48,
+          "returned": 44,
+          "result_zero": 4,
+          "expected_error_or_rejection_calls": 4,
+          "median_returned_ms": 0.001,
+          "max_returned_ms": 3.66
+        },
+        "71114": {
+          "calls": 60,
+          "returned": 56,
+          "result_zero": 6,
+          "expected_error_or_rejection_calls": 4,
+          "median_returned_ms": 0.001,
+          "max_returned_ms": 3.809
+        },
+        "73012": {
+          "calls": 85,
+          "returned": 81,
+          "result_zero": 9,
+          "expected_error_or_rejection_calls": 4,
+          "median_returned_ms": 0.002,
+          "max_returned_ms": 5.305
+        },
+        "73014": {
+          "calls": 448,
+          "returned": 442,
+          "result_zero": 58,
+          "expected_error_or_rejection_calls": 6,
+          "median_returned_ms": 0.002,
+          "max_returned_ms": 5.399
+        },
+        "73016": {
+          "calls": 9,
+          "returned": 7,
+          "result_zero": 6,
+          "expected_error_or_rejection_calls": 2,
+          "median_returned_ms": 2.784,
+          "max_returned_ms": 3.226
+        },
+        "73020": {
+          "calls": 8,
+          "returned": 8,
+          "result_zero": 6,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 2.975,
+          "max_returned_ms": 3.181
+        },
+        "91002": {
+          "calls": 18,
+          "returned": 18,
+          "result_zero": 6,
+          "expected_error_or_rejection_calls": 6,
+          "median_returned_ms": 0.052,
+          "max_returned_ms": 4.332
+        },
+        "91006": {
+          "calls": 9,
+          "returned": 9,
+          "result_zero": 6,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.701,
+          "max_returned_ms": 4.052
+        },
+        "91014": {
+          "calls": 33,
+          "returned": 33,
+          "result_zero": 18,
+          "expected_error_or_rejection_calls": 4,
+          "median_returned_ms": 0.893,
+          "max_returned_ms": 4.967
+        },
+        "91016": {
+          "calls": 15,
+          "returned": 15,
+          "result_zero": 6,
+          "expected_error_or_rejection_calls": 4,
+          "median_returned_ms": 0.455,
+          "max_returned_ms": 4.977
+        },
+        "99999": {
+          "calls": 1,
+          "returned": 1,
+          "result_zero": 0,
+          "expected_error_or_rejection_calls": 0,
+          "median_returned_ms": 0.002,
+          "max_returned_ms": 0.002
+        }
+      },
+      "scope": "business RPC calls in small synthetic disposable existing fixtures; no service/client/network E2E"
+    },
+    "fixture_rpc_calls": 4550,
+    "static_dispatch_inventory": {
+      "method": "Numeric frame.command comparisons and literal RPC/handler tables; excludes dynamic registrations and direct base handlers",
+      "candidates": {
+        "11010": [
+          "h07_account_snapshot.py"
+        ],
+        "32038": [
+          "h07_account_snapshot.py"
+        ],
+        "34024": [
+          "h07_account_snapshot.py"
+        ],
+        "32044": [
+          "h07_account_snapshot.py"
+        ],
+        "54300": [
+          "h07_account_snapshot.py",
+          "h08_seizure_battle.py"
+        ],
+        "54030": [
+          "h07_account_snapshot.py",
+          "h08_seizure_battle.py"
+        ],
+        "32016": [
+          "h07_account_snapshot.py"
+        ],
+        "54032": [
+          "h07_account_snapshot.py"
+        ],
+        "54034": [
+          "h07_account_snapshot.py",
+          "h08_seizure_battle.py"
+        ],
+        "14102": [
+          "h07_account_snapshot.py"
+        ],
+        "54038": [
+          "h07_account_snapshot.py",
+          "h08_seizure_battle.py"
+        ],
+        "19034": [
+          "h07_account_snapshot.py",
+          "h08_gm.py"
+        ],
+        "19036": [
+          "h07_account_snapshot.py"
+        ],
+        "14046": [
+          "h07_account_snapshot.py"
+        ],
+        "14040": [
+          "h07_astrolabe.py"
+        ],
+        "14026": [
+          "h07_astrolabe.py"
+        ],
+        "14028": [
+          "h07_astrolabe.py"
+        ],
+        "14038": [
+          "h07_astrolabe.py"
+        ],
+        "43002": [
+          "h07_battle_target.py"
+        ],
+        "43004": [
+          "h07_battle_target.py"
+        ],
+        "46016": [
+          "h07_character_growth.py"
+        ],
+        "46018": [
+          "h07_character_growth.py"
+        ],
+        "14120": [
+          "h07_character_growth.py"
+        ],
+        "14030": [
+          "h07_character_growth.py"
+        ],
+        "46034": [
+          "h07_character_growth.py"
+        ],
+        "14036": [
+          "h07_character_growth.py"
+        ],
+        "14044": [
+          "h07_character_growth.py"
+        ],
+        "14014": [
+          "h07_character_growth.py"
+        ],
+        "50002": [
+          "h07_chips.py"
+        ],
+        "50018": [
+          "h07_chips.py"
+        ],
+        "13058": [
+          "h07_equipment.py"
+        ],
+        "13012": [
+          "h07_equipment.py"
+        ],
+        "13014": [
+          "h07_equipment.py"
+        ],
+        "13016": [
+          "h07_equipment.py"
+        ],
+        "13052": [
+          "h07_equipment.py"
+        ],
+        "13022": [
+          "h07_equipment.py"
+        ],
+        "13028": [
+          "h07_equipment_enchant.py"
+        ],
+        "13060": [
+          "h07_equipment_enchant.py"
+        ],
+        "13030": [
+          "h07_equipment_enchant.py"
+        ],
+        "13032": [
+          "h07_equipment_enchant.py"
+        ],
+        "13034": [
+          "h07_equipment_enchant.py"
+        ],
+        "13044": [
+          "h07_equipment_enchant.py"
+        ],
+        "13046": [
+          "h07_equipment_enchant.py"
+        ],
+        "13040": [
+          "h07_equipment_plans.py"
+        ],
+        "13026": [
+          "h07_equipment_plans.py"
+        ],
+        "13036": [
+          "h07_equipment_plans.py"
+        ],
+        "13038": [
+          "h07_equipment_plans.py"
+        ],
+        "63010": [
+          "h07_formations.py"
+        ],
+        "63002": [
+          "h07_formations.py"
+        ],
+        "67010": [
+          "h07_gear_rpc.py"
+        ],
+        "42002": [
+          "h07_gear_rpc.py"
+        ],
+        "67000": [
+          "h07_gear_rpc.py"
+        ],
+        "67002": [
+          "h07_gear_rpc.py"
+        ],
+        "46012": [
+          "h07_gear_rpc.py",
+          "h07_servants.py"
+        ],
+        "10042": [
+          "h07_local_initialization.py"
+        ],
+        "10050": [
+          "h07_local_initialization.py"
+        ],
+        "10038": [
+          "h07_local_initialization.py"
+        ],
+        "15016": [
+          "h07_local_resources.py"
+        ],
+        "17012": [
+          "h07_local_resources.py"
+        ],
+        "12046": [
+          "h07_local_resources.py"
+        ],
+        "50008": [
+          "h07_mimir_plans.py"
+        ],
+        "50010": [
+          "h07_mimir_plans.py"
+        ],
+        "50012": [
+          "h07_mimir_plans.py"
+        ],
+        "30020": [
+          "h07_navigation.py"
+        ],
+        "30022": [
+          "h07_navigation.py"
+        ],
+        "30002": [
+          "h07_navigation.py"
+        ],
+        "30008": [
+          "h07_navigation.py"
+        ],
+        "14106": [
+          "h07_navigation.py"
+        ],
+        "14108": [
+          "h07_navigation.py"
+        ],
+        "30014": [
+          "h07_navigation.py"
+        ],
+        "34032": [
+          "h07_passport.py"
+        ],
+        "34034": [
+          "h07_passport.py"
+        ],
+        "34030": [
+          "h07_passport.py"
+        ],
+        "14104": [
+          "h07_progression.py"
+        ],
+        "12002": [
+          "h07_progression.py"
+        ],
+        "73020": [
+          "h07_progression.py"
+        ],
+        "73016": [
+          "h07_progression.py"
+        ],
+        "52004": [
+          "h07_role_collections.py"
+        ],
+        "52014": [
+          "h07_role_collections.py"
+        ],
+        "71106": [
+          "h07_role_transactions.py"
+        ],
+        "71108": [
+          "h07_role_transactions.py"
+        ],
+        "14100": [
+          "h07_role_transactions.py"
+        ],
+        "73012": [
+          "h07_role_transactions.py"
+        ],
+        "73014": [
+          "h07_role_transactions.py"
+        ],
+        "46020": [
+          "h07_servants.py"
+        ],
+        "46014": [
+          "h07_servants.py"
+        ],
+        "67008": [
+          "h07_station.py"
+        ],
+        "67004": [
+          "h07_station.py"
+        ],
+        "67006": [
+          "h07_station.py"
+        ],
+        "20012": [
+          "h07_station_shop.py"
+        ],
+        "28016": [
+          "h07_task_rewards.py"
+        ],
+        "28010": [
+          "h07_task_rewards.py"
+        ],
+        "28014": [
+          "h07_task_rewards.py"
+        ],
+        "13054": [
+          "h08_battle_preferences.py"
+        ],
+        "56002": [
+          "h08_captured_queries.py"
+        ],
+        "32042": [
+          "h08_captured_queries.py"
+        ],
+        "69002": [
+          "h08_captured_queries.py"
+        ],
+        "15024": [
+          "h08_captured_queries.py"
+        ],
+        "19030": [
+          "h08_captured_queries.py"
+        ],
+        "44016": [
+          "h08_captured_selections.py"
+        ],
+        "44024": [
+          "h08_captured_selections.py"
+        ],
+        "24014": [
+          "h08_chapter_rewards.py"
+        ],
+        "17018": [
+          "h08_expired_materials.py"
+        ],
+        "42004": [
+          "h08_joint_rotation.py"
+        ],
+        "32032": [
+          "h08_profile.py"
+        ],
+        "32034": [
+          "h08_profile.py"
+        ],
+        "32056": [
+          "h08_profile.py"
+        ],
+        "32012": [
+          "h08_profile.py"
+        ],
+        "32014": [
+          "h08_profile.py"
+        ],
+        "32114": [
+          "h08_profile.py"
+        ],
+        "32116": [
+          "h08_profile.py"
+        ],
+        "32120": [
+          "h08_profile.py"
+        ],
+        "35014": [
+          "h08_seizure_rewards.py"
+        ],
+        "91016": [
+          "h08_story_chat.py"
+        ],
+        "91002": [
+          "h08_story_chat.py"
+        ],
+        "91014": [
+          "h08_story_chat.py"
+        ],
+        "91006": [
+          "h08_story_chat.py"
+        ]
+      },
+      "candidate_count": 117,
+      "fixture_measured_count": 110,
+      "exact_copy_measured_count": 14,
+      "unmeasured_candidates": [
+        13012,
+        13022,
+        13032,
+        13034,
+        13038,
+        13040,
+        13046,
+        14026,
+        14028,
+        14038,
+        14040,
+        24014,
+        43004,
+        50010,
+        50012,
+        54300,
+        63002,
+        63010,
+        67000
+      ],
+      "pending_business_commands": [
+        67002,
+        67010
+      ]
+    },
+    "admission_rerun": {
+      "passed": true,
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "replaces_failure_in": "fixture-rpc-audit.json",
+      "reason": "The new mail catalog adds module 85 and becomes the final module; update both old metadata assertions.",
+      "scope": "Only the affected admission class rerun; does not assert an unexecuted clean 883-test run."
+    },
+    "equipment_micro": {
+      "source_sha256": "60150715de6ab838df7c2a94571f0d77c9c749a7a914e97d4b153f9717bb4a95",
+      "scope": "Direct equipment plan preview(shared=True), exact-copy projected providers; excludes RPC/encoding/disk",
+      "alternating_order": true,
+      "samples": 9,
+      "results": {
+        "save": {
+          "timings_ms": {
+            "before": [
+              35.419,
+              27.024,
+              28.719,
+              35.434,
+              35.026,
+              27.249,
+              23.056,
+              31.636,
+              18.475
+            ],
+            "after": [
+              0.281,
+              0.345,
+              0.274,
+              0.178,
+              0.447,
+              0.352,
+              0.185,
+              0.186,
+              0.222
+            ]
+          },
+          "before_median_ms": 28.719,
+          "after_median_ms": 0.274,
+          "all_outputs_equal": true,
+          "all_inputs_unchanged": true
+        },
+        "apply": {
+          "timings_ms": {
+            "before": [
+              41.082,
+              51.806,
+              36.859,
+              32.114,
+              47.304,
+              48.014,
+              34.359,
+              96.734,
+              38.987
+            ],
+            "after": [
+              13.464,
+              10.803,
+              6.818,
+              5.874,
+              9.651,
+              8.562,
+              7.885,
+              6.03,
+              9.784
+            ]
+          },
+          "before_median_ms": 41.082,
+          "after_median_ms": 8.562,
+          "all_outputs_equal": true,
+          "all_inputs_unchanged": true
+        }
+      }
+    },
+    "ledger_growth": {
+      "scope": "Role projection only; synthetic valid equip_lock suffix in memory, no candidate persistence/RPC/encoding",
+      "samples_per_point": 1,
+      "rows": [
+        {
+          "rows": 380,
+          "before_cold_ms": 1798.08,
+          "after_cold_ms": 1708.782,
+          "before_hot_ms": 36.438,
+          "after_hot_ms": 30.994,
+          "output_equal": true
+        },
+        {
+          "rows": 512,
+          "before_cold_ms": 2055.646,
+          "after_cold_ms": 1641.512,
+          "before_hot_ms": 31.867,
+          "after_hot_ms": 32.257,
+          "output_equal": true
+        },
+        {
+          "rows": 768,
+          "before_cold_ms": 2927.659,
+          "after_cold_ms": 2188.431,
+          "before_hot_ms": 64.208,
+          "after_hot_ms": 70.556,
+          "output_equal": true
+        },
+        {
+          "rows": 1024,
+          "before_cold_ms": 3225.096,
+          "after_cold_ms": 2846.145,
+          "before_hot_ms": 81.793,
+          "after_hot_ms": 40.212,
+          "output_equal": true
+        }
+      ]
+    }
+  },
+  "integration_python_checks": 112,
+  "persistent_equipment_cow_checks": 3,
+  "business_test_note": "883 broad tests had one stale module assertion; fixed and affected six-test admission class passed. 509 focused pass. Overlapping counts are not summed.",
+  "desktop_tests": {
+    "passed": 134,
+    "skipped": 1,
+    "typecheck": true
+  },
+  "powershell_cases_each_5_1_and_7": 751,
+  "binding": {
+    "passed": true,
+    "profile_sha256": "4171dbe9f82ee0bf95fd4338492fcbe8606828b1e88200bd8c296825ac7a217b",
+    "approved_manifest_sha256": "199a052628031693ec407b01b2e5757c1094f6a77232f78b47b4ef44db444b55",
+    "role_rules_sha256": "6e6129073e54a056625e6186c7b1826c6d9c2d84429e482e769196855ba7930c",
+    "settings_config_sha256": "df953ba0c9a8b74cdeeb4b7c63270278ac94b8f1261296777cb8e73ebbaa1229",
+    "client_template_sha256": "f181c48106f9865f22e6c1aa6df9854fe2b93f0699359865fe920e7919d7c6a4",
+    "changed_modules": [
+      "v5_server.business.h07_account_snapshot",
+      "v5_server.business.h07_mail_attachments",
+      "v5_server.business.h07_equipment",
+      "v5_server.business.h07_equipment_plans",
+      "v5_server.business.h08_gm",
+      "v5_server.business.h08_mail_catalog"
+    ],
+    "changed_launch_files": [
+      "tools/lab/run_local_service.py",
+      "tools/lab/local_service_binding.py",
+      "tools/lab/run_sdk_initialization_login.py",
+      "tools/lab/start-client-initialization-login.ps1"
+    ],
+    "module_count": 85,
+    "authentication_handler_count": 130,
+    "actual_store_unchanged": true,
+    "actual_revision": 463,
+    "actual_store_sha256": "60150715de6ab838df7c2a94571f0d77c9c749a7a914e97d4b153f9717bb4a95"
+  },
+  "package": {
+    "at": "2026-10-25T06:04:55.903Z",
+    "directory": "D:\\ag-local\\desktop\\out\\portable-KDICYn\\Masurca Regulus-win32-x64",
+    "executable": "D:\\ag-local\\desktop\\out\\portable-KDICYn\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+    "productName": "Masurca Regulus",
+    "version": "0.1.0",
+    "electron": "44.7.0",
+    "platform": "win32",
+    "architecture": "x64",
+    "asarSha256": "1b8405e308b0613d2f9f59bfba5d38c3d244efbed7548a34c9092a4b40cce607",
+    "executableSha256": "20f156ab0d16d0b47ffe521ad4619e7bd03716888a8122cc23d186714428397a",
+    "localRuntimeSha256": "0a3924289a4bb7559841c4f00180bbbc11c515518304b87a64b61655889744ac",
+    "profileSha256": "4171dbe9f82ee0bf95fd4338492fcbe8606828b1e88200bd8c296825ac7a217b"
+  },
+  "controllers": [
+    {
+      "instance": "d99ef39d-0c5d-449e-9541-fcdb64db871a",
+      "report_sha256": "0f8e0c983ebf538adbb25bd4ab38fb518a07bf46f14df154c97f9dee80c5c411",
+      "exit_code": 0,
+      "listeners_released": true
+    },
+    {
+      "instance": "a8986fc0-fe6d-4683-801b-f35be513e8bc",
+      "report_sha256": "f9400d88aa2e154d57005501d0beeb56eebf438c29baa0b71c4a0fd97d8fbe69",
+      "exit_code": 0,
+      "listeners_released": true
+    }
+  ],
+  "packaged_smoke": {
+    "path": "desktop\\qa\\h08-packaged\\run-PWsbRT\\local-game-smoke.json",
+    "sha256": "962a14bcdb6f4a2b44ef480e8b0028fdcc17b29ef24d56972d569e8a0739f78e",
+    "checks": [
+      "approved configuration and actual save metadata available before startup",
+      "sandbox and eighteen semantic bridge methods",
+      "separate client entry starts idle and requires an owned ready service",
+      "dedicated library navigation renders in the real desktop",
+      "actual UI action: 启动服务",
+      "starting the real service never launches the client or opens credential UI",
+      "actual service ready without claiming native hall acceptance",
+      "real request page returned through the allowlisted desktop bridge",
+      "real startup HTTP health request is recorded with result 200",
+      "independent status over real desktop IPC",
+      "stored progress summary preserved",
+      "real GM bridge and owned control return the bound local catalogs",
+      "all ten attachment categories and premium currency are available",
+      "actual UI action: 运行记录",
+      "actual UI action: 请求流水",
+      "real request row is visible in the running request-log tab",
+      "actual UI action: 服务总览",
+      "actual UI action: GM 工作台",
+      "real GM workspace renders within the console",
+      "real catalog name search retains all three currency variants",
+      "actual UI action: 环境与存档",
+      "real environment section rendered",
+      "actual UI action: 服务总览",
+      "actual UI action: 组件预览",
+      "opening library docs preserves the owned service",
+      "actual UI action: 返回服务总览",
+      "returning from docs restores the same running instance",
+      "actual UI action: 停止服务",
+      "normal stop confirms process exit and releases ownership",
+      "real request page returned through the allowlisted desktop bridge",
+      "stopped instance request cache remains queryable",
+      "actual UI action: 运行记录",
+      "actual UI action: 请求流水",
+      "actual UI action: 服务总览",
+      "actual UI action: 启动服务",
+      "starting the real service never launches the client or opens credential UI",
+      "actual service ready without claiming native hall acceptance",
+      "real request page returned through the allowlisted desktop bridge",
+      "real startup HTTP health request is recorded with result 200",
+      "independent status over real desktop IPC",
+      "stored progress summary preserved",
+      "real GM bridge and owned control return the bound local catalogs",
+      "all ten attachment categories and premium currency are available",
+      "second instance remains owned until application quit",
+      "full restart creates a new private instance",
+      "real request page returned through the allowlisted desktop bridge",
+      "second instance request page contains no rows from the previous service instance",
+      "actual save bytes unchanged across desktop restart",
+      "application quit will exercise controlled shutdown of a running instance",
+      "application quit stops its running instance through the private lifecycle",
+      "both controller reports confirm exit0, identity and listener release",
+      "actual save bytes remain unchanged after application exit"
+    ]
+  },
+  "account_management": {
+    "implemented": false,
+    "assessment": "docs/refactor/local-accounts-assessment.md"
+  },
+  "actual_save_unchanged": true,
+  "actual_revision": 463,
+  "actual_save_sha256": "60150715de6ab838df7c2a94571f0d77c9c749a7a914e97d4b153f9717bb4a95",
+  "service_stopped": true,
+  "game_client_started": false,
+  "native_acceptance_pending": [
+    "Expanded mail catalog send/claim/reopen",
+    "Weekly reset and duplicate protection at actual reset time"
+  ]
+}

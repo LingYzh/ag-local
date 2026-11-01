@@ -8,13 +8,16 @@ import { chromium } from 'playwright';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const output = resolve(root, 'qa/h08-client-ui');
+const gmOutput = resolve(root, '../qa/h08-gm-stickers-20261025/ui-preview');
 await mkdir(output, { recursive: true });
+await mkdir(gmOutput, { recursive: true });
 await build({ configFile: resolve(root, 'vite.config.ts') });
 const bundle = resolve(root, 'dist/renderer');
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const errors = [];
 const checks = [];
 const screenshots = [];
+const gmScreenshots = [];
 try {
     const page = await browser.newPage();
     await page.route('**/*', async route => {
@@ -71,7 +74,38 @@ try {
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement === document.body), false);
     checks.push('Keyboard focus is available');
-    assert.equal(await page.locator('.ap-service-console__nav.ui-list [data-ui-list-item]').count(), 4);
+    assert.equal(await page.locator('.ap-service-console__nav.ui-list [data-ui-list-item]').count(), 5);
+    await page.getByRole('tab', { name: 'GM 工作台', exact: true }).click();
+    await page.getByRole('heading', { name: 'GM 工作台', exact: true }).waitFor();
+    assert.equal(await page.locator('.ap-gm-workspace--embedded .ap-gm-workspace__masthead').isVisible(), false);
+    await page.getByRole('button', { name: '切换到浅色主题', exact: true }).click();
+    for (const [width, height, filename] of [
+        [1440, 1000, 'gm-embedded-service-light-desktop.png'],
+        [390, 844, 'gm-embedded-service-light-mobile-390.png'],
+    ]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(100);
+        const dimensions = await page.evaluate(() => ({ body: document.documentElement.scrollWidth, viewport: window.innerWidth }));
+        assert(dimensions.body <= dimensions.viewport, `Horizontal overflow in embedded GM view at ${width}px`);
+        checks.push(`Embedded GM view has no horizontal overflow at ${width}px`);
+        const gmScreenshot = resolve(gmOutput, filename);
+        await page.screenshot({ path: gmScreenshot, fullPage: true, animations: 'disabled' });
+        gmScreenshots.push(relative(output, gmScreenshot).replaceAll('\\', '/'));
+    }
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.getByRole('button', { name: '切换到深色主题', exact: true }).click();
+    const gmDarkScreenshot = resolve(gmOutput, 'gm-embedded-service-dark-desktop.png');
+    await page.screenshot({ path: gmDarkScreenshot, fullPage: true, animations: 'disabled' });
+    gmScreenshots.push(relative(output, gmDarkScreenshot).replaceAll('\\', '/'));
+    checks.push('Fifth console section opens the embedded GM workspace without a second masthead');
+    await page.locator('.ap-gm-workspace__form-card input').first().fill('预览邮件');
+    await page.locator('.ap-gm-workspace__form-card textarea').first().fill('此内容只触发合成组件预览。');
+    const gmSubmit = page.getByRole('button', { name: '发送邮件到当前本地存档', exact: true });
+    assert(await gmSubmit.isEnabled());
+    await gmSubmit.click();
+    await page.getByText('组件预览仅展示操作，没有写入本地存档。', { exact: true }).waitFor();
+    checks.push('Embedded GM submit reaches only the synthetic preview feedback');
+    await page.getByRole('tab', { name: '服务总览', exact: true }).click();
     const rightPane = page.getByRole('region', { name: '服务内容滚动区域', exact: true });
     const leftPane = page.getByRole('region', { name: '服务导航滚动区域', exact: true });
     await page.setViewportSize({ width: 1440, height: 640 });
@@ -118,11 +152,11 @@ try {
     await page.getByRole('button', { name: '启动服务', exact: true }).click();
     await page.getByRole('heading', { name: '运行中', exact: true }).waitFor();
     checks.push('Synthetic start transitions through busy states and returns ready');
-    for (const label of ['运行记录', '环境与存档', '材料检查', '服务总览']) {
+    for (const label of ['运行记录', '环境与存档', '材料检查', 'GM 工作台', '服务总览']) {
         await page.getByRole('tab', { name: label, exact: true }).click();
         assert.equal(await page.getByRole('tab', { name: label, exact: true }).getAttribute('aria-selected'), 'true');
     }
-    checks.push('All four console sections are reachable');
+    checks.push('All five console sections are reachable');
     const semantic = await page.getByRole('main').innerText();
     assert(semantic.includes('存档') && semantic.includes('SDK'));
     const clientSelect = page.getByRole('combobox', { name: '切换客户端预览状态', exact: true });
@@ -156,14 +190,24 @@ try {
     checks.push('Known failure, cancellation and confirmed exit permit another launch');
     assert.deepEqual(errors, []);
     const hashes = {};
-    for (const name of ['src/renderer/ui/ApServiceConsole.vue', 'src/renderer/ui/ApClientLauncher.vue', 'src/renderer/ui/ApButton.vue', 'src/renderer/ui/ApIcon.vue', 'src/renderer/ui/ApEventList.vue', 'src/renderer/demo/ServiceConsoleDemo.vue', 'src/renderer/demo/LibraryDocsView.vue', 'src/renderer/ui/tokens.css', 'src/renderer/ui/theme.ts', 'src/renderer/main.ts']) {
+    for (const name of ['src/renderer/ui/ApServiceConsole.vue', 'src/renderer/ui/ApGmWorkspace.vue', 'src/renderer/ui/gm-types.ts', 'src/renderer/ui/ApClientLauncher.vue', 'src/renderer/ui/ApButton.vue', 'src/renderer/ui/ApIcon.vue', 'src/renderer/ui/ApEventList.vue', 'src/renderer/demo/ServiceConsoleDemo.vue', 'src/renderer/demo/LibraryDocsView.vue', 'src/renderer/ui/tokens.css', 'src/renderer/ui/theme.ts', 'src/renderer/main.ts']) {
         hashes[name] = createHash('sha256').update(await readFile(resolve(root, name))).digest('hex');
     }
     await writeFile(resolve(output, 'service-ui-smoke.json'), JSON.stringify({
         recordedUtc: new Date().toISOString(), passed: true, scope: 'Synthetic component preview only; no desktop bridge, service or actual save.',
-        checks, screenshots, errors, sourceSha256: hashes
+        checks, screenshots, gmScreenshots, errors, sourceSha256: hashes
     }, null, 4));
-    console.log(JSON.stringify({ passed: true, checks: checks.length, screenshots, errors }));
+    await writeFile(resolve(gmOutput, 'gm-service-integration.json'), JSON.stringify({
+        recordedUtc: new Date().toISOString(),
+        passed: true,
+        scope: 'Synthetic #service-preview only; no desktop bridge, service or actual save.',
+        checks: checks.filter(check => check.includes('GM') || check.includes('Fifth console')),
+        screenshots: ['gm-embedded-service-light-desktop.png', 'gm-embedded-service-light-mobile-390.png',
+            'gm-embedded-service-dark-desktop.png'],
+        errors,
+        sourceSha256: hashes,
+    }, null, 4));
+    console.log(JSON.stringify({ passed: true, checks: checks.length, screenshots, gmScreenshots, errors }));
 } finally {
     await browser.close();
 }

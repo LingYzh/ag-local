@@ -1,0 +1,534 @@
+{
+  "date": "2026-10-27 UTC+8",
+  "passed_for_executed_native_scope": true,
+  "full_capture_completion": false,
+  "remaining_remote_catalog_research_in_progress": true,
+  "method": "Computer Use skill via @oai/sky; packaged manager and isolated native game",
+  "credentialless_launches": 2,
+  "native_purchases": [
+    {
+      "shop_id": 2,
+      "sku": 2014006,
+      "quantity": 1,
+      "ui_name": "\u5bd2\u971c\u4e4b\u7259\u60c5\u62a5",
+      "cost": {
+        "2": 10000
+      },
+      "ui_owned_before": 7,
+      "ui_remaining_after": "2/3"
+    },
+    {
+      "shop_id": 2,
+      "sku": 2004037,
+      "quantity": 1,
+      "ui_name": "\u81ea\u594f\u7684\u7ad6\u7434I",
+      "cost": {
+        "2": 12000
+      },
+      "ui_discount": "7.5\u6298\uff0c\u539f\u4ef716000",
+      "ui_owned_before": 0,
+      "ui_sold_out_after": true
+    },
+    {
+      "shop_id": 11,
+      "sku": 11000006,
+      "quantity": 1,
+      "ui_name": "\u91cd\u6784\u79d8\u4eea",
+      "ui_token_balance_before": 510,
+      "ui_token_balance_after": 506,
+      "ui_remaining_after": "39/40"
+    },
+    {
+      "shop_id": 15,
+      "sku": 15000053,
+      "quantity": 1,
+      "ui_name": "\u5154\u5154\u5947\u9047",
+      "cost": {
+        "24": 98
+      },
+      "give_back": {
+        "24": 10
+      },
+      "ui_owned_after": true,
+      "native_obtain_animation_and_reward_summary": true,
+      "hero_not_unlocked_warning_confirmed": true
+    },
+    {
+      "shop_id": 15,
+      "sku": 15010040,
+      "quantity": 1,
+      "ui_name": "\u4ec5\u4e88\u4f60\u7684\u9b54\u6cd5",
+      "cost": {
+        "24": 49
+      },
+      "ui_owned_after": true,
+      "resource_download_required": true,
+      "movie_presentation_skipped": true
+    }
+  ],
+  "cold_ui_checks": {
+    "daily_fragment_owned": 8,
+    "daily_fragment_remaining": "2/3",
+    "daily_equipment_sold_out": true,
+    "cost24_balance": 431,
+    "skin_in_purchased_filter": true,
+    "scene_in_purchased_extra_filter": true,
+    "no_second_round_purchases": true,
+    "save_bytes_equal_before_restart_and_cold_login": true
+  },
+  "not_natively_exercised": [
+    "Every catalog SKU and all seven shops individually; authenticated disposable-copy and frozen SKU matrix cover the broader scope.",
+    "Keyservant instance purchase via native UI; covered by exact-save-copy authenticated RPC and cold replay.",
+    "New31 package uses: existing account has no representative source inventory; separately labelled synthetic fixture covers all31.",
+    "Achievement109/110 threshold crossing; no fabricated progress or mass consumption.",
+    "Equipping purchased skin or using its attached scene: native account does not own \u661f\u4eea; scene movie resource is not installed. Ownership is tested separately."
+  ],
+  "baseline": {
+    "revision": 535,
+    "role_transactions": 446,
+    "save_sha256": "e08ce33ea88093e1b274700b2e436dcb2f11047af425fe1604c5a3c3b35eb13d"
+  },
+  "final": {
+    "revision": 540,
+    "role_transactions": 451,
+    "save_sha256": "4320e3be2f448125db01f80344dc09eb71f62d69754aae5827ad02ebe62837d9"
+  },
+  "original446_prefix_preserved": true,
+  "new_transaction_kinds": {
+    "configured_shop_purchase": 3,
+    "daily_shop_assets_buy": 2
+  },
+  "net_wallet_delta": [
+    {
+      "id": 2,
+      "num": -22000
+    },
+    {
+      "id": 24,
+      "num": -137
+    },
+    {
+      "id": 40701,
+      "num": 1
+    },
+    {
+      "id": 53015,
+      "num": -4
+    }
+  ],
+  "native_business_nonzero": [
+    [],
+    [],
+    []
+  ],
+  "service_runs": [
+    {
+      "run": "run-01",
+      "controller": {
+        "passed": true,
+        "graceful_shutdown_exit_code": 0,
+        "listener_released": true,
+        "forced_termination": false,
+        "service_stderr_bytes": 0
+      },
+      "safe_code_command_counts": [
+        {
+          "command": 10038,
+          "code": "gateway_ticket_issued",
+          "count": 1
+        },
+        {
+          "command": 10038,
+          "code": "new_session_ticket_issued",
+          "count": 1
+        },
+        {
+          "command": 10042,
+          "code": "local_auth_accepted",
+          "count": 1
+        },
+        {
+          "command": 10050,
+          "code": "heartbeat_replied",
+          "count": 140
+        },
+        {
+          "command": 10050,
+          "code": "tcp-io-error",
+          "count": 1
+        },
+        {
+          "command": 10200,
+          "code": "boundary_10200",
+          "count": 1
+        },
+        {
+          "command": 10200,
+          "code": "initialization_batch_ready",
+          "count": 1
+        },
+        {
+          "command": 19036,
+          "code": "gm_chat_unknown_ack_ignored",
+          "count": 1
+        },
+        {
+          "command": 20012,
+          "code": "configured_shop_updated",
+          "count": 3
+        },
+        {
+          "command": 20012,
+          "code": "daily_shop_updated",
+          "count": 2
+        },
+        {
+          "command": 27012,
+          "code": "chat_ui_notification_local_accepted",
+          "count": 1
+        },
+        {
+          "command": 27012,
+          "code": "local_chat_room_created",
+          "count": 2
+        },
+        {
+          "command": 32132,
+          "code": "owned_poster_selection_confirmed",
+          "count": 2
+        },
+        {
+          "command": 38014,
+          "code": "local_telemetry_discarded",
+          "count": 15
+        },
+        {
+          "command": 38016,
+          "code": "local_stay_time_discarded",
+          "count": 5
+        }
+      ],
+      "native_business_nonzero": [],
+      "logout_close": [],
+      "transport_close": [
+        {
+          "command": 10050,
+          "code": "tcp-io-error",
+          "count": 1
+        }
+      ],
+      "http_rejected": [
+        {
+          "name": "activation-log",
+          "status": 400,
+          "count": 1
+        },
+        {
+          "name": "client-log",
+          "status": 400,
+          "count": 7
+        },
+        {
+          "name": "game-data-upload",
+          "status": 400,
+          "count": 3
+        },
+        {
+          "name": "http-other",
+          "status": 400,
+          "count": 6
+        },
+        {
+          "name": "other",
+          "status": 400,
+          "count": 1
+        },
+        {
+          "name": "static-resource",
+          "status": 404,
+          "count": 3
+        }
+      ],
+      "safe_request_error_counts": [
+        {
+          "transport": "http",
+          "error": "http-rejected",
+          "count": 21
+        }
+      ]
+    },
+    {
+      "run": "run-02",
+      "controller": {
+        "passed": true,
+        "graceful_shutdown_exit_code": 0,
+        "listener_released": true,
+        "forced_termination": false,
+        "service_stderr_bytes": 0
+      },
+      "safe_code_command_counts": [
+        {
+          "command": 10038,
+          "code": "gateway_ticket_issued",
+          "count": 1
+        },
+        {
+          "command": 10038,
+          "code": "new_session_ticket_issued",
+          "count": 1
+        },
+        {
+          "command": 10042,
+          "code": "local_auth_accepted",
+          "count": 1
+        },
+        {
+          "command": 10050,
+          "code": "heartbeat_replied",
+          "count": 36
+        },
+        {
+          "command": 10050,
+          "code": "tcp-io-error",
+          "count": 1
+        },
+        {
+          "command": 10200,
+          "code": "boundary_10200",
+          "count": 1
+        },
+        {
+          "command": 10200,
+          "code": "initialization_batch_ready",
+          "count": 1
+        },
+        {
+          "command": 19036,
+          "code": "gm_chat_unknown_ack_ignored",
+          "count": 1
+        },
+        {
+          "command": 27012,
+          "code": "chat_ui_notification_local_accepted",
+          "count": 1
+        },
+        {
+          "command": 27012,
+          "code": "local_chat_room_created",
+          "count": 2
+        },
+        {
+          "command": 32132,
+          "code": "owned_poster_selection_confirmed",
+          "count": 2
+        },
+        {
+          "command": 38014,
+          "code": "local_telemetry_discarded",
+          "count": 4
+        },
+        {
+          "command": 38016,
+          "code": "local_stay_time_discarded",
+          "count": 3
+        }
+      ],
+      "native_business_nonzero": [],
+      "logout_close": [],
+      "transport_close": [
+        {
+          "command": 10050,
+          "code": "tcp-io-error",
+          "count": 1
+        }
+      ],
+      "http_rejected": [
+        {
+          "name": "activation-log",
+          "status": 400,
+          "count": 1
+        },
+        {
+          "name": "client-log",
+          "status": 400,
+          "count": 7
+        },
+        {
+          "name": "game-data-upload",
+          "status": 400,
+          "count": 3
+        },
+        {
+          "name": "http-other",
+          "status": 400,
+          "count": 6
+        },
+        {
+          "name": "other",
+          "status": 400,
+          "count": 1
+        }
+      ],
+      "safe_request_error_counts": [
+        {
+          "transport": "http",
+          "error": "http-rejected",
+          "count": 18
+        }
+      ]
+    },
+    {
+      "run": "run-03",
+      "controller": {
+        "passed": true,
+        "graceful_shutdown_exit_code": 0,
+        "listener_released": true,
+        "forced_termination": false,
+        "service_stderr_bytes": 0
+      },
+      "safe_code_command_counts": [
+        {
+          "command": 10038,
+          "code": "gateway_ticket_issued",
+          "count": 1
+        },
+        {
+          "command": 10038,
+          "code": "new_session_ticket_issued",
+          "count": 1
+        },
+        {
+          "command": 10042,
+          "code": "local_auth_accepted",
+          "count": 1
+        },
+        {
+          "command": 10050,
+          "code": "heartbeat_replied",
+          "count": 67
+        },
+        {
+          "command": 10050,
+          "code": "tcp-io-error",
+          "count": 1
+        },
+        {
+          "command": 10200,
+          "code": "boundary_10200",
+          "count": 1
+        },
+        {
+          "command": 10200,
+          "code": "initialization_batch_ready",
+          "count": 1
+        },
+        {
+          "command": 19036,
+          "code": "gm_chat_unknown_ack_ignored",
+          "count": 1
+        },
+        {
+          "command": 27012,
+          "code": "chat_ui_notification_local_accepted",
+          "count": 3
+        },
+        {
+          "command": 27012,
+          "code": "local_chat_room_created",
+          "count": 4
+        },
+        {
+          "command": 32034,
+          "code": "profile_updated",
+          "count": 1
+        },
+        {
+          "command": 32132,
+          "code": "owned_poster_selection_confirmed",
+          "count": 4
+        },
+        {
+          "command": 38014,
+          "code": "local_telemetry_discarded",
+          "count": 6
+        },
+        {
+          "command": 38016,
+          "code": "local_stay_time_discarded",
+          "count": 3
+        }
+      ],
+      "native_business_nonzero": [],
+      "logout_close": [],
+      "transport_close": [
+        {
+          "command": 10050,
+          "code": "tcp-io-error",
+          "count": 1
+        }
+      ],
+      "http_rejected": [
+        {
+          "name": "activation-log",
+          "status": 400,
+          "count": 1
+        },
+        {
+          "name": "client-log",
+          "status": 400,
+          "count": 7
+        },
+        {
+          "name": "game-data-upload",
+          "status": 400,
+          "count": 3
+        },
+        {
+          "name": "http-other",
+          "status": 400,
+          "count": 6
+        },
+        {
+          "name": "other",
+          "status": 400,
+          "count": 1
+        }
+      ],
+      "safe_request_error_counts": [
+        {
+          "transport": "http",
+          "error": "http-rejected",
+          "count": 18
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "module_count": 97,
+    "module_source_pins_verified": 97,
+    "launch_source_pins_verified": 7,
+    "manifest_runtime_artifact_pins_verified": 3988,
+    "test_source_pins_verified": 158,
+    "test_count": 770,
+    "test_suite_count": 52,
+    "integration_source_pins_verified": 98,
+    "launcher_runs": 4,
+    "launcher_source_pins_verified": 12,
+    "profile_sha256": "23ed60fea765d8101d0216d51e6e0790eb3f8e24f99b342f1f360a168f9925bf",
+    "manifest_sha256": "f44e248823868f700fc5123864c755aab445251198d61bf1cf1d7b192559a7ed",
+    "package_executable_sha256": "064ea8347cb040822fb938b995309b386851ac1405956449705e6747f266fd01",
+    "package_asar_sha256": "6b11449dafb4ba1aad0cfde96e8e9ece95043d1ce459de450e430d0f368cfba9",
+    "package_runtime_sha256": "2da3d78c325d4e38412ec08fadfd56921451b6b5313f9b6a8215dac2387eeb5b"
+  },
+  "baseline_and_all_stage_copies_196_provider_encodings": true,
+  "formal_not_written_by_audit": true,
+  "both_services_stopped_and_ports_free": true,
+  "evidence_sha256": {
+    "native-audit.py": "a0adfbc2174fd45325b0b2319c3cb3a47a0154af3441075667d7d0d5f294e2a1",
+    "native-audit.json": "c524262dfaa7d0fbc61665ef341becf1acfa0c11169c5e6723ea85b069155af2",
+    "native-notes.json": "fde69eaebc2ab40d3c5760ce2700a11bffc2396c7e3f5c033a7d7b45fa590592",
+    "tests.json": "76145d376536786fd720839f2c06dd473c816c074205d92b8a99cb0e9e7ce645",
+    "integration.json": "ae43a91cef8118694546ec8a84df8d5e775e73eb2afc74f8c10256ffb37ca9f0",
+    "binding.json": "c928bb3e219c4537072b70a3dc6308295bbda58146638e19a94ca05fefc8c822"
+  }
+}

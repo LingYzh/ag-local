@@ -1,0 +1,150 @@
+{
+    "passed": true,
+    "date": "2026-10-26",
+    "accepted_instance": "e0becffe-7631-43ba-84f5-c7a3ae61d66b",
+    "business": {
+        "shop_id": 11,
+        "shop_name": {
+            "name": "\u5408\u4f5c\u5546\u5e97",
+            "group_name": "\u4ea4\u6613\u4e2d\u5fc3",
+            "cost_name": "\u5929\u7984\u5408\u7ea6\u8bc1\u660e"
+        },
+        "fixed_material_skus": [
+            11000001,
+            11000002,
+            11000003,
+            11000004,
+            11000038
+        ],
+        "purchase_commands": [
+            20012,
+            20013
+        ],
+        "one_transaction_and_task_event_per_batch": true,
+        "other_shop11_rows_preserved": 89,
+        "derived_achievement_conditions": [
+            101,
+            102,
+            105,
+            106
+        ],
+        "new_achievement_metric_rows": 28,
+        "live_growth_progress_command": 53003,
+        "new_permanent_achievement_asset_ids": [
+            3002,
+            3003,
+            3004,
+            3005,
+            3006,
+            3007,
+            3008,
+            3009,
+            3010,
+            3011,
+            3016,
+            3020,
+            4001,
+            7026,
+            8019,
+            9014
+        ],
+        "new_reward_rows": 15,
+        "supported_reward_rows": 478,
+        "all_achievement_event_types_connected": false,
+        "native_gameplay_validation_this_round": false,
+        "validation": "authenticated exact revision521/435 disposable branch and separately labelled synthetic asset fixture"
+    },
+    "validation": {
+        "python_tests": 620,
+        "python_suites": 40,
+        "settings_store_extra": {
+            "tests": 39,
+            "passed": 36,
+            "known_preexisting_failures": 1,
+            "skipped": 2,
+            "unexpected_failures": 0,
+            "failure": "test_process_restart_persists_scene_and_bgm_and_releases_lock: isolated -I child cannot import v5_server at commit_mail_read"
+        },
+        "unchanged_launcher_evidence_reused": true,
+        "prior_initialization_checks_per_host": 809,
+        "packaged_control_checks": 52,
+        "disposable_integration_passed": true
+    },
+    "binding": {
+        "modules": 93,
+        "authentication_handlers": 144,
+        "seed_providers": 196,
+        "client_template_version": 34,
+        "profile_sha256": "4cb808d5b706c96e1b858207647626b0977765f311110bb644188aa68d903bcb",
+        "manifest_sha256": "766d7a78ea2f00850776c5a0b82ceb1fdcb99ea253b8b16451fe602202f88415",
+        "role_rules_sha256": "7839b2afda256e5d61dc40fe4ca0f587674faa4046cefcb7958cbc7925876150",
+        "shop_rules_sha256": "3c1ffc92a22e0e331d65903a56ca9c854ed03b4b1a54f8ffd7d622008a97fa93",
+        "achievement_rules_sha256": "b1611b21e67f5008bbdeef923ed7a6afb1565d5d3c43bc38405e8a305554fe5d"
+    },
+    "save": {
+        "revision": 521,
+        "role_transactions": 435,
+        "sha256": "af09f911e75aef575bca0e49888e374cc6b64504cb096bf8df308a1062e7423c",
+        "original_bytes_preserved": true
+    },
+    "final_service": {
+        "instance": "6a1fa4b1-c3c5-45d9-8285-f00c0889c385",
+        "stopped": true,
+        "exit_code": 0,
+        "stderr_bytes": 0,
+        "listeners_released": true
+    },
+    "package": {
+        "at": "2026-10-25T15:53:55.720Z",
+        "directory": "D:\\ag-local\\desktop\\out\\portable-baXYPm\\Masurca Regulus-win32-x64",
+        "executable": "D:\\ag-local\\desktop\\out\\portable-baXYPm\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+        "productName": "Masurca Regulus",
+        "version": "0.1.0",
+        "electron": "44.7.0",
+        "platform": "win32",
+        "architecture": "x64",
+        "asarSha256": "6b11449dafb4ba1aad0cfde96e8e9ece95043d1ce459de450e430d0f368cfba9",
+        "executableSha256": "064ea8347cb040822fb938b995309b386851ac1405956449705e6747f266fd01",
+        "localRuntimeSha256": "3249d98c0b069ff047566cb5f0648ac557fb2ae3ed5f19122a628e08d8fa9a36",
+        "profileSha256": "4cb808d5b706c96e1b858207647626b0977765f311110bb644188aa68d903bcb"
+    },
+    "package_rebuilt": false,
+    "executable_and_asar_unchanged": true,
+    "changed_preexisting_working_files": [
+        "docs/refactor/business-progress.md",
+        "docs/refactor/handoff-20261025-current-state.md",
+        "tests/network/test_h07_character_growth.py",
+        "tests/network/test_h07_general_shop.py",
+        "tests/network/test_h07_role_transaction_store.py",
+        "tests/network/test_h07_station_shop.py",
+        "tests/network/test_h08_achievement.py",
+        "v5_server/business/h07_character_growth.py",
+        "v5_server/business/h07_role_transactions.py",
+        "v5_server/business/h07_settings_store.py",
+        "v5_server/business/h07_station_shop.py",
+        "v5_server/business/h07_task_rewards.py",
+        "v5_server/business/h08_achievement.py",
+        "v5_server/business/h08_achievement_rules.py"
+    ],
+    "new_working_files": [
+        "docs/refactor/h08-fixed-shop-and-achievements.md",
+        "tests/network/test_h08_fixed_shop.py"
+    ],
+    "other_preexisting_working_files_unchanged": true,
+    "evidence": {
+        "qa/h08-business-followup-20261026/baseline.json": "c44e10600fe7177a98325d0da7bd27747be6e4185a106fda1dc4d219995da480",
+        "qa/h08-business-followup-20261026/accepted-run.json": "b696a483c4900c8bf6b37c0ef302d3bf7d1af71e2456392769a8892545d1e1a3",
+        "qa/h08-business-followup-20261026/static-review.json": "707ffb9001110fa966c8eca21efb5e06c085ff56b107004607757071add2c5fb",
+        "qa/h08-business-followup-20261026/root-review.json": "445e8d4c4aeb0c9a353b0dde5ed7ccca0100c7a58be4ed3fdf1113daf1b86a35",
+        "qa/h08-business-followup-20261026/shop-research/shop11-five-material-skus.md": "ef864338c825e808021e85ea92ce1017cead9ca4eb8ea99e31c9dd8fecdbc4c3",
+        "qa/h08-business-followup-20261026/achievement-research/achievement-followup-facts.json": "4c7d396c613ce47ffa3eb5f72eb3b67f1764af550da8558125cc8643e6b18a84",
+        "qa/h08-business-followup-20261026/asset-flow/live-grant-route.md": "e527266203770521fe55f4e38973bf41a5dcc849f8498951c124e4eb6e3599c8",
+        "qa/h08-business-followup-20261026/package-research/choice-flow-review.md": "27a2ca1b3f75a41da740679d50febbbe8fe75882cd79f42398eac2c78612f2e1",
+        "qa/h08-business-followup-20261026/store-regression/summary.json": "6e8bab6543734dde96b27ea0b9435df18cd1fb8ed6cf9f6c377d5ecd1ab4c9f0",
+        "qa/h08-business-followup-20261026/launcher-validation.json": "0845906891fada89491a9237a3cd0fe43c88289013234a93d381e8a52ecb7758",
+        "qa/h08-business-followup-20261026/tests.json": "579a77628a51c0346e59e5aa893fb47a0276fba77f6661cac430cccb557ee359",
+        "qa/h08-business-followup-20261026/integration.json": "68d0e621d67c0892b04c8160af45468cdf776537ca70d4cd564287daa8def5c0",
+        "qa/h08-business-followup-20261026/binding.json": "5a9745d9704bdd04502fac7f9686db1cad76e5be392413ccaf7ff4bffb194b8a",
+        "desktop/qa/h08-packaged/run-KpiJ5F/local-game-smoke.json": "e358ab8333d8cc527785acfd67587b926875cfaa51929e294144e4f78c19fb68"
+    }
+}

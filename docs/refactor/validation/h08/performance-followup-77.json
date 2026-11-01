@@ -1,0 +1,961 @@
+{
+  "passed": true,
+  "recorded_utc": "2026-10-30T14:56:38.579824+00:00",
+  "parent_evidence": "D:\\ag-local\\docs\\refactor\\validation\\h08\\contract-exhaustion-76.json",
+  "parent_evidence_sha256": "aa282ab35efb2186640f71a382810266641ed3c98ce7af40010758ceeea5c70f",
+  "baseline_revision": 596,
+  "baseline_transactions": 495,
+  "regression_tests": 1190,
+  "business_rule_changes": false,
+  "new_rpc_count": 0,
+  "new_module_count": 0,
+  "user_accepted_transition_combat_effect": true,
+  "same_codec_provider_and_save_outcomes_before_after": true,
+  "benchmarks_are_disposable_copies_not_native_positive_claims": true,
+  "remaining_positive_claim_cold_replay_seconds": [
+    2.2,
+    2.3
+  ],
+  "no_extra_official_capture_or_real_payment": true,
+  "no_manual_formal_save_edit_or_rollback": true,
+  "no_forced_termination": true,
+  "binding": {
+    "passed": true,
+    "at_utc": "2026-10-30T14:29:20.007352+00:00",
+    "parent_profile_sha256": "15d620fae368effdec68839582fd3607a09f0139cc40ee0f8ab0a698a06919d3",
+    "parent_manifest_sha256": "eec975fd9a2d400fd3195fb6fe2ef573f17dbf0d7d4bbc086a4cc28eeaa707c5",
+    "profile_sha256": "cf29804aaadc95141f862f2b25c3bf9f3508685433503cfa567c360f45db5a48",
+    "manifest_sha256": "b5eee7e91ef2d951ac2f2a6162399e4bc2aff14dffe89b3f11c311e34e2f8309",
+    "changed_modules": [
+      "v5_server.business.h07_account_snapshot",
+      "v5_server.business.h07_character_growth",
+      "v5_server.business.h07_equipment",
+      "v5_server.business.h07_equipment_plans",
+      "v5_server.business.h07_gear_rpc",
+      "v5_server.business.h07_role_transactions",
+      "v5_server.business.h07_station_shop",
+      "v5_server.business.h07_task_rewards",
+      "v5_server.business.h08_configured_shop",
+      "v5_server.business.h08_daily_shop",
+      "v5_server.business.h08_equip_battles",
+      "v5_server.business.h08_item_grants",
+      "v5_server.business.h08_resource_battles",
+      "v5_server.business.h08_story_replay",
+      "v5_server.business.h08_transition"
+    ],
+    "source_sha256": {
+      "v5_server/business/h07_station_shop.py": "263a2a7eb19fe012fdc2f44ad3d22dcf97f2d81f962dbbaae47e189158da6823",
+      "v5_server/business/h08_equip_battles.py": "6dc3865c5d37dfed8b13a7eca75446206e08f7c154ee2de7087b1ecbb35e4eba",
+      "v5_server/business/h08_daily_shop.py": "340232b273923f25533cacb68b3ad783a2a536b5b5281c8baf5e1a3348c24534",
+      "v5_server/business/h07_gear_rpc.py": "3569e3fdd948f507ef8a19327fb744558990bd09ffc2a5a6889a01bc2a4fa9bb",
+      "v5_server/business/h08_resource_battles.py": "55ae4cdc419b6b4ed6d606ca347dfdc776555f95ab5ed44d34dde6c759da3e99",
+      "v5_server/business/h08_configured_shop.py": "a567870bc96e107c6dc866038de2ad9eb3ced11a1b2f332164f0c31bb4247eee",
+      "v5_server/business/h07_character_growth.py": "b9b768b9a67a127baddb2118a909127173bcb2ffdc86d6b0438c73d7e44cc3e7",
+      "v5_server/business/h08_story_replay.py": "9efa0ddec635930dc3027f6fc5ab64c471916263b37972fa0e717c74535140db",
+      "v5_server/business/h08_item_grants.py": "77a93d2dbbf75e98eb170f76df239d00c2d32a0363dce25d1baf2b3750ff6d1c",
+      "v5_server/business/h07_equipment.py": "6a067c468ed4660fac33902a242bc6023ba461fec22c64623b1d29d9071761f5",
+      "v5_server/business/h07_task_rewards.py": "fdabbc11caf1c45ef732f0b9e593c77ce9c32e86be46bc1e0e8028880c9d17f1",
+      "v5_server/business/h07_role_transactions.py": "4a7469b7985c50d998658ec8d98ec9c6f91e073ddd7dace968b5ec9f442f7f59",
+      "v5_server/business/h07_equipment_plans.py": "0e1fa4b9915690e08d8676cd453da6b07c5e706c30d47f4543f3b763aea32550",
+      "v5_server/business/h08_transition.py": "559c3f4cbda787e12424cab2f31f89d583bb48cb6362201a714e0d1e08dd860c",
+      "v5_server/business/h07_account_snapshot.py": "193ea15023944345c738d29e1720cc5b64f9927705c8b169f292bb682b0e8791"
+    },
+    "module_count": 135,
+    "handler_count": 186,
+    "role_rules_sha256": "6e33d8d7cabf59118e9318e513c492f05bc753d011b9ef53386e56e1c65f623f",
+    "save_revision": 596,
+    "role_transactions": 495,
+    "save_sha256": "c2e862d5f99516d6e76c85b1d9b9ed926c28f5fcc41e1c34b0af53bc34def72c",
+    "actual_save_unchanged": true,
+    "master_config_unchanged": true,
+    "package": {
+      "at": "2026-10-25T15:53:55.720Z",
+      "directory": "D:\\ag-local\\desktop\\out\\portable-baXYPm\\Masurca Regulus-win32-x64",
+      "executable": "D:\\ag-local\\desktop\\out\\portable-baXYPm\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+      "productName": "Masurca Regulus",
+      "version": "0.1.0",
+      "electron": "44.7.0",
+      "platform": "win32",
+      "architecture": "x64",
+      "asarSha256": "6b11449dafb4ba1aad0cfde96e8e9ece95043d1ce459de450e430d0f368cfba9",
+      "executableSha256": "064ea8347cb040822fb938b995309b386851ac1405956449705e6747f266fd01",
+      "localRuntimeSha256": "73225d161302bb529c30d1163d5a1efe6ebc958569e6ecbf926d588fa6bdd601",
+      "profileSha256": "cf29804aaadc95141f862f2b25c3bf9f3508685433503cfa567c360f45db5a48"
+    },
+    "package_rebuilt": false,
+    "executable_and_asar_unchanged": true,
+    "packaged_external_runtime_updated": true,
+    "regression_tests": 1190
+  },
+  "native_audit": {
+    "passed": true,
+    "at_utc": "2026-10-30T14:55:03.420528+00:00",
+    "module_count": 135,
+    "handler_count": 186,
+    "records": 196,
+    "providers": 158,
+    "profile_sha256": "cf29804aaadc95141f862f2b25c3bf9f3508685433503cfa567c360f45db5a48",
+    "manifest_sha256": "b5eee7e91ef2d951ac2f2a6162399e4bc2aff14dffe89b3f11c311e34e2f8309",
+    "baseline_revision": 596,
+    "baseline_transactions": 495,
+    "final_revision": 600,
+    "role_transactions": 499,
+    "save_sha256": "43225a0b51b7facbbda4d886a12c9b17e11166fa9b843d6276ad6054e6b9edce",
+    "original495_prefix_preserved": true,
+    "manual_transactions": [
+      {
+        "items": [],
+        "kind": "transition_skill_save",
+        "request": {
+          "hero_id": 1017,
+          "skill_list": [
+            {
+              "skill_id": 101,
+              "skill_level": 1
+            }
+          ],
+          "slot_id": 1
+        },
+        "target_id": 1017,
+        "timestamp": 1793371126
+      },
+      {
+        "items": [],
+        "kind": "transition_skill_save",
+        "request": {
+          "hero_id": 1017,
+          "skill_list": [],
+          "slot_id": 1
+        },
+        "target_id": 1017,
+        "timestamp": 1793371158
+      },
+      {
+        "items": [],
+        "kind": "transition_skill_save",
+        "request": {
+          "hero_id": 1017,
+          "skill_list": [
+            {
+              "skill_id": 101,
+              "skill_level": 1
+            }
+          ],
+          "slot_id": 1
+        },
+        "target_id": 1017,
+        "timestamp": 1793371302
+      },
+      {
+        "items": [],
+        "kind": "transition_skill_save",
+        "request": {
+          "hero_id": 1017,
+          "skill_list": [],
+          "slot_id": 1
+        },
+        "target_id": 1017,
+        "timestamp": 1793371346
+      }
+    ],
+    "native_service_runs": [
+      {
+        "service_instance": "5988608a-4edf-468e-b1c7-d27abc404143",
+        "client_run": "d5c05f3c-2f35-4a52-bed9-4b5c98b89d78",
+        "lifecycle": {
+          "start_and_exit_receipts_match_notes_and_controller": true,
+          "client_exit_code": 0,
+          "helper_exit_code": 0,
+          "controller_binding_receipt_verified": true,
+          "client_source_artifacts_matched": 8,
+          "profile_probe_verified": true,
+          "controller_profile_stage": "resource",
+          "controller_owner_client_started_flag": false
+        },
+        "max_game_ack": 280,
+        "safe_code_counts": [
+          {
+            "command": 10038,
+            "code": "gateway_ticket_issued",
+            "count": 1
+          },
+          {
+            "command": 10038,
+            "code": "new_session_ticket_issued",
+            "count": 1
+          },
+          {
+            "command": 10042,
+            "code": "local_auth_accepted",
+            "count": 1
+          },
+          {
+            "command": 10050,
+            "code": "heartbeat_replied",
+            "count": 138
+          },
+          {
+            "command": 10050,
+            "code": "tcp-io-error",
+            "count": 1
+          },
+          {
+            "command": 10200,
+            "code": "boundary_10200",
+            "count": 1
+          },
+          {
+            "command": 10200,
+            "code": "initialization_batch_ready",
+            "count": 1
+          },
+          {
+            "command": 14114,
+            "code": "transition_updated",
+            "count": 5
+          },
+          {
+            "command": 17028,
+            "code": "accumulate_sign_opened",
+            "count": 1
+          },
+          {
+            "command": 19036,
+            "code": "gm_chat_unknown_ack_ignored",
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "code": "chat_ui_notification_local_accepted",
+            "count": 3
+          },
+          {
+            "command": 27012,
+            "code": "local_chat_room_created",
+            "count": 4
+          },
+          {
+            "command": 32132,
+            "code": "owned_poster_selection_confirmed",
+            "count": 4
+          },
+          {
+            "command": 38014,
+            "code": "local_telemetry_discarded",
+            "count": 11
+          },
+          {
+            "command": 38016,
+            "code": "local_stay_time_discarded",
+            "count": 7
+          },
+          {
+            "command": 89801,
+            "code": "inactive_activity_initialization_skipped",
+            "count": 1
+          }
+        ],
+        "request_commands": [
+          {
+            "command": 10038,
+            "count": 1
+          },
+          {
+            "command": 10042,
+            "count": 1
+          },
+          {
+            "command": 10050,
+            "count": 138
+          },
+          {
+            "command": 10200,
+            "count": 1
+          },
+          {
+            "command": 14114,
+            "count": 5
+          },
+          {
+            "command": 17028,
+            "count": 1
+          },
+          {
+            "command": 19036,
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "count": 7
+          },
+          {
+            "command": 32132,
+            "count": 4
+          },
+          {
+            "command": 38014,
+            "count": 11
+          },
+          {
+            "command": 38016,
+            "count": 7
+          }
+        ],
+        "game_business_nonzero": [],
+        "http_rejected": [
+          {
+            "status": 400,
+            "count": 18
+          }
+        ],
+        "safe_request_errors": [
+          {
+            "transport": "http",
+            "error": "http-rejected",
+            "count": 18
+          }
+        ]
+      },
+      {
+        "service_instance": "1f11c02b-4b83-4797-bc11-d6f903435458",
+        "client_run": "4e226a35-06f5-48a6-93d7-fafd48609a1e",
+        "lifecycle": {
+          "start_and_exit_receipts_match_notes_and_controller": true,
+          "client_exit_code": 0,
+          "helper_exit_code": 0,
+          "controller_binding_receipt_verified": true,
+          "client_source_artifacts_matched": 8,
+          "profile_probe_verified": true,
+          "controller_profile_stage": "resource",
+          "controller_owner_client_started_flag": false
+        },
+        "max_game_ack": 225,
+        "safe_code_counts": [
+          {
+            "command": 10038,
+            "code": "gateway_ticket_issued",
+            "count": 1
+          },
+          {
+            "command": 10038,
+            "code": "new_session_ticket_issued",
+            "count": 1
+          },
+          {
+            "command": 10042,
+            "code": "local_auth_accepted",
+            "count": 1
+          },
+          {
+            "command": 10050,
+            "code": "heartbeat_replied",
+            "count": 46
+          },
+          {
+            "command": 10050,
+            "code": "tcp-io-error",
+            "count": 1
+          },
+          {
+            "command": 10200,
+            "code": "boundary_10200",
+            "count": 1
+          },
+          {
+            "command": 10200,
+            "code": "initialization_batch_ready",
+            "count": 1
+          },
+          {
+            "command": 17028,
+            "code": "accumulate_sign_opened",
+            "count": 1
+          },
+          {
+            "command": 19036,
+            "code": "gm_chat_unknown_ack_ignored",
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "code": "chat_ui_notification_local_accepted",
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "code": "local_chat_room_created",
+            "count": 2
+          },
+          {
+            "command": 32132,
+            "code": "owned_poster_selection_confirmed",
+            "count": 2
+          },
+          {
+            "command": 38014,
+            "code": "local_telemetry_discarded",
+            "count": 3
+          },
+          {
+            "command": 38016,
+            "code": "local_stay_time_discarded",
+            "count": 1
+          },
+          {
+            "command": 89801,
+            "code": "inactive_activity_initialization_skipped",
+            "count": 1
+          }
+        ],
+        "request_commands": [
+          {
+            "command": 10038,
+            "count": 1
+          },
+          {
+            "command": 10042,
+            "count": 1
+          },
+          {
+            "command": 10050,
+            "count": 46
+          },
+          {
+            "command": 10200,
+            "count": 1
+          },
+          {
+            "command": 17028,
+            "count": 1
+          },
+          {
+            "command": 19036,
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "count": 3
+          },
+          {
+            "command": 32132,
+            "count": 2
+          },
+          {
+            "command": 38014,
+            "count": 3
+          },
+          {
+            "command": 38016,
+            "count": 1
+          }
+        ],
+        "game_business_nonzero": [],
+        "http_rejected": [
+          {
+            "status": 400,
+            "count": 18
+          }
+        ],
+        "safe_request_errors": [
+          {
+            "transport": "http",
+            "error": "http-rejected",
+            "count": 18
+          }
+        ]
+      }
+    ],
+    "measured_requests": [
+      {
+        "service_instance": "5988608a-4edf-468e-b1c7-d27abc404143",
+        "event": "request_completed",
+        "instance": "5988608a-4edf-468e-b1c7-d27abc404143",
+        "at": "2026-10-30T14:34:54.573983+00:00",
+        "transport": "game",
+        "command": 17028,
+        "name": "accumulate_sign_opened",
+        "status": "ok",
+        "duration_ms": 116.84139999943,
+        "result_code": 0,
+        "error": null
+      },
+      {
+        "service_instance": "5988608a-4edf-468e-b1c7-d27abc404143",
+        "event": "request_completed",
+        "instance": "5988608a-4edf-468e-b1c7-d27abc404143",
+        "at": "2026-10-30T14:38:19.730139+00:00",
+        "transport": "game",
+        "command": 14114,
+        "name": "transition_updated",
+        "status": "ok",
+        "duration_ms": 138.0985999994664,
+        "result_code": 0,
+        "error": null
+      },
+      {
+        "service_instance": "5988608a-4edf-468e-b1c7-d27abc404143",
+        "event": "request_completed",
+        "instance": "5988608a-4edf-468e-b1c7-d27abc404143",
+        "at": "2026-10-30T14:38:46.408568+00:00",
+        "transport": "game",
+        "command": 14114,
+        "name": "transition_updated",
+        "status": "ok",
+        "duration_ms": 162.80699999970238,
+        "result_code": 0,
+        "error": null
+      },
+      {
+        "service_instance": "5988608a-4edf-468e-b1c7-d27abc404143",
+        "event": "request_completed",
+        "instance": "5988608a-4edf-468e-b1c7-d27abc404143",
+        "at": "2026-10-30T14:39:18.856803+00:00",
+        "transport": "game",
+        "command": 14114,
+        "name": "transition_updated",
+        "status": "ok",
+        "duration_ms": 291.17800000040006,
+        "result_code": 0,
+        "error": null
+      },
+      {
+        "service_instance": "5988608a-4edf-468e-b1c7-d27abc404143",
+        "event": "request_completed",
+        "instance": "5988608a-4edf-468e-b1c7-d27abc404143",
+        "at": "2026-10-30T14:41:43.060778+00:00",
+        "transport": "game",
+        "command": 14114,
+        "name": "transition_updated",
+        "status": "ok",
+        "duration_ms": 173.16180000034365,
+        "result_code": 0,
+        "error": null
+      },
+      {
+        "service_instance": "5988608a-4edf-468e-b1c7-d27abc404143",
+        "event": "request_completed",
+        "instance": "5988608a-4edf-468e-b1c7-d27abc404143",
+        "at": "2026-10-30T14:42:26.804161+00:00",
+        "transport": "game",
+        "command": 14114,
+        "name": "transition_updated",
+        "status": "ok",
+        "duration_ms": 178.0640000006315,
+        "result_code": 0,
+        "error": null
+      },
+      {
+        "service_instance": "1f11c02b-4b83-4797-bc11-d6f903435458",
+        "event": "request_completed",
+        "instance": "1f11c02b-4b83-4797-bc11-d6f903435458",
+        "at": "2026-10-30T14:49:46.607149+00:00",
+        "transport": "game",
+        "command": 17028,
+        "name": "accumulate_sign_opened",
+        "status": "ok",
+        "duration_ms": 128.3795999997892,
+        "result_code": 0,
+        "error": null
+      }
+    ],
+    "native_transition_ms": {
+      "minimum": 138.0985999994664,
+      "median": 173.16180000034365,
+      "maximum": 291.17800000040006
+    },
+    "all196_records_full_cold_equal_after_roundtrip": true,
+    "cold_restart_save_bytes_equal": true,
+    "both_slots_six_points_empty": true,
+    "screenshots_sha256": {
+      "native-terra/cold-client-closed.png": "4674d88b40d065f33986d0835d38653d76821238e203d1e24984226c07a817e3",
+      "native-terra/cold-cumulative-sign.png": "95c699ad79534d9cfb9fe8b7c2aa41ec20622da00204f9c247a8ec50b55e8b19",
+      "native-terra/cold-daily-sign.png": "78dc355a16e0f993aa8d547dc96e9ae883197f42ce6079988d9f2fab4822f153",
+      "native-terra/cold-hall.png": "aff611e3a0e75f61312d666bfc16f5ed2ddcb5aacf21386182075b4e8f277c31",
+      "native-terra/cold-monthly-card.png": "4869af3420be74a4e7c73a4dd56112cb88f19ce8057db9feb07e242abd9539b1",
+      "native-terra/cold-service-stopped.png": "3792d2315c2034f9b892dd44c6a044e4b8bfce6838b8ab79b0b196f7533862dd",
+      "native-terra/cold-seven-day.png": "7ba8b014a7e7632d915293245e8b407113d4188fd3e7403ee15e8ad441ccd763",
+      "native-terra/cold-slot-i.png": "d156b7260954e67e69022e4459443dbdeff7d0d7e8d11e7fb1bd9b0032a56c56",
+      "native-terra/cold-slot-ii-readonly.png": "a330a5acccb8c4851f98bd8f98c1f4e44a0e92a0226097bc5b3136ab8a842e16",
+      "native-terra/warm-before-cold-hall.png": "383e56897f47a78dbf4cada326cc36c36ac93e37bca63d03c03563db6b319c25",
+      "native-terra/warm-client-closed.png": "4ef86b08076e85c6cba9283b23e6d4a7e446cd3c51580f1779e8c22b3b3430a0",
+      "native-terra/warm-cumulative-sign.png": "869f71e03b28b6f56c6d11e151ab8f6104cec321491b08de93b639e4e61c8e4a",
+      "native-terra/warm-daily-sign.png": "2c9fcb7dbfda54fe7570ce9b2a930d77b7547757f6457627fe8dabca04fbb81a",
+      "native-terra/warm-equip-1.png": "5bb3972bfe82a6a99ad659548ae77950296de420584c18915245ce4e602a5e42",
+      "native-terra/warm-equip-2.png": "7e16d703dfdc991323e6252433a314cc0577ae0bde4943320bb45705bf4656d7",
+      "native-terra/warm-extra-clear-slot-confirm.png": "21d5f8fd45d01bff502a475c92b103ea4e17a0fcc698b1ee3684100d81a27696",
+      "native-terra/warm-extra-equip-preview.png": "7e79427cb7851d63b129c049274fe394ee32301c65e2a6c941c62fe3b4a9a52c",
+      "native-terra/warm-extra-equip-saved.png": "19c69dda34a5dbb0a72407c582a6e55034e744703f7805fae50fc613bfce24ae",
+      "native-terra/warm-extra-equip-slot-confirm.png": "bab6b20cccaaeb8116ee31a54717109d5d48e79350d2a9855a37054a67b1ad77",
+      "native-terra/warm-final-hall.png": "e87e3fe1e0628613b32ca319eab2a5558cb553a748c6f114aa8aa1c06bde6f62",
+      "native-terra/warm-hall.png": "0eac2b1c91a4d2b3eb2a70c482ce869052109dcacb2aa3d44208bf434c69b52f",
+      "native-terra/warm-monthly-card.png": "e0b5c5de47bc7edf701d54b573b23b140773a9478d0140167f5d329d0e8b2f9c",
+      "native-terra/warm-remove-1.png": "dcf7c3475c37285692e25636c504f73a629c25a7468c08cfb51a079753af9241",
+      "native-terra/warm-remove-2.png": "fa289019fecd61ae09ee852562e752c03a13be319f8c56755eb49f201510f44e",
+      "native-terra/warm-service-stopped.png": "574bf737c2bf42daacd5a60ede704c507cf2418c3b3ed7b86c5aa82cd2060446",
+      "native-terra/warm-seven-day.png": "b2a2b9924647fd6b3aa08d9557171970f3bd29121df556f3e5c441d021f5d7c2",
+      "native-terra/warm-slot-i-before.png": "9efb07cb425d4bce8e231ae123ab153de395f75adf6b4265d85722c167e268e7",
+      "native-terra/warm-slot-i-final.png": "03aa1ba7c4b7dd234fb7f785f5d803bec991b0410df16e8cda2714fefdc21909",
+      "native-terra/warm-transition-initial.png": "ad5c1d1318baace8aaa063b871f4730776f5bf0c593a898868058e43bdb5e9b1"
+    },
+    "formal_unchanged_during_audit": true,
+    "source_sha256": {
+      "v5_server/__init__.py": "bbc4ee37a368b7ce525a19b41353ab3a8463c1da6eb882724ed248c8698564a8",
+      "v5_server/business/__init__.py": "2566652471fdc29974aeb76d8e163f35443085c55b0821774f27e7f8ab8fe122",
+      "v5_server/business/h06_session.py": "1fa15e038ea0838a3a6f5c780b91ac32ccd252b3c49e8dd67b8bf2dfd8160e48",
+      "v5_server/network/__init__.py": "cb36efbdf90154e9641428a19856c1e4c8794e49a21f77fd95ece07fba75ee37",
+      "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+      "v5_server/network/framing.py": "bdd8eabbc9b0c395f9f227b9fd19a48c038ae2c697e48d3cdc3343db2725d3dd",
+      "v5_server/business/h05_tls_base_probe.py": "ae4cc1a8542b6b5e0426e43bea07b6c7fbd666d8a5e3c4b7b49c1749c8891a55",
+      "v5_server/business/h05_tls_resources_probe.py": "2faf6d1c54e60f4cdec1039a49a4bf3f9bc440202d01e4a96ad73adac53f4334",
+      "v5_server/business/local_sdk_cache_seed.py": "635005332d5b07c29da4b2bc44fafd6a7ed099fcaf926e2d0c02005834f2d671",
+      "v5_server/business/h05_tls_token_probe.py": "903462b5b761d9601b8f51fa91c8b2c00a41162c77ff87d5f9641f5964d450ac",
+      "v5_server/business/h05_tls_token_login.py": "785b3a0d3d02a9994bfcd4e88248363b036af9466c957532bc3a61909ff02f8a",
+      "v5_server/business/local_mix_identity.py": "35b6f044edeef382269442d6dc3cabe2e99587ad00500e50d6d1a4c1f136255a",
+      "v5_server/business/h05_tls_mix_login.py": "1aae564ad9b2ae0c770b8c06bede4838e833e76ef51ebcfa75ed561645551dc3",
+      "v5_server/business/h06_local_login.py": "ec67b302215a40b1c25068101e5be4582886c66b8b8f488f010206ea247cf099",
+      "v5_server/business/h06_local_voice_login.py": "127755283f8f9ca1c62e748de06731f1861cbaa1561557a089f3d6207262cb38",
+      "v5_server/business/h06_local_authentication.py": "2d854e45199f2f21eccfaf0891fa4b55553036556d4eaa35d02eb67c0a7fbfee",
+      "v5_server/business/h07_initialization.py": "b7132f7e33a1a4ddb0e434b3fbd69b5729f3497e4f067de17b235b0c97987fd8",
+      "v5_server/business/h07_progression.py": "67b7b84a72e5847447b45a71d38dc586d26ab5d38cec6a87f9b45053d84e0070",
+      "v5_server/business/h07_account_snapshot.py": "193ea15023944345c738d29e1720cc5b64f9927705c8b169f292bb682b0e8791",
+      "v5_server/business/h07_local_initialization.py": "632024546d577000ec50611221633ef4481f3b8a8bbadf44c2e02476c8a5f104",
+      "v5_server/business/h07_daily_sign_rewards.py": "e2e82369f02c0f0c6d9d3fe5466a558f2971319af0de9279f10709e513840c69",
+      "v5_server/business/h07_continuous_rewards.py": "44c370f754bfcd7493c592603eaf6c083c7a401b01e3fdcba43639c7ff7d67cf",
+      "v5_server/business/h07_settings_store.py": "47fd053e4d015a0afed2d6aedc39dbfb05935f8e266289c6b70cad1c252d4ee7",
+      "v5_server/business/h07_navigation.py": "09d84fe70ebb2681b7838c0791e8f1c91c623b76d3bcd39e7d6a320fe8225d2a",
+      "v5_server/business/h07_archive_texts.py": "02a7310b6a68c4926a97cc25c9a97b6e86124b1d1ac40557b0ec3079ce9bbba1",
+      "v5_server/business/h07_trust_gifts.py": "6a992a43286e808990f41009a738192babaee6e8c4617d0e7d3f7b835f0b84c3",
+      "v5_server/business/h07_role_transactions.py": "4a7469b7985c50d998658ec8d98ec9c6f91e073ddd7dace968b5ec9f442f7f59",
+      "v5_server/business/h07_favor_gifts.py": "4bc61aff47f29cb15571667e254bc0944cfedc369360594a9af6d7d1c42476f2",
+      "v5_server/business/h07_role_stories.py": "c18e1d03311d7769e9465924ac5353b78bdbccb9b74a79f8e9a8100c94a231a6",
+      "v5_server/business/h07_role_collections.py": "cd5ae2ab4e63e76402a574e0b629e0f56cbaa0377a68ff4707a0a17477591b13",
+      "v5_server/business/h07_role_archive_rules.py": "83e7172e50fad59a87d1f2d8cdac3c077d19dc95288d23ce191a2b9dfce94a29",
+      "v5_server/business/h07_task_rewards.py": "fdabbc11caf1c45ef732f0b9e593c77ce9c32e86be46bc1e0e8028880c9d17f1",
+      "v5_server/business/h07_local_resources.py": "aad62ac4ee04b55f9cfc1f67420a9eea4f9aeb7bde5d12e5d9b09923af881977",
+      "v5_server/business/h07_station_shop.py": "263a2a7eb19fe012fdc2f44ad3d22dcf97f2d81f962dbbaae47e189158da6823",
+      "v5_server/business/h07_character_growth.py": "b9b768b9a67a127baddb2118a909127173bcb2ffdc86d6b0438c73d7e44cc3e7",
+      "v5_server/business/h07_character_growth_rules.py": "af9d6d70b8eedbbca62e1f42123c08104953249309a643cad41946efff005b0a",
+      "v5_server/business/h07_passport.py": "ed72670fcda31b0ccf467526196de7eb6482dae99d8980f2ac43910a389a1303",
+      "v5_server/business/h07_mail_attachments.py": "611384164458a26655be7c734dd5f041727f73a5c83cdf1b4702d7758d4ccb92",
+      "v5_server/business/h07_client_guides.py": "b69894d66c852a6bedd7c9d8288a58df2cb827f5d87f6183d54d58935eb2d61a",
+      "v5_server/business/h07_equipment.py": "6a067c468ed4660fac33902a242bc6023ba461fec22c64623b1d29d9071761f5",
+      "v5_server/business/h07_equipment_rules.py": "eab658ffad1dc825cfda1189cbf6c59a2857578af47cddd6b2b6c1355d4add1d",
+      "v5_server/business/h07_servants.py": "4f1f211236b98820829d998af9ae751f607182a337a33f5df06e11640e63106a",
+      "v5_server/business/h07_servants_rules.py": "ca952bdd06248ee90a6b9f8dd69ab5cd4b0e4d68d30f0937d5bea09fc6a1eb91",
+      "v5_server/business/h07_gear_rpc.py": "3569e3fdd948f507ef8a19327fb744558990bd09ffc2a5a6889a01bc2a4fa9bb",
+      "v5_server/business/h07_station.py": "7984a4349eed36c8707df4a857d3bceb12aa211348cc7730ce6ea6503111302d",
+      "v5_server/business/h07_station_rules.py": "51052494b404f2d37f9ad0bb708a0bbd798b82fc11f32c18248cf69d7977fbba",
+      "v5_server/business/h07_equipment_enchant.py": "655797db7cb5b784375218fd584f27da050cd7f78202e335c274620c5d0472b3",
+      "v5_server/business/h07_equipment_enchant_rules.py": "85d9c162a856fb729626c3199d2b467e5cce00c2a01d8354dbf966940d7e6579",
+      "v5_server/business/h07_chips.py": "28afaab0551c29ec4ecf7bbc5c1f2f081328b157d481d0623dc8bedaf1fc4b82",
+      "v5_server/business/h07_chips_rules.py": "0151b8f270b5e5c6b69875d87937944bfa9b45f000dfa2d16eaaf601d731c9c9",
+      "v5_server/business/h07_astrolabe.py": "6f1683e3758aa65e6d228eab500e4b4bccc28fa1ba38185ddcdc4ac0130e26b9",
+      "v5_server/business/h07_astrolabe_rules.py": "82bf00f49833d0a3122986e7d3b98a90dfbd0c85f2993f4d5b7f9a56545f54dd",
+      "v5_server/business/h07_mimir_plans.py": "f8bfc5807d18180751381a1642b4112a37c24251923ecf32cd38c46e1ec9d1c5",
+      "v5_server/business/h07_equipment_plans.py": "0e1fa4b9915690e08d8676cd453da6b07c5e706c30d47f4543f3b763aea32550",
+      "v5_server/business/h07_formations.py": "cd0edef9f892ed7e3f1ba44e71cf22f5edfaaaef9c1987b406f5c242a53117e7",
+      "v5_server/business/h07_formations_rules.py": "75a86704f96d51c07d4794aa7cfa011ddc84c47b52b5aff29c82f208886cb3b9",
+      "v5_server/business/h07_battle_target.py": "09e2e5fa950de6eac1995b717099f53a68ac997a3640ccaa97b02f888f3dbab3",
+      "v5_server/business/h08_seizure_rewards.py": "377e528aa3825d0c2865f653569190ad937182d4557ce897ecca19a93886192d",
+      "v5_server/business/h08_seizure_rules.py": "ac0b55c7af8c00bfc130c1a8c8b68f279ed5d944ed4d78b38e73ea671e7f5570",
+      "v5_server/network/battle_wire.py": "43cfcd58a147e951847b5265f10f4508a97c7bd3bc65ecd1f248ea271ab6c32d",
+      "v5_server/network/battle_report.py": "d3ca7e3580cf43970b0b9bf43e9b1504e1ac72ecfa9145136dd8015568cb3898",
+      "v5_server/network/battle_channel.py": "de49faebccd78760941e5a08305dad1c09e925013097582086790fef3e4133ee",
+      "v5_server/network/battle_endpoint.py": "c846afcfaba52962853428e07140e6f56221a596866beb367e15b830ed9fa888",
+      "v5_server/business/h08_battle_session.py": "90749c45748fe7bae60ff5200a8a76a6450ce82ab4b779638bea14a64ebc94a3",
+      "v5_server/business/h08_battle_player.py": "b7ed51fb60cfe14e443dacb7d3882d8a34681a5bc46fe465408fa02912e5f716",
+      "v5_server/business/h08_seizure_battle.py": "7320259999b537b4ed1fe3401b14e9c336abbd9e2089bd692c7ce6fef7561fa3",
+      "v5_server/business/h08_story_rules.py": "66e707d129ce3150b0dc04a05660001ee97f4f7d5c69ceea7ef36c3ba5a093a2",
+      "v5_server/business/h08_story_replay.py": "9efa0ddec635930dc3027f6fc5ab64c471916263b37972fa0e717c74535140db",
+      "v5_server/business/h08_prologue_rules.py": "866cbee40237563592b6cd8a9ea69ac64742a118a67c3e080aac5dd9d16f35f2",
+      "v5_server/business/h08_expired_materials.py": "a2ce0ec1b9e2d8272fb1df0e5b637851de34d8999f4ed60cce174e35ce194e95",
+      "v5_server/business/h08_chapter_rewards.py": "62f607402e035508b3ebf2aad9aa1ff616083f972736a9d0def314b66cd7ea8d",
+      "v5_server/business/h08_battle_preferences.py": "928046e3bf754f5f2e866460d8185f698bd484b1250a6ac692285d665200dc66",
+      "v5_server/business/h08_resource_battles.py": "55ae4cdc419b6b4ed6d606ca347dfdc776555f95ab5ed44d34dde6c759da3e99",
+      "v5_server/business/h08_resource_battle_rules.py": "36f666d0c2d41234ff1b9b45bc7b2122317e4d13162ad1cd9fc231b4dbc82795",
+      "v5_server/business/h08_resource_battle_rpc.py": "4eb1a9e7aeb97a81e67e0756a87d64445f97173310d0b51002edec27e47151c6",
+      "v5_server/business/h08_captured_queries.py": "e776ec3cd6f264b9d3ec1452c6a40bf51a8ad3b4e12e4e7f426bca2a3653f5da",
+      "v5_server/business/h08_captured_selections.py": "703715a631bc25c6e70c95fd50c4f361ff9710fcc7d6a4ed2b42d025dcee3179",
+      "v5_server/business/h08_equip_battle_rules.py": "71a7245952423fae386cc828a1f4ae0177af349e1dbbb788f178f9f0a1bf41ad",
+      "v5_server/business/h08_equip_battles.py": "6dc3865c5d37dfed8b13a7eca75446206e08f7c154ee2de7087b1ecbb35e4eba",
+      "v5_server/business/h08_joint_rotation.py": "b755d67262bb665f26b9d7ce276dd3c1939dbe1f4bdb1f06fe9bfef2b24c3381",
+      "v5_server/business/h08_profile.py": "e5052c002605c13ee8827b7679750549962b4d8ec5d0369908e0e4b0f186c2a0",
+      "v5_server/business/h08_gm.py": "e5c9a803d7b6cd063f665e2943d3c19790d4353f65a63c838268cbab6ef3c8e8",
+      "v5_server/business/h08_story_chat.py": "e536bebfee5984fd1615f33edfb6eb88105d1b85684e204bf8746410b033b0bf",
+      "v5_server/business/h08_hall_interaction.py": "8ae8c8f939229c5aab1e61b0e5db6fb3cdb8608d0ba340dcdc1be5d3a72fdd6d",
+      "v5_server/business/h08_mail_catalog.py": "7f55e532fd9632e1cc2c9a772cf14405c1a9e583004c08b818ad57d40ddd5a03",
+      "v5_server/business/h08_item_use.py": "ffa504eaaed379d7518654e16f5f8a4c19641addc9487e6f7b4d36347046bb46",
+      "v5_server/business/h08_draw_queries.py": "641d6a261ee6787bd747f9ee275e9e5d0a33c4f026536429e89b7e0bff2a6751",
+      "v5_server/business/h08_achievement_rules.py": "ca851076e38dc54a1f15c0865c5f779fd9e09c85317ce182f6768b8fb71f21df",
+      "v5_server/business/h08_achievement.py": "c3194bce020d4f81ea2826da17f1140a01b500b97ba93ff3d1ddb98d27ed97a9",
+      "v5_server/business/h08_weekly_mode_rules.py": "6c6dd823853c8c9fa9c8cf0a812d5fb9bfadaf9f9ba691a4cc14e85dd8dfefb3",
+      "v5_server/business/h08_weekly_modes.py": "5f0066468b33cf91bed65f35ab0e84b4da94f22edc0f2460941b7b1e54ccbf8f",
+      "v5_server/business/h08_daily_shop_rules.py": "ed75308f44c3cfeb4b086124f9237c579d3ec455f752f5b62a26382c159c43d1",
+      "v5_server/business/h08_daily_shop.py": "340232b273923f25533cacb68b3ad783a2a536b5b5281c8baf5e1a3348c24534",
+      "v5_server/business/h08_configured_shop_rules.py": "b55a1c7491bd82eb1842945e6bc6c185fc6c86036fd716096ee6d4b17d0a0505",
+      "v5_server/business/h08_configured_shop.py": "a567870bc96e107c6dc866038de2ad9eb3ced11a1b2f332164f0c31bb4247eee",
+      "v5_server/business/h08_item_grant_rules.py": "916325fc91db22b4d3e4d67d6478a0a33287be3a02fda0a9174bd3df2ea2d860",
+      "v5_server/business/h08_item_grants.py": "77a93d2dbbf75e98eb170f76df239d00c2d32a0363dce25d1baf2b3750ff6d1c",
+      "v5_server/business/h08_polyhedron_redpoint.py": "66466dccca5f712f22f05983916f9116be8807232480c883d1160fd5ea7aeb2b",
+      "v5_server/business/h07_hero_star_rules.py": "5c7a96fe499d4a61c292c0539a8d1f15ba570d9268d6a5b9459e5034ceef9ac8",
+      "v5_server/business/h07_hero_fragment_exchange.py": "a0a77e6074ae41da5895c7fae76aa3bdf2c88303661896b0f0a6bda4e28213a9",
+      "v5_server/business/h07_trust_exchange.py": "6bb78b73afd90a6db244331901c141fdb0092cbe99afaf4dfedaf3ffe2e205a6",
+      "v5_server/business/h08_hero_trial.py": "da506e2c6d8d0be3d0e57101c77abaca3585a697d56a4b6c01c4d44bafc6e0b4",
+      "v5_server/business/h07_weapon_modules.py": "c416631b8abb4230fcc5f50815372db6c17f032b72c4ca483eccbf5a3f546230",
+      "v5_server/business/h07_servant_exchange.py": "27bb9407254dc8da49fc40243ba710774f7a0999d0028faf2cbc6240cd3a3b55",
+      "v5_server/business/h08_equipment_decompose_rules.py": "d07d524ad104670f128e5e91f923783a66addf6c2b682afea246e51437e6ae12",
+      "v5_server/business/h08_month_card_tip.py": "9812a48cb92f6b6327b71e63121ee9ff609d7cfee3aec5dd53d423639b4ce3fa",
+      "v5_server/business/h08_race_collect_rules.py": "3a1ab0e813596ae2772223e20e4cd6e29af393b4d434f2e74609391121483299",
+      "v5_server/business/h08_race_collect.py": "a8c0e405c26b96ccefe43355f651451881ac198e83f532e9c12a5ea0478f3efc",
+      "v5_server/business/h08_letter_read_marks.py": "838de717060bfb52f9ce8d6c8c47431eb388e58614f944e7f2888cd7013c160e",
+      "v5_server/business/h08_dorm_preferences.py": "6c6e42ba22dbb9aacb0cb28e1dcbffb6c8a9f755085b65d20d714ccaf066eea7",
+      "v5_server/business/h08_transition.py": "559c3f4cbda787e12424cab2f31f89d583bb48cb6362201a714e0d1e08dd860c",
+      "v5_server/business/h08_item_exchange.py": "db346f53c1cee054f84767ca046c94b84f1221742afd29b11fc7138fe55ad111",
+      "v5_server/business/h08_equipment_decompose.py": "f88e7e45d213ec776fbc11125cff6d7b31817dbf50b4cb7ca812b1213cc022d5",
+      "v5_server/business/h08_accumulate_sign.py": "af51d711e7cc02c909f2df90f6cbef7e3c21c43143ef02ba4ea494c86e5bff84",
+      "v5_server/business/h08_transition_rules.py": "19e8003e17eae5714a80d95efc30e9cf63ddeefa286455fc4e8463df13d7ab50",
+      "v5_server/business/h08_dance_sequences.py": "ec0525c51c6976a702ab463281aca4ef1134ba9f06da9fb0a7cd4a19b1bf4fd2",
+      "v5_server/business/h08_shop_read_marks.py": "3fb836f886cd8e05ad26d0b7288ca72db6f69111c6aa4070a344e453f1c4844f",
+      "v5_server/business/h08_rogue_collection.py": "77aafc560fcb94d326b1a347d3a80d7021e89c2214bd4d2aed1176b85e61705c",
+      "v5_server/business/h08_oath_story_reads.py": "ba984497093cfbcfe1e31526c8b9e9a393f8584391ab2b124f9d742beea65de9",
+      "v5_server/business/h08_relation_story_rewards.py": "8702b866c950b6523acfd51c4b0d5c6dabba9d6f9f3b380797766466a6046f1b",
+      "v5_server/business/h08_newbie_level_reward_rules.py": "d6248f4bf2fc95e533035cb9c39ca69175bb1b21308a2f4e4f3f7edd067362da",
+      "v5_server/business/h08_combo_skill_upgrade.py": "4e799fe8d3d6a30f481710bd64b1da6e99099bb6168ecd7edd350a595d45b8fc",
+      "v5_server/business/h08_skin_story_reward_rules.py": "d76481bb4e55343f20c99a7ad984557b1e786b95a54241b5cd62590fdbac8a3c",
+      "v5_server/business/h08_combo_skill_upgrade_rules.py": "f56aed64d43e01446cba659f11ae2d7ef3a1512fe2222195ee79302fc2bdbe0d",
+      "v5_server/business/h08_weekly_read_marks.py": "74d57cd3861677f7d3959f980c8e3f3a5b1cab6719a5cf304d7ba971c3b7f548",
+      "v5_server/business/h08_recharge_rewards_rules.py": "4c5ff0e2abf13ef680a6e7b8d4f3ef2d9bef8bb627d2a495159d9a23f9633a7e",
+      "v5_server/business/h08_newbie_level_rewards.py": "fb0021079c51abf2f9546f9bfbd1600692dea420a88ca763f433443fbaae2dad",
+      "v5_server/business/h08_skin_story_rewards.py": "784977a3b457e2de5e401cb8d8daea79e55bfac0d988ba82486a38b893289b30",
+      "v5_server/business/h08_oath_story_read_rules.py": "95cfb405ba31b77bef2cb3730e1a67ecc0a328e3bb4f8191456a28a38d81fef5",
+      "v5_server/business/h08_diamond_exchange.py": "5beb6ee9c0851444c126d6a1762d48bb86c4e10d4dd2cd4b1303a9f7fac12283",
+      "v5_server/business/h08_relation_story_reward_rules.py": "3e74ef3ab1413331098d1d8a040b4a5e8fbc3e23f8e266b1bc1b7c684c68ab9e",
+      "v5_server/business/h08_loading_preferences.py": "714b6b1525fef6c0017e8e9fd96e4ca2a9c8c882ecf63381112525011df43148",
+      "v5_server/business/h08_activity_point_rewards.py": "f82ade97fdc013aa8838d2c9ca0de4908920baf3b2cfba8741d865b567788f51",
+      "v5_server/business/h08_activity_point_reward_rules.py": "b05170b1e5ee418240265c5771c9edafead2d4068e3a8b41cb3ce1e0af9c7e29",
+      "v5_server/business/h08_recharge_rewards.py": "2a054be93ab07c4b6293508f06c8c461a06ddd29736c2308aa3f684aa9799384"
+    }
+  },
+  "reports": {
+    "finalize-evidence.py": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\finalize-evidence.py",
+      "sha256": "5c89d8f59bb02487075c6181aa3ed6b510c64cabbd0c98abb02c48602078ad5a"
+    },
+    "baseline.py": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\baseline.py",
+      "sha256": "3ba435be6c1c0b1d1e918062a676825b9e0ec0b2df500baa077c956a35d01fcf"
+    },
+    "baseline.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\baseline.json",
+      "sha256": "2148017532489e378b1dee29cb084c838ea72424c3281b86613d3bd40ddc9d7c"
+    },
+    "benchmark.py": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\benchmark.py",
+      "sha256": "421023132d1b697d0cb9e286406ff9b57944dc359ccd956785163bea44f5a3f2"
+    },
+    "benchmark-before.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\benchmark-before.json",
+      "sha256": "fa53b3312c3c80cc3d3522adfa5eaffbcf24de55e7b6a80544be56faa062f9cd"
+    },
+    "benchmark-after-1.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\benchmark-after-1.json",
+      "sha256": "893b49e7403956fd29981dc1ae09824a35e98b690cde41d1e02a3baf89165539"
+    },
+    "benchmark-after-2.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\benchmark-after-2.json",
+      "sha256": "2240cd468349f9f8ac44ab9cea330ed9cee7a14b8a39636fffd42918207198dc"
+    },
+    "benchmark-after-contended.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\benchmark-after-contended.json",
+      "sha256": "dde12f1c16fc82760662bb5a9bd915966c428eee4c4c66b654cd5d89cdfd7277"
+    },
+    "benchmark-after.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\benchmark-after.json",
+      "sha256": "73f49893926f4e21dc8a6bded63c55ff5c8a9f33ab3bef12cd3a1f243e91a42b"
+    },
+    "replay-profile-before.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\replay-profile-before.json",
+      "sha256": "22797e27a477d57c3262b95af612d5cc9e42406a92c1cb759fc19d8af6b7f11b"
+    },
+    "inspect-replay.py": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\inspect-replay.py",
+      "sha256": "962e69d6c4df776672971eea4daa70c4c3e1eabb7d52a466813ae01e8a521b46"
+    },
+    "verify.py": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\verify.py",
+      "sha256": "2f516dfed0f3df397ffd1aacdf49058d0e6aecdc166548482b1977d54446d309"
+    },
+    "tests.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\tests.json",
+      "sha256": "24d617bd13af9929db68b098a5fd0881b870eaa69138a3cac8521fc50f7376d1"
+    },
+    "tests.log": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\tests.log",
+      "sha256": "aef2676b097ee760aee6e1aff00b184d552a989d74a10160e0bd99ed4a6098d6"
+    },
+    "gate-attempt-1/tests.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\gate-attempt-1\\tests.json",
+      "sha256": "2a0e2133ac726cbf87c26054bc0f0b8449fa5004bd5738d01f2a7d2fd74d0fd3"
+    },
+    "gate-attempt-1/tests.log": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\gate-attempt-1\\tests.log",
+      "sha256": "f371cb930cdecf1f9f6fd1babfd21a226f4f486bfa8a496f8a277833fe3eb014"
+    },
+    "contract-check.py": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\contract-check.py",
+      "sha256": "aa2b478ec0692efdad715a7c7de714645ec178f9a625334160f533eccdb89e35"
+    },
+    "contract-check.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\contract-check.json",
+      "sha256": "9fda7fca80e30c7a0be5b837e1497d7a86a8c2d2a65563bdc2d75795a633e24e"
+    },
+    "validate-launchers.py": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\validate-launchers.py",
+      "sha256": "02cc7f57a0358133d8368d3635e78891819432b5732ed5e36361805923655c5c"
+    },
+    "launcher-validation.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\launcher-validation.json",
+      "sha256": "9f02386988143b47fc98a61bbae39073574d3a90771cee36be2484f0bc1a688c"
+    },
+    "initialization-windows-powershell-5.1.log": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\initialization-windows-powershell-5.1.log",
+      "sha256": "73f362a3a3d803e6e51cf1ed33c05b5f03c57de14b2edf5645171e3bb363b1c3"
+    },
+    "desktop-launch-windows-powershell-5.1.log": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\desktop-launch-windows-powershell-5.1.log",
+      "sha256": "58c639053baf94e046c535459476a9a07cb8abbf243948485b011d44c05c3359"
+    },
+    "initialization-pwsh-7.log": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\initialization-pwsh-7.log",
+      "sha256": "73f362a3a3d803e6e51cf1ed33c05b5f03c57de14b2edf5645171e3bb363b1c3"
+    },
+    "desktop-launch-pwsh-7.log": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\desktop-launch-pwsh-7.log",
+      "sha256": "f13ff67132a8ea4e9f445ea238288d9ce2aa14f067747b06d732729c454fc666"
+    },
+    "rebind.py": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\rebind.py",
+      "sha256": "3b71facc1666db0ddc06c3911d6d5060bb0130b340fde7027fd64f15868184fd"
+    },
+    "binding.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\binding.json",
+      "sha256": "63b5d7c344370a2a930f5408472d4201b9812fe78ec19c8f578e193f08484c82"
+    },
+    "review.py": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\review.py",
+      "sha256": "f660e729d63066a0695edb725b215143d1488260b17c6c5e556eaa3f76385550"
+    },
+    "reviewed-source.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\reviewed-source.json",
+      "sha256": "84c3396532068ddc50ccb01f1fafae25048d628e175ec528900fa1a59fd94e1e"
+    },
+    "reviewed-source.diff": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\reviewed-source.diff",
+      "sha256": "8d5dd7daa28c31aefef04dcca63c777eb3abe3c0b63cee4de2ed7ec21633b2a3"
+    },
+    "reviewed-production.diff": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\reviewed-production.diff",
+      "sha256": "78414c93e00df65206fef62457f301130e1c094739688ae41b19c45953e126b0"
+    },
+    "root-source-review.md": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\root-source-review.md",
+      "sha256": "8317e171904f05fb0a04bfc26ecb14ead9bd88fb2fb0f71a66006b186310f5a6"
+    },
+    "native-plan.md": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\native-plan.md",
+      "sha256": "37dd5462272d195727b906d30b284fbc7d17bc02ddc77bf48a56b1ca2831b19c"
+    },
+    "native-status.py": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\native-status.py",
+      "sha256": "cca76a1b979e1ed5f6ed914eff039b6b1b1670e1dd81ee2cb9bdf680e105f21e"
+    },
+    "verify-client-exit.py": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\verify-client-exit.py",
+      "sha256": "655ebf4eb9b0750b5f59389fd68d11ee6f03a703a176a56b49dc572dc6108cf1"
+    },
+    "native-audit.py": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\native-audit.py",
+      "sha256": "7485a9ed3a59b2d6a4eba5b54e7a4194ac3a980dabf9171be3fc39f80c353ec6"
+    },
+    "native-audit.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\native-audit.json",
+      "sha256": "9d85f3edb57acd40fd393c4943fa596b3f876225158682cf0af4f62251b3e28e"
+    },
+    "native-terra/native-notes.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\native-terra\\native-notes.json",
+      "sha256": "ceb6ec993cc0993b2ceca273167c2f34357835bed19b6765a0deac8e9f9e0898"
+    },
+    "performance-comparison.py": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\performance-comparison.py",
+      "sha256": "aa2f11fac863806ea940312e108798f846c1cdbf416cc078629067a0628594c4"
+    },
+    "performance-comparison.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\performance-comparison.json",
+      "sha256": "4dcf3e027edfbc52663d49b5a5aa1d042fcab80be916b20d78a32798c121bfe0"
+    },
+    "remaining-recheck/remaining-recheck.md": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\remaining-recheck\\remaining-recheck.md",
+      "sha256": "5b6bbcef353efc61d23ef41a31615da3bcc5f24794cbb34fb93abea54ee329ec"
+    },
+    "log-audit/audit.md": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\log-audit\\audit.md",
+      "sha256": "938f743c7eae61bbb540449c9a8b54b45e56cc5ff62e680274b2221df64a69c5"
+    },
+    "native-stages/pre-login.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\native-stages\\pre-login.json",
+      "sha256": "a32021d0db612352f2dc0556db7bccba61c9b2f2c36b7ded3a690eaf7d66f444"
+    },
+    "native-stages/pre-login-settings.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\native-stages\\pre-login-settings.json",
+      "sha256": "c2e862d5f99516d6e76c85b1d9b9ed926c28f5fcc41e1c34b0af53bc34def72c"
+    },
+    "native-stages/first-login.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\native-stages\\first-login.json",
+      "sha256": "a883122173f06a7e54dc570e9ff1e2f7a7e865aabce2e93d39436c3ccba0818b"
+    },
+    "native-stages/first-login-settings.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\native-stages\\first-login-settings.json",
+      "sha256": "c2e862d5f99516d6e76c85b1d9b9ed926c28f5fcc41e1c34b0af53bc34def72c"
+    },
+    "native-stages/warm-partial-observation.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\native-stages\\warm-partial-observation.json",
+      "sha256": "99832351927c17392f9704e448952500d7997be95a22056e8be0a65eff1e17a6"
+    },
+    "native-stages/warm-partial-observation-settings.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\native-stages\\warm-partial-observation-settings.json",
+      "sha256": "662d181637107925b39fe62c2a5731020e3e809a8817d519f5dd7704b08ef35d"
+    },
+    "native-stages/before-cold-restart.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\native-stages\\before-cold-restart.json",
+      "sha256": "82026f8a0a683b20e2eba606add4db3c960fed42d73d590e2230e6899c206576"
+    },
+    "native-stages/before-cold-restart-settings.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\native-stages\\before-cold-restart-settings.json",
+      "sha256": "43225a0b51b7facbbda4d886a12c9b17e11166fa9b843d6276ad6054e6b9edce"
+    },
+    "native-stages/cold-login.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\native-stages\\cold-login.json",
+      "sha256": "2d1dceb454374314491c8dd4ce9bef1d85e5fb248083719f24cc2c6a5022403a"
+    },
+    "native-stages/cold-login-settings.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\native-stages\\cold-login-settings.json",
+      "sha256": "43225a0b51b7facbbda4d886a12c9b17e11166fa9b843d6276ad6054e6b9edce"
+    },
+    "native-stages/final.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\native-stages\\final.json",
+      "sha256": "f6b13fdae89009525f79034ea3d8e56ed332ffec1c16c02bb824422c4215bda4"
+    },
+    "native-stages/final-settings.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\native-stages\\final-settings.json",
+      "sha256": "43225a0b51b7facbbda4d886a12c9b17e11166fa9b843d6276ad6054e6b9edce"
+    },
+    "exit-guard-d5c05f3c-2f35-4a52-bed9-4b5c98b89d78.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\exit-guard-d5c05f3c-2f35-4a52-bed9-4b5c98b89d78.json",
+      "sha256": "88797697b7def22968f90fb652c7d35972723c0f67986d053725d5ff03c34b80"
+    },
+    "exit-guard-4e226a35-06f5-48a6-93d7-fafd48609a1e.json": {
+      "path": "D:\\ag-local\\qa\\h08-performance-followup-20261030\\exit-guard-4e226a35-06f5-48a6-93d7-fafd48609a1e.json",
+      "sha256": "e79879b2e8b3ea5402b4ca09df4ca0c589934e62bab51047ff526493bb922e68"
+    }
+  }
+}

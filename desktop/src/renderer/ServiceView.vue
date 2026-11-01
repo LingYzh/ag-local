@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { UApp } from '@lingyzh/ui';
-import { ApButton, ApNotice, ApServiceConsole } from './ui';
-import type { ApServiceConsoleState, ApServiceEvent } from './ui';
+import { ApButton, ApGmWorkspace, ApNotice, ApRequestLog, ApServiceConsole } from './ui';
+import type { ApServiceConsoleState, ApServiceEvent, GmHistoryEntry, GmSubmitPayload } from './ui';
 import { callDesktop } from './api/desktop';
+import { getLocalRequests } from './api/request-log';
+import { gmSend, gmView } from './api/gm';
+import { GmOperationIdTracker } from './api/gm-operation';
 import type { FoundationFault } from '../shared/contracts';
 import type { LocalGameStatus } from '../shared/local-game-contracts';
 import type { LocalClientStatus } from '../shared/local-client-contracts';
+import { REQUEST_LOG_CACHE_LIMIT, REQUEST_LOG_PAGE_LIMIT } from '../shared/request-log-contracts';
+import type { RequestLogEntry } from '../shared/request-log-contracts';
+import { gmErrorDetail, isPositiveSafeInteger } from '../shared/gm-contracts';
+import type { GmReceipt, GmSendPayload, GmView } from '../shared/gm-contracts';
 import FoundationView from './FoundationView.vue';
 
 defineEmits<{ components: [] }>();
@@ -17,12 +24,53 @@ const launchingClient = ref(false);
 const dark = ref(false);
 const busy = ref('');
 const error = ref<FoundationFault | null>(null);
+const gmSnapshot = ref<GmView | null>(null);
+const gmBusy = ref(false);
+const gmError = ref<string | null>(null);
+const gmSuccess = ref<string | null>(null);
+const requestEntries = ref<RequestLogEntry[]>([]);
+const requestCursor = ref(0);
+const requestInstanceId = ref<string | null>(null);
+const requestDropped = ref(0);
+const requestLoading = ref(false);
+const requestFollowPaused = ref(false);
+const requestPageVisible = ref(false);
+const requestLogError = ref<string | null>(null);
+const requestUpdatedAt = ref<string | null>(null);
 let disposed = false;
 let polling = false;
 let timer: ReturnType<typeof setInterval> | undefined;
+let requestTimer: ReturnType<typeof setInterval> | undefined;
+let requestGeneration = 0;
+let gmViewOwner: string | null = null;
+let gmLoadedOwner: string | null = null;
+let gmLoadingOwner: string | null = null;
+const gmOperationIds = new GmOperationIdTracker(() => crypto.randomUUID());
 
 const snapshot = computed(() => status.value?.snapshot ?? null);
 const save = computed(() => status.value?.save ?? snapshot.value?.save ?? null);
+const localGameReady = computed(() => {
+    const current = status.value;
+    return current?.state === 'READY' && current.serviceReady;
+});
+const gmWorkspaceReady = computed(() => localGameReady.value
+    && !!status.value?.ownerId
+    && gmViewOwner === status.value.ownerId
+    && gmSnapshot.value !== null);
+const gmItems = computed(() => (gmSnapshot.value?.items ?? []).map(item => ({
+    id: String(item.id),
+    name: item.name,
+    category: item.category,
+    categoryName: item.category_name,
+})));
+const gmCharacters = computed(() => (gmSnapshot.value?.characters ?? []).map(character => ({ id: String(character.id), name: character.name })));
+const gmHistory = computed<GmHistoryEntry[]>(() => (gmSnapshot.value?.history ?? []).map(entry => ({
+    id: String(entry.id),
+    kind: entry.kind,
+    title: entry.title,
+    createdAt: entry.createdAt * 1000,
+    delivery: entry.delivery,
+})));
 const viewState = computed<ApServiceConsoleState>(() => {
     if (status.value?.state === 'READY' && status.value.serviceReady) return 'running';
     if (status.value?.state === 'DRAINING') return 'stopping';
@@ -44,7 +92,6 @@ const eventLabels: Record<string, [string, string]> = {
     status: ['状态核对完成', '服务身份、健康状态与存档摘要已更新。'],
     stopping: ['正在正常停止服务', '等待当前实例完成退出并释放监听。'],
     stopped: ['服务已停止', '本地游戏进度已保留，可以再次启动服务。'],
-    expired: ['本次运行时间已到', '服务已正常停止，需要继续时重新开服。'],
     failed: ['服务操作需要处理', '查看错误提示，处理后重新检查或启动。'],
 };
 const events = computed<ApServiceEvent[]>(() => (status.value?.events ?? []).map(event => {
@@ -54,8 +101,8 @@ const events = computed<ApServiceEvent[]>(() => (status.value?.events ?? []).map
 }).reverse());
 const endpoints = computed(() => (snapshot.value?.listeners ?? []).map(listener => ({
     id: listener.capability,
-    label: ({ sdk: 'SDK', gateway: '网关', authentication: '游戏认证' })[listener.capability],
-    address: `${listener.capability === 'sdk' ? 'http' : 'tcp'}://${listener.address}:${listener.port}`,
+    label: ({ sdk: 'SDK', gateway: '网关', authentication: '游戏认证', battle_udp: '战斗 UDP' })[listener.capability],
+    address: `${listener.capability === 'sdk' ? 'http' : listener.capability === 'battle_udp' ? 'udp' : 'tcp'}://${listener.address}:${listener.port}`,
     ready: listener.ready && status.value?.state === 'READY',
 })));
 const uptime = computed(() => {
@@ -70,12 +117,276 @@ function formatTime(value: string | null | undefined): string {
     return new Date(value).toLocaleTimeString('zh-CN', { hour12: false });
 }
 
+function isReadyStatus(value: LocalGameStatus | null): value is LocalGameStatus {
+    if (!value) return false;
+    return value.state === 'READY' && value.serviceReady && typeof value.ownerId === 'string';
+}
+
+function applyStatus(value: LocalGameStatus): void {
+    const wasReady = localGameReady.value;
+    status.value = value;
+    const instanceId = value.snapshot?.instanceId ?? null;
+    if (instanceId && instanceId !== requestInstanceId.value) {
+        requestGeneration += 1;
+        requestInstanceId.value = instanceId;
+        requestEntries.value = [];
+        requestCursor.value = 0;
+        requestDropped.value = 0;
+        requestLoading.value = false;
+        requestLogError.value = null;
+        requestUpdatedAt.value = null;
+        requestFollowPaused.value = false;
+    }
+    updateRequestPolling();
+    if (wasReady && value.state === 'STOPPED' && requestPageVisible.value) {
+        void refreshRequestLog();
+    }
+    const owner = isReadyStatus(value) ? value.ownerId : null;
+    if (owner === null) {
+        if (!gmBusy.value) {
+            gmSnapshot.value = null;
+            gmViewOwner = null;
+            gmLoadedOwner = null;
+        }
+        return;
+    }
+    if (gmViewOwner !== owner) {
+        gmSnapshot.value = null;
+        gmViewOwner = null;
+        gmLoadedOwner = null;
+    }
+    if (!gmBusy.value && gmLoadedOwner !== owner && gmLoadingOwner !== owner) {
+        void loadGmView(owner);
+    }
+}
+
+function safeRequestLogError(cause: unknown): string {
+    const code = cause && typeof cause === 'object' && 'code' in cause
+        ? (cause as { code?: unknown }).code
+        : null;
+    if (code === 'SERVICE_BUSY') return '本地服务正在完成其他操作，请稍后刷新。';
+    if (code === 'LOCAL_GAME_REQUEST_TIMEOUT') return '本地服务暂未返回流水，请稍后重试。';
+    if (code === 'LOCAL_GAME_CONTROL_INVALID' || code === 'LOCAL_GAME_PIPE_CLOSED'
+        || code === 'LOCAL_GAME_IDENTITY_UNVERIFIED' || code === 'LOCAL_GAME_PROCESS_EXITED') {
+        return '本地服务控制通道暂不可用，请刷新服务状态后重试。';
+    }
+    if (code === 'LOCAL_REQUEST_RESPONSE_INVALID') return '请求流水响应未通过结构校验。';
+    return '请求流水暂不可用，请稍后刷新。';
+}
+
+async function refreshRequestLog(): Promise<void> {
+    const instanceId = requestInstanceId.value;
+    if (disposed || requestLoading.value || !instanceId) return;
+    const generation = requestGeneration;
+    requestLoading.value = true;
+    requestLogError.value = null;
+    try {
+        for (let index = 0; index < REQUEST_LOG_CACHE_LIMIT / REQUEST_LOG_PAGE_LIMIT + 1; index += 1) {
+            const previousCursor = requestCursor.value;
+            const page = await getLocalRequests({ after: previousCursor, limit: REQUEST_LOG_PAGE_LIMIT });
+            if (disposed || generation !== requestGeneration || instanceId !== requestInstanceId.value) return;
+            if (page.entries.length) {
+                const ids = new Set(requestEntries.value.map(entry => entry.id));
+                requestEntries.value = [...requestEntries.value,
+                    ...page.entries.filter(entry => entry.id > previousCursor && !ids.has(entry.id))]
+                    .sort((left, right) => left.id - right.id)
+                    .slice(-REQUEST_LOG_CACHE_LIMIT);
+            }
+            requestCursor.value = Math.max(previousCursor, page.nextCursor);
+            requestDropped.value += page.dropped;
+            requestUpdatedAt.value = new Date().toISOString();
+            if (page.entries.length < REQUEST_LOG_PAGE_LIMIT || requestCursor.value <= previousCursor) break;
+        }
+    } catch (cause) {
+        if (!disposed && generation === requestGeneration) requestLogError.value = safeRequestLogError(cause);
+    } finally {
+        if (!disposed && generation === requestGeneration) requestLoading.value = false;
+    }
+}
+
+function updateRequestPolling(): void {
+    if (requestPageVisible.value && !requestFollowPaused.value && localGameReady.value && !disposed) {
+        if (requestTimer === undefined) requestTimer = setInterval(() => { void refreshRequestLog(); }, 1000);
+        return;
+    }
+    clearInterval(requestTimer);
+    requestTimer = undefined;
+}
+
+function setRequestPageVisible(visible: boolean): void {
+    requestPageVisible.value = visible;
+    updateRequestPolling();
+    if (visible) void refreshRequestLog();
+}
+
+function setRequestFollowPaused(paused: boolean): void {
+    requestFollowPaused.value = paused;
+    updateRequestPolling();
+}
+
+function safeGmError(cause: unknown): string {
+    const code = cause && typeof cause === 'object' && 'code' in cause
+        ? (cause as { code?: unknown }).code
+        : null;
+    if (typeof code === 'string' && code.startsWith('gm-')) return gmErrorDetail(code);
+    if (code === 'SERVICE_BUSY') return '本地服务正在执行其他操作，请稍后重试。';
+    if (code === 'LOCAL_GAME_IDENTITY_UNVERIFIED' || code === 'LOCAL_GAME_REQUEST_TIMEOUT'
+        || code === 'LOCAL_GAME_CONTROL_INVALID' || code === 'LOCAL_GAME_PIPE_CLOSED'
+        || code === 'LOCAL_GAME_PROCESS_EXITED') {
+        return '本地服务控制通道暂不可用，请刷新服务状态后重试。';
+    }
+    return 'GM 工作台暂不可用，请确认本地服务已就绪后重试。';
+}
+
+async function fetchGmView(owner: string): Promise<GmView> {
+    const value = await gmView();
+    if (disposed || !isReadyStatus(status.value) || status.value.ownerId !== owner) {
+        throw { code: 'gm-not-ready' };
+    }
+    gmSnapshot.value = value;
+    gmViewOwner = owner;
+    gmLoadedOwner = owner;
+    gmError.value = null;
+    return value;
+}
+
+async function loadGmView(owner: string): Promise<void> {
+    if (gmBusy.value || gmLoadingOwner === owner) return;
+    gmBusy.value = true;
+    gmLoadingOwner = owner;
+    gmError.value = null;
+    try {
+        await fetchGmView(owner);
+    } catch (cause) {
+        if (!disposed && status.value?.ownerId === owner) {
+            gmSnapshot.value = null;
+            gmViewOwner = null;
+            gmError.value = safeGmError(cause);
+        }
+    } finally {
+        if (gmLoadingOwner === owner) gmLoadingOwner = null;
+        if (gmLoadedOwner !== owner && status.value?.ownerId === owner) gmLoadedOwner = owner;
+        gmBusy.value = false;
+    }
+}
+
+function refreshGmView(): void {
+    const owner = status.value?.ownerId;
+    if (gmBusy.value || !owner || !localGameReady.value) {
+        if (!localGameReady.value) gmError.value = '本地存档尚未就绪，服务启动后即可刷新目录。';
+        return;
+    }
+    gmLoadedOwner = null;
+    void loadGmView(owner);
+}
+
+function parseCatalogId(value: string): number | null {
+    if (!/^[1-9]\d*$/.test(value)) return null;
+    const parsed = Number(value);
+    return isPositiveSafeInteger(parsed) ? parsed : null;
+}
+
+function toGmPayload(value: GmSubmitPayload): GmSendPayload | null {
+    if (value.kind === 'mail') {
+        const attachments = value.attachments.map(attachment => {
+            const id = parseCatalogId(attachment.id);
+            return id === null ? null : { id, num: attachment.num };
+        });
+        if (attachments.some(attachment => attachment === null)) return null;
+        return {
+            kind: 'mail',
+            title: value.title,
+            sender: value.sender,
+            body: value.body,
+            expiryDays: value.expiryDays,
+            attachments: attachments as Array<{ id: number; num: number }>,
+        };
+    }
+    const characterId = parseCatalogId(value.characterId);
+    return characterId === null ? null : { kind: 'message', characterId, body: value.body };
+}
+
+function payloadIsInView(value: GmSendPayload, current: GmView): boolean {
+    if (value.kind === 'mail') return value.attachments.every(attachment => current.items.some(item => item.id === attachment.id));
+    return current.characters.some(character => character.id === value.characterId);
+}
+
+function receiptMessage(receipt: GmReceipt): string {
+    if (receipt.duplicate) return '已确认此前操作已接收；草稿仍保留，相同操作不会重复投递。';
+    const label = receipt.kind === 'mail' ? '邮件' : '修正者消息';
+    const delivery = receipt.delivery === 'online' ? '已在线送达' : '将在下次登录时送达';
+    return `${label}${delivery}，本地发送记录已更新。草稿已保留，再次发送需重新点击。`;
+}
+
+async function submitGm(value: GmSubmitPayload): Promise<void> {
+    const owner = status.value?.ownerId;
+    const current = gmSnapshot.value;
+    const payload = toGmPayload(value);
+    if (gmBusy.value || !owner || !gmWorkspaceReady.value || !current || !payload) {
+        gmError.value = payload ? '本地存档目录尚未就绪，请刷新后重试。' : '选中的目录编号无效，请重新选择。';
+        return;
+    }
+    if (!payloadIsInView(payload, current)) {
+        gmError.value = value.kind === 'mail'
+            ? '附件物品已不在当前目录，请刷新后重新选择。'
+            : '发信修正者已不在当前目录，请刷新后重新选择。';
+        return;
+    }
+
+    const operationId = gmOperationIds.forPayload(payload);
+    gmBusy.value = true;
+    gmError.value = null;
+    gmSuccess.value = null;
+    try {
+        let receipt: GmReceipt;
+        try {
+            receipt = await gmSend({ expectedRevision: current.revision, operationId, payload });
+        } catch (cause) {
+            const code = cause && typeof cause === 'object' && 'code' in cause
+                ? (cause as { code?: unknown }).code
+                : null;
+            if (code !== 'gm-revision-conflict') throw cause;
+            const refreshed = await fetchGmView(owner);
+            if (!payloadIsInView(payload, refreshed)) {
+                throw { code: payload.kind === 'mail' ? 'gm-item-unsupported' : 'gm-character-unsupported' };
+            }
+            receipt = await gmSend({ expectedRevision: refreshed.revision, operationId, payload });
+        }
+        if (disposed) return;
+        gmSuccess.value = receiptMessage(receipt);
+        gmOperationIds.confirmSuccess(operationId);
+        gmViewOwner = null;
+        gmLoadedOwner = null;
+        gmSnapshot.value = null;
+        let needsRefreshNotice = false;
+        try {
+            await fetchGmView(owner);
+        } catch {
+            gmLoadedOwner = owner;
+            needsRefreshNotice = true;
+        }
+        try {
+            const refreshedStatus = await callDesktop('refreshLocalService');
+            if (!disposed) applyStatus(refreshedStatus);
+        } catch {
+            needsRefreshNotice = true;
+        }
+        if (!disposed && needsRefreshNotice) {
+            gmSuccess.value = `${receiptMessage(receipt)}目录或存档状态刷新未完成，可手动刷新确认。`;
+        }
+    } catch (cause) {
+        if (!disposed) gmError.value = safeGmError(cause);
+    } finally {
+        if (!disposed) gmBusy.value = false;
+    }
+}
+
 function poll(): void {
     if (disposed || polling) return;
     polling = true;
     void Promise.allSettled([
         callDesktop('getLocalServiceStatus').then(value => {
-            if (!disposed) status.value = value;
+            if (!disposed) applyStatus(value);
         }).catch(cause => {
             if (!disposed) error.value = cause as FoundationFault;
         }),
@@ -88,14 +399,14 @@ function poll(): void {
 }
 
 function operate(action: 'startLocalService' | 'stopLocalService' | 'refreshLocalService'): void {
-    if (busy.value || disposed) return;
+    if (busy.value || gmBusy.value || disposed) return;
     if (action !== 'refreshLocalService' && (launchingClient.value || client.value?.blocksServiceShutdown)) return;
     if (action === 'startLocalService' && !status.value?.canStart) return;
     if (action === 'stopLocalService' && !status.value?.canStop) return;
     busy.value = action;
     error.value = null;
     void callDesktop(action).then(value => {
-        if (!disposed) status.value = value;
+        if (!disposed) applyStatus(value);
     }).catch(cause => {
         if (!disposed) error.value = cause as FoundationFault;
     }).finally(() => {
@@ -107,7 +418,7 @@ function operate(action: 'startLocalService' | 'stopLocalService' | 'refreshLoca
 }
 
 function launchClient(): void {
-    if (launchingClient.value || busy.value || disposed || !client.value?.canLaunch) return;
+    if (launchingClient.value || busy.value || gmBusy.value || disposed || !client.value?.canLaunch) return;
     launchingClient.value = true;
     clientError.value = null;
     void callDesktop('launchLocalClient').then(value => {
@@ -129,7 +440,7 @@ function openLogs(): void {
 }
 
 function onFocus(): void {
-    if (!busy.value && !launchingClient.value && status.value?.state === 'READY') operate('refreshLocalService');
+    if (!busy.value && !gmBusy.value && !launchingClient.value && status.value?.state === 'READY') operate('refreshLocalService');
 }
 
 onMounted(() => {
@@ -139,7 +450,9 @@ onMounted(() => {
 });
 onUnmounted(() => {
     disposed = true;
+    requestGeneration += 1;
     clearInterval(timer);
+    clearInterval(requestTimer);
     window.removeEventListener('focus', onFocus);
 });
 </script>
@@ -148,14 +461,13 @@ onUnmounted(() => {
     <UApp :theme="dark ? 'dark' : 'light'">
         <ApServiceConsole
             :state="viewState"
-            :can-start="!!status?.canStart"
-            :can-stop="!!status?.canStop"
-            :busy="!!busy"
+            :can-start="!!status?.canStart && !gmBusy"
+            :can-stop="!!status?.canStop && !gmBusy"
+            :busy="!!busy || gmBusy"
             :dark="dark"
             :instance-id="snapshot?.instanceId?.slice(0, 8) ?? null"
             :manifest-short="snapshot?.manifestSha256?.slice(0, 16) ?? null"
             :uptime-label="uptime"
-            :expires-label="status?.state === 'READY' ? formatTime(snapshot?.expiresAt) : null"
             target-version="5.3.1 · 307 / 321"
             :save-revision="save?.revision ?? null"
             :transaction-count="save?.transactionCount ?? null"
@@ -176,7 +488,36 @@ onUnmounted(() => {
             @theme="dark = $event"
             @components="$emit('components')"
             @launch-client="launchClient"
+            @requests-visible="setRequestPageVisible"
         >
+            <template #gm>
+                <ApGmWorkspace
+                    embedded
+                    :ready="gmWorkspaceReady"
+                    :busy="gmBusy"
+                    :revision="gmSnapshot?.revision ?? null"
+                    :items="gmItems"
+                    :characters="gmCharacters"
+                    :history="gmHistory"
+                    :error="gmError"
+                    :success="gmSuccess"
+                    @submit="submitGm"
+                    @refresh="refreshGmView"
+                />
+            </template>
+            <template #requests>
+                <ApRequestLog
+                    :entries="requestEntries"
+                    :session-available="!!requestInstanceId && requestInstanceId === snapshot?.instanceId"
+                    :paused="requestFollowPaused"
+                    :busy="requestLoading"
+                    :dropped="requestDropped"
+                    :error-text="requestLogError"
+                    :last-updated-label="requestUpdatedAt ? formatTime(requestUpdatedAt) : null"
+                    @refresh="refreshRequestLog"
+                    @update:paused="setRequestFollowPaused"
+                />
+            </template>
             <template #environment>
                 <div class="service-environment">
                     <ApNotice :tone="status?.configured ? 'success' : 'warning'" :title="status?.configured ? '本机配置已核对' : '本机配置需要处理'">
@@ -185,7 +526,6 @@ onUnmounted(() => {
                     <dl class="service-environment__facts">
                         <div><dt>运行方式</dt><dd>隔离 Python · 仅本机连接</dd></div>
                         <div><dt>存档</dt><dd>已导入账号快照与后续本地进度</dd></div>
-                        <div><dt>单次运行</dt><dd>最长 1 小时，到期正常停服</dd></div>
                         <div><dt>实验客户端</dt><dd>独立 Windows 用户 AGLocalLab</dd></div>
                     </dl>
                     <details class="service-environment__binding">

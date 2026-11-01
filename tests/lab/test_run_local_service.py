@@ -10,6 +10,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
@@ -17,6 +18,7 @@ if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
 from tools.lab import run_local_service as service
+from tools.lab import local_service_binding
 
 
 INSTANCE = "123e4567-e89b-42d3-a456-426614174000"
@@ -80,6 +82,189 @@ class FakeProcess:
 
 
 class RunLocalServiceTests(unittest.TestCase):
+    def test_initialization_runner_pins_current_admission_modules_and_handler_order(self):
+        from tools.lab import run_sdk_initialization_login as controller
+
+        self.assertEqual(len(controller.MODULE_PATHS), 151)
+        self.assertEqual(controller.MODULE_PATHS["v5_server.business.h07_hero_star_rules"],
+                         "v5_server/business/h07_hero_star_rules.py")
+        self.assertEqual(controller.MODULE_PATHS["v5_server.business.h08_hero_trial"],
+                         "v5_server/business/h08_hero_trial.py")
+        self.assertEqual(controller.MODULE_PATHS["v5_server.business.h07_hero_fragment_exchange"],
+                         "v5_server/business/h07_hero_fragment_exchange.py")
+        self.assertEqual(controller.MODULE_PATHS["v5_server.business.h07_trust_exchange"],
+                         "v5_server/business/h07_trust_exchange.py")
+        self.assertEqual(controller.MODULE_PATHS["v5_server.business.h07_weapon_modules"],
+                         "v5_server/business/h07_weapon_modules.py")
+        self.assertEqual(controller.MODULE_PATHS["v5_server.business.h07_servant_exchange"],
+                         "v5_server/business/h07_servant_exchange.py")
+        for name in ("h08_idol_pve", "h08_idol_score",
+                     "h08_canteen_claim", "h08_canteen_claim_rules",
+                     "h08_canteen_dispatch_rules", "h08_normal_guides",
+                     "h08_normal_guides_rules", "h08_canteen_business",
+                     "h08_canteen_business_rules"):
+            self.assertEqual(controller.MODULE_PATHS[f"v5_server.business.{name}"],
+                             f"v5_server/business/{name}.py")
+        self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[197:],
+                         (58102, 12012, 58104, 58114, 58106, 58100))
+        self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[:147],
+                         local_service_binding.PRE_EVIDENCE_AUTHENTICATION_HANDLERS)
+        self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[147:172],
+                         (14012, 30006, 50014, 13018, 14032, 73010, 14118, 46032, 14116, 46030,
+                          20020, 15012, 14112, 14114, 15022, 58218, 52022, 58126, 58200, 88312, 30018, 17028, 17030, 34116, 13024))
+        self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[151], 14032)
+        self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[152], 73010)
+        self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[153:157], (14118, 46032, 14116, 46030))
+        self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[157:172],
+                         (20020, 15012, 14112, 14114, 15022, 58218, 52022, 58126, 58200, 88312, 30018, 17028, 17030, 34116, 13024))
+        previous_modules = list(controller.MODULE_PATHS)[:86]
+        previous_handlers = local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[:130]
+        self.assertEqual(
+            controller.MODULE_PATHS.get("v5_server.business.h08_captured_selections"),
+            "v5_server/business/h08_captured_selections.py",
+        )
+        self.assertEqual(
+            controller.MODULE_PATHS.get("v5_server.business.h08_profile"),
+            "v5_server/business/h08_profile.py",
+        )
+        self.assertEqual(
+            previous_modules[-4],
+            "v5_server.business.h08_story_chat",
+        )
+        self.assertEqual(
+            previous_modules[-3],
+            "v5_server.business.h08_hall_interaction",
+        )
+        self.assertEqual(previous_modules[-2], "v5_server.business.h08_mail_catalog")
+        self.assertEqual(controller.MODULE_PATHS["v5_server.business.h08_mail_catalog"],
+                         "v5_server/business/h08_mail_catalog.py")
+        self.assertEqual(previous_modules[-1], "v5_server.business.h08_item_use")
+        self.assertEqual(controller.MODULE_PATHS["v5_server.business.h08_item_use"],
+                         "v5_server/business/h08_item_use.py")
+        self.assertEqual(
+            controller.MODULE_PATHS["v5_server.business.h08_gm"],
+            "v5_server/business/h08_gm.py",
+        )
+        self.assertEqual(
+            controller.MODULE_PATHS["v5_server.business.h08_story_chat"],
+            "v5_server/business/h08_story_chat.py",
+        )
+        self.assertEqual(
+            controller.MODULE_PATHS["v5_server.business.h08_hall_interaction"],
+            "v5_server/business/h08_hall_interaction.py",
+        )
+        self.assertEqual(controller.CAPTURED_SELECTION_AUTHENTICATION_HANDLERS, (44016, 44024))
+        for name in ('h08_equip_battle_rules', 'h08_equip_battles', 'h08_joint_rotation'):
+            self.assertEqual(controller.MODULE_PATHS[f'v5_server.business.{name}'],
+                             f'v5_server/business/{name}.py')
+        self.assertEqual(previous_handlers[-14:-7],
+                         (32012, 32014, 32032, 32034, 32114, 32116, 32120))
+        self.assertEqual(previous_handlers[-7:-4],
+                         (32038, 32056, 19034))
+        self.assertEqual(len(previous_handlers), 130)
+        self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS.count(32054), 1)
+        self.assertEqual(previous_handlers[-4:],
+                         (91002, 91006, 91014, 91016))
+
+        self.assertEqual(local_service_binding.PRE_WEEKLY_RESET_AUTHENTICATION_HANDLERS[130:],
+                         (16012, 16018, 53004, 53006, 45202, 45104, 45102, 45112, 20014, 20016))
+        self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[140:142], (45204, 45106))
+        self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[142:147],
+                         (44028, 44030, 18034, 16016, 16020))
+        self.assertEqual(len(local_service_binding.PRE_WEEKLY_RESET_AUTHENTICATION_HANDLERS), 140)
+        self.assertEqual(len(local_service_binding.PRE_WEEKLY_REWARD_AUTHENTICATION_HANDLERS), 142)
+        self.assertEqual(len(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS), 203)
+        self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[172:186],
+                         (34012, 34118, 71116, 44014, 44032, 15020, 73022, 52016,
+                          52018, 73018, 59004, 60054, 68156, 14510))
+        self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[186:189],
+                         (58002, 58058, 63000))
+        self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[189:194],
+                         (58054, 12024, 58010, 58180, 58216))
+        self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[194:197],
+                         (58018, 58164, 58186))
+        self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[:194],
+                         local_service_binding.PRE_SDK_PRODUCERS_AUTHENTICATION_HANDLERS)
+        self.assertEqual(list(controller.MODULE_PATHS)[142:], [
+            'v5_server.business.h08_idol_pve',
+            'v5_server.business.h08_idol_score',
+            'v5_server.business.h08_canteen_claim',
+            'v5_server.business.h08_canteen_claim_rules',
+            'v5_server.business.h08_canteen_dispatch_rules',
+            'v5_server.business.h08_normal_guides',
+            'v5_server.business.h08_normal_guides_rules',
+            'v5_server.business.h08_canteen_business',
+            'v5_server.business.h08_canteen_business_rules',
+        ])
+        self.assertEqual(list(controller.MODULE_PATHS)[135:], [
+            'v5_server.business.h08_backhome_details',
+            'v5_server.business.h08_draw_details_rules',
+            'v5_server.business.h08_hero_choice_rules',
+            'v5_server.business.h08_hero_choice',
+            'v5_server.business.h08_unclaimed_tips',
+            'v5_server.business.h08_dorm_layout',
+            'v5_server.business.h08_sdk_images',
+            'v5_server.business.h08_idol_pve',
+            'v5_server.business.h08_idol_score',
+            'v5_server.business.h08_canteen_claim',
+            'v5_server.business.h08_canteen_claim_rules',
+            'v5_server.business.h08_canteen_dispatch_rules',
+            'v5_server.business.h08_normal_guides',
+            'v5_server.business.h08_normal_guides_rules',
+            'v5_server.business.h08_canteen_business',
+            'v5_server.business.h08_canteen_business_rules',
+        ])
+        self.assertEqual(list(controller.MODULE_PATHS)[86:118], [
+            'v5_server.business.' + name for name in (
+                'h08_draw_queries', 'h08_achievement_rules', 'h08_achievement',
+                'h08_weekly_mode_rules', 'h08_weekly_modes',
+                'h08_daily_shop_rules', 'h08_daily_shop',
+                'h08_configured_shop_rules', 'h08_configured_shop',
+                'h08_item_grant_rules', 'h08_item_grants',
+                'h08_polyhedron_redpoint', 'h07_hero_star_rules', 'h08_hero_trial',
+                'h07_hero_fragment_exchange', 'h07_trust_exchange',
+                'h07_weapon_modules', 'h07_servant_exchange',
+                'h08_shop_read_marks', 'h08_transition', 'h08_transition_rules',
+                'h08_dorm_preferences', 'h08_item_exchange', 'h08_race_collect',
+                'h08_race_collect_rules',
+                'h08_dance_sequences', 'h08_rogue_collection', 'h08_letter_read_marks', 'h08_accumulate_sign', 'h08_month_card_tip', 'h08_equipment_decompose', 'h08_equipment_decompose_rules')])
+        self.assertEqual(list(controller.MODULE_PATHS)[118:135], [
+            'v5_server.business.' + name for name in (
+                'h08_recharge_rewards', 'h08_recharge_rewards_rules',
+                'h08_weekly_read_marks', 'h08_diamond_exchange',
+                'h08_relation_story_rewards', 'h08_relation_story_reward_rules',
+                'h08_loading_preferences', 'h08_combo_skill_upgrade',
+                'h08_combo_skill_upgrade_rules', 'h08_newbie_level_rewards',
+                'h08_newbie_level_reward_rules', 'h08_activity_point_rewards',
+                'h08_activity_point_reward_rules', 'h08_skin_story_rewards',
+                'h08_skin_story_reward_rules', 'h08_oath_story_reads',
+                'h08_oath_story_read_rules')])
+        for name in list(controller.MODULE_PATHS)[86:]:
+            self.assertEqual(controller.MODULE_PATHS[name], name.replace('.', '/') + '.py')
+
+    def test_stale_navigation_template_is_rejected_before_service_start(self):
+        artifacts = {role: {"sha256": "a" * 64}
+                     for role in local_service_binding.ROLE_HEALTH}
+        template = {field: "a" * 64 for field in local_service_binding.ROLE_HEALTH.values()}
+        template["settings_store_config_sha256"] = "b" * 64
+        service._validate_client_template_artifacts(template, {"artifacts": artifacts})
+        template["navigation_catalog_sha256"] = "c" * 64
+        with self.assertRaisesRegex(service.ServiceError, "client-template-artifact-mismatch"):
+            service._validate_client_template_artifacts(template, {"artifacts": artifacts})
+
+    def test_bounded_read_accepts_exact_limit_and_rejects_oversize_or_metadata_drift(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "input.bin"
+            path.write_bytes(b"fixed-input")
+            self.assertEqual(service._read(path, 11), b"fixed-input")
+            with self.assertRaisesRegex(service.ServiceError, "input-size-or-drift"):
+                service._read(path, 10)
+            actual = path.stat()
+            changed = SimpleNamespace(st_size=actual.st_size + 1, st_mtime_ns=actual.st_mtime_ns)
+            with patch.object(service.os, "fstat", side_effect=[actual, changed]):
+                with self.assertRaisesRegex(service.ServiceError, "input-size-or-drift"):
+                    service._read(path, 11)
+
     def test_json_rejects_duplicate_keys_nonfinite_numbers_and_bad_utf8(self):
         cases = (
             (b'{"token":"first","token":"dummy-secret"}', "duplicate-json-key"),
@@ -100,18 +285,142 @@ class RunLocalServiceTests(unittest.TestCase):
                 service._verified(spec)
             self.assertEqual(str(caught.exception), "approved-file-changed")
 
+    def test_startup_timings_record_only_stage_metadata(self):
+        token = "dummy-private-token-value"
+        with tempfile.TemporaryDirectory(prefix="timing-private-path-") as directory:
+            output = Path(directory) / token
+            output.mkdir()
+            path = output / "startup-timings.json"
+            self.assertTrue(service._record_startup_timings(
+                path, service.time.monotonic() - 0.01,
+                {"load_profile": 2, "prepare": 3, "phase_start": 4, "health": token,
+                 "binding": 6, "preview": 7, "private": token},
+                "binding"))
+            raw = path.read_text(encoding="utf-8")
+            value = json.loads(raw)
+
+        self.assertEqual(value["format_version"], 1)
+        self.assertEqual(value["failed_stage"], "binding")
+        self.assertEqual(set(value["durations_ms"]), set(service.STARTUP_TIMING_STAGES))
+        self.assertIsNone(value["durations_ms"]["health"])
+        self.assertEqual(value["durations_ms"]["preview"], 7)
+        self.assertGreaterEqual(value["durations_ms"]["total"], 0)
+        self.assertNotIn(token, raw)
+        self.assertNotIn("timing-private-path-", raw)
+
+    def test_run_forwards_runtime_from_verified_approval_to_prepare(self):
+        from tools.lab import local_service_binding as binding_helper
+        from tools.lab import run_sdk_initialization_login as controller
+
+        approved_runtime = {"approved": "runtime-marker"}
+        profile = {"ttl_seconds": 30, "guard_hashes": {}, "store_path": "unused-store"}
+        approved = {"runtime": approved_runtime, "listeners": []}
+        prepared = {
+            "manifest": {"listeners": []},
+            "binding": {"sha256": MANIFEST_HASH, "path": "D:/unused-manifest.json"},
+            "seed": SimpleNamespace(seed_id="synthetic-seed"),
+            "initialization_plan": SimpleNamespace(close=lambda: None),
+        }
+        prepare_calls = []
+        observed_status = []
+        records = []
+
+        class StubPhase:
+            def __init__(self, *_args):
+                self.process = SimpleNamespace(poll=lambda: None)
+                self.verified = False
+                self.stopped = False
+
+            def start(self):
+                pass
+
+            def health(self, _seed_id):
+                pass
+
+            def status(self):
+                observed_status.append(True)
+
+            def close(self):
+                self.stopped = True
+
+        def make_arguments(_profile, _approved, _template, output):
+            return SimpleNamespace(output=output)
+
+        def prepare(args, _parser, *, approved_runtime=None):
+            prepare_calls.append(approved_runtime)
+            args.output.mkdir()
+            return prepared
+
+        def enqueue_stop(commands):
+            commands.put("status")
+            commands.put("stop")
+
+        clock = [0]
+
+        def elapsed_hours():
+            clock[0] += 7200
+            return clock[0]
+
+        with tempfile.TemporaryDirectory() as directory:
+            with (patch.object(service, "PRIVATE_ROOT", Path(directory)),
+                  patch.object(service, "load_profile", return_value=(profile, approved, b"{}", "b" * 64)),
+                  patch.object(service, "assert_ports_free"),
+                  patch.object(service, "owner_lock", return_value=contextlib.nullcontext()),
+                  patch.object(service, "build_arguments", side_effect=make_arguments),
+                  patch.object(service, "_read", return_value=b"manifest"),
+                  patch.object(service, "_verified", return_value=b"guard"),
+                  patch.object(service, "_preview_launcher"),
+                  patch.object(service, "_input_commands", side_effect=enqueue_stop),
+                  patch.object(service, "_write_record", side_effect=lambda path, row: records.append(row)),
+                  patch.object(service.time, "monotonic", side_effect=elapsed_hours),
+                  patch.object(service, "_record_startup_timings", return_value=True),
+                  patch.object(service, "OwnedPhase", StubPhase),
+                  patch.object(controller, "_validate_module_contract"),
+                  patch.object(controller, "_prepare", side_effect=prepare),
+                  patch.object(binding_helper, "validate_prepared_manifest"),
+                  patch.object(binding_helper, "install_client_binding", return_value={} ),
+                  contextlib.redirect_stdout(io.StringIO())):
+                self.assertEqual(service.run(Path("unused-profile.json")), 0)
+
+        self.assertEqual(prepare_calls, [approved_runtime])
+        self.assertEqual(observed_status, [True])
+        self.assertTrue(all(row["expires_utc"] is None for row in records))
+        self.assertTrue(all(row["ttl_seconds"] is None for row in records))
+
     def test_busy_port_is_rejected_without_closing_external_socket(self):
         listener = socket.socket()
         try:
             listener.bind(("127.0.0.1", 0))
             port = listener.getsockname()[1]
             with self.assertRaises(service.ServiceError) as caught:
-                service.assert_ports_free([{"address": "127.0.0.1", "port": port}])
+                service.assert_ports_free([
+                    {"capability": "sdk", "address": "127.0.0.1", "port": port}
+                ])
             self.assertEqual(str(caught.exception), "service-port-in-use")
             self.assertNotEqual(listener.fileno(), -1)
             self.assertEqual(listener.getsockname(), ("127.0.0.1", port))
         finally:
             listener.close()
+
+    def test_busy_battle_udp_port_is_checked_with_exclusive_datagram_bind(self):
+        listener = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            listener.bind(("127.0.0.1", 0))
+            port = listener.getsockname()[1]
+            with self.assertRaises(service.ServiceError) as caught:
+                service.assert_ports_free([
+                    {"capability": "battle_udp", "address": "127.0.0.1", "port": port}
+                ])
+            self.assertEqual(str(caught.exception), "service-port-in-use")
+            self.assertNotEqual(listener.fileno(), -1)
+            self.assertEqual(listener.getsockname(), ("127.0.0.1", port))
+        finally:
+            listener.close()
+
+    def test_current_readiness_capabilities_are_sorted_and_include_battle_udp(self):
+        self.assertEqual(service.CAPABILITIES, sorted(service.CAPABILITIES))
+        self.assertEqual(service.CAPABILITIES,
+                         ["authentication", "battle_udp", "gateway", "sdk"])
 
     def test_owned_phase_accepts_exact_ready_and_status_identity(self):
         phase = service.OwnedPhase({}, {"sha256": MANIFEST_HASH}, Path("unused"), INSTANCE)
@@ -217,6 +526,7 @@ class RunLocalServiceTests(unittest.TestCase):
                 {"capability": "sdk", "port": 12001},
                 {"capability": "gateway", "port": 12002},
                 {"capability": "authentication", "port": 12003},
+                {"capability": "battle_udp", "port": 12004},
             ],
         }
         profile = {"python": {"path": "D:/venv/python.exe", "sha256": "d" * 64}, "ttl_seconds": 900}
@@ -236,6 +546,7 @@ class RunLocalServiceTests(unittest.TestCase):
         self.assertEqual(str(args.local_seed), "D:\\approved\\local_sdk_cache_seed.dat")
         self.assertEqual(str(args.python), "D:\\venv\\python.exe")
         self.assertEqual((args.port, args.gateway_port, args.game_port), (12001, 12002, 12003))
+        self.assertEqual(args.battle_udp_port, 12004)
         self.assertEqual(args.mode, service.MODE)
         self.assertFalse(args.self_test)
         for name in (

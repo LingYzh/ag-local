@@ -1,0 +1,138 @@
+{
+  "format_version": 1,
+  "date": "2026-10-21",
+  "scope": "record-only; no implementation or runtime changes",
+  "instance": "2985af35-e646-4b43-b7ce-c0d22b6beb0c",
+  "client_run": "f136164a-e6bc-4413-8133-c81288a4ef4c",
+  "profile_sha256": "15e65aec9b3b6cee302b6fcf882bc3a8e08593f19c7508595da601c16960d930",
+  "manifest_sha256": "3b9ad1db7c19648dd89b5c814ef02bef6c11319f23987055c20a49313825ff7d",
+  "service_events_sha256": "a7e5e538385e0e99d998c949cfb7b17e598453fd923fe9562c2c6a272f8641d8",
+  "controller_report_sha256": "debe8d215c5b37cb4e448e6a1e252935ba6198d46ac713ccf41be20839fe95fb",
+  "client_observation_sha256": "4f62279903958b48a6ef8a31c33a25846640c6c9347d05a155d22026c7b116e9",
+  "player_log_sha256": "d1145c92d2255453dbfe110fd1804e26c9996e954cff81355da14826a0474fcc",
+  "pending": [
+    {
+      "event_line": 500,
+      "command": 28010,
+      "code": "task-not-supported",
+      "category": "single-task reward branch",
+      "task_id": null,
+      "task_type": null,
+      "status": "deferred-by-user",
+      "limit": "already implemented 28010; exact failing task id/category not logged"
+    },
+    {
+      "event_line": 895,
+      "command": 34034,
+      "code": "unsupported-client-command",
+      "category": "passport one-key reward claim",
+      "status": "deferred-by-user",
+      "request_message": "p34_pb.cs_34034",
+      "request_fields": [],
+      "response_message": "p34_pb.sc_34035",
+      "response_fields": [
+        "result",
+        "receive_info",
+        "reward_list"
+      ],
+      "naming_evidence": "current PassportAction sends 34034 with OnOneKeyGet callback"
+    }
+  ],
+  "successful_server_events": [
+    {
+      "command": 10042,
+      "code": "local_auth_accepted",
+      "count": 2
+    },
+    {
+      "command": 14014,
+      "code": "growth_updated",
+      "count": 2
+    },
+    {
+      "command": 14036,
+      "code": "growth_updated",
+      "count": 1
+    },
+    {
+      "command": 46016,
+      "code": "growth_updated",
+      "count": 1
+    },
+    {
+      "command": 30004,
+      "code": "mail_attachment_claimed",
+      "count": 1
+    },
+    {
+      "command": 12112,
+      "code": "local_weak_guide_recorded",
+      "count": 1
+    },
+    {
+      "command": 28010,
+      "code": "local_task_claimed",
+      "count": 2
+    },
+    {
+      "command": 10038,
+      "code": "gateway_relogin_ticket_issued",
+      "count": 1
+    },
+    {
+      "command": 34036,
+      "code": "local_passport_level_bought",
+      "count": 2
+    },
+    {
+      "command": 34032,
+      "code": "local_passport_reward_claimed",
+      "count": 1
+    }
+  ],
+  "other_observations": {
+    "http_rejections": [
+      {
+        "status": 400,
+        "reason": "unspecified",
+        "count": 7
+      },
+      {
+        "status": 400,
+        "reason": "header-content-length",
+        "count": 13
+      }
+    ],
+    "tail_gateway_io": [
+      {
+        "event_line": 924,
+        "command": 10050,
+        "code": "tcp-io-error"
+      }
+    ],
+    "new_404_cause_proven": false,
+    "client_disconnect_lines": [
+      11031,
+      17249
+    ]
+  },
+  "normal_service_shutdown": {
+    "exit_code": 0,
+    "listeners_released": true,
+    "forced_termination": false,
+    "stderr_bytes": 0
+  },
+  "source_sha256": {
+    "v5_server/business/h07_character_growth.py": "2e35cc180a302c92ed6431660d22f94c50d53c04bd01eebec82be9414957f08c",
+    "v5_server/business/h07_character_growth_rules.py": "9f5b69a229cea5b2560f0ba3a53fb1745295e92836a225d66d7a475e61f5f716",
+    "v5_server/business/h07_passport.py": "bd1acf742a0fea782b0e50b56ff47ce6a7502fe159f956953ef40d04aa0160c6",
+    "v5_server/business/h07_task_rewards.py": "8772c78c5528875fd4033b5a9a87081c6706282dc2f6db7e3f86f9f7ea556be0"
+  },
+  "acceptance_limit": "successful event counts are server evidence, not full native UI acceptance",
+  "implementation_changed": false,
+  "bindings_changed": false,
+  "service_started_or_stopped_by_this_audit": false,
+  "profile_unchanged": true,
+  "save_unchanged_by_audit": true,
+  "save_revision_observed": 150
+}

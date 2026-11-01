@@ -1,0 +1,270 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-20T12:58:28.599808+00:00",
+  "user_confirmed": {
+    "three_stamina_methods": true,
+    "station_entry": true,
+    "persistence_after_service_restart": true
+  },
+  "native_seven_cycle_claim_observed": true,
+  "station_reward_accepted": false,
+  "station_reward_gap": {
+    "request": 67006,
+    "response_expected": 67007,
+    "code": "unsupported-client-command"
+  },
+  "native_weekly_box_and_all_task_conditions_accepted": false,
+  "runs": [
+    {
+      "instance": "3af7d3bc-0300-4413-9102-01fb9977e9cf",
+      "manifest_sha256": "65a8bc71d1e9af7f08cc02782af235fb7446bd3bc003bbdb5536d3b454c07e52",
+      "profile_sha256": "6baeee5f859f6ba7f0d833b12fdae0b571ef5d2e64a0299642fa38447915fc67",
+      "events_sha256": "9eb2dfa9f88c040e70a7f26b0b5f2e304c63afd55258e9af93089f1dfd2f626e",
+      "successful_request_events": [
+        {
+          "command": 10038,
+          "code": "gateway_relogin_ticket_issued",
+          "count": 1
+        },
+        {
+          "command": 10038,
+          "code": "gateway_ticket_issued",
+          "count": 2
+        },
+        {
+          "command": 10038,
+          "code": "new_session_ticket_issued",
+          "count": 1
+        },
+        {
+          "command": 10042,
+          "code": "local_auth_accepted",
+          "count": 2
+        },
+        {
+          "command": 10050,
+          "code": "heartbeat_replied",
+          "count": 22
+        },
+        {
+          "command": 10200,
+          "code": "boundary_10200",
+          "count": 2
+        },
+        {
+          "command": 10200,
+          "code": "initialization_batch_ready",
+          "count": 2
+        },
+        {
+          "command": 11010,
+          "code": "seven_day_sign_claimed",
+          "count": 1
+        },
+        {
+          "command": 12046,
+          "code": "local_resource_updated",
+          "count": 2
+        },
+        {
+          "command": 15016,
+          "code": "local_resource_updated",
+          "count": 3
+        },
+        {
+          "command": 17012,
+          "code": "local_resource_updated",
+          "count": 3
+        },
+        {
+          "command": 19036,
+          "code": "empty_chat_receipt_accepted",
+          "count": 2
+        },
+        {
+          "command": 27012,
+          "code": "chat_ui_notification_local_accepted",
+          "count": 1
+        },
+        {
+          "command": 27012,
+          "code": "local_chat_room_created",
+          "count": 2
+        },
+        {
+          "command": 28010,
+          "code": "local_task_claimed",
+          "count": 2
+        },
+        {
+          "command": 32132,
+          "code": "owned_poster_selection_confirmed",
+          "count": 2
+        },
+        {
+          "command": 38014,
+          "code": "local_telemetry_discarded",
+          "count": 14
+        },
+        {
+          "command": 67012,
+          "code": "local_resource_updated",
+          "count": 1
+        }
+      ],
+      "rejected_connections": [
+        {
+          "command": 10050,
+          "code": "tcp-io-error",
+          "count": 1
+        },
+        {
+          "command": 67006,
+          "code": "unsupported-client-command",
+          "count": 1
+        }
+      ],
+      "client_runs": [
+        {
+          "run_id": "f64ba012-8111-4261-a2ba-4c76ab071157",
+          "client_exit_code": 0,
+          "observation_sha256": "537285c53cc31fcf3309e1b93313460325fa264ee40899da4f4855c8c2305097",
+          "exit_receipt_sha256": "54c08177fc5199df1424b653ee11e24df76c17aab5f054be9e9a06af77c16b61",
+          "critical_original_and_clone_inputs_verified": true
+        }
+      ],
+      "startup_timings": {
+        "format_version": 1,
+        "durations_ms": {
+          "load_profile": 121,
+          "prepare": 5150,
+          "phase_start": 11824,
+          "health": 30,
+          "binding": 4222,
+          "preview": 6466,
+          "total": 28036
+        },
+        "failed_stage": null
+      },
+      "controller": {
+        "passed": true,
+        "graceful_shutdown_exit_code": 0,
+        "listener_closed_by_exclusive_bind": true,
+        "forced_termination": false,
+        "startup_admission_and_health_passed": true
+      },
+      "controller_sha256": "bec156d342a730d01ac316482cfdab185a3dd08c9bb2322c3dfe30f135f75fc2"
+    },
+    {
+      "instance": "fbda9dd8-1b8c-4fb1-8c1e-d37e583da835",
+      "manifest_sha256": "e6d3d408bff31d4fe076ca616b78876ecec2b524d2727bc891538afcbb2a9679",
+      "profile_sha256": "6baeee5f859f6ba7f0d833b12fdae0b571ef5d2e64a0299642fa38447915fc67",
+      "events_sha256": "52f7cb84d91ff26a5d8f8a47b8343878fc19cf7546760ce477d09753a4270000",
+      "successful_request_events": [
+        {
+          "command": 10038,
+          "code": "gateway_ticket_issued",
+          "count": 1
+        },
+        {
+          "command": 10038,
+          "code": "new_session_ticket_issued",
+          "count": 1
+        },
+        {
+          "command": 10042,
+          "code": "local_auth_accepted",
+          "count": 1
+        },
+        {
+          "command": 10050,
+          "code": "heartbeat_replied",
+          "count": 2
+        },
+        {
+          "command": 10200,
+          "code": "boundary_10200",
+          "count": 1
+        },
+        {
+          "command": 10200,
+          "code": "initialization_batch_ready",
+          "count": 1
+        },
+        {
+          "command": 19036,
+          "code": "empty_chat_receipt_accepted",
+          "count": 1
+        },
+        {
+          "command": 27012,
+          "code": "chat_ui_notification_local_accepted",
+          "count": 1
+        },
+        {
+          "command": 27012,
+          "code": "local_chat_room_created",
+          "count": 2
+        },
+        {
+          "command": 32132,
+          "code": "owned_poster_selection_confirmed",
+          "count": 2
+        },
+        {
+          "command": 38014,
+          "code": "local_telemetry_discarded",
+          "count": 1
+        }
+      ],
+      "rejected_connections": [
+        {
+          "command": 10050,
+          "code": "tcp-io-error",
+          "count": 1
+        }
+      ],
+      "client_runs": [
+        {
+          "run_id": "dce990ba-2b37-4c33-96a9-eb345a907561",
+          "client_exit_code": 0,
+          "observation_sha256": "ab26d9f4e6914cc9aa5305ca4aace4892fd23b9e2f41d30819cb3b7d2e2fa943",
+          "exit_receipt_sha256": "3b880f51d8745db9474fd22e3c12a14acb09e7acc587fcf59c4c9a21ef438d6f",
+          "critical_original_and_clone_inputs_verified": true
+        }
+      ],
+      "startup_timings": {
+        "format_version": 1,
+        "durations_ms": {
+          "load_profile": 139,
+          "prepare": 4948,
+          "phase_start": 10441,
+          "health": 7,
+          "binding": 3751,
+          "preview": 6102,
+          "total": 25615
+        },
+        "failed_stage": null
+      }
+    }
+  ],
+  "current_store": {
+    "format_version": 7,
+    "revision": 122,
+    "role_transaction_count": 51,
+    "seven_sign_claims": 3,
+    "sha256": "2b4d3c5dafb34240197bcace46de9e4e9fe25e8dec60a791b28e49d67339251a",
+    "unchanged_during_this_read_only_audit": true
+  },
+  "current_service": "running",
+  "service_control_performed": false,
+  "client_started_by_agent": false,
+  "next": "Collect station-business official sample; do not adopt upstream force-finish or unverified reward multipliers.",
+  "sampler_validation": {
+    "ps51_assertions": 72,
+    "ps7_assertions": 72,
+    "game_or_capture_started": false
+  },
+  "sampler_sha256": "df7df9f1a0c9800fb1b892dfc942115e452443f8a34545d1e6f5d26134512b6f",
+  "sampler_test_sha256": "01fdad05f7953bbaed7683443c73d6c83d4e11da0d954b0764c8ed2ac9bb6848"
+}

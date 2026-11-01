@@ -25,7 +25,7 @@ $taskContentConfigMasterPath = Join-Path $taskConfigSourceRoot 'h07-content-conf
 $taskSeedMasterPath = Join-Path $taskConfigSourceRoot 'local-hall-seed-v5.json'
 $taskLoginPlanMasterPath = Join-Path $taskConfigSourceRoot 'h07-login-plan-v5.json'
 $taskSettingsStoreConfigMasterPath = Join-Path $taskConfigSourceRoot 'h07-settings-store-config-v7.json'
-$taskNavigationCatalogMasterPath = Join-Path $taskConfigSourceRoot 'h07-navigation-catalog-v1.json'
+$taskNavigationCatalogMasterPath = Join-Path $taskConfigSourceRoot 'h07-navigation-catalog-v5-backhome-20261031.json'
 $taskProgressionCatalogMasterPath = Join-Path $taskConfigSourceRoot 'h07-progression-catalog-v1.json'
 $taskSessionConfigMasterPath = Join-Path $taskConfigSourceRoot 'local-initialization-session.json'
 $taskVoicePackageListMasterPath = Join-Path $taskConfigSourceRoot 'voice-manifest-source-20261016-b\voice_package_list_307_321.bytes'
@@ -41,7 +41,7 @@ $taskContentConfigPath = 'D:\ag-local-lab\data\5.3.1-307-321\h07-content-config-
 $taskInitializationSeedPath = 'D:\ag-local-lab\data\5.3.1-307-321\local-hall-seed-v5.json'
 $taskLoginPlanPath = 'D:\ag-local-lab\data\5.3.1-307-321\h07-login-plan-v5.json'
 $taskSettingsStoreConfigPath = 'D:\ag-local-lab\data\5.3.1-307-321\h07-settings-store-config-v7.json'
-$taskNavigationCatalogPath = 'D:\ag-local-lab\data\5.3.1-307-321\h07-navigation-catalog-v1.json'
+$taskNavigationCatalogPath = 'D:\ag-local-lab\data\5.3.1-307-321\h07-navigation-catalog-v4-supplies-20261022.json'
 $taskProgressionCatalogPath = 'D:\ag-local-lab\data\5.3.1-307-321\h07-progression-catalog-v1.json'
 $taskMaximumVoicePackageListBytes = 107
 $taskMaximumVoiceHashJaBytes = 52342
@@ -93,7 +93,10 @@ $taskHandlers = @(
     'GET https://open.ys4fun.com/mix-sdk-api/pass/game/notice/getCurrent',
     'POST https://open.ys4fun.com/sdk-api/pass/gamecfg/getInfo',
     'POST https://open.ys4fun.com/sdk-api/pass/game/notice/getCurrent',
-    'GET https://open.ys4fun.com/mix-sdk-api/pass/game/agreementupdate/getLatest'
+    'GET https://open.ys4fun.com/mix-sdk-api/pass/game/agreementupdate/getLatest',
+    'GET https://open.ys4fun.com/mix-sdk-api/pass/oss/getStsUploadToken',
+    'PUT https://open.ys4fun.com/aglocal-media/v1/*',
+    'GET https://open.ys4fun.com/aglocal-media/v1/*'
 )
 
 foreach ($taskName in @(
@@ -102,7 +105,7 @@ foreach ($taskName in @(
     'Assert-TaskMixManifest','Assert-TaskAuthenticationLoginConfig','Assert-TaskAuthenticationSessionConfig','Assert-TaskInitializationJsonObject','Assert-TaskInitializationJsonCopies','Assert-TaskNavigationCatalogCopy','Assert-TaskProgressionCatalogCopy','Assert-TaskSettingsStoreConfig','Assert-TaskSeedObject','Get-TaskProtectedInputs','Get-TaskOwner',
     'Assert-TaskCacheVerificationRecord','Assert-TaskAuthenticationClientReceipt','Assert-TaskPriorProfileMatch',
     'Get-TaskObjectField','Assert-TaskMixIdentityObject','Assert-TaskMixIdentityBinding','Assert-TaskMixPrivateMaster','Assert-TaskVoiceResourceCopies','Assert-TaskMixStaticBindings','Assert-TaskPlainPath','Read-TaskBoundedBytes',
-    'Get-TaskJsonFile','ConvertFrom-TaskUtf8Bytes','Test-TaskJsonHasDuplicateKeys','ConvertFrom-TaskJsonStrict','Get-TaskBytesSha256'
+    'Get-TaskJsonFile','ConvertFrom-TaskUtf8Bytes','Test-TaskJsonHasDuplicateKeys','ConvertFrom-TaskJsonStrict','ConvertFrom-TaskJsonBytesStrict','Get-TaskBytesSha256'
 )) {
     $taskFunctions = @($taskAst.FindAll({ param($node)
         $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -ceq $taskName
@@ -703,20 +706,157 @@ function New-TaskSyntheticManifest {
         $taskArtifacts[$taskRole] = [ordered]@{path=$taskPath;sha256=$taskHash}
     }
     $taskModuleNames = @(
-        'v5_server','v5_server.business','v5_server.business.h06_session','v5_server.network',
-        'v5_server.network.codec','v5_server.network.framing','v5_server.business.h05_tls_base_probe',
-        'v5_server.business.h05_tls_resources_probe','v5_server.business.local_sdk_cache_seed',
-        'v5_server.business.h05_tls_token_probe','v5_server.business.h05_tls_token_login',
-        'v5_server.business.h05_tls_mix_login','v5_server.business.local_mix_identity',
-        'v5_server.business.h06_local_login','v5_server.business.h06_local_voice_login',
-        'v5_server.business.h06_local_authentication','v5_server.business.h07_initialization',
-        'v5_server.business.h07_progression','v5_server.business.h07_account_snapshot','v5_server.business.h07_local_initialization',
-        'v5_server.business.h07_daily_sign_rewards','v5_server.business.h07_continuous_rewards',
-        'v5_server.business.h07_settings_store','v5_server.business.h07_navigation',
-        'v5_server.business.h07_archive_texts','v5_server.business.h07_trust_gifts',
-        'v5_server.business.h07_role_transactions','v5_server.business.h07_favor_gifts',
-        'v5_server.business.h07_role_stories','v5_server.business.h07_role_collections',
-        'v5_server.business.h07_role_archive_rules','v5_server.business.h07_task_rewards'
+        'v5_server',
+        'v5_server.business',
+        'v5_server.business.h06_session',
+        'v5_server.network',
+        'v5_server.network.codec',
+        'v5_server.network.framing',
+        'v5_server.business.h05_tls_base_probe',
+        'v5_server.business.h05_tls_resources_probe',
+        'v5_server.business.local_sdk_cache_seed',
+        'v5_server.business.h05_tls_token_probe',
+        'v5_server.business.h05_tls_token_login',
+        'v5_server.business.local_mix_identity',
+        'v5_server.business.h05_tls_mix_login',
+        'v5_server.business.h06_local_login',
+        'v5_server.business.h06_local_voice_login',
+        'v5_server.business.h06_local_authentication',
+        'v5_server.business.h07_initialization',
+        'v5_server.business.h07_progression',
+        'v5_server.business.h07_account_snapshot',
+        'v5_server.business.h07_local_initialization',
+        'v5_server.business.h07_daily_sign_rewards',
+        'v5_server.business.h07_continuous_rewards',
+        'v5_server.business.h07_settings_store',
+        'v5_server.business.h07_navigation',
+        'v5_server.business.h07_archive_texts',
+        'v5_server.business.h07_trust_gifts',
+        'v5_server.business.h07_role_transactions',
+        'v5_server.business.h07_favor_gifts',
+        'v5_server.business.h07_role_stories',
+        'v5_server.business.h07_role_collections',
+        'v5_server.business.h07_role_archive_rules',
+        'v5_server.business.h07_task_rewards',
+        'v5_server.business.h07_local_resources',
+        'v5_server.business.h07_station_shop',
+        'v5_server.business.h07_character_growth',
+        'v5_server.business.h07_character_growth_rules',
+        'v5_server.business.h07_passport',
+        'v5_server.business.h07_mail_attachments',
+        'v5_server.business.h07_client_guides',
+        'v5_server.business.h07_equipment',
+        'v5_server.business.h07_equipment_rules',
+        'v5_server.business.h07_servants',
+        'v5_server.business.h07_servants_rules',
+        'v5_server.business.h07_gear_rpc',
+        'v5_server.business.h07_station',
+        'v5_server.business.h07_station_rules',
+        'v5_server.business.h07_equipment_enchant',
+        'v5_server.business.h07_equipment_enchant_rules',
+        'v5_server.business.h07_chips',
+        'v5_server.business.h07_chips_rules',
+        'v5_server.business.h07_astrolabe',
+        'v5_server.business.h07_astrolabe_rules',
+        'v5_server.business.h07_mimir_plans',
+        'v5_server.business.h07_equipment_plans',
+        'v5_server.business.h07_formations',
+        'v5_server.business.h07_formations_rules',
+        'v5_server.business.h07_battle_target',
+        'v5_server.business.h08_seizure_rewards',
+        'v5_server.business.h08_seizure_rules',
+        'v5_server.network.battle_wire',
+        'v5_server.network.battle_report',
+        'v5_server.network.battle_channel',
+        'v5_server.network.battle_endpoint',
+        'v5_server.business.h08_battle_session',
+        'v5_server.business.h08_battle_player',
+        'v5_server.business.h08_seizure_battle',
+        'v5_server.business.h08_story_rules',
+        'v5_server.business.h08_story_replay',
+        'v5_server.business.h08_prologue_rules',
+        'v5_server.business.h08_expired_materials',
+        'v5_server.business.h08_chapter_rewards',
+        'v5_server.business.h08_battle_preferences',
+        'v5_server.business.h08_resource_battles',
+        'v5_server.business.h08_resource_battle_rules',
+        'v5_server.business.h08_resource_battle_rpc',
+        'v5_server.business.h08_captured_queries',
+        'v5_server.business.h08_captured_selections',
+        'v5_server.business.h08_equip_battle_rules',
+        'v5_server.business.h08_equip_battles',
+        'v5_server.business.h08_joint_rotation',
+        'v5_server.business.h08_profile',
+        'v5_server.business.h08_gm',
+        'v5_server.business.h08_story_chat',
+        'v5_server.business.h08_hall_interaction',
+        'v5_server.business.h08_mail_catalog',
+        'v5_server.business.h08_item_use',
+        'v5_server.business.h08_draw_queries',
+        'v5_server.business.h08_achievement_rules',
+        'v5_server.business.h08_achievement',
+        'v5_server.business.h08_weekly_mode_rules',
+        'v5_server.business.h08_weekly_modes',
+        'v5_server.business.h08_daily_shop_rules',
+        'v5_server.business.h08_daily_shop',
+        'v5_server.business.h08_configured_shop_rules',
+        'v5_server.business.h08_configured_shop',
+        'v5_server.business.h08_item_grant_rules',
+        'v5_server.business.h08_item_grants',
+        'v5_server.business.h08_polyhedron_redpoint',
+        'v5_server.business.h07_hero_star_rules',
+        'v5_server.business.h08_hero_trial',
+        'v5_server.business.h07_hero_fragment_exchange',
+        'v5_server.business.h07_trust_exchange',
+        'v5_server.business.h07_weapon_modules',
+        'v5_server.business.h07_servant_exchange',
+        'v5_server.business.h08_shop_read_marks',
+        'v5_server.business.h08_transition',
+        'v5_server.business.h08_transition_rules',
+        'v5_server.business.h08_dorm_preferences',
+        'v5_server.business.h08_item_exchange',
+        'v5_server.business.h08_race_collect',
+        'v5_server.business.h08_race_collect_rules',
+        'v5_server.business.h08_dance_sequences',
+        'v5_server.business.h08_rogue_collection',
+        'v5_server.business.h08_letter_read_marks',
+        'v5_server.business.h08_accumulate_sign',
+        'v5_server.business.h08_month_card_tip',
+        'v5_server.business.h08_equipment_decompose',
+        'v5_server.business.h08_equipment_decompose_rules',
+        'v5_server.business.h08_recharge_rewards',
+        'v5_server.business.h08_recharge_rewards_rules',
+        'v5_server.business.h08_weekly_read_marks',
+        'v5_server.business.h08_diamond_exchange',
+        'v5_server.business.h08_relation_story_rewards',
+        'v5_server.business.h08_relation_story_reward_rules',
+        'v5_server.business.h08_loading_preferences',
+        'v5_server.business.h08_combo_skill_upgrade',
+        'v5_server.business.h08_combo_skill_upgrade_rules',
+        'v5_server.business.h08_newbie_level_rewards',
+        'v5_server.business.h08_newbie_level_reward_rules',
+        'v5_server.business.h08_activity_point_rewards',
+        'v5_server.business.h08_activity_point_reward_rules',
+        'v5_server.business.h08_skin_story_rewards',
+        'v5_server.business.h08_skin_story_reward_rules',
+        'v5_server.business.h08_oath_story_reads',
+        'v5_server.business.h08_oath_story_read_rules',
+        'v5_server.business.h08_backhome_details',
+        'v5_server.business.h08_draw_details_rules',
+        'v5_server.business.h08_hero_choice_rules',
+        'v5_server.business.h08_hero_choice',
+        'v5_server.business.h08_unclaimed_tips',
+        'v5_server.business.h08_dorm_layout',
+        'v5_server.business.h08_sdk_images',
+        'v5_server.business.h08_idol_pve',
+        'v5_server.business.h08_idol_score',
+        'v5_server.business.h08_canteen_claim',
+        'v5_server.business.h08_canteen_claim_rules',
+        'v5_server.business.h08_canteen_dispatch_rules',
+        'v5_server.business.h08_normal_guides',
+        'v5_server.business.h08_normal_guides_rules',
+        'v5_server.business.h08_canteen_business',
+        'v5_server.business.h08_canteen_business_rules'
     )
     $taskModulePaths = @(
         (Join-Path $taskRepo 'v5_server\__init__.py'),
@@ -730,8 +870,8 @@ function New-TaskSyntheticManifest {
         (Join-Path $taskRepo 'v5_server\business\local_sdk_cache_seed.py'),
         (Join-Path $taskRepo 'v5_server\business\h05_tls_token_probe.py'),
         (Join-Path $taskRepo 'v5_server\business\h05_tls_token_login.py'),
-        (Join-Path $taskRepo 'v5_server\business\h05_tls_mix_login.py'),
         (Join-Path $taskRepo 'v5_server\business\local_mix_identity.py'),
+        (Join-Path $taskRepo 'v5_server\business\h05_tls_mix_login.py'),
         (Join-Path $taskRepo 'v5_server\business\h06_local_login.py'),
         (Join-Path $taskRepo 'v5_server\business\h06_local_voice_login.py'),
         (Join-Path $taskRepo 'v5_server\business\h06_local_authentication.py'),
@@ -750,7 +890,126 @@ function New-TaskSyntheticManifest {
         (Join-Path $taskRepo 'v5_server\business\h07_role_stories.py'),
         (Join-Path $taskRepo 'v5_server\business\h07_role_collections.py'),
         (Join-Path $taskRepo 'v5_server\business\h07_role_archive_rules.py'),
-        (Join-Path $taskRepo 'v5_server\business\h07_task_rewards.py')
+        (Join-Path $taskRepo 'v5_server\business\h07_task_rewards.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_local_resources.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_station_shop.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_character_growth.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_character_growth_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_passport.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_mail_attachments.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_client_guides.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_equipment.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_equipment_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_servants.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_servants_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_gear_rpc.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_station.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_station_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_equipment_enchant.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_equipment_enchant_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_chips.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_chips_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_astrolabe.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_astrolabe_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_mimir_plans.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_equipment_plans.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_formations.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_formations_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_battle_target.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_seizure_rewards.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_seizure_rules.py'),
+        (Join-Path $taskRepo 'v5_server\network\battle_wire.py'),
+        (Join-Path $taskRepo 'v5_server\network\battle_report.py'),
+        (Join-Path $taskRepo 'v5_server\network\battle_channel.py'),
+        (Join-Path $taskRepo 'v5_server\network\battle_endpoint.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_battle_session.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_battle_player.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_seizure_battle.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_story_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_story_replay.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_prologue_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_expired_materials.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_chapter_rewards.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_battle_preferences.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_resource_battles.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_resource_battle_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_resource_battle_rpc.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_captured_queries.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_captured_selections.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_equip_battle_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_equip_battles.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_joint_rotation.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_profile.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_gm.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_story_chat.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_hall_interaction.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_mail_catalog.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_item_use.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_draw_queries.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_achievement_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_achievement.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_weekly_mode_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_weekly_modes.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_daily_shop_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_daily_shop.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_configured_shop_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_configured_shop.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_item_grant_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_item_grants.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_polyhedron_redpoint.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_hero_star_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_hero_trial.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_hero_fragment_exchange.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_trust_exchange.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_weapon_modules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h07_servant_exchange.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_shop_read_marks.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_transition.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_transition_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_dorm_preferences.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_item_exchange.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_race_collect.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_race_collect_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_dance_sequences.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_rogue_collection.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_letter_read_marks.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_accumulate_sign.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_month_card_tip.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_equipment_decompose.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_equipment_decompose_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_recharge_rewards.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_recharge_rewards_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_weekly_read_marks.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_diamond_exchange.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_relation_story_rewards.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_relation_story_reward_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_loading_preferences.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_combo_skill_upgrade.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_combo_skill_upgrade_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_newbie_level_rewards.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_newbie_level_reward_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_activity_point_rewards.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_activity_point_reward_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_skin_story_rewards.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_skin_story_reward_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_oath_story_reads.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_oath_story_read_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_backhome_details.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_draw_details_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_hero_choice_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_hero_choice.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_unclaimed_tips.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_dorm_layout.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_sdk_images.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_idol_pve.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_idol_score.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_canteen_claim.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_canteen_claim_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_canteen_dispatch_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_normal_guides.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_normal_guides_rules.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_canteen_business.py'),
+        (Join-Path $taskRepo 'v5_server\business\h08_canteen_business_rules.py')
     )
     $taskModules = [ordered]@{}
     for ($taskIndex = 0; $taskIndex -lt $taskModuleNames.Count; $taskIndex++) {
@@ -760,16 +1019,17 @@ function New-TaskSyntheticManifest {
         }
     }
     return Copy-TaskJsonValue ([ordered]@{
-        format_version = 2
+        format_version = 3
         phase = 'initialization'
         disabled_phases = @('hall')
         enabled_phases = @('sdk','gateway','authentication','initialization')
         listeners = @(
             [ordered]@{capability='sdk';address='127.0.0.1';port=18183},
             [ordered]@{capability='gateway';address='127.0.0.1';port=18184},
-            [ordered]@{capability='authentication';address='127.0.0.1';port=18185}
+            [ordered]@{capability='authentication';address='127.0.0.1';port=18185},
+            [ordered]@{capability='battle_udp';address='127.0.0.1';port=18186}
         )
-        handlers = [ordered]@{sdk=$taskHandlers;gateway=@(10038,10050);authentication=@(10042,10200,10050,32108,12026,14034,32132,19036,27012,38014,38016,32054,14042,14102,32044,14046,32016,30002,30008,30020,30014,30022,14106,14108,12002,14104,73020,73016,11010,34024,73012,73014,14100,52004,52014,71106,71108,71114,28010)}
+    handlers = [ordered]@{sdk=$taskHandlers;gateway=@(10038,10050);authentication=@(10042,10200,10050,32108,12026,14034,32132,19036,27012,38014,38016,32054,14042,14102,32044,14046,32016,30002,30008,30020,30014,30022,14106,14108,12002,14104,73020,73016,11010,34024,73012,73014,14100,52004,52014,71106,71108,71114,28010,28014,28016,12046,15016,17012,67012,20012,30004,14036,46018,14030,14044,34030,34032,34036,12112,14014,46016,34034,14120,13012,13014,13016,13022,13058,46012,46014,46020,46034,67002,67004,67006,67008,67010,13028,13030,13032,13034,13044,13046,13052,13060,50002,50018,14026,14028,14038,14040,50008,50010,50012,13026,13036,13038,13040,63002,63010,43002,43004,35014,54030,54032,54300,54034,17018,24014,13054,54038,15024,19030,32042,56002,44016,44024,42004,42002,69002,32012,32014,32032,32034,32114,32116,32120,32038,32056,19034,91002,91006,91014,91016,16012,16018,53004,53006,45202,45104,45102,45112,20014,20016,45204,45106,44028,44030,18034,16016,16020,14012,30006,50014,13018,14032,73010,14118,46032,14116,46030,20020,15012,14112,14114,15022,58218,52022,58126,58200,88312,30018,17028,17030,34116,13024,34012,34118,71116,44014,44032,15020,73022,52016,52018,73018,59004,60054,68156,14510,58002,58058,63000,58054,12024,58010,58180,58216,58018,58164,58186,58102,12012,58104,58114,58106,58100);battle_udp=@(100,123,130,132)}
         required_roles = $taskArtifactRoles
         artifacts = $taskArtifacts
         entry = 'v5_server.business.h07_local_initialization'
@@ -813,10 +1073,49 @@ foreach ($taskPathCase in @(
 
 $taskManifest = New-TaskSyntheticManifest
 Assert-TaskMixManifest $taskPlan $taskManifest
+foreach ($taskSdkIndex in @(21, 22, 23)) {
+    $taskBadSdk = Copy-TaskJsonValue $taskManifest
+    $taskBadSdk.handlers.sdk[$taskSdkIndex] = 'INVALID SDK IMAGE ROUTE'
+    Assert-TaskRejected { Assert-TaskMixManifest $taskPlan $taskBadSdk } ('sdk-image-route-' + $taskSdkIndex)
+    $taskCaseCount++
+}
+foreach ($taskNewHandlerIndex in @(190, 191, 192, 193, 197, 198, 199, 200, 201, 202)) {
+    $taskBadNewHandler = Copy-TaskJsonValue $taskManifest
+    $taskBadNewHandler.handlers.authentication[$taskNewHandlerIndex]++
+    Assert-TaskRejected { Assert-TaskMixManifest $taskPlan $taskBadNewHandler } ('new-handler-' + $taskNewHandlerIndex)
+    $taskCaseCount++
+}
+$taskUnpublished133 = Copy-TaskJsonValue $taskManifest
+$taskUnpublished133.modules.PSObject.Properties.Remove('v5_server.business.h08_oath_story_reads')
+$taskUnpublished133.modules.PSObject.Properties.Remove('v5_server.business.h08_oath_story_read_rules')
+$taskUnpublished133.modules.PSObject.Properties.Remove('v5_server.business.h08_backhome_details')
+$taskUnpublished133.modules.PSObject.Properties.Remove('v5_server.business.h08_draw_details_rules')
+$taskUnpublished133.modules.PSObject.Properties.Remove('v5_server.business.h08_hero_choice_rules')
+$taskUnpublished133.modules.PSObject.Properties.Remove('v5_server.business.h08_hero_choice')
+$taskUnpublished133.modules.PSObject.Properties.Remove('v5_server.business.h08_unclaimed_tips')
+$taskUnpublished133.modules.PSObject.Properties.Remove('v5_server.business.h08_dorm_layout')
+$taskUnpublished133.modules.PSObject.Properties.Remove('v5_server.business.h08_sdk_images')
+$taskUnpublished133.modules.PSObject.Properties.Remove('v5_server.business.h08_idol_pve')
+$taskUnpublished133.modules.PSObject.Properties.Remove('v5_server.business.h08_idol_score')
+$taskUnpublished133.modules.PSObject.Properties.Remove('v5_server.business.h08_canteen_claim')
+$taskUnpublished133.modules.PSObject.Properties.Remove('v5_server.business.h08_canteen_claim_rules')
+$taskUnpublished133.modules.PSObject.Properties.Remove('v5_server.business.h08_canteen_dispatch_rules')
+$taskUnpublished133.modules.PSObject.Properties.Remove('v5_server.business.h08_normal_guides')
+$taskUnpublished133.modules.PSObject.Properties.Remove('v5_server.business.h08_normal_guides_rules')
+$taskUnpublished133.modules.PSObject.Properties.Remove('v5_server.business.h08_canteen_business')
+$taskUnpublished133.modules.PSObject.Properties.Remove('v5_server.business.h08_canteen_business_rules')
+$taskUnpublished133.handlers.authentication = @($taskUnpublished133.handlers.authentication[0..184])
+if (@($taskUnpublished133.modules.PSObject.Properties.Name).Count -ne 133 -or
+    @($taskUnpublished133.handlers.authentication).Count -ne 185) {
+    throw 'The synthetic unpublished 133/185 intermediate shape changed.'
+}
+Assert-TaskRejected { Assert-TaskMixManifest $taskPlan $taskUnpublished133 } 'unpublished-133-185'
+$taskCaseCount++
 if (@($taskManifest.required_roles).Count -ne 22 -or
-    @($taskManifest.handlers.sdk).Count -ne 21 -or
-    @($taskManifest.handlers.authentication).Count -ne 39 -or
-    @($taskManifest.modules.PSObject.Properties.Name).Count -ne 32 -or
+    @($taskManifest.handlers.sdk).Count -ne 24 -or
+    @($taskManifest.handlers.authentication).Count -ne 203 -or
+    @($taskManifest.handlers.battle_udp).Count -ne 4 -or
+    @($taskManifest.modules.PSObject.Properties.Name).Count -ne 151 -or
     $taskManifest.handlers.gateway[0] -ne 10038 -or $taskManifest.handlers.gateway[1] -ne 10050 -or
     $taskManifest.handlers.authentication[0] -ne 10042 -or
     $taskManifest.handlers.authentication[1] -ne 10200 -or
@@ -857,8 +1156,198 @@ if (@($taskManifest.required_roles).Count -ne 22 -or
     $taskManifest.handlers.authentication[36] -ne 71108 -or
     $taskManifest.handlers.authentication[37] -ne 71114 -or
     $taskManifest.handlers.authentication[38] -ne 28010 -or
+    $taskManifest.handlers.authentication[39] -ne 28014 -or
+    $taskManifest.handlers.authentication[40] -ne 28016 -or
+    $taskManifest.handlers.authentication[41] -ne 12046 -or
+    $taskManifest.handlers.authentication[42] -ne 15016 -or
+    $taskManifest.handlers.authentication[43] -ne 17012 -or
+    $taskManifest.handlers.authentication[44] -ne 67012 -or
+    $taskManifest.handlers.authentication[45] -ne 20012 -or
+    $taskManifest.handlers.authentication[46] -ne 30004 -or
+    $taskManifest.handlers.authentication[47] -ne 14036 -or
+    $taskManifest.handlers.authentication[48] -ne 46018 -or
+    $taskManifest.handlers.authentication[49] -ne 14030 -or
+    $taskManifest.handlers.authentication[50] -ne 14044 -or
+    $taskManifest.handlers.authentication[51] -ne 34030 -or
+    $taskManifest.handlers.authentication[52] -ne 34032 -or
+    $taskManifest.handlers.authentication[53] -ne 34036 -or
+    $taskManifest.handlers.authentication[54] -ne 12112 -or
+    $taskManifest.handlers.authentication[55] -ne 14014 -or
+    $taskManifest.handlers.authentication[56] -ne 46016 -or
+    $taskManifest.handlers.authentication[57] -ne 34034 -or
+    $taskManifest.handlers.authentication[58] -ne 14120 -or
+    $taskManifest.handlers.authentication[59] -ne 13012 -or
+    $taskManifest.handlers.authentication[60] -ne 13014 -or
+    $taskManifest.handlers.authentication[61] -ne 13016 -or
+    $taskManifest.handlers.authentication[62] -ne 13022 -or
+    $taskManifest.handlers.authentication[63] -ne 13058 -or
+    $taskManifest.handlers.authentication[64] -ne 46012 -or
+    $taskManifest.handlers.authentication[65] -ne 46014 -or
+    $taskManifest.handlers.authentication[66] -ne 46020 -or
+    $taskManifest.handlers.authentication[67] -ne 46034 -or
+    $taskManifest.handlers.authentication[68] -ne 67002 -or
+    $taskManifest.handlers.authentication[69] -ne 67004 -or
+    $taskManifest.handlers.authentication[70] -ne 67006 -or
+    $taskManifest.handlers.authentication[71] -ne 67008 -or
+    $taskManifest.handlers.authentication[72] -ne 67010 -or
+    $taskManifest.handlers.authentication[73] -ne 13028 -or
+    $taskManifest.handlers.authentication[74] -ne 13030 -or
+    $taskManifest.handlers.authentication[75] -ne 13032 -or
+    $taskManifest.handlers.authentication[76] -ne 13034 -or
+    $taskManifest.handlers.authentication[77] -ne 13044 -or
+    $taskManifest.handlers.authentication[78] -ne 13046 -or
+    $taskManifest.handlers.authentication[79] -ne 13052 -or
+    $taskManifest.handlers.authentication[80] -ne 13060 -or
+    $taskManifest.handlers.authentication[81] -ne 50002 -or
+    $taskManifest.handlers.authentication[82] -ne 50018 -or
+    $taskManifest.handlers.authentication[83] -ne 14026 -or
+    $taskManifest.handlers.authentication[84] -ne 14028 -or
+    $taskManifest.handlers.authentication[85] -ne 14038 -or
+    $taskManifest.handlers.authentication[86] -ne 14040 -or
+    $taskManifest.handlers.authentication[87] -ne 50008 -or
+    $taskManifest.handlers.authentication[88] -ne 50010 -or
+    $taskManifest.handlers.authentication[89] -ne 50012 -or
+    $taskManifest.handlers.authentication[90] -ne 13026 -or
+    $taskManifest.handlers.authentication[91] -ne 13036 -or
+    $taskManifest.handlers.authentication[92] -ne 13038 -or
+    $taskManifest.handlers.authentication[93] -ne 13040 -or
+    $taskManifest.handlers.authentication[94] -ne 63002 -or
+    $taskManifest.handlers.authentication[95] -ne 63010 -or
+    $taskManifest.handlers.authentication[96] -ne 43002 -or
+    $taskManifest.handlers.authentication[97] -ne 43004 -or
+    $taskManifest.handlers.authentication[98] -ne 35014 -or
+    $taskManifest.handlers.authentication[99] -ne 54030 -or
+    $taskManifest.handlers.authentication[100] -ne 54032 -or
+    $taskManifest.handlers.authentication[101] -ne 54300 -or
+    $taskManifest.handlers.authentication[102] -ne 54034 -or
+    $taskManifest.handlers.authentication[103] -ne 17018 -or
+    $taskManifest.handlers.authentication[104] -ne 24014 -or
+    $taskManifest.handlers.authentication[105] -ne 13054 -or
+    $taskManifest.handlers.authentication[106] -ne 54038 -or
+    $taskManifest.handlers.authentication[107] -ne 15024 -or
+    $taskManifest.handlers.authentication[108] -ne 19030 -or
+    $taskManifest.handlers.authentication[109] -ne 32042 -or
+    $taskManifest.handlers.authentication[110] -ne 56002 -or
+    $taskManifest.handlers.authentication[111] -ne 44016 -or
+    $taskManifest.handlers.authentication[112] -ne 44024 -or
+    $taskManifest.handlers.authentication[113] -ne 42004 -or
+    $taskManifest.handlers.authentication[114] -ne 42002 -or
+    $taskManifest.handlers.authentication[115] -ne 69002 -or
+    $taskManifest.handlers.authentication[116] -ne 32012 -or
+    $taskManifest.handlers.authentication[117] -ne 32014 -or
+    $taskManifest.handlers.authentication[118] -ne 32032 -or
+    $taskManifest.handlers.authentication[119] -ne 32034 -or
+    $taskManifest.handlers.authentication[120] -ne 32114 -or
+    $taskManifest.handlers.authentication[121] -ne 32116 -or
+    $taskManifest.handlers.authentication[122] -ne 32120 -or
+    $taskManifest.handlers.authentication[123] -ne 32038 -or
+    $taskManifest.handlers.authentication[124] -ne 32056 -or
+    $taskManifest.handlers.authentication[125] -ne 19034 -or
+    $taskManifest.handlers.authentication[126] -ne 91002 -or
+    $taskManifest.handlers.authentication[127] -ne 91006 -or
+    $taskManifest.handlers.authentication[128] -ne 91014 -or
+    $taskManifest.handlers.authentication[129] -ne 91016 -or
+    $taskManifest.handlers.authentication[130] -ne 16012 -or
+    $taskManifest.handlers.authentication[131] -ne 16018 -or
+    $taskManifest.handlers.authentication[132] -ne 53004 -or
+    $taskManifest.handlers.authentication[133] -ne 53006 -or
+    $taskManifest.handlers.authentication[134] -ne 45202 -or
+    $taskManifest.handlers.authentication[135] -ne 45104 -or
+    $taskManifest.handlers.authentication[136] -ne 45102 -or
+    $taskManifest.handlers.authentication[137] -ne 45112 -or
+    $taskManifest.handlers.authentication[138] -ne 20014 -or
+    $taskManifest.handlers.authentication[139] -ne 20016 -or
+    $taskManifest.handlers.authentication[140] -ne 45204 -or
+    $taskManifest.handlers.authentication[141] -ne 45106 -or
+    $taskManifest.handlers.authentication[142] -ne 44028 -or
+    $taskManifest.handlers.authentication[143] -ne 44030 -or
+    $taskManifest.handlers.authentication[144] -ne 18034 -or
+    $taskManifest.handlers.authentication[145] -ne 16016 -or
+    $taskManifest.handlers.authentication[146] -ne 16020 -or
+    $taskManifest.handlers.authentication[147] -ne 14012 -or
+    $taskManifest.handlers.authentication[148] -ne 30006 -or
+    $taskManifest.handlers.authentication[149] -ne 50014 -or
+    $taskManifest.handlers.authentication[150] -ne 13018 -or
+    $taskManifest.handlers.authentication[151] -ne 14032 -or
+    $taskManifest.handlers.authentication[152] -ne 73010 -or
+    $taskManifest.handlers.authentication[153] -ne 14118 -or
+    $taskManifest.handlers.authentication[154] -ne 46032 -or
+    $taskManifest.handlers.authentication[155] -ne 14116 -or
+    $taskManifest.handlers.authentication[156] -ne 46030 -or
+    $taskManifest.handlers.authentication[157] -ne 20020 -or
+    $taskManifest.handlers.authentication[158] -ne 15012 -or
+    $taskManifest.handlers.authentication[159] -ne 14112 -or
+    $taskManifest.handlers.authentication[160] -ne 14114 -or
+    $taskManifest.handlers.authentication[161] -ne 15022 -or
+    $taskManifest.handlers.authentication[162] -ne 58218 -or
+    $taskManifest.handlers.authentication[163] -ne 52022 -or
+    $taskManifest.handlers.authentication[164] -ne 58126 -or
+    $taskManifest.handlers.authentication[165] -ne 58200 -or
+    $taskManifest.handlers.authentication[166] -ne 88312 -or
+    $taskManifest.handlers.authentication[167] -ne 30018 -or
+    $taskManifest.handlers.authentication[168] -ne 17028 -or
+    $taskManifest.handlers.authentication[169] -ne 17030 -or
+    $taskManifest.handlers.authentication[170] -ne 34116 -or
+    $taskManifest.handlers.authentication[171] -ne 13024 -or
+    $taskManifest.handlers.authentication[172] -ne 34012 -or
+    $taskManifest.handlers.authentication[173] -ne 34118 -or
+    $taskManifest.handlers.authentication[174] -ne 71116 -or
+    $taskManifest.handlers.authentication[175] -ne 44014 -or
+    $taskManifest.handlers.authentication[176] -ne 44032 -or
+    $taskManifest.handlers.authentication[177] -ne 15020 -or
+    $taskManifest.handlers.authentication[178] -ne 73022 -or
+    $taskManifest.handlers.authentication[179] -ne 52016 -or
+    $taskManifest.handlers.authentication[180] -ne 52018 -or
+    $taskManifest.handlers.authentication[181] -ne 73018 -or
+    $taskManifest.handlers.authentication[182] -ne 59004 -or
+    $taskManifest.handlers.authentication[183] -ne 60054 -or
+    $taskManifest.handlers.authentication[184] -ne 68156 -or
+    $taskManifest.handlers.authentication[185] -ne 14510 -or
+    $taskManifest.handlers.authentication[186] -ne 58002 -or
+    $taskManifest.handlers.authentication[187] -ne 58058 -or
+    $taskManifest.handlers.authentication[188] -ne 63000 -or
+    $taskManifest.handlers.authentication[189] -ne 58054 -or
+    $taskManifest.handlers.authentication[190] -ne 12024 -or
+    $taskManifest.handlers.authentication[191] -ne 58010 -or
+    $taskManifest.handlers.authentication[192] -ne 58180 -or
+    $taskManifest.handlers.authentication[193] -ne 58216 -or
+    $taskManifest.handlers.authentication[194] -ne 58018 -or
+    $taskManifest.handlers.authentication[195] -ne 58164 -or
+    $taskManifest.handlers.authentication[196] -ne 58186 -or
+    $taskManifest.handlers.authentication[197] -ne 58102 -or
+    $taskManifest.handlers.authentication[198] -ne 12012 -or
+    $taskManifest.handlers.authentication[199] -ne 58104 -or
+    $taskManifest.handlers.authentication[200] -ne 58114 -or
+    $taskManifest.handlers.authentication[201] -ne 58106 -or
+    $taskManifest.handlers.authentication[202] -ne 58100 -or
+    $taskManifest.handlers.battle_udp[0] -ne 100 -or
+    $taskManifest.handlers.battle_udp[1] -ne 123 -or
+    $taskManifest.handlers.battle_udp[2] -ne 130 -or
+    $taskManifest.handlers.battle_udp[3] -ne 132 -or
     @($taskManifest.handlers.authentication | Where-Object { $_ -eq 10043 }).Count -ne 0 -or
     -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h06_local_voice_login') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_profile') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_gm') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_story_chat') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_hall_interaction') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_mail_catalog') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_item_use') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_polyhedron_redpoint') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_draw_queries') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_achievement_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_achievement') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_weekly_mode_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_weekly_modes') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_daily_shop_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_daily_shop') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_configured_shop_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_configured_shop') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_item_grant_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_item_grants') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_hero_star_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_hero_trial') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_hero_fragment_exchange') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_trust_exchange') -or
     -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h06_local_authentication') -or
     -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_initialization') -or
     -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_progression') -or
@@ -875,8 +1364,167 @@ if (@($taskManifest.required_roles).Count -ne 22 -or
     -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_role_stories') -or
     -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_role_collections') -or
     -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_role_archive_rules') -or
-    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_task_rewards')) {
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_task_rewards') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_local_resources') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_station_shop') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_character_growth') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_character_growth_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_passport') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_mail_attachments') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_client_guides') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_equipment') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_equipment_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_servants') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_servants_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_gear_rpc') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_chips') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_chips_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_astrolabe') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_astrolabe_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_mimir_plans') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_equipment_plans') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_formations') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_formations_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_battle_target') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_seizure_rewards') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_seizure_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_chapter_rewards') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_battle_preferences') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_resource_battles') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_resource_battle_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_resource_battle_rpc') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_captured_queries') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_captured_selections') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_draw_queries') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_achievement_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_achievement') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_weekly_mode_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_weekly_modes') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_daily_shop_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_daily_shop') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_configured_shop_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_configured_shop') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_item_grant_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_item_grants') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_hero_star_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_hero_trial') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_hero_fragment_exchange') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h07_trust_exchange') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_recharge_rewards') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_recharge_rewards_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_weekly_read_marks') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_diamond_exchange') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_relation_story_rewards') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_relation_story_reward_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_loading_preferences') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_combo_skill_upgrade') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_combo_skill_upgrade_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_newbie_level_rewards') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_newbie_level_reward_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_activity_point_rewards') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_activity_point_reward_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_skin_story_rewards') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_skin_story_reward_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_oath_story_reads') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_oath_story_read_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_idol_pve') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_idol_score') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_canteen_claim') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_canteen_claim_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_canteen_dispatch_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_normal_guides') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_normal_guides_rules') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_canteen_business') -or
+    -not ($taskManifest.modules.PSObject.Properties.Name -ccontains 'v5_server.business.h08_canteen_business_rules')) {
     throw 'Initialization login manifest role, module or handler counts changed.'
+}
+$taskExpansionModuleNames = @(
+    'v5_server.business.h08_draw_queries',
+    'v5_server.business.h08_achievement_rules',
+    'v5_server.business.h08_achievement',
+    'v5_server.business.h08_weekly_mode_rules',
+    'v5_server.business.h08_weekly_modes',
+    'v5_server.business.h08_daily_shop_rules',
+    'v5_server.business.h08_daily_shop',
+    'v5_server.business.h08_configured_shop_rules',
+    'v5_server.business.h08_configured_shop',
+    'v5_server.business.h08_item_grant_rules',
+    'v5_server.business.h08_item_grants',
+    'v5_server.business.h07_hero_star_rules',
+    'v5_server.business.h08_hero_trial',
+    'v5_server.business.h07_hero_fragment_exchange',
+    'v5_server.business.h07_trust_exchange',
+        'v5_server.business.h07_weapon_modules',
+        'v5_server.business.h07_servant_exchange',
+        'v5_server.business.h08_shop_read_marks',
+        'v5_server.business.h08_transition',
+        'v5_server.business.h08_transition_rules',
+        'v5_server.business.h08_dorm_preferences',
+        'v5_server.business.h08_item_exchange',
+        'v5_server.business.h08_race_collect',
+        'v5_server.business.h08_race_collect_rules',
+        'v5_server.business.h08_dance_sequences',
+        'v5_server.business.h08_rogue_collection',
+        'v5_server.business.h08_letter_read_marks',
+        'v5_server.business.h08_accumulate_sign',
+        'v5_server.business.h08_month_card_tip',
+    'v5_server.business.h08_equipment_decompose',
+    'v5_server.business.h08_equipment_decompose_rules',
+    'v5_server.business.h08_recharge_rewards',
+    'v5_server.business.h08_recharge_rewards_rules',
+    'v5_server.business.h08_weekly_read_marks',
+    'v5_server.business.h08_diamond_exchange',
+    'v5_server.business.h08_relation_story_rewards',
+    'v5_server.business.h08_relation_story_reward_rules',
+    'v5_server.business.h08_loading_preferences',
+    'v5_server.business.h08_combo_skill_upgrade',
+    'v5_server.business.h08_combo_skill_upgrade_rules',
+    'v5_server.business.h08_newbie_level_rewards',
+    'v5_server.business.h08_newbie_level_reward_rules',
+    'v5_server.business.h08_activity_point_rewards',
+    'v5_server.business.h08_activity_point_reward_rules',
+    'v5_server.business.h08_skin_story_rewards',
+    'v5_server.business.h08_skin_story_reward_rules',
+    'v5_server.business.h08_oath_story_reads',
+    'v5_server.business.h08_oath_story_read_rules',
+    'v5_server.business.h08_backhome_details',
+    'v5_server.business.h08_draw_details_rules',
+    'v5_server.business.h08_hero_choice_rules',
+    'v5_server.business.h08_hero_choice',
+    'v5_server.business.h08_unclaimed_tips',
+    'v5_server.business.h08_dorm_layout',
+    'v5_server.business.h08_sdk_images',
+    'v5_server.business.h08_idol_pve',
+    'v5_server.business.h08_idol_score',
+    'v5_server.business.h08_canteen_claim',
+    'v5_server.business.h08_canteen_claim_rules',
+    'v5_server.business.h08_canteen_dispatch_rules',
+    'v5_server.business.h08_normal_guides',
+    'v5_server.business.h08_normal_guides_rules',
+    'v5_server.business.h08_canteen_business',
+    'v5_server.business.h08_canteen_business_rules'
+)
+foreach ($taskModuleName in $taskExpansionModuleNames) {
+    $taskBadModuleManifest = Copy-TaskJsonValue $taskManifest
+    $taskBadModuleManifest.modules.PSObject.Properties.Remove($taskModuleName)
+    Assert-TaskRejected { Assert-TaskMixManifest $taskPlan $taskBadModuleManifest } ('module-missing-' + $taskModuleName)
+    $taskBadModuleManifest = Copy-TaskJsonValue $taskManifest
+    $taskBadModuleManifest.modules.PSObject.Properties[$taskModuleName].Value.path = 'D:\unexpected\wrong-module.py'
+    Assert-TaskRejected { Assert-TaskMixManifest $taskPlan $taskBadModuleManifest } ('module-path-' + $taskModuleName)
+    $taskBadModuleManifest = Copy-TaskJsonValue $taskManifest
+    $taskBadModuleManifest.modules.PSObject.Properties[$taskModuleName].Value.sha256 = 'BAD'
+    Assert-TaskRejected { Assert-TaskMixManifest $taskPlan $taskBadModuleManifest } ('module-hash-shape-' + $taskModuleName)
+    $taskCaseCount += 3
+}
+foreach ($taskOfflineHandlerIndex in 157..171) {
+    $taskOfflineHandler = $taskManifest.handlers.authentication[$taskOfflineHandlerIndex]
+    $taskBadOfflineManifest = Copy-TaskJsonValue $taskManifest
+    $taskBadOfflineManifest.handlers.authentication[$taskOfflineHandlerIndex] = $taskOfflineHandler + 1
+    Assert-TaskRejected { Assert-TaskMixManifest $taskPlan $taskBadOfflineManifest } ('wrong-offline-handler-' + $taskOfflineHandler)
+    $taskBadOfflineManifest = Copy-TaskJsonValue $taskManifest
+    $taskBadOfflineManifest.handlers.authentication = @($taskBadOfflineManifest.handlers.authentication | Where-Object { $_ -ne $taskOfflineHandler })
+    Assert-TaskRejected { Assert-TaskMixManifest $taskPlan $taskBadOfflineManifest } ('missing-offline-handler-' + $taskOfflineHandler)
+    $taskCaseCount += 2
 }
 $taskCaseCount++
 $taskVoiceArtifactBindings = @(
@@ -952,6 +1600,11 @@ if (-not $taskStaticBindingsAst.Body.Extent.Text.Contains('if ($taskConfigHash -
     -not $taskStaticBindingsAst.Body.Extent.Text.Contains('Read-TaskBoundedBytes $taskConfigPath $taskMaximumConfigBytes')) {
     throw 'Child static preflight must hash the bounded SDK config copy against its exact manifest declaration.'
 }
+if (-not $taskStaticBindingsAst.Body.Extent.Text.Contains('$taskCloneInputRoot = Join-Path $taskRoot ''clients\5.3.1-307-321''') -or
+    $taskStaticBindingsAst.Body.Extent.Text.Contains('D:\AetherGazerStarter\AetherGazer') -or
+    -not $taskStaticBindingsAst.Body.Extent.Text.Contains('Protected isolated clone game input changed.')) {
+    throw 'Protected client input preflight must depend only on the frozen clone.'
+}
 $taskCaseCount++
 $taskSeedReference = [pscustomobject]@{seed_id=$taskMixSeedId}
 $taskIdentityArtifact = $taskManifest.artifacts.local_mix_identity
@@ -976,7 +1629,8 @@ foreach ($taskCase in @('wrong-copy-hash','wrong-manifest-hash','wrong-master-pa
 }
 foreach ($taskCase in @('wrong-phase','wrong-entry','legacy-v1','sdk-phase','authentication-phase','hall-phase',
     'missing-enabled','extra-enabled','reordered-enabled','wrong-disabled','future-enabled','wrong-listener-address','wrong-listener-port',
-    'extra-listener','changed-handler','wrong-final-handler','wrong-policy-handler','extra-handler','missing-role','extra-role',
+    'extra-listener','missing-battle-listener','wrong-battle-capability','wrong-battle-address','wrong-battle-port','duplicate-battle-port',
+    'missing-battle-handlers','wrong-battle-handler','extra-battle-handler','changed-handler','wrong-final-handler','wrong-policy-handler','extra-handler','missing-role','extra-role',
     'missing-content-config-role','missing-seed-role','missing-login-plan-role','missing-settings-store-config-role','missing-navigation-catalog-role',
     'missing-progression-catalog-role',
     'missing-content-config-artifact','missing-seed-artifact','missing-login-plan-artifact','missing-settings-store-config-artifact','missing-navigation-catalog-artifact','missing-progression-catalog-artifact',
@@ -996,6 +1650,18 @@ foreach ($taskCase in @('wrong-phase','wrong-entry','legacy-v1','sdk-phase','aut
     'missing-handler-19036','wrong-handler-19036','missing-handler-27012','wrong-handler-27012',
     'missing-handler-38014','wrong-handler-38014','missing-handler-38016','wrong-handler-38016',
     'missing-handler-32054','wrong-handler-32054',
+    'missing-handler-54034','wrong-handler-54034','missing-handler-17018','wrong-handler-17018',
+    'missing-handler-24014','wrong-handler-24014','missing-handler-13054','wrong-handler-13054',
+    'missing-handler-54038','wrong-handler-54038','missing-handler-15024','wrong-handler-15024',
+    'missing-handler-19030','wrong-handler-19030','missing-handler-32042','wrong-handler-32042',
+    'missing-handler-56002','wrong-handler-56002',
+    'missing-handler-44016','wrong-handler-44016','missing-handler-44024','wrong-handler-44024',
+    'missing-handler-42004','wrong-handler-42004','missing-handler-42002','wrong-handler-42002','missing-handler-69002','wrong-handler-69002',
+    'missing-handler-32012','wrong-handler-32012','missing-handler-32014','wrong-handler-32014',
+    'missing-handler-32032','wrong-handler-32032','missing-handler-32034','wrong-handler-32034',
+    'missing-handler-32114','wrong-handler-32114','missing-handler-32116','wrong-handler-32116',
+    'missing-handler-32120','wrong-handler-32120',
+    'wrong-captured-selection-handler-order',
     'missing-handler-30002','wrong-handler-30002','missing-handler-30008','wrong-handler-30008',
     'missing-handler-30020','wrong-handler-30020','missing-handler-30014','wrong-handler-30014',
     'missing-handler-30022','wrong-handler-30022','missing-handler-14106','wrong-handler-14106',
@@ -1008,6 +1674,83 @@ foreach ($taskCase in @('wrong-phase','wrong-entry','legacy-v1','sdk-phase','aut
     'missing-handler-52014','wrong-handler-52014','missing-handler-71106','wrong-handler-71106',
     'missing-handler-71108','wrong-handler-71108','missing-handler-71114','wrong-handler-71114',
     'missing-handler-28010','wrong-handler-28010',
+    'missing-handler-28014','wrong-handler-28014','missing-handler-28016','wrong-handler-28016',
+    'missing-handler-12046','wrong-handler-12046',
+    'missing-handler-15016','wrong-handler-15016',
+    'missing-handler-17012','wrong-handler-17012',
+    'missing-handler-67012','wrong-handler-67012','missing-handler-20012','wrong-handler-20012',
+    'missing-handler-30004','wrong-handler-30004','missing-handler-14036','wrong-handler-14036',
+    'missing-handler-46018','wrong-handler-46018','missing-handler-14030','wrong-handler-14030',
+    'missing-handler-14044','wrong-handler-14044','missing-handler-34030','wrong-handler-34030',
+    'missing-handler-34032','wrong-handler-34032','missing-handler-34036','wrong-handler-34036',
+    'missing-handler-12112','wrong-handler-12112','missing-handler-14014','wrong-handler-14014',
+    'missing-handler-46016','wrong-handler-46016','missing-handler-34034','wrong-handler-34034',
+    'missing-handler-14120','wrong-handler-14120','missing-handler-13060','wrong-handler-13060',
+    'missing-chip-handler','wrong-chip-handler','missing-chip-install-handler','wrong-chip-install-handler',
+    'client-guides-module-path','client-guides-module-hash','client-guides-module-missing',
+    'gear-rpc-module-path','gear-rpc-module-hash','gear-rpc-module-missing',
+    'chips-module-path','chips-module-hash','chips-module-missing','chips-module-path-missing','chips-module-hash-missing',
+    'chips-rules-module-path','chips-rules-module-hash','chips-rules-module-missing','chips-rules-module-path-missing','chips-rules-module-hash-missing',
+    'story-rules-module-path','story-rules-module-hash','story-rules-module-missing',
+    'story-replay-module-path','story-replay-module-hash','story-replay-module-missing',
+    'prologue-rules-module-path','prologue-rules-module-hash','prologue-rules-module-missing',
+    'expired-materials-module-path','expired-materials-module-hash','expired-materials-module-missing',
+    'chapter-rewards-module-path','chapter-rewards-module-hash','chapter-rewards-module-missing',
+    'battle-preferences-module-path','battle-preferences-module-hash','battle-preferences-module-missing',
+    'resource-battles-module-path','resource-battles-module-hash','resource-battles-module-missing',
+    'resource-battle-rules-module-path','resource-battle-rules-module-hash','resource-battle-rules-module-missing',
+    'resource-battle-rpc-module-path','resource-battle-rpc-module-hash','resource-battle-rpc-module-missing',
+    'captured-queries-module-path','captured-queries-module-hash','captured-queries-module-missing',
+    'captured-selections-module-path','captured-selections-module-hash','captured-selections-module-missing',
+    'equip-battle-rules-module-path','equip-battle-rules-module-hash','equip-battle-rules-module-missing',
+    'equip-battles-module-path','equip-battles-module-hash','equip-battles-module-missing',
+    'joint-rotation-module-path','joint-rotation-module-hash','joint-rotation-module-missing',
+    'profile-module-path','profile-module-hash','profile-module-missing',
+    'gm-module-path','gm-module-hash','gm-module-missing',
+    'story-chat-module-path','story-chat-module-hash','story-chat-module-missing',
+    'mail-catalog-module-path','mail-catalog-module-hash','mail-catalog-module-missing',
+    'item-use-module-path','item-use-module-hash','item-use-module-missing','item-use-module-path-missing','item-use-module-hash-missing',
+    'hall-interaction-module-path','hall-interaction-module-hash','hall-interaction-module-missing',
+    'idol-pve-module-path','idol-pve-module-hash','idol-pve-module-missing',
+    'idol-score-module-path','idol-score-module-hash','idol-score-module-missing',
+    'canteen-claim-module-path','canteen-claim-module-hash','canteen-claim-module-missing',
+    'canteen-claim-rules-module-path','canteen-claim-rules-module-hash','canteen-claim-rules-module-missing',
+    'missing-handler-32038','wrong-handler-32038',
+    'missing-handler-32056','wrong-handler-32056',
+    'missing-handler-19034','wrong-handler-19034',
+    'missing-handler-91002','wrong-handler-91002',
+    'missing-handler-91006','wrong-handler-91006',
+    'missing-handler-91014','wrong-handler-91014',
+    'missing-handler-91016','wrong-handler-91016',
+    'missing-handler-16012','wrong-handler-16012',
+    'missing-handler-16018','wrong-handler-16018',
+    'missing-handler-53004','wrong-handler-53004',
+    'missing-handler-53006','wrong-handler-53006',
+    'missing-handler-45202','wrong-handler-45202',
+    'missing-handler-45104','wrong-handler-45104',
+    'missing-handler-45102','wrong-handler-45102',
+    'missing-handler-45112','wrong-handler-45112',
+    'missing-handler-20014','wrong-handler-20014',
+    'missing-handler-20016','wrong-handler-20016',
+    'missing-handler-45204','wrong-handler-45204',
+    'missing-handler-45106','wrong-handler-45106',
+    'missing-handler-44028','wrong-handler-44028','missing-handler-44030','wrong-handler-44030',
+    'missing-handler-18034','wrong-handler-18034',
+    'missing-handler-16016','wrong-handler-16016','missing-handler-16020','wrong-handler-16020',
+    'missing-handler-14012','wrong-handler-14012','missing-handler-30006','wrong-handler-30006',
+    'missing-handler-50014','wrong-handler-50014','missing-handler-13018','wrong-handler-13018',
+    'missing-handler-14032','wrong-handler-14032',
+    'missing-handler-73010','wrong-handler-73010',
+    'missing-handler-14118','wrong-handler-14118',
+    'missing-handler-46032','wrong-handler-46032',
+    'missing-handler-14116','wrong-handler-14116',
+    'missing-handler-46030','wrong-handler-46030',
+    'missing-handler-58018','wrong-handler-58018',
+    'missing-handler-58164','wrong-handler-58164',
+    'missing-handler-58186','wrong-handler-58186',
+    'legacy-147-authentication-handlers',
+    'legacy-140-authentication-handlers','legacy-142-authentication-handlers',
+    'duplicate-business-expansion-handler','wrong-business-expansion-handler-order',
     'authentication-module-path','authentication-module-hash','authentication-module-missing',
     'daily-sign-module-path','daily-sign-module-hash','daily-sign-module-missing',
     'continuous-rewards-module-path','continuous-rewards-module-hash','continuous-rewards-module-missing',
@@ -1024,6 +1767,12 @@ foreach ($taskCase in @('wrong-phase','wrong-entry','legacy-v1','sdk-phase','aut
     'role-collections-module-path','role-collections-module-hash','role-collections-module-missing',
     'role-archive-rules-module-path','role-archive-rules-module-hash','role-archive-rules-module-missing',
     'task-rewards-module-path','task-rewards-module-hash','task-rewards-module-missing',
+    'local-resources-module-path','local-resources-module-hash','local-resources-module-missing',
+    'station-shop-module-path','station-shop-module-hash','station-shop-module-missing',
+    'station-module-path','station-module-hash','station-module-missing',
+    'station-rules-module-path','station-rules-module-hash','station-rules-module-missing',
+    'equipment-enchant-module-path','equipment-enchant-module-hash','equipment-enchant-module-missing',
+    'equipment-enchant-rules-module-path','equipment-enchant-rules-module-hash','equipment-enchant-rules-module-missing',
     'progression-module-path','progression-module-hash','progression-module-missing',
     'runtime-file-hash','environment-mismatch','bootstrap-path','h06-module-path','extra-root','extra-artifact-key')) {
     $taskBadManifest = Copy-TaskJsonValue $taskManifest
@@ -1042,6 +1791,14 @@ foreach ($taskCase in @('wrong-phase','wrong-entry','legacy-v1','sdk-phase','aut
         'wrong-listener-address' { $taskBadManifest.listeners[0].address = '0.0.0.0' }
         'wrong-listener-port' { $taskBadManifest.listeners[0].port = 18000 }
         'extra-listener' { $taskBadManifest.listeners += [pscustomobject]@{capability='gateway';address='127.0.0.1';port=18184} }
+        'missing-battle-listener' { $taskBadManifest.listeners = @($taskBadManifest.listeners | Select-Object -First 3) }
+        'wrong-battle-capability' { $taskBadManifest.listeners[3].capability = 'authentication' }
+        'wrong-battle-address' { $taskBadManifest.listeners[3].address = '0.0.0.0' }
+        'wrong-battle-port' { $taskBadManifest.listeners[3].port = 65536 }
+        'duplicate-battle-port' { $taskBadManifest.listeners[3].port = $taskBadManifest.listeners[2].port }
+        'missing-battle-handlers' { $taskBadManifest.handlers.PSObject.Properties.Remove('battle_udp') }
+        'wrong-battle-handler' { $taskBadManifest.handlers.battle_udp[3] = 133 }
+        'extra-battle-handler' { $taskBadManifest.handlers.battle_udp += 140 }
         'changed-handler' { $taskBadManifest.handlers.sdk[6] = 'GET https://open.ys4fun.com/sdk-api/pass/user/loginByToken' }
         'wrong-final-handler' { $taskBadManifest.handlers.sdk[10] = 'OBSERVE GET https://prod-api-activity.ys4fun.com/skzy-activity/gateway/get?action=server&version=307' }
         'wrong-policy-handler' { $taskBadManifest.handlers.sdk[9] = 'GET https://open.ys4fun.com/sdk-api/pass/syscfg/getIndulgeLimitCfgInfo' }
@@ -1089,6 +1846,136 @@ foreach ($taskCase in @('wrong-phase','wrong-entry','legacy-v1','sdk-phase','aut
         'wrong-initialization-background-handler' { $taskBadManifest.handlers.authentication[4] = 12027 }
         'wrong-initialization-handler-order' { $taskBadManifest.handlers.authentication = @(10042,10200,10050,12026,32108,14034,32132,19036,27012,38014,38016,32054) }
         'extra-initialization-handler' { $taskBadManifest.handlers.authentication += 12027 }
+        'missing-handler-54034' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 54034 }) }
+        'wrong-handler-54034' { $taskBadManifest.handlers.authentication[102] = 54035 }
+        'missing-handler-17018' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 17018 }) }
+        'wrong-handler-17018' { $taskBadManifest.handlers.authentication[103] = 17019 }
+        'missing-handler-24014' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 24014 }) }
+        'wrong-handler-24014' { $taskBadManifest.handlers.authentication[104] = 24015 }
+        'missing-handler-13054' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 13054 }) }
+        'wrong-handler-13054' { $taskBadManifest.handlers.authentication[105] = 13055 }
+        'missing-handler-54038' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 54038 }) }
+        'wrong-handler-54038' { $taskBadManifest.handlers.authentication[106] = 54039 }
+        'missing-handler-15024' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 15024 }) }
+        'wrong-handler-15024' { $taskBadManifest.handlers.authentication[107] = 15025 }
+        'missing-handler-19030' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 19030 }) }
+        'wrong-handler-19030' { $taskBadManifest.handlers.authentication[108] = 19031 }
+        'missing-handler-32042' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 32042 }) }
+        'wrong-handler-32042' { $taskBadManifest.handlers.authentication[109] = 32043 }
+        'missing-handler-56002' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 56002 }) }
+        'wrong-handler-56002' { $taskBadManifest.handlers.authentication[110] = 56003 }
+        'missing-handler-44016' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 44016 }) }
+        'wrong-handler-44016' { $taskBadManifest.handlers.authentication[111] = 44017 }
+        'missing-handler-44024' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 44024 }) }
+        'wrong-handler-44024' { $taskBadManifest.handlers.authentication[112] = 44025 }
+        'missing-handler-42004' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 42004 }) }
+        'wrong-handler-42004' { $taskBadManifest.handlers.authentication[113] = 42005 }
+        'missing-handler-42002' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 42002 }) }
+        'wrong-handler-42002' { $taskBadManifest.handlers.authentication[114] = 42003 }
+        'missing-handler-69002' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 69002 }) }
+        'wrong-handler-69002' { $taskBadManifest.handlers.authentication[115] = 69003 }
+        'missing-handler-32012' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 32012 }) }
+        'wrong-handler-32012' { $taskBadManifest.handlers.authentication[116] = 32013 }
+        'missing-handler-32014' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 32014 }) }
+        'wrong-handler-32014' { $taskBadManifest.handlers.authentication[117] = 32015 }
+        'missing-handler-32032' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 32032 }) }
+        'wrong-handler-32032' { $taskBadManifest.handlers.authentication[118] = 32033 }
+        'missing-handler-32034' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 32034 }) }
+        'wrong-handler-32034' { $taskBadManifest.handlers.authentication[119] = 32035 }
+        'missing-handler-32114' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 32114 }) }
+        'wrong-handler-32114' { $taskBadManifest.handlers.authentication[120] = 32115 }
+        'missing-handler-32116' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 32116 }) }
+        'wrong-handler-32116' { $taskBadManifest.handlers.authentication[121] = 32117 }
+        'missing-handler-32120' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 32120 }) }
+        'wrong-handler-32120' { $taskBadManifest.handlers.authentication[122] = 32121 }
+        'missing-handler-32038' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 32038 }) }
+        'wrong-handler-32038' { $taskBadManifest.handlers.authentication[123] = 32039 }
+        'missing-handler-32056' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 32056 }) }
+        'wrong-handler-32056' { $taskBadManifest.handlers.authentication[124] = 32057 }
+        'missing-handler-19034' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 19034 }) }
+        'wrong-handler-19034' { $taskBadManifest.handlers.authentication[125] = 19035 }
+        'missing-handler-91002' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 91002 }) }
+        'wrong-handler-91002' { $taskBadManifest.handlers.authentication[126] = 91003 }
+        'missing-handler-91006' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 91006 }) }
+        'wrong-handler-91006' { $taskBadManifest.handlers.authentication[127] = 91007 }
+        'missing-handler-91014' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 91014 }) }
+        'wrong-handler-91014' { $taskBadManifest.handlers.authentication[128] = 91015 }
+        'missing-handler-91016' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 91016 }) }
+        'wrong-handler-91016' { $taskBadManifest.handlers.authentication[129] = 91017 }
+        'missing-handler-16012' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 16012 }) }
+        'wrong-handler-16012' { $taskBadManifest.handlers.authentication[130] = 16013 }
+        'missing-handler-16018' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 16018 }) }
+        'wrong-handler-16018' { $taskBadManifest.handlers.authentication[131] = 16019 }
+        'missing-handler-53004' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 53004 }) }
+        'wrong-handler-53004' { $taskBadManifest.handlers.authentication[132] = 53005 }
+        'missing-handler-53006' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 53006 }) }
+        'wrong-handler-53006' { $taskBadManifest.handlers.authentication[133] = 53007 }
+        'missing-handler-45202' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 45202 }) }
+        'wrong-handler-45202' { $taskBadManifest.handlers.authentication[134] = 45203 }
+        'missing-handler-45104' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 45104 }) }
+        'wrong-handler-45104' { $taskBadManifest.handlers.authentication[135] = 45105 }
+        'missing-handler-45102' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 45102 }) }
+        'wrong-handler-45102' { $taskBadManifest.handlers.authentication[136] = 45103 }
+        'missing-handler-45112' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 45112 }) }
+        'wrong-handler-45112' { $taskBadManifest.handlers.authentication[137] = 45113 }
+        'missing-handler-20014' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 20014 }) }
+        'wrong-handler-20014' { $taskBadManifest.handlers.authentication[138] = 20015 }
+        'missing-handler-20016' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 20016 }) }
+        'wrong-handler-20016' { $taskBadManifest.handlers.authentication[139] = 20017 }
+        'missing-handler-45204' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 45204 }) }
+        'wrong-handler-45204' { $taskBadManifest.handlers.authentication[140] = 45205 }
+        'missing-handler-45106' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 45106 }) }
+        'wrong-handler-45106' { $taskBadManifest.handlers.authentication[141] = 45107 }
+        'missing-handler-44028' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 44028 }) }
+        'wrong-handler-44028' { $taskBadManifest.handlers.authentication[142] = 44029 }
+        'missing-handler-44030' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 44030 }) }
+        'wrong-handler-44030' { $taskBadManifest.handlers.authentication[143] = 44031 }
+        'missing-handler-18034' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 18034 }) }
+        'wrong-handler-18034' { $taskBadManifest.handlers.authentication[144] = 18035 }
+        'missing-handler-16016' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 16016 }) }
+        'wrong-handler-16016' { $taskBadManifest.handlers.authentication[145] = 16017 }
+        'missing-handler-16020' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 16020 }) }
+        'wrong-handler-16020' { $taskBadManifest.handlers.authentication[146] = 16021 }
+        'missing-handler-14012' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 14012 }) }
+        'wrong-handler-14012' { $taskBadManifest.handlers.authentication[147] = 14013 }
+        'missing-handler-30006' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 30006 }) }
+        'wrong-handler-30006' { $taskBadManifest.handlers.authentication[148] = 30007 }
+        'missing-handler-50014' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 50014 }) }
+        'wrong-handler-50014' { $taskBadManifest.handlers.authentication[149] = 50015 }
+        'missing-handler-13018' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 13018 }) }
+        'wrong-handler-13018' { $taskBadManifest.handlers.authentication[150] = 13019 }
+        'missing-handler-14032' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 14032 }) }
+        'wrong-handler-14032' { $taskBadManifest.handlers.authentication[151] = 14033 }
+        'missing-handler-73010' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 73010 }) }
+        'wrong-handler-73010' { $taskBadManifest.handlers.authentication[152] = 73011 }
+        'missing-handler-14118' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 14118 }) }
+        'wrong-handler-14118' { $taskBadManifest.handlers.authentication[153] = 14119 }
+        'missing-handler-46032' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 46032 }) }
+        'wrong-handler-46032' { $taskBadManifest.handlers.authentication[154] = 46033 }
+        'missing-handler-14116' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 14116 }) }
+        'wrong-handler-14116' { $taskBadManifest.handlers.authentication[155] = 14117 }
+        'missing-handler-46030' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 46030 }) }
+        'wrong-handler-46030' { $taskBadManifest.handlers.authentication[156] = 46031 }
+        'missing-handler-58018' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 58018 }) }
+        'wrong-handler-58018' { $taskBadManifest.handlers.authentication[194] = 58019 }
+        'missing-handler-58164' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 58164 }) }
+        'wrong-handler-58164' { $taskBadManifest.handlers.authentication[195] = 58165 }
+        'missing-handler-58186' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 58186 }) }
+        'wrong-handler-58186' { $taskBadManifest.handlers.authentication[196] = 58187 }
+        'legacy-147-authentication-handlers' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication[0..146]) }
+        'legacy-140-authentication-handlers' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication[0..139]) }
+        'legacy-142-authentication-handlers' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication[0..141]) }
+        'duplicate-business-expansion-handler' { $taskBadManifest.handlers.authentication[139] = $taskBadManifest.handlers.authentication[138] }
+        'wrong-business-expansion-handler-order' {
+            $taskSwap = $taskBadManifest.handlers.authentication[130]
+            $taskBadManifest.handlers.authentication[130] = $taskBadManifest.handlers.authentication[131]
+            $taskBadManifest.handlers.authentication[131] = $taskSwap
+        }
+        'wrong-captured-selection-handler-order' {
+            $taskSwap = $taskBadManifest.handlers.authentication[111]
+            $taskBadManifest.handlers.authentication[111] = $taskBadManifest.handlers.authentication[112]
+            $taskBadManifest.handlers.authentication[112] = $taskSwap
+        }
         'missing-handler-14034' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 14034 }) }
         'wrong-handler-14034' { $taskBadManifest.handlers.authentication[5] = 14035 }
         'missing-handler-32132' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 32132 }) }
@@ -1157,6 +2044,142 @@ foreach ($taskCase in @('wrong-phase','wrong-entry','legacy-v1','sdk-phase','aut
         'wrong-handler-71114' { $taskBadManifest.handlers.authentication[37] = 71115 }
         'missing-handler-28010' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 28010 }) }
         'wrong-handler-28010' { $taskBadManifest.handlers.authentication[38] = 28011 }
+        'missing-handler-28014' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 28014 }) }
+        'wrong-handler-28014' { $taskBadManifest.handlers.authentication[39] = 28015 }
+        'missing-handler-28016' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 28016 }) }
+        'wrong-handler-28016' { $taskBadManifest.handlers.authentication[40] = 28017 }
+        'missing-handler-12046' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 12046 }) }
+        'wrong-handler-12046' { $taskBadManifest.handlers.authentication[41] = 12047 }
+        'missing-handler-15016' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 15016 }) }
+        'wrong-handler-15016' { $taskBadManifest.handlers.authentication[42] = 15017 }
+        'missing-handler-17012' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 17012 }) }
+        'wrong-handler-17012' { $taskBadManifest.handlers.authentication[43] = 17013 }
+        'missing-handler-67012' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 67012 }) }
+        'wrong-handler-67012' { $taskBadManifest.handlers.authentication[44] = 67013 }
+        'missing-handler-20012' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 20012 }) }
+        'wrong-handler-20012' { $taskBadManifest.handlers.authentication[45] = 20013 }
+        'missing-handler-30004' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 30004 }) }
+        'wrong-handler-30004' { $taskBadManifest.handlers.authentication[46] = 30005 }
+        'missing-handler-14036' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 14036 }) }
+        'wrong-handler-14036' { $taskBadManifest.handlers.authentication[47] = 14037 }
+        'missing-handler-46018' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 46018 }) }
+        'wrong-handler-46018' { $taskBadManifest.handlers.authentication[48] = 46019 }
+        'missing-handler-14030' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 14030 }) }
+        'wrong-handler-14030' { $taskBadManifest.handlers.authentication[49] = 14031 }
+        'missing-handler-14044' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 14044 }) }
+        'wrong-handler-14044' { $taskBadManifest.handlers.authentication[50] = 14045 }
+        'missing-handler-34030' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 34030 }) }
+        'wrong-handler-34030' { $taskBadManifest.handlers.authentication[51] = 34031 }
+        'missing-handler-34032' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 34032 }) }
+        'wrong-handler-34032' { $taskBadManifest.handlers.authentication[52] = 34033 }
+        'missing-handler-34036' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 34036 }) }
+        'wrong-handler-34036' { $taskBadManifest.handlers.authentication[53] = 34037 }
+        'missing-handler-12112' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 12112 }) }
+        'wrong-handler-12112' { $taskBadManifest.handlers.authentication[54] = 12113 }
+        'missing-handler-14014' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 14014 }) }
+        'wrong-handler-14014' { $taskBadManifest.handlers.authentication[55] = 14015 }
+        'missing-handler-46016' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 46016 }) }
+        'wrong-handler-46016' { $taskBadManifest.handlers.authentication[56] = 46017 }
+        'missing-handler-34034' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 34034 }) }
+        'wrong-handler-34034' { $taskBadManifest.handlers.authentication[57] = 34035 }
+        'missing-handler-14120' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 14120 }) }
+        'wrong-handler-14120' { $taskBadManifest.handlers.authentication[58] = 14121 }
+        'missing-handler-13060' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 13060 }) }
+        'wrong-handler-13060' { $taskBadManifest.handlers.authentication[80] = 13061 }
+        'missing-chip-handler' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 50002 }) }
+        'wrong-chip-handler' { $taskBadManifest.handlers.authentication[81] = 50003 }
+        'missing-chip-install-handler' { $taskBadManifest.handlers.authentication = @($taskBadManifest.handlers.authentication | Where-Object { $_ -ne 50018 }) }
+        'wrong-chip-install-handler' { $taskBadManifest.handlers.authentication[82] = 50019 }
+        'chips-module-path' { $taskBadManifest.modules.'v5_server.business.h07_chips'.path = 'D:\unexpected\h07_chips.py' }
+        'chips-module-hash' { $taskBadManifest.modules.'v5_server.business.h07_chips'.sha256 = 'BAD' }
+        'chips-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h07_chips') }
+        'chips-module-path-missing' { $taskBadManifest.modules.'v5_server.business.h07_chips'.PSObject.Properties.Remove('path') }
+        'chips-module-hash-missing' { $taskBadManifest.modules.'v5_server.business.h07_chips'.PSObject.Properties.Remove('sha256') }
+        'chips-rules-module-path' { $taskBadManifest.modules.'v5_server.business.h07_chips_rules'.path = 'D:\unexpected\h07_chips_rules.py' }
+        'chips-rules-module-hash' { $taskBadManifest.modules.'v5_server.business.h07_chips_rules'.sha256 = 'BAD' }
+        'chips-rules-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h07_chips_rules') }
+        'chips-rules-module-path-missing' { $taskBadManifest.modules.'v5_server.business.h07_chips_rules'.PSObject.Properties.Remove('path') }
+        'chips-rules-module-hash-missing' { $taskBadManifest.modules.'v5_server.business.h07_chips_rules'.PSObject.Properties.Remove('sha256') }
+        'story-rules-module-path' { $taskBadManifest.modules.'v5_server.business.h08_story_rules'.path = 'D:\unexpected\h08_story_rules.py' }
+        'story-rules-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_story_rules'.sha256 = 'BAD' }
+        'story-rules-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_story_rules') }
+        'story-replay-module-path' { $taskBadManifest.modules.'v5_server.business.h08_story_replay'.path = 'D:\unexpected\h08_story_replay.py' }
+        'story-replay-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_story_replay'.sha256 = 'BAD' }
+        'story-replay-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_story_replay') }
+        'prologue-rules-module-path' { $taskBadManifest.modules.'v5_server.business.h08_prologue_rules'.path = 'D:\unexpected\h08_prologue_rules.py' }
+        'prologue-rules-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_prologue_rules'.sha256 = 'BAD' }
+        'prologue-rules-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_prologue_rules') }
+        'expired-materials-module-path' { $taskBadManifest.modules.'v5_server.business.h08_expired_materials'.path = 'D:\unexpected\h08_expired_materials.py' }
+        'expired-materials-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_expired_materials'.sha256 = 'BAD' }
+        'expired-materials-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_expired_materials') }
+        'chapter-rewards-module-path' { $taskBadManifest.modules.'v5_server.business.h08_chapter_rewards'.path = 'D:\unexpected\h08_chapter_rewards.py' }
+        'chapter-rewards-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_chapter_rewards'.sha256 = 'BAD' }
+        'chapter-rewards-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_chapter_rewards') }
+        'battle-preferences-module-path' { $taskBadManifest.modules.'v5_server.business.h08_battle_preferences'.path = 'D:\unexpected\h08_battle_preferences.py' }
+        'battle-preferences-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_battle_preferences'.sha256 = 'BAD' }
+        'battle-preferences-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_battle_preferences') }
+        'resource-battles-module-path' { $taskBadManifest.modules.'v5_server.business.h08_resource_battles'.path = 'D:\unexpected\h08_resource_battles.py' }
+        'resource-battles-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_resource_battles'.sha256 = 'BAD' }
+        'resource-battles-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_resource_battles') }
+        'resource-battle-rules-module-path' { $taskBadManifest.modules.'v5_server.business.h08_resource_battle_rules'.path = 'D:\unexpected\h08_resource_battle_rules.py' }
+        'resource-battle-rules-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_resource_battle_rules'.sha256 = 'BAD' }
+        'resource-battle-rules-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_resource_battle_rules') }
+        'resource-battle-rpc-module-path' { $taskBadManifest.modules.'v5_server.business.h08_resource_battle_rpc'.path = 'D:\unexpected\h08_resource_battle_rpc.py' }
+        'resource-battle-rpc-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_resource_battle_rpc'.sha256 = 'BAD' }
+        'resource-battle-rpc-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_resource_battle_rpc') }
+        'captured-queries-module-path' { $taskBadManifest.modules.'v5_server.business.h08_captured_queries'.path = 'D:\unexpected\h08_captured_queries.py' }
+        'captured-queries-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_captured_queries'.sha256 = 'BAD' }
+        'captured-queries-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_captured_queries') }
+        'captured-selections-module-path' { $taskBadManifest.modules.'v5_server.business.h08_captured_selections'.path = 'D:\unexpected\h08_captured_selections.py' }
+        'captured-selections-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_captured_selections'.sha256 = 'BAD' }
+        'captured-selections-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_captured_selections') }
+        'equip-battle-rules-module-path' { $taskBadManifest.modules.'v5_server.business.h08_equip_battle_rules'.path = 'D:\unexpected\h08_equip_battle_rules.py' }
+        'equip-battle-rules-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_equip_battle_rules'.sha256 = 'BAD' }
+        'equip-battle-rules-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_equip_battle_rules') }
+        'equip-battles-module-path' { $taskBadManifest.modules.'v5_server.business.h08_equip_battles'.path = 'D:\unexpected\h08_equip_battles.py' }
+        'equip-battles-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_equip_battles'.sha256 = 'BAD' }
+        'equip-battles-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_equip_battles') }
+        'joint-rotation-module-path' { $taskBadManifest.modules.'v5_server.business.h08_joint_rotation'.path = 'D:\unexpected\h08_joint_rotation.py' }
+        'joint-rotation-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_joint_rotation'.sha256 = 'BAD' }
+        'joint-rotation-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_joint_rotation') }
+        'profile-module-path' { $taskBadManifest.modules.'v5_server.business.h08_profile'.path = 'D:\unexpected\h08_profile.py' }
+        'profile-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_profile'.sha256 = 'BAD' }
+        'profile-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_profile') }
+        'gm-module-path' { $taskBadManifest.modules.'v5_server.business.h08_gm'.path = 'D:\unexpected\h08_gm.py' }
+        'gm-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_gm'.sha256 = 'BAD' }
+        'gm-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_gm') }
+        'story-chat-module-path' { $taskBadManifest.modules.'v5_server.business.h08_story_chat'.path = 'D:\unexpected\h08_story_chat.py' }
+        'story-chat-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_story_chat'.sha256 = 'BAD' }
+        'story-chat-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_story_chat') }
+        'mail-catalog-module-path' { $taskBadManifest.modules.'v5_server.business.h08_mail_catalog'.path = 'D:\unexpected\h08_mail_catalog.py' }
+        'mail-catalog-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_mail_catalog'.sha256 = 'BAD' }
+        'mail-catalog-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_mail_catalog') }
+        'item-use-module-path' { $taskBadManifest.modules.'v5_server.business.h08_item_use'.path = 'D:\unexpected\h08_item_use.py' }
+        'item-use-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_item_use'.sha256 = 'BAD' }
+        'item-use-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_item_use') }
+        'item-use-module-path-missing' { $taskBadManifest.modules.'v5_server.business.h08_item_use'.PSObject.Properties.Remove('path') }
+        'item-use-module-hash-missing' { $taskBadManifest.modules.'v5_server.business.h08_item_use'.PSObject.Properties.Remove('sha256') }
+        'hall-interaction-module-path' { $taskBadManifest.modules.'v5_server.business.h08_hall_interaction'.path = 'D:\unexpected\h08_hall_interaction.py' }
+        'hall-interaction-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_hall_interaction'.sha256 = 'BAD' }
+        'hall-interaction-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_hall_interaction') }
+        'idol-pve-module-path' { $taskBadManifest.modules.'v5_server.business.h08_idol_pve'.path = 'D:\unexpected\h08_idol_pve.py' }
+        'idol-pve-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_idol_pve'.sha256 = 'BAD' }
+        'idol-pve-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_idol_pve') }
+        'idol-score-module-path' { $taskBadManifest.modules.'v5_server.business.h08_idol_score'.path = 'D:\unexpected\h08_idol_score.py' }
+        'idol-score-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_idol_score'.sha256 = 'BAD' }
+        'idol-score-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_idol_score') }
+        'canteen-claim-module-path' { $taskBadManifest.modules.'v5_server.business.h08_canteen_claim'.path = 'D:\unexpected\h08_canteen_claim.py' }
+        'canteen-claim-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_canteen_claim'.sha256 = 'BAD' }
+        'canteen-claim-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_canteen_claim') }
+        'canteen-claim-rules-module-path' { $taskBadManifest.modules.'v5_server.business.h08_canteen_claim_rules'.path = 'D:\unexpected\h08_canteen_claim_rules.py' }
+        'canteen-claim-rules-module-hash' { $taskBadManifest.modules.'v5_server.business.h08_canteen_claim_rules'.sha256 = 'BAD' }
+        'canteen-claim-rules-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h08_canteen_claim_rules') }
+        'gear-rpc-module-path' { $taskBadManifest.modules.'v5_server.business.h07_gear_rpc'.path = 'D:\unexpected\h07_gear_rpc.py' }
+        'gear-rpc-module-hash' { $taskBadManifest.modules.'v5_server.business.h07_gear_rpc'.sha256 = 'BAD' }
+        'gear-rpc-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h07_gear_rpc') }
+        'client-guides-module-path' { $taskBadManifest.modules.'v5_server.business.h07_client_guides'.path = 'D:\unexpected\h07_client_guides.py' }
+        'client-guides-module-hash' { $taskBadManifest.modules.'v5_server.business.h07_client_guides'.sha256 = 'BAD' }
+        'client-guides-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h07_client_guides') }
         'progression-module-path' { $taskBadManifest.modules.'v5_server.business.h07_progression'.path = 'D:\unexpected\h07_progression.py' }
         'progression-module-hash' { $taskBadManifest.modules.'v5_server.business.h07_progression'.sha256 = 'BAD' }
         'progression-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h07_progression') }
@@ -1185,6 +2208,24 @@ foreach ($taskCase in @('wrong-phase','wrong-entry','legacy-v1','sdk-phase','aut
         'task-rewards-module-path' { $taskBadManifest.modules.'v5_server.business.h07_task_rewards'.path = 'D:\unexpected\h07_task_rewards.py' }
         'task-rewards-module-hash' { $taskBadManifest.modules.'v5_server.business.h07_task_rewards'.sha256 = 'BAD' }
         'task-rewards-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h07_task_rewards') }
+        'local-resources-module-path' { $taskBadManifest.modules.'v5_server.business.h07_local_resources'.path = 'D:\unexpected\h07_local_resources.py' }
+        'local-resources-module-hash' { $taskBadManifest.modules.'v5_server.business.h07_local_resources'.sha256 = 'BAD' }
+        'local-resources-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h07_local_resources') }
+        'station-shop-module-path' { $taskBadManifest.modules.'v5_server.business.h07_station_shop'.path = 'D:\unexpected\h07_station_shop.py' }
+        'station-shop-module-hash' { $taskBadManifest.modules.'v5_server.business.h07_station_shop'.sha256 = 'BAD' }
+        'station-shop-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h07_station_shop') }
+        'station-module-path' { $taskBadManifest.modules.'v5_server.business.h07_station'.path = 'D:\unexpected\h07_station.py' }
+        'station-module-hash' { $taskBadManifest.modules.'v5_server.business.h07_station'.sha256 = 'BAD' }
+        'station-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h07_station') }
+        'station-rules-module-path' { $taskBadManifest.modules.'v5_server.business.h07_station_rules'.path = 'D:\unexpected\h07_station_rules.py' }
+        'station-rules-module-hash' { $taskBadManifest.modules.'v5_server.business.h07_station_rules'.sha256 = 'BAD' }
+        'station-rules-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h07_station_rules') }
+        'equipment-enchant-module-path' { $taskBadManifest.modules.'v5_server.business.h07_equipment_enchant'.path = 'D:\unexpected\h07_equipment_enchant.py' }
+        'equipment-enchant-module-hash' { $taskBadManifest.modules.'v5_server.business.h07_equipment_enchant'.sha256 = 'BAD' }
+        'equipment-enchant-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h07_equipment_enchant') }
+        'equipment-enchant-rules-module-path' { $taskBadManifest.modules.'v5_server.business.h07_equipment_enchant_rules'.path = 'D:\unexpected\h07_equipment_enchant_rules.py' }
+        'equipment-enchant-rules-module-hash' { $taskBadManifest.modules.'v5_server.business.h07_equipment_enchant_rules'.sha256 = 'BAD' }
+        'equipment-enchant-rules-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h07_equipment_enchant_rules') }
         'authentication-module-path' { $taskBadManifest.modules.'v5_server.business.h06_local_authentication'.path = 'D:\unexpected\authentication.py' }
         'authentication-module-hash' { $taskBadManifest.modules.'v5_server.business.h06_local_authentication'.sha256 = 'BAD' }
         'authentication-module-missing' { $taskBadManifest.modules.PSObject.Properties.Remove('v5_server.business.h06_local_authentication') }
@@ -1514,8 +2555,12 @@ $taskStaticBindingsTest = {
             if ($Path -ceq $taskBinding.Path) { return $taskBinding.Hash }
         }
         foreach ($taskInput in $taskSyntheticInputRows) {
-            foreach ($taskInputRoot in @('D:\AetherGazerStarter\AetherGazer',(Join-Path $taskRoot 'clients\5.3.1-307-321'))) {
-                if ($Path -ceq (Join-Path $taskInputRoot $taskInput.Path)) { return $taskInput.SHA }
+            if ($Path -ceq (Join-Path 'D:\AetherGazerStarter\AetherGazer' $taskInput.Path)) {
+                throw 'Synthetic original client is intentionally updated and must not be required.'
+            }
+            if ($Path -ceq (Join-Path (Join-Path $taskRoot 'clients\5.3.1-307-321') $taskInput.Path)) {
+                if ($Case -eq 'bad-protected-clone-input' -and $taskInput.Path -ceq $taskSyntheticInputRows[0].Path) { return ('0' * 64) }
+                return $taskInput.SHA
             }
         }
         throw ('Unexpected synthetic static hash path: ' + $Path)
@@ -1711,6 +2756,8 @@ $taskCaseCount++
 & $taskStaticBindingsTest 'bad-navigation-catalog-copy-hash' | Out-Null
 $taskCaseCount++
 & $taskStaticBindingsTest 'bad-progression-catalog-copy-hash' | Out-Null
+$taskCaseCount++
+& $taskStaticBindingsTest 'bad-protected-clone-input' | Out-Null
 $taskCaseCount++
 & $taskStaticBindingsTest 'missing-progression-catalog-copy' | Out-Null
 $taskCaseCount++
@@ -1996,7 +3043,7 @@ $taskClientRecord = [pscustomobject][ordered]@{
     cache_verify_run_id = '65b01ab7-0411-4e30-bda7-23bedddfd6a4'
     base_certificate_verify_run_id = '77b642de-ae49-4713-a3df-7a8fe1b109ee'
     open_certificate_verify_run_id = '216d42ef-e1a2-4cbf-a1a2-26ac6612df00'
-    critical_original_and_clone_inputs_verified = $true
+    critical_clone_inputs_verified = $true
     critical_client_inputs = $taskProtectedRows
     network_guard_verified = $true
     proxy_mode = 'loopback-process-environment-only'
@@ -2014,7 +3061,7 @@ $taskCaseCount++
 foreach ($taskCase in @('accepted-initialization-login','wrong-status','wrong-proxy','wrong-seed','wrong-response-hash','wrong-mix-identity-hash',
     'wrong-session-hash','wrong-schema-hash','wrong-content-config-hash','wrong-initialization-seed-hash','wrong-login-plan-hash',
     'missing-content-config-hash','missing-initialization-seed-hash','missing-login-plan-hash',
-    'network-guard-off','missing-input','changed-input','extra-key','wrong-route')) {
+    'network-guard-off','missing-input','changed-input','extra-key','wrong-route','missing-clone-verification','false-clone-verification','legacy-original-field')) {
     $taskBadRecord = Copy-TaskJsonValue $taskClientRecord
     switch ($taskCase) {
         'accepted-initialization-login' { $taskBadRecord.gateway_login_acceptance = $true }
@@ -2034,6 +3081,9 @@ foreach ($taskCase in @('accepted-initialization-login','wrong-status','wrong-pr
         'network-guard-off' { $taskBadRecord.network_guard_verified = $false }
         'missing-input' { $taskBadRecord.critical_client_inputs = @($taskBadRecord.critical_client_inputs | Select-Object -Skip 1) }
         'changed-input' { $taskBadRecord.critical_client_inputs[0].SHA = '0' * 64 }
+        'missing-clone-verification' { $taskBadRecord.PSObject.Properties.Remove('critical_clone_inputs_verified') }
+        'false-clone-verification' { $taskBadRecord.critical_clone_inputs_verified = $false }
+        'legacy-original-field' { $taskBadRecord | Add-Member -NotePropertyName critical_original_and_clone_inputs_verified -NotePropertyValue $true }
         'extra-key' { $taskBadRecord | Add-Member -NotePropertyName extra -NotePropertyValue 'synthetic' }
         'wrong-route' { $taskBadRecord.observed_request = 'POST https://open.ys4fun.com/mix-sdk-api/pass/user/login' }
     }
@@ -2046,6 +3096,32 @@ $taskValidJsonText = '{"outer":{"value":1},"items":[1,2]}'
 $taskValidJsonBytes = $taskUtf8.GetBytes($taskValidJsonText)
 $taskJson = ConvertFrom-TaskJsonStrict (ConvertFrom-TaskUtf8Bytes $taskValidJsonBytes)
 if ($taskJson.outer.value -ne 1 -or @($taskJson.items).Count -ne 2) { throw 'Strict JSON synthetic fixture failed.' }
+$taskCaseCount++
+$taskJsonCacheRoot = Join-Path ([IO.Path]::GetTempPath()) ('ag-strict-json-cache-test-' + [Guid]::NewGuid().ToString('D'))
+New-Item -Path $taskJsonCacheRoot -ItemType Directory | Out-Null
+try {
+    $taskJsonCachePath = Join-Path $taskJsonCacheRoot 'same-length.json'
+    $taskSameLengthValid = [Text.Encoding]::ASCII.GetBytes('{"a":1,"b":1}')
+    $taskSameLengthDuplicate = [Text.Encoding]::ASCII.GetBytes('{"a":1,"a":1}')
+    if ($taskSameLengthValid.Length -ne $taskSameLengthDuplicate.Length) { throw 'Strict JSON cache fixture lengths differ.' }
+    [IO.File]::WriteAllBytes($taskJsonCachePath, $taskSameLengthValid)
+    $taskJsonCacheFirst = Get-TaskJsonFile $taskJsonCachePath 1024
+    $taskJsonCacheFirst.a = 99
+    $taskJsonCacheSecond = Get-TaskJsonFile $taskJsonCachePath 1024
+    if ([object]::ReferenceEquals($taskJsonCacheFirst, $taskJsonCacheSecond) -or $taskJsonCacheSecond.a -ne 1) {
+        throw 'Strict JSON digest cache reused or mutated a parsed object.'
+    }
+    [IO.File]::WriteAllBytes($taskJsonCachePath, $taskSameLengthDuplicate)
+    Assert-TaskRejected { Get-TaskJsonFile $taskJsonCachePath 1024 } 'strict-json-cache-same-path-same-length-duplicate'
+} finally {
+    $taskResolvedJsonCacheRoot = [IO.Path]::GetFullPath($taskJsonCacheRoot)
+    $taskJsonCacheTempPrefix = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\') + '\'
+    if (-not $taskResolvedJsonCacheRoot.StartsWith($taskJsonCacheTempPrefix, [StringComparison]::OrdinalIgnoreCase) -or
+        [IO.Path]::GetFileName($taskResolvedJsonCacheRoot) -notmatch '\Aag-strict-json-cache-test-[0-9a-f-]{36}\z') {
+        throw 'Strict JSON cache cleanup escaped its TEMP boundary.'
+    }
+    Remove-Item -LiteralPath $taskResolvedJsonCacheRoot -Recurse -Force
+}
 $taskCaseCount++
 Assert-TaskRejected { ConvertFrom-TaskJsonStrict '{"outer":{"value":1,"value":2}}' } 'duplicate-nested-key'
 $taskCaseCount++
@@ -2108,8 +3184,181 @@ $taskRequiredStatic = @(
     "`$taskSessionConfigPath = Join-Path `$taskDataRoot 'local-initialization-session.json'",
     "`$taskMaximumInitializationJsonBytes = 4194304",
     "`$taskModuleNames = @(",
-    "`$taskModuleNames.Count -ne 32",
-    "`$taskModulePaths.Count -ne 32",
+    "`$taskModuleNames.Count -ne 151",
+    "`$taskModulePaths.Count -ne 151",
+    "'v5_server.business.h07_client_guides'",
+    "v5_server\business\h07_client_guides.py",
+    "'v5_server.business.h07_equipment'",
+    "'v5_server.business.h07_equipment_rules'",
+    "'v5_server.business.h07_servants'",
+    "'v5_server.business.h07_servants_rules'",
+    "'v5_server.business.h07_gear_rpc'",
+    "'v5_server.business.h07_station'",
+    "'v5_server.business.h07_station_rules'",
+    "'v5_server.business.h07_equipment_enchant'",
+    "'v5_server.business.h07_equipment_enchant_rules'",
+    "'v5_server.business.h07_chips'",
+    "'v5_server.business.h07_chips_rules'",
+    "'v5_server.business.h08_seizure_rewards'",
+    "'v5_server.business.h08_seizure_rules'",
+    "'v5_server.network.battle_wire'",
+    "'v5_server.network.battle_report'",
+    "'v5_server.network.battle_channel'",
+    "'v5_server.network.battle_endpoint'",
+    "'v5_server.business.h08_battle_session'",
+    "'v5_server.business.h08_battle_player'",
+    "'v5_server.business.h08_seizure_battle'",
+    "'v5_server.business.h08_story_rules'",
+    "'v5_server.business.h08_story_replay'",
+    "'v5_server.business.h08_prologue_rules'",
+    "'v5_server.business.h08_expired_materials'",
+    "'v5_server.business.h08_chapter_rewards'",
+    "'v5_server.business.h08_battle_preferences'",
+    "'v5_server.business.h08_resource_battles'",
+    "'v5_server.business.h08_resource_battle_rules'",
+    "'v5_server.business.h08_resource_battle_rpc'",
+    "'v5_server.business.h08_captured_queries'",
+    "'v5_server.business.h08_captured_selections'",
+    "'v5_server.business.h08_equip_battle_rules'",
+    "'v5_server.business.h08_equip_battles'",
+    "'v5_server.business.h08_joint_rotation'",
+    "'v5_server.business.h08_profile'",
+    "'v5_server.business.h08_gm'",
+    "'v5_server.business.h08_story_chat'",
+    "'v5_server.business.h08_hall_interaction'",
+    "'v5_server.business.h08_mail_catalog'",
+    "'v5_server.business.h08_item_use'",
+    "'v5_server.business.h08_draw_queries'",
+    "'v5_server.business.h08_achievement_rules'",
+    "'v5_server.business.h08_achievement'",
+    "'v5_server.business.h08_weekly_mode_rules'",
+    "'v5_server.business.h08_weekly_modes'",
+    "'v5_server.business.h08_daily_shop_rules'",
+    "'v5_server.business.h08_daily_shop'",
+    "'v5_server.business.h08_configured_shop_rules'",
+    "'v5_server.business.h08_configured_shop'",
+    "'v5_server.business.h08_item_grant_rules'",
+    "'v5_server.business.h08_item_grants'",
+    "'v5_server.business.h08_polyhedron_redpoint'",
+    "'v5_server.business.h07_hero_star_rules'",
+    "'v5_server.business.h08_recharge_rewards'",
+    "'v5_server.business.h08_recharge_rewards_rules'",
+    "'v5_server.business.h08_weekly_read_marks'",
+    "'v5_server.business.h08_diamond_exchange'",
+    "'v5_server.business.h08_relation_story_rewards'",
+    "'v5_server.business.h08_relation_story_reward_rules'",
+    "'v5_server.business.h08_loading_preferences'",
+    "'v5_server.business.h08_combo_skill_upgrade'",
+    "'v5_server.business.h08_combo_skill_upgrade_rules'",
+    "'v5_server.business.h08_newbie_level_rewards'",
+    "'v5_server.business.h08_newbie_level_reward_rules'",
+    "'v5_server.business.h08_activity_point_rewards'",
+    "'v5_server.business.h08_activity_point_reward_rules'",
+    "'v5_server.business.h08_skin_story_rewards'",
+    "'v5_server.business.h08_skin_story_reward_rules'",
+    "'v5_server.business.h08_oath_story_reads'",
+    "'v5_server.business.h08_oath_story_read_rules'",
+    "'v5_server.business.h08_backhome_details'",
+    "'v5_server.business.h08_draw_details_rules'",
+    "'v5_server.business.h08_hero_choice_rules'",
+    "'v5_server.business.h08_hero_choice'",
+    "'v5_server.business.h08_unclaimed_tips'",
+    "'v5_server.business.h08_dorm_layout'",
+    "'v5_server.business.h08_sdk_images'",
+    "'v5_server.business.h08_idol_pve'",
+    "'v5_server.business.h08_idol_score'",
+    "'v5_server.business.h08_canteen_claim'",
+    "'v5_server.business.h08_canteen_claim_rules'",
+    "'v5_server.business.h08_canteen_dispatch_rules'",
+    "'v5_server.business.h08_normal_guides'",
+    "'v5_server.business.h08_normal_guides_rules'",
+    "'v5_server.business.h08_canteen_business'",
+    "'v5_server.business.h08_canteen_business_rules'",
+    "'v5_server.business.h08_hero_trial'",
+    "'v5_server.business.h07_hero_fragment_exchange'",
+    "'v5_server.business.h07_trust_exchange'",
+    'v5_server\business\h07_hero_star_rules.py',
+    'v5_server\business\h08_hero_trial.py',
+    'v5_server\business\h07_hero_fragment_exchange.py',
+    'v5_server\business\h07_trust_exchange.py',
+    'v5_server\business\h08_recharge_rewards.py',
+    'v5_server\business\h08_recharge_rewards_rules.py',
+    'v5_server\business\h08_weekly_read_marks.py',
+    'v5_server\business\h08_diamond_exchange.py',
+    'v5_server\business\h08_relation_story_rewards.py',
+    'v5_server\business\h08_relation_story_reward_rules.py',
+    'v5_server\business\h08_loading_preferences.py',
+    'v5_server\business\h08_combo_skill_upgrade.py',
+    'v5_server\business\h08_combo_skill_upgrade_rules.py',
+    'v5_server\business\h08_newbie_level_rewards.py',
+    'v5_server\business\h08_newbie_level_reward_rules.py',
+    'v5_server\business\h08_activity_point_rewards.py',
+    'v5_server\business\h08_activity_point_reward_rules.py',
+    'v5_server\business\h08_skin_story_rewards.py',
+    'v5_server\business\h08_skin_story_reward_rules.py',
+    'v5_server\business\h08_oath_story_reads.py',
+    'v5_server\business\h08_oath_story_read_rules.py',
+    'v5_server\business\h08_backhome_details.py',
+    'v5_server\business\h08_draw_details_rules.py',
+    'v5_server\business\h08_hero_choice_rules.py',
+    'v5_server\business\h08_hero_choice.py',
+    'v5_server\business\h08_unclaimed_tips.py',
+    'v5_server\business\h08_dorm_layout.py',
+    'v5_server\business\h08_sdk_images.py',
+    'v5_server\business\h08_idol_pve.py',
+    'v5_server\business\h08_idol_score.py',
+    'v5_server\business\h08_canteen_claim.py',
+    'v5_server\business\h08_canteen_claim_rules.py',
+    'v5_server\business\h08_canteen_dispatch_rules.py',
+    'v5_server\business\h08_normal_guides.py',
+    'v5_server\business\h08_normal_guides_rules.py',
+    'v5_server\business\h08_canteen_business.py',
+    'v5_server\business\h08_canteen_business_rules.py',
+    "v5_server\business\h08_story_rules.py",
+    "v5_server\business\h08_story_replay.py",
+    "v5_server\business\h08_prologue_rules.py",
+    "v5_server\business\h08_expired_materials.py",
+    "v5_server\business\h08_chapter_rewards.py",
+    "v5_server\business\h08_battle_preferences.py",
+    "v5_server\business\h08_resource_battles.py",
+    "v5_server\business\h08_resource_battle_rules.py",
+    "v5_server\business\h08_resource_battle_rpc.py",
+    "v5_server\business\h08_captured_queries.py",
+    "v5_server\business\h08_captured_selections.py",
+    "v5_server\business\h08_equip_battle_rules.py",
+    "v5_server\business\h08_equip_battles.py",
+    "v5_server\business\h08_joint_rotation.py",
+    "v5_server\business\h08_profile.py",
+    "v5_server\business\h08_gm.py",
+    "v5_server\business\h08_story_chat.py",
+    "v5_server\business\h08_hall_interaction.py",
+    "v5_server\business\h08_mail_catalog.py",
+    "v5_server\business\h08_item_use.py",
+    "v5_server\business\h08_draw_queries.py",
+    "v5_server\business\h08_achievement_rules.py",
+    "v5_server\business\h08_achievement.py",
+    "v5_server\business\h08_weekly_mode_rules.py",
+    "v5_server\business\h08_weekly_modes.py",
+    "v5_server\business\h08_daily_shop_rules.py",
+    "v5_server\business\h08_daily_shop.py",
+    "v5_server\business\h08_configured_shop_rules.py",
+    "v5_server\business\h08_configured_shop.py",
+    "v5_server\business\h08_item_grant_rules.py",
+    "v5_server\business\h08_item_grants.py",
+    "v5_server\business\h07_equipment.py",
+    "v5_server\business\h07_equipment_rules.py",
+    "v5_server\business\h07_servants.py",
+    "v5_server\business\h07_servants_rules.py",
+    "v5_server\business\h07_gear_rpc.py",
+    "v5_server\business\h07_station.py",
+    "v5_server\business\h07_station_rules.py",
+    "v5_server\business\h07_equipment_enchant.py",
+    "v5_server\business\h07_equipment_enchant_rules.py",
+    "v5_server\business\h07_chips.py",
+    "v5_server\business\h07_chips_rules.py",
+    "v5_server\business\h08_seizure_rewards.py",
+    "v5_server\business\h08_seizure_rules.py",
+    "h07-navigation-catalog-v4-supplies-20261022.json",
     "'v5_server.business.h06_local_authentication'",
     "v5_server\business\h06_local_authentication.py",
     "`$taskSchemaPath = Join-Path `$taskRepo 'v5_server\artifacts\app307-resource321-static\schema.json'",
@@ -2124,7 +3373,83 @@ $taskRequiredStatic = @(
     "'register_timestamp'",
     "'uid_sign'",
     "`$taskHandlers = @(",
-    "`$Manifest.handlers.authentication.Count -ne 39",
+    "`$Manifest.handlers.authentication.Count -ne 203",
+    "`$Manifest.handlers.authentication[113] -ne 42004",
+    "`$Manifest.handlers.authentication[114] -ne 42002",
+    "`$Manifest.handlers.authentication[115] -ne 69002",
+    "`$Manifest.handlers.authentication[116] -ne 32012",
+    "`$Manifest.handlers.authentication[117] -ne 32014",
+    "`$Manifest.handlers.authentication[118] -ne 32032",
+    "`$Manifest.handlers.authentication[119] -ne 32034",
+    "`$Manifest.handlers.authentication[120] -ne 32114",
+    "`$Manifest.handlers.authentication[121] -ne 32116",
+    "`$Manifest.handlers.authentication[122] -ne 32120",
+    "`$Manifest.handlers.authentication[123] -ne 32038",
+    "`$Manifest.handlers.authentication[124] -ne 32056",
+    "`$Manifest.handlers.authentication[125] -ne 19034",
+    "`$Manifest.handlers.authentication[126] -ne 91002",
+    "`$Manifest.handlers.authentication[127] -ne 91006",
+    "`$Manifest.handlers.authentication[128] -ne 91014",
+    "`$Manifest.handlers.authentication[129] -ne 91016",
+    "`$Manifest.handlers.authentication[130] -ne 16012",
+    "`$Manifest.handlers.authentication[131] -ne 16018",
+    "`$Manifest.handlers.authentication[132] -ne 53004",
+    "`$Manifest.handlers.authentication[133] -ne 53006",
+    "`$Manifest.handlers.authentication[134] -ne 45202",
+    "`$Manifest.handlers.authentication[135] -ne 45104",
+    "`$Manifest.handlers.authentication[136] -ne 45102",
+    "`$Manifest.handlers.authentication[137] -ne 45112",
+    "`$Manifest.handlers.authentication[138] -ne 20014",
+    "`$Manifest.handlers.authentication[139] -ne 20016",
+    "`$Manifest.handlers.authentication[140] -ne 45204",
+    "`$Manifest.handlers.authentication[141] -ne 45106",
+    "`$Manifest.handlers.authentication[142] -ne 44028",
+    "`$Manifest.handlers.authentication[143] -ne 44030",
+    "`$Manifest.handlers.authentication[144] -ne 18034",
+    "`$Manifest.handlers.authentication[145] -ne 16016",
+    "`$Manifest.handlers.authentication[146] -ne 16020",
+    "`$Manifest.handlers.authentication[147] -ne 14012",
+    "`$Manifest.handlers.authentication[148] -ne 30006",
+    "`$Manifest.handlers.authentication[149] -ne 50014",
+    "`$Manifest.handlers.authentication[150] -ne 13018",
+    "`$Manifest.handlers.authentication[151] -ne 14032",
+    "`$Manifest.handlers.authentication[152] -ne 73010",
+    "`$Manifest.handlers.authentication[153] -ne 14118",
+    "`$Manifest.handlers.authentication[154] -ne 46032",
+    "`$Manifest.handlers.authentication[155] -ne 14116",
+    "`$Manifest.handlers.authentication[156] -ne 46030",
+    "`$Manifest.handlers.authentication[172] -ne 34012",
+    "`$Manifest.handlers.authentication[173] -ne 34118",
+    "`$Manifest.handlers.authentication[174] -ne 71116",
+    "`$Manifest.handlers.authentication[175] -ne 44014",
+    "`$Manifest.handlers.authentication[176] -ne 44032",
+    "`$Manifest.handlers.authentication[177] -ne 15020",
+    "`$Manifest.handlers.authentication[178] -ne 73022",
+    "`$Manifest.handlers.authentication[179] -ne 52016",
+    "`$Manifest.handlers.authentication[180] -ne 52018",
+    "`$Manifest.handlers.authentication[181] -ne 73018",
+    "`$Manifest.handlers.authentication[182] -ne 59004",
+    "`$Manifest.handlers.authentication[183] -ne 60054",
+    "`$Manifest.handlers.authentication[184] -ne 68156",
+    "`$Manifest.handlers.authentication[185] -ne 14510",
+    "`$Manifest.handlers.authentication[186] -ne 58002",
+    "`$Manifest.handlers.authentication[187] -ne 58058",
+    "`$Manifest.handlers.authentication[188] -ne 63000",
+    "`$Manifest.handlers.authentication[189] -ne 58054",
+    "`$Manifest.handlers.authentication[190] -ne 12024",
+    "`$Manifest.handlers.authentication[191] -ne 58010",
+    "`$Manifest.handlers.authentication[192] -ne 58180",
+    "`$Manifest.handlers.authentication[193] -ne 58216",
+    "`$Manifest.handlers.authentication[194] -ne 58018",
+    "`$Manifest.handlers.authentication[195] -ne 58164",
+    "`$Manifest.handlers.authentication[196] -ne 58186",
+    "`$Manifest.handlers.authentication[197] -ne 58102",
+    "`$Manifest.handlers.authentication[198] -ne 12012",
+    "`$Manifest.handlers.authentication[199] -ne 58104",
+    "`$Manifest.handlers.authentication[200] -ne 58114",
+    "`$Manifest.handlers.authentication[201] -ne 58106",
+    "`$Manifest.handlers.authentication[202] -ne 58100",
+    "`$Manifest.handlers.battle_udp.Count -ne 4",
     "`$Manifest.handlers.authentication[1] -ne 10200",
     "`$Manifest.handlers.authentication[3] -ne 32108",
     "`$Manifest.handlers.authentication[4] -ne 12026",
@@ -2162,6 +3487,46 @@ $taskRequiredStatic = @(
     "`$Manifest.handlers.authentication[36] -ne 71108",
     "`$Manifest.handlers.authentication[37] -ne 71114",
     "`$Manifest.handlers.authentication[38] -ne 28010",
+    "`$Manifest.handlers.authentication[39] -ne 28014",
+    "`$Manifest.handlers.authentication[40] -ne 28016",
+    "`$Manifest.handlers.authentication[41] -ne 12046",
+    "`$Manifest.handlers.authentication[42] -ne 15016",
+    "`$Manifest.handlers.authentication[43] -ne 17012",
+    "`$Manifest.handlers.authentication[44] -ne 67012",
+    "`$Manifest.handlers.authentication[45] -ne 20012",
+    "`$Manifest.handlers.authentication[46] -ne 30004",
+    "`$Manifest.handlers.authentication[47] -ne 14036",
+    "`$Manifest.handlers.authentication[48] -ne 46018",
+    "`$Manifest.handlers.authentication[49] -ne 14030",
+    "`$Manifest.handlers.authentication[50] -ne 14044",
+    "`$Manifest.handlers.authentication[51] -ne 34030",
+    "`$Manifest.handlers.authentication[52] -ne 34032",
+    "`$Manifest.handlers.authentication[53] -ne 34036",
+    "`$Manifest.handlers.authentication[54] -ne 12112",
+    "`$Manifest.handlers.authentication[55] -ne 14014",
+    "`$Manifest.handlers.authentication[56] -ne 46016",
+    "`$Manifest.handlers.authentication[57] -ne 34034",
+    "`$Manifest.handlers.authentication[58] -ne 14120",
+    "`$Manifest.handlers.authentication[59] -ne 13012",
+    "`$Manifest.handlers.authentication[79] -ne 13052",
+    "`$Manifest.handlers.authentication[80] -ne 13060",
+    "`$Manifest.handlers.authentication[81] -ne 50002",
+    "`$Manifest.handlers.authentication[82] -ne 50018",
+    "`$Manifest.handlers.authentication[98] -ne 35014",
+    "`$Manifest.handlers.authentication[99] -ne 54030",
+    "`$Manifest.handlers.authentication[100] -ne 54032",
+    "`$Manifest.handlers.authentication[101] -ne 54300",
+    "`$Manifest.handlers.authentication[102] -ne 54034",
+    "`$Manifest.handlers.authentication[103] -ne 17018",
+    "`$Manifest.handlers.authentication[104] -ne 24014",
+    "`$Manifest.handlers.authentication[105] -ne 13054",
+    "`$Manifest.handlers.authentication[106] -ne 54038",
+    "`$Manifest.handlers.authentication[107] -ne 15024",
+    "`$Manifest.handlers.authentication[108] -ne 19030",
+    "`$Manifest.handlers.authentication[109] -ne 32042",
+    "`$Manifest.handlers.authentication[110] -ne 56002",
+    "`$Manifest.handlers.authentication[111] -ne 44016",
+    "`$Manifest.handlers.authentication[112] -ne 44024",
     "'game_port'",
     "'gateway_port'",
     "'authentication'",
@@ -2185,6 +3550,20 @@ $taskRequiredStatic = @(
     "'v5_server.business.h07_role_collections'",
     "'v5_server.business.h07_role_archive_rules'",
     "'v5_server.business.h07_task_rewards'",
+    "'v5_server.business.h07_local_resources'",
+    "'v5_server.business.h07_station_shop'",
+    "'v5_server.business.h07_character_growth'",
+    "'v5_server.business.h07_character_growth_rules'",
+    "'v5_server.business.h07_passport'",
+    "'v5_server.business.h07_mail_attachments'",
+    "'v5_server.business.h07_client_guides'",
+    "'v5_server.business.h07_equipment'",
+    "'v5_server.business.h07_equipment_rules'",
+    "'v5_server.business.h07_servants'",
+    "'v5_server.business.h07_servants_rules'",
+    "'v5_server.business.h07_gear_rpc'",
+    "'v5_server.business.h07_chips'",
+    "'v5_server.business.h07_chips_rules'",
     "v5_server\business\h07_daily_sign_rewards.py",
     "v5_server\business\h07_continuous_rewards.py",
     "v5_server\business\h07_account_snapshot.py",
@@ -2198,6 +3577,20 @@ $taskRequiredStatic = @(
     "v5_server\business\h07_role_collections.py",
     "v5_server\business\h07_role_archive_rules.py",
     "v5_server\business\h07_task_rewards.py",
+    "v5_server\business\h07_local_resources.py",
+    "v5_server\business\h07_station_shop.py",
+    "v5_server\business\h07_character_growth.py",
+    "v5_server\business\h07_character_growth_rules.py",
+    "v5_server\business\h07_passport.py",
+    "v5_server\business\h07_mail_attachments.py",
+    "v5_server\business\h07_client_guides.py",
+    "v5_server\business\h07_equipment.py",
+    "v5_server\business\h07_equipment_rules.py",
+    "v5_server\business\h07_servants.py",
+    "v5_server\business\h07_servants_rules.py",
+    "v5_server\business\h07_gear_rpc.py",
+    "v5_server\business\h07_chips.py",
+    "v5_server\business\h07_chips_rules.py",
     '$Value.format_version -ne 5',
     'format-version 5 object',
     "'content_config_sha256'",
@@ -2576,9 +3969,9 @@ $taskMixStaticCalls = @($taskAst.FindAll({ param($node)
 $taskParentMixStaticCalls = @($taskMixStaticCalls | Where-Object { $_.Extent.Text.Contains('-InspectStoreDirectory') })
 $taskChildMixStaticCalls = @($taskMixStaticCalls | Where-Object { -not $_.Extent.Text.Contains('-InspectStoreDirectory') })
 if ($taskMixStaticCalls.Count -ne 3 -or $taskParentMixStaticCalls.Count -ne 1 -or $taskChildMixStaticCalls.Count -ne 2 -or
-    $taskChildMixStaticCalls[0].Extent.Text -cne 'Assert-TaskMixStaticBindings $taskPlan' -or
+    $taskChildMixStaticCalls[0].Extent.Text -cne 'Assert-TaskMixStaticBindings $taskPlan -VerifyClientFiles:$false' -or
     $taskChildMixStaticCalls[1].Extent.Text -cne 'Assert-TaskMixStaticBindings $taskPlan') {
-    throw 'Only the parent static preflight may inspect the settings-store directory; both child call sites must omit the switch.'
+    throw 'Parent-only directory inspection and final child clone-input verification must remain separate.'
 }
 $taskParentStoreGuard = $taskParentMixStaticCalls[0].Parent
 while ($null -ne $taskParentStoreGuard -and $taskParentStoreGuard -isnot [Management.Automation.Language.IfStatementAst]) {

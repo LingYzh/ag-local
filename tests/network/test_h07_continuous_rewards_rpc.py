@@ -235,6 +235,48 @@ class H07ContinuousRewardsRpcTests(unittest.TestCase):
         self.assertEqual(after[34023]["is_sign"], 1)
         self.assertEqual(after[15009]["currency_list"][3], {"id": 32, "num": 3000})
 
+    def test_repeated_seven_day_claims_cross_two_cycles_and_survive_reopen(self):
+        from v5_server.business.h07_continuous_rewards import reward_for_seven_day
+
+        seed_values = {row["command"]: row["values"] for row in self.base.fixture.seed["records"]}
+        seed_values[15009]["currency_list"].append({"id": 38, "num": 0})
+        seed_values[17009]["material_list"].append({"id": 20003, "num": 0})
+        expected_total = 0
+        for cumulative_count in range(6, 16):
+            self.base.now[0] = daily_fixtures._epoch(2026, 10, cumulative_count, 5)
+            self.plan.close()
+            self._build_plan()
+            self.game, frames = self.base._initialized_game()
+            initial = self.base._decode_initial(frames)
+            self.assertEqual(initial[11015]["sign_count"], cumulative_count - 1)
+            response = self._request(11010, 1, frames[-1].server_index,
+                                     {"activity_id": 4400101})
+            item_id, amount = reward_for_seven_day(4400101, (cumulative_count - 1) % 7 + 1)
+            self.assertEqual(self._decode(11011, response[-1]), {
+                "result": 0, "item_list": [{"id": item_id, "num": amount}],
+            })
+            if item_id == 38:
+                expected_total += amount
+            before_duplicate = self.base.settings_path.read_bytes()
+            duplicate = self._request(11010, 2, response[-1].server_index,
+                                      {"activity_id": 4400101})
+            self.assertEqual([frame.command for frame in duplicate], [11011])
+            self.assertEqual(self._decode(11011, duplicate[-1]), {"result": 1})
+            self.assertEqual(self.base.settings_path.read_bytes(), before_duplicate)
+            heartbeat = self._request(10050, 0, duplicate[-1].server_index, {"need_request": 1})
+            self.assertEqual(heartbeat[-1].command, 10051)
+        self.plan.close()
+        self._build_plan()
+        _game, frames = self.base._initialized_game()
+        providers = self.base._decode_initial(frames)
+        self.assertEqual(providers[11015]["sign_count"], 15)
+        self.assertEqual(len(self.plan._settings_store.snapshot()["seven_day_sign_claims"]), 10)
+        ticket = next(row for row in providers[15009]["currency_list"] if row["id"] == 38)
+        initial_ticket = next(row for row in self.base.fixture.seed["records"]
+                              if row["command"] == 15009)["values"]["currency_list"]
+        initial_ticket = next(row["num"] for row in initial_ticket if row["id"] == 38)
+        self.assertEqual(ticket["num"], initial_ticket + expected_total)
+
 
 if __name__ == "__main__":
     unittest.main()

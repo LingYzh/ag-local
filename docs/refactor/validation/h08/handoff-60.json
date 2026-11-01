@@ -1,0 +1,92 @@
+{
+  "format_version": 1,
+  "recorded_at_utc": "2026-10-25T07:39:24.769428+00:00",
+  "purpose": "Read-only handoff after user accepted the UTF-8/cache round.",
+  "implementation_root": "D:\\ag-local",
+  "reference_checkout": "D:/Alpha-Persei-Cluster",
+  "git_head": "bb8dcbce0455fb89e2448bceda812f06ab46abe6 保存大厅业务与 Masurca Regulus 桌面阶段检查点",
+  "worktree": {
+    "tracked_changes": 53,
+    "untracked_entries": 277
+  },
+  "runtime": {
+    "profile_path": "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\manual-service-profile-v1.json",
+    "profile_sha256": "8fefe8c9e3c26dc0f8cd76d4cae798144ee91f63b6dc60335f7d2cf4d998f082",
+    "approved_manifest_path": "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\initialization-login-approved-warmup-unicode-20261025-93503fa7d95b454396056d8efd942d8a\\binding\\phase-manifest.json",
+    "approved_manifest_sha256": "6b24f4349e6d0caa3a96d8a169f27df0972d98fcc3d768e6dedd788a63fa0909",
+    "client_template_path": "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\manual-client-plan-template-v34-mail-catalog-20261025.json",
+    "client_template_sha256": "f181c48106f9865f22e6c1aa6df9854fe2b93f0699359865fe920e7919d7c6a4",
+    "module_count": 85,
+    "authentication_handler_count": 130,
+    "ttl_seconds": null,
+    "package": {
+      "at": "2026-10-25T07:06:39.526Z",
+      "directory": "D:\\ag-local\\desktop\\out\\portable-5jUzTy\\Masurca Regulus-win32-x64",
+      "executable": "D:\\ag-local\\desktop\\out\\portable-5jUzTy\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+      "productName": "Masurca Regulus",
+      "version": "0.1.0",
+      "electron": "44.7.0",
+      "platform": "win32",
+      "architecture": "x64",
+      "asarSha256": "6e3d367876d8ee4912309150ab407d943b62b9dad77594e1bbc72a0444c9c7a1",
+      "executableSha256": "b8267c167e98225f3247f6e83854064dab8fed27d94359eecd13ab5b90e11522",
+      "localRuntimeSha256": "f6810e3ebafd271243949eaa06b5f14be7596a5a7fb83d9c24090dca90169877",
+      "profileSha256": "8fefe8c9e3c26dc0f8cd76d4cae798144ee91f63b6dc60335f7d2cf4d998f082"
+    }
+  },
+  "save": {
+    "path": "D:\\ag-local-lab\\saves\\5.3.1-307-321\\h07-settings-v1\\settings.json",
+    "format_version": 7,
+    "revision": 477,
+    "role_transactions": 391,
+    "bytes": 57610,
+    "sha256": "046e22a24a6f1174edead33d13d7c967cfe2b0ded64825e206635768a5de1615",
+    "handoff_modified_save": false
+  },
+  "latest_service": {
+    "instance": "4f8f3b0a-5b14-41a9-bdad-b6242169c7cb",
+    "status": "stopped",
+    "output": "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\initialization-login-manual-4f8f3b0a-5b14-41a9-bdad-b6242169c7cb",
+    "current_record_sha256": "de64d55eac1fa1eb5c9dcf945af8cc044e0b063c524dcbc1f2563e3e5583745e",
+    "events_sha256": "5b65b586ccc41821be1fa9cc66e037fd67852d8036491b8f0e3678c91a893daf",
+    "graceful_shutdown_exit_code": 0,
+    "listeners_released": true,
+    "stderr_bytes": 0,
+    "events": {
+      "ready": 1,
+      "status": 11,
+      "request_completed": 130,
+      "request_rejected": 18,
+      "gm_response": 5,
+      "gm_committed": 2,
+      "connect_received": 24,
+      "tls_established": 24,
+      "extension_response_sent": 13,
+      "sdk_public_query_request_shape": 2,
+      "resource_index_response_sent": 6,
+      "sdk_token_request_shape": 1,
+      "sdk_policy_request_shape": 1,
+      "sdk_mix_login_request_shape": 1,
+      "sdk_server_list_request_shape": 3,
+      "frame_observed": 53,
+      "phase_request": 55,
+      "phase_response_sent": 245,
+      "connection_rejected": 1,
+      "stopped": 1
+    },
+    "game_rejections": [],
+    "non_game_rejections": 18
+  },
+  "upstream": {
+    "fixed_main_sha": "8caf1863cd66ad45697aa7bdb00d69414d101e66",
+    "operation_class_count": 269,
+    "inventory_note": "25 service files; operation classes are declarations, not an E2E completed-feature count."
+  },
+  "previous_delivery": {
+    "receipt": "docs/refactor/validation/h08/replay-cache-unicode-59.json",
+    "save_revision_then": 471,
+    "save_progress_since_delivery_is_expected": true,
+    "user_latest_confirmation": "可以了",
+    "new_user_supplied_instance_id": false
+  }
+}

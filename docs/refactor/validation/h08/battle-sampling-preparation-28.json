@@ -1,0 +1,850 @@
+{
+  "format_version": 1,
+  "purpose": "next-business-battle-sampling-preparation",
+  "verified_at_utc": "2026-10-22T12:43:12.769193+00:00",
+  "user_scope": "Broad battle-family capture including ordinary, challenge, and exploration representatives; optional unavailable steps skipped.",
+  "upstream": {
+    "commit": "8caf1863cd66ad45697aa7bdb00d69414d101e66",
+    "comparison_base": "b5cdab1477dca8731ef09864f3f22dd9349fa82e",
+    "recent_diff": "README-only; no new business/schema changes",
+    "artifact_count_verified": 34,
+    "manifest": {
+      "path": "qa/upstream-next-20261022/manifest.json",
+      "bytes": 11000,
+      "sha256": "813593ff07cc6c8b3d487e1b5f1237663795d43b8f5c36fa3276325e664e6adc"
+    }
+  },
+  "schema_comparison": {
+    "purpose": "secondary structural cross-reference; not runtime replacement",
+    "upstream_commit": "8caf1863cd66ad45697aa7bdb00d69414d101e66",
+    "upstream_sha256": "20df3b6ca2563c95fce554f72feb3d6914c21549157e4f63d92a2a4438022c5b",
+    "local_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+    "upstream_messages": 3061,
+    "local_messages": 3061,
+    "upstream_files": 92,
+    "unique_short_names_equal_count": 2937,
+    "unique_short_names_differing": [],
+    "ambiguous_short_names": [
+      {
+        "short_name": "activity_point_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p77_pb.activity_point_net_rec",
+          "p78_pb.activity_point_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "assignment_info",
+        "upstream_count": 2,
+        "local_names": [
+          "p14_pb.assignment_info",
+          "p28_pb.assignment_info"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "battle_end_info_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p77_pb.battle_end_info_net_rec",
+          "p78_pb.battle_end_info_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "battle_record",
+        "upstream_count": 2,
+        "local_names": [
+          "p89_pb.battle_record",
+          "p90_pb.battle_record"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "bp_assignment_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p62_pb.bp_assignment_net_rec",
+          "p83_pb.bp_assignment_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "bp_submit_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p62_pb.bp_submit_net_rec",
+          "p83_pb.bp_submit_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "chess_map_net_rec",
+        "upstream_count": 3,
+        "local_names": [
+          "p49_pb.chess_map_net_rec",
+          "p80_pb.chess_map_net_rec",
+          "p85_pb.chess_map_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "crickets_action_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p39_pb.crickets_action_net_rec",
+          "p58_pb.crickets_action_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "crickets_round_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p39_pb.crickets_round_net_rec",
+          "p58_pb.crickets_round_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "crickets_round_score_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p39_pb.crickets_round_score_net_rec",
+          "p58_pb.crickets_round_score_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "dorm_pos_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p39_pb.dorm_pos_net_rec",
+          "p58_pb.dorm_pos_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "enchant_effect_net_rec",
+        "upstream_count": 5,
+        "local_names": [
+          "p13_pb.enchant_effect_net_rec",
+          "p17_pb.enchant_effect_net_rec",
+          "p32_pb.enchant_effect_net_rec",
+          "p48_pb.enchant_effect_net_rec",
+          "p54_pb.enchant_effect_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "enchant_slot_net_rec",
+        "upstream_count": 5,
+        "local_names": [
+          "p13_pb.enchant_slot_net_rec",
+          "p17_pb.enchant_slot_net_rec",
+          "p32_pb.enchant_slot_net_rec",
+          "p48_pb.enchant_slot_net_rec",
+          "p54_pb.enchant_slot_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "enchant_slot_preview_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p13_pb.enchant_slot_preview_net_rec",
+          "p17_pb.enchant_slot_preview_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "equip_list",
+        "upstream_count": 2,
+        "local_names": [
+          "p13_pb.equip_list",
+          "p14_pb.equip_list"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "equip_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p32_pb.equip_net_rec",
+          "team_hrl_pb.equip_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "exhibition_brief_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p39_pb.exhibition_brief_net_rec",
+          "p58_pb.exhibition_brief_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "export_auto_chessboard",
+        "upstream_count": 2,
+        "local_names": [
+          "p89_pb.export_auto_chessboard",
+          "p90_pb.export_auto_chessboard"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "export_buff",
+        "upstream_count": 2,
+        "local_names": [
+          "p89_pb.export_buff",
+          "p90_pb.export_buff"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "export_chess",
+        "upstream_count": 2,
+        "local_names": [
+          "p89_pb.export_chess",
+          "p90_pb.export_chess"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "four_dimensional_array",
+        "upstream_count": 2,
+        "local_names": [
+          "p80_pb.four_dimensional_array",
+          "p85_pb.four_dimensional_array"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "furniture_pos_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p39_pb.furniture_pos_net_rec",
+          "p58_pb.furniture_pos_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "heart_demon_activity_info_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p11_pb.heart_demon_activity_info_rec",
+          "p64_pb.heart_demon_activity_info_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "heart_demon_challenge_info",
+        "upstream_count": 3,
+        "local_names": [
+          "p11_pb.heart_demon_challenge_info",
+          "p64_pb.heart_demon_challenge_info",
+          "p75_pb.heart_demon_challenge_info"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "hero_exclusive_skill_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "hero_hrl_pb.hero_exclusive_skill_net_rec",
+          "p48_pb.hero_exclusive_skill_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "hero_info_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p32_pb.hero_info_net_rec",
+          "team_hrl_pb.hero_info_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "hero_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p14_pb.hero_net_rec",
+          "team_hrl_pb.hero_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "item_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "item_hrl_pb.item_net_rec",
+          "p48_pb.item_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "log_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p38_pb.log_net_rec",
+          "p49_pb.log_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "matrix_artifact_net_rec",
+        "upstream_count": 3,
+        "local_names": [
+          "p26_pb.matrix_artifact_net_rec",
+          "p29_pb.matrix_artifact_net_rec",
+          "p48_pb.matrix_artifact_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "matrix_attribute_net_rec",
+        "upstream_count": 3,
+        "local_names": [
+          "p26_pb.matrix_attribute_net_rec",
+          "p29_pb.matrix_attribute_net_rec",
+          "p48_pb.matrix_attribute_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "matrix_event_net_rec",
+        "upstream_count": 3,
+        "local_names": [
+          "p26_pb.matrix_event_net_rec",
+          "p29_pb.matrix_event_net_rec",
+          "p48_pb.matrix_event_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "matrix_game_end_net_rec",
+        "upstream_count": 3,
+        "local_names": [
+          "p26_pb.matrix_game_end_net_rec",
+          "p29_pb.matrix_game_end_net_rec",
+          "p48_pb.matrix_game_end_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "matrix_hero_net_rec",
+        "upstream_count": 3,
+        "local_names": [
+          "p26_pb.matrix_hero_net_rec",
+          "p29_pb.matrix_hero_net_rec",
+          "p48_pb.matrix_hero_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "matrix_phase_net_rec",
+        "upstream_count": 3,
+        "local_names": [
+          "p26_pb.matrix_phase_net_rec",
+          "p29_pb.matrix_phase_net_rec",
+          "p48_pb.matrix_phase_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "matrix_reward_net_rec",
+        "upstream_count": 3,
+        "local_names": [
+          "p26_pb.matrix_reward_net_rec",
+          "p29_pb.matrix_reward_net_rec",
+          "p48_pb.matrix_reward_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "matrix_stackable_item_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p26_pb.matrix_stackable_item_net_rec",
+          "p29_pb.matrix_stackable_item_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "mission_info_net_rec",
+        "upstream_count": 3,
+        "local_names": [
+          "p65_pb.mission_info_net_rec",
+          "p76_pb.mission_info_net_rec",
+          "p79_pb.mission_info_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "oper_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p39_pb.oper_net_rec",
+          "p58_pb.oper_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "player_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p14_pb.player_net_rec",
+          "p54_pb.player_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "point_stage_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p79_pb.point_stage_rec",
+          "p83_pb.point_stage_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "position",
+        "upstream_count": 3,
+        "local_names": [
+          "p49_pb.position",
+          "p80_pb.position",
+          "p85_pb.position"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "puzzle_info",
+        "upstream_count": 2,
+        "local_names": [
+          "p60_pb.puzzle_info",
+          "p65_pb.puzzle_info"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "reward_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p62_pb.reward_net_rec",
+          "p67_pb.reward_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "schedule_info",
+        "upstream_count": 2,
+        "local_names": [
+          "p65_pb.schedule_info",
+          "p83_pb.schedule_info"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "stage_info",
+        "upstream_count": 2,
+        "local_names": [
+          "p65_pb.stage_info",
+          "p86_pb.stage_info"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "star",
+        "upstream_count": 2,
+        "local_names": [
+          "p24_pb.star",
+          "p54_pb.star"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "team_info_net_rec",
+        "upstream_count": 3,
+        "local_names": [
+          "p44_pb.team_info_net_rec",
+          "p72_pb.team_info_net_rec",
+          "p84_pb.team_info_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "teams_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p49_pb.teams_net_rec",
+          "p63_pb.teams_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "three_dimensional_array",
+        "upstream_count": 2,
+        "local_names": [
+          "p80_pb.three_dimensional_array",
+          "p85_pb.three_dimensional_array"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "two_dimensional_array",
+        "upstream_count": 2,
+        "local_names": [
+          "p80_pb.two_dimensional_array",
+          "p85_pb.two_dimensional_array"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "use_item",
+        "upstream_count": 2,
+        "local_names": [
+          "p17_pb.use_item",
+          "p34_pb.use_item"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      },
+      {
+        "short_name": "value_net_rec",
+        "upstream_count": 2,
+        "local_names": [
+          "p80_pb.value_net_rec",
+          "p85_pb.value_net_rec"
+        ],
+        "shape_multiset_equal_after_shortening_refs": true
+      }
+    ],
+    "upstream_only_short_names": [],
+    "local_only_short_names": [],
+    "selected": {
+      "cs_50006": {
+        "upstream_count": 0,
+        "local_count": 0,
+        "unique_short_shape_equal": false
+      },
+      "cs_50008": {
+        "upstream_count": 1,
+        "local_count": 1,
+        "unique_short_shape_equal": true
+      },
+      "cs_50014": {
+        "upstream_count": 1,
+        "local_count": 1,
+        "unique_short_shape_equal": true
+      },
+      "cs_13026": {
+        "upstream_count": 1,
+        "local_count": 1,
+        "unique_short_shape_equal": true
+      },
+      "cs_14028": {
+        "upstream_count": 1,
+        "local_count": 1,
+        "unique_short_shape_equal": true
+      },
+      "cs_63010": {
+        "upstream_count": 1,
+        "local_count": 1,
+        "unique_short_shape_equal": true
+      },
+      "sc_63005": {
+        "upstream_count": 1,
+        "local_count": 1,
+        "unique_short_shape_equal": true
+      },
+      "cs_54030": {
+        "upstream_count": 1,
+        "local_count": 1,
+        "unique_short_shape_equal": true
+      },
+      "sc_54003": {
+        "upstream_count": 1,
+        "local_count": 1,
+        "unique_short_shape_equal": true
+      },
+      "cs_54032": {
+        "upstream_count": 1,
+        "local_count": 1,
+        "unique_short_shape_equal": true
+      },
+      "sc_54033": {
+        "upstream_count": 1,
+        "local_count": 1,
+        "unique_short_shape_equal": true
+      },
+      "cs_18010": {
+        "upstream_count": 1,
+        "local_count": 1,
+        "unique_short_shape_equal": true
+      },
+      "cs_49006": {
+        "upstream_count": 1,
+        "local_count": 1,
+        "unique_short_shape_equal": true
+      },
+      "cs_88100": {
+        "upstream_count": 1,
+        "local_count": 1,
+        "unique_short_shape_equal": true
+      }
+    },
+    "limits": [
+      "Comparison normalizes message references to short names, not proof of graph equality.",
+      "Field defaults, raw descriptor/source offsets and binary source provenance are not compared.",
+      "Duplicate short names require qualified namespace resolution; counts or shape equality do not resolve them.",
+      "No UDP wire protocol, gameplay formula, response order or current-account state is inferred."
+    ]
+  },
+  "static_client_evidence": {
+    "source_bundle_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+    "manifest": {
+      "path": "qa/h07/next-battle-contract-20261022/manifest.json",
+      "bytes": 325368,
+      "sha256": "285e3dc963d9553d80c5dc6d83dd9d4e705938a074cf72da32014721a615b09f"
+    },
+    "assets": [
+      {
+        "path": "qa/h07/next-battle-contract-20261022/BattleConst.lua.bytes",
+        "bytes": 3372,
+        "sha256": "43033eb8f6dd4ea432b77202b3a80c76fff20bce37e6ddb7b22390c96aed2b99"
+      },
+      {
+        "path": "qa/h07/next-battle-contract-20261022/ChapterClientCfg.lua.bytes",
+        "bytes": 54432,
+        "sha256": "36cf7522d91b6213ca291b3a0c89a7e8999f97804eaf24a6a598c8127065b281"
+      },
+      {
+        "path": "qa/h07/next-battle-contract-20261022/BattleStageTools.lua.bytes",
+        "bytes": 13579,
+        "sha256": "a7681b79df8cdb2787d0d2225f68a2594284a4e156c1d696efecdfef1d3c9887"
+      },
+      {
+        "path": "qa/h07/next-battle-contract-20261022/BattleStageAction.lua.bytes",
+        "bytes": 12824,
+        "sha256": "193d41e8e261386ef747e092fed1e9215eaf4572f7344abe4807f48f1242416c"
+      },
+      {
+        "path": "qa/h07/next-battle-contract-20261022/BattleFieldAction.lua.bytes",
+        "bytes": 3982,
+        "sha256": "c32469fc7b29d5464f4f6263e683997c8168e7f0d0b487d1001bf21df6c10ad2"
+      },
+      {
+        "path": "qa/h07/next-battle-contract-20261022/BattleEquipAction.lua.bytes",
+        "bytes": 1505,
+        "sha256": "617f7c2c09d933ed727f63a9f7aa3385699939f2d15aa152c39f8b132357a35d"
+      },
+      {
+        "path": "qa/h07/next-battle-contract-20261022/AstrolabeAction.lua.bytes",
+        "bytes": 2888,
+        "sha256": "e1af457f508dbae944de78ab393428ca301401223e9f45834bd53ba1a070ea38"
+      },
+      {
+        "path": "qa/h07/next-battle-contract-20261022/ChipAction.lua.bytes",
+        "bytes": 8161,
+        "sha256": "3eee6f7fdf89948bb7114b92ef745ae67d8c99a9d827730cf9cc4f9c2fd06d86"
+      }
+    ],
+    "lua_executed": false
+  },
+  "sampling_groups": [
+    {
+      "purpose": "loadout-battle",
+      "steps": 17,
+      "step_codes": [
+        "login-hall",
+        "tasks-before",
+        "astrolabe-restore",
+        "mimir-chip-restore",
+        "mimir-plan-cycle",
+        "equip-plan-cycle",
+        "team-restore",
+        "story-normal",
+        "story-hard",
+        "resource-battle",
+        "equip-battle",
+        "enchant-battle",
+        "hero-trial",
+        "damage-test",
+        "battle-exit",
+        "tasks-after",
+        "state-restore-exit"
+      ],
+      "capture_file": "loadout-battle.pcapng"
+    },
+    {
+      "purpose": "battle-challenges",
+      "steps": 14,
+      "step_codes": [
+        "login-hall",
+        "challenge-before",
+        "boss-challenge",
+        "boss-advanced",
+        "black-zone",
+        "equip-seizure",
+        "battle-abyss",
+        "core-verification",
+        "core-challenge",
+        "recurrence",
+        "solo-event",
+        "challenge-rewards",
+        "tasks-after",
+        "hall-idle-exit"
+      ],
+      "capture_file": "battle-challenges.pcapng"
+    },
+    {
+      "purpose": "battle-exploration",
+      "steps": 9,
+      "step_codes": [
+        "login-hall",
+        "exploration-before",
+        "polyhedron-run",
+        "causality-map",
+        "new-warchess",
+        "rogue-team",
+        "exploration-after",
+        "tasks-after",
+        "hall-idle-exit"
+      ],
+      "capture_file": "battle-exploration.pcapng"
+    }
+  ],
+  "powershell_checks": {
+    "at_utc": "2026-10-22T12:40:46.746755+00:00",
+    "sampler_sha256": "1c93f9b0c333d7111c52255843a9beab7ded718cfcedb9822f0ac1a7500fbd69",
+    "test_source_sha256": "1010feab91b988d054204b3232c2294a39c9076a71af5f8d120616108289755d",
+    "results": [
+      {
+        "shell": "ps51",
+        "executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "test_exit_code": 0,
+        "test_summary": "PASS: 177 assertions",
+        "test_log_sha256": "d436ff73cbec5cc54693b9c109a6ed5311400180c1262b6d1d5286532dd1fc19",
+        "previews": [
+          {
+            "purpose": "loadout-battle",
+            "exit_code": 0,
+            "variant": "native-hotfix-20261020-307-321",
+            "client_started": false,
+            "output_sha256": "3a20cd0afd7f27d59cd25a7e0f12816b2569cbc064385b225fd1a63c4b7436ee"
+          },
+          {
+            "purpose": "battle-challenges",
+            "exit_code": 0,
+            "variant": "native-hotfix-20261020-307-321",
+            "client_started": false,
+            "output_sha256": "d1e3625362c2127df7b7f817b7738cb3d9c93857c663f89d044528d4e825b2b1"
+          },
+          {
+            "purpose": "battle-exploration",
+            "exit_code": 0,
+            "variant": "native-hotfix-20261020-307-321",
+            "client_started": false,
+            "output_sha256": "3a99e0d1b4b40dea185924480008bbf5c8f2157b3af7a4c322826caba132df03"
+          }
+        ]
+      },
+      {
+        "shell": "ps7",
+        "executable": "C:\\Users\\AnnaC\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.EXE",
+        "test_exit_code": 0,
+        "test_summary": "PASS: 177 assertions",
+        "test_log_sha256": "d436ff73cbec5cc54693b9c109a6ed5311400180c1262b6d1d5286532dd1fc19",
+        "previews": [
+          {
+            "purpose": "loadout-battle",
+            "exit_code": 0,
+            "variant": "native-hotfix-20261020-307-321",
+            "client_started": false,
+            "output_sha256": "8e5ba31e0ce3c9e9308a2f0df1f3ea3526da6def9df09e5b737a554df6383589"
+          },
+          {
+            "purpose": "battle-challenges",
+            "exit_code": 0,
+            "variant": "native-hotfix-20261020-307-321",
+            "client_started": false,
+            "output_sha256": "95aa7abf6e20df6a2439ac625241c949146dc8464a687a33f9ae461603a46e2f"
+          },
+          {
+            "purpose": "battle-exploration",
+            "exit_code": 0,
+            "variant": "native-hotfix-20261020-307-321",
+            "client_started": false,
+            "output_sha256": "04518be1cebdb2fd7858b8e2a85cac42a866a142a59f8a906e88d3420a578b17"
+          }
+        ]
+      }
+    ],
+    "save_before": {
+      "revision": 245,
+      "sha256": "8e06cfe2d973a74f2593267b370619e19a9d4a038f002381c14e496efede80bf"
+    },
+    "save_after": {
+      "revision": 245,
+      "sha256": "8e06cfe2d973a74f2593267b370619e19a9d4a038f002381c14e496efede80bf"
+    },
+    "save_bytes_unchanged_during_checks": true,
+    "capture_invoked": false,
+    "client_started": false,
+    "service_lifecycle_changed": false
+  },
+  "source_and_document_binding": [
+    {
+      "path": "tools/lab/start-official-sdk-sample.ps1",
+      "bytes": 65124,
+      "sha256": "1c93f9b0c333d7111c52255843a9beab7ded718cfcedb9822f0ac1a7500fbd69"
+    },
+    {
+      "path": "tools/validation/test_official_hall_navigation_sample.ps1",
+      "bytes": 65585,
+      "sha256": "1010feab91b988d054204b3232c2294a39c9076a71af5f8d120616108289755d"
+    },
+    {
+      "path": "docs/refactor/battle-matrix-sampling.md",
+      "bytes": 12367,
+      "sha256": "d5141682d000ca9a37bd1834d6b79c863fb60e2423a84c1543d273a3799896ab"
+    },
+    {
+      "path": "docs/refactor/upstream-battle-reference-20261022.md",
+      "bytes": 8880,
+      "sha256": "5f8c2a486e7ccb1c997fc0b42e3b04745633fc4b977b9db72ca3e7cf11e09a7a"
+    },
+    {
+      "path": "docs/refactor/validation/h08/native-fixes-acceptance-27.json",
+      "bytes": 15580,
+      "sha256": "733a5f6646dce971161094e40211123369684f04122bdbb85863b975e7b2ac50"
+    },
+    {
+      "path": "qa/upstream-next-20261022/compare_schema.py",
+      "bytes": 3610,
+      "sha256": "b622d41ec20c4d857959b2193fa6c219d5c671cf2b9a0968d3047a49d72f8929"
+    },
+    {
+      "path": "qa/upstream-next-20261022/schema-comparison.json",
+      "bytes": 16882,
+      "sha256": "d8fb9d123f0598ad7da93b6d450659f30c7241e878cbd8ff97196e595f1c1708"
+    },
+    {
+      "path": "qa/h08-next-battle-sampling-20261022/verify.py",
+      "bytes": 3826,
+      "sha256": "692e6304ce5e2cebcefda791ee332b42f42bfa1500b0988e9a5db56f155ac29b"
+    }
+  ],
+  "limits": [
+    "No real Capture or PrepareOnly invocation; no official gameplay performed.",
+    "Mode availability is not established by schema; unavailable steps remain skipped.",
+    "Raw battle captures must retain UDP and mode state, not only the old TCP subset.",
+    "No business handler, save, runtime binding, or service lifecycle modified.",
+    "Human UI acceptance is recorded separately from partial native-log evidence."
+  ],
+  "qa_harness_note": "Initial Python-launched PS5.1 check inherited PS7 PSModulePath and could not discover Get-FileHash. The harness now clears only this child environment variable so each edition builds standard module paths; final pure checks and all six previews passed. No machine environment setting changed.",
+  "capture_started": false,
+  "ready_for_user_sampling": true
+}

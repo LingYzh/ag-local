@@ -3,7 +3,7 @@ import type { Stats } from 'node:fs';
 import { open, lstat, realpath, type FileHandle } from 'node:fs/promises';
 import path from 'node:path';
 import type { FoundationFault } from '../shared/contracts';
-import type { LocalGameSaveSummary } from '../shared/local-game-contracts';
+import type { LocalGameListener, LocalGameSaveSummary } from '../shared/local-game-contracts';
 import { isRecord } from '../shared/validation';
 import { parseJsonBytes } from '../service/compatibility/json';
 
@@ -24,7 +24,7 @@ export interface LocalGameConfigurationInput {
     pythonPath: string;
     pythonSha256: string;
     repositoryRoot: string;
-    listeners: Array<{ capability: 'sdk' | 'gateway' | 'authentication'; address: '127.0.0.1'; port: number }>;
+    listeners: Array<Pick<LocalGameListener, 'capability' | 'address' | 'port'>>;
     save: LocalGameSaveSummary;
 }
 
@@ -226,8 +226,9 @@ export async function readLocalGameConfiguration(configurationPath: string): Pro
             'launch_files', 'guard_hashes', 'data_root', 'store_path', 'ttl_seconds'];
         if (!isRecord(profile) || !exact(profile, profileKeys) || profile.format_version !== 1
             || !isRecord(profile.launch_files) || !isRecord(profile.guard_hashes)
-            || typeof profile.ttl_seconds !== 'number' || !Number.isInteger(profile.ttl_seconds)
-            || profile.ttl_seconds < 30 || profile.ttl_seconds > 3600) {
+            || (profile.ttl_seconds !== null && (typeof profile.ttl_seconds !== 'number'
+                || !Number.isInteger(profile.ttl_seconds)
+                || profile.ttl_seconds < 30 || profile.ttl_seconds > 3600))) {
             reject('LOCAL_GAME_PROFILE_INVALID', '本地服务 profile 格式无效。');
         }
 
@@ -251,17 +252,23 @@ export async function readLocalGameConfiguration(configurationPath: string): Pro
             reject('LOCAL_GAME_MANIFEST_HASH_MISMATCH', '已批准 manifest 摘要不匹配。');
         }
         const approved = parseJson(approvedInput.bytes, 'LOCAL_GAME_MANIFEST_INVALID');
-        if (!isRecord(approved) || approved.format_version !== 2 || approved.phase !== 'initialization'
+        const currentManifest = isRecord(approved) && approved.format_version === 3;
+        const legacyManifest = isRecord(approved) && approved.format_version === 2;
+        const expectedCapabilities = currentManifest
+            ? ['sdk', 'gateway', 'authentication', 'battle_udp']
+            : ['sdk', 'gateway', 'authentication'];
+        if (!isRecord(approved) || (!currentManifest && !legacyManifest) || approved.phase !== 'initialization'
             || approved.entry !== 'v5_server.business.h07_local_initialization' || !isRecord(approved.artifacts)
-            || !Array.isArray(approved.listeners) || approved.listeners.length !== 3) {
+            || !Array.isArray(approved.listeners) || approved.listeners.length !== expectedCapabilities.length) {
             reject('LOCAL_GAME_MANIFEST_INVALID', '已批准 manifest 格式无效。');
         }
         const listeners: LocalGameConfigurationInput['listeners'] = [];
         const capabilities = new Set<string>();
         const ports = new Set<number>();
-        for (const listener of approved.listeners) {
+        for (let index = 0; index < approved.listeners.length; index++) {
+            const listener = approved.listeners[index];
             if (!isRecord(listener) || !exact(listener, ['capability', 'address', 'port'])
-                || !['sdk', 'gateway', 'authentication'].includes(String(listener.capability))
+                || listener.capability !== expectedCapabilities[index]
                 || listener.address !== '127.0.0.1' || typeof listener.port !== 'number'
                 || !Number.isInteger(listener.port) || listener.port < 1 || listener.port > 65535
                 || capabilities.has(String(listener.capability)) || ports.has(listener.port)) {
@@ -269,10 +276,12 @@ export async function readLocalGameConfiguration(configurationPath: string): Pro
             }
             capabilities.add(listener.capability as string);
             ports.add(listener.port);
-            listeners.push({ capability: listener.capability as 'sdk' | 'gateway' | 'authentication',
+            listeners.push({ capability: listener.capability as LocalGameListener['capability'],
                 address: '127.0.0.1', port: listener.port });
         }
-        if (capabilities.size !== 3) reject('LOCAL_GAME_MANIFEST_INVALID', '已批准 manifest 监听配置无效。');
+        if (capabilities.size !== expectedCapabilities.length) {
+            reject('LOCAL_GAME_MANIFEST_INVALID', '已批准 manifest 监听配置无效。');
+        }
 
         const settingsSpec = requireFileSpec(approved.artifacts.settings_store_config, 'LOCAL_GAME_SAVE_CONFIG_INVALID');
         const sessionSpec = requireFileSpec(approved.artifacts.local_session_config, 'LOCAL_GAME_MANIFEST_INVALID');

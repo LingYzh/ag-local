@@ -1,6 +1,8 @@
 import type { ClientInventory } from './client-contracts';
 import type { LocalGameStatus } from './local-game-contracts';
 import type { LocalClientStatus } from './local-client-contracts';
+import type { GmReceipt, GmSendRequest, GmView } from './gm-contracts';
+import type { RequestLogPage, RequestLogQuery } from './request-log-contracts';
 
 export const CONTROL_VERSION = 1 as const;
 
@@ -61,6 +63,9 @@ export interface DesktopBridge {
     openLocalServiceLogs(): Promise<Result<null>>;
     getLocalClientStatus(): Promise<Result<LocalClientStatus>>;
     launchLocalClient(): Promise<Result<LocalClientStatus>>;
+    getLocalRequests(query: RequestLogQuery): Promise<Result<RequestLogPage>>;
+    gmView(): Promise<Result<GmView>>;
+    gmSend(request: GmSendRequest): Promise<Result<GmReceipt>>;
 }
 
 export type WorkerCommand = 'status' | 'inspect' | 'inventory' | 'shutdown';
@@ -103,6 +108,9 @@ export const IPC_CHANNELS = {
     localStop: 'ap:local-game:stop',
     localRefresh: 'ap:local-game:refresh',
     localLogs: 'ap:local-game:logs',
+    localRequests: 'ap:local-game:requests',
     clientStatus: 'ap:local-client:status',
-    clientLaunch: 'ap:local-client:launch'
+    clientLaunch: 'ap:local-client:launch',
+    gmView: 'ap:gm:view',
+    gmSend: 'ap:gm:send'
 } as const;

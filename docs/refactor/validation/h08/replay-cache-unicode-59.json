@@ -1,0 +1,612 @@
+{
+  "format_version": 1,
+  "generated_at": "2026-10-25T07:15:30.378016+00:00",
+  "passed": true,
+  "native_instance": {
+    "instance": "71f72970-8904-4ce3-94ba-e0c7c3059a82",
+    "stopped": true,
+    "save_revision": 471,
+    "role_transaction_count": 386,
+    "save_sha256": "302b29553560e3eca2f57a841f1f374937571048796c9ffc6f4df5d515c83fde",
+    "events": {
+      "ready": 1,
+      "status": 15,
+      "request_completed": 211,
+      "request_rejected": 18,
+      "gm_response": 7,
+      "gm_committed": 2,
+      "connect_received": 24,
+      "tls_established": 24,
+      "extension_response_sent": 13,
+      "sdk_public_query_request_shape": 2,
+      "resource_index_response_sent": 6,
+      "sdk_token_request_shape": 1,
+      "sdk_policy_request_shape": 1,
+      "sdk_mix_login_request_shape": 1,
+      "sdk_server_list_request_shape": 3,
+      "frame_observed": 130,
+      "phase_request": 132,
+      "phase_response_sent": 325,
+      "connection_rejected": 1,
+      "stopped": 1
+    },
+    "timings": [
+      {
+        "command_or_name": "30004",
+        "count": 2,
+        "max_ms": 2278.242,
+        "mean_ms": 2216.906
+      },
+      {
+        "command_or_name": "54038",
+        "count": 1,
+        "max_ms": 1416.291,
+        "mean_ms": 1416.291
+      },
+      {
+        "command_or_name": "10200",
+        "count": 1,
+        "max_ms": 397.572,
+        "mean_ms": 397.572
+      },
+      {
+        "command_or_name": "91014",
+        "count": 1,
+        "max_ms": 150.984,
+        "mean_ms": 150.984
+      },
+      {
+        "command_or_name": "43002",
+        "count": 3,
+        "max_ms": 40.53,
+        "mean_ms": 39.076
+      },
+      {
+        "command_or_name": "30008",
+        "count": 4,
+        "max_ms": 24.266,
+        "mean_ms": 14.356
+      },
+      {
+        "command_or_name": "static-resource",
+        "count": 6,
+        "max_ms": 21.814,
+        "mean_ms": 4.165
+      },
+      {
+        "command_or_name": "30002",
+        "count": 3,
+        "max_ms": 3.833,
+        "mean_ms": 3.551
+      },
+      {
+        "command_or_name": "30022",
+        "count": 1,
+        "max_ms": 2.579,
+        "mean_ms": 2.579
+      },
+      {
+        "command_or_name": "30020",
+        "count": 3,
+        "max_ms": 2.459,
+        "mean_ms": 2.322
+      },
+      {
+        "command_or_name": "19036",
+        "count": 1,
+        "max_ms": 2.408,
+        "mean_ms": 2.408
+      },
+      {
+        "command_or_name": "32132",
+        "count": 5,
+        "max_ms": 1.839,
+        "mean_ms": 0.523
+      },
+      {
+        "command_or_name": "token-login",
+        "count": 1,
+        "max_ms": 1.131,
+        "mean_ms": 1.131
+      },
+      {
+        "command_or_name": "mix-login",
+        "count": 1,
+        "max_ms": 0.794,
+        "mean_ms": 0.794
+      },
+      {
+        "command_or_name": "sdk-notice",
+        "count": 1,
+        "max_ms": 0.793,
+        "mean_ms": 0.793
+      },
+      {
+        "command_or_name": "game-config",
+        "count": 1,
+        "max_ms": 0.735,
+        "mean_ms": 0.735
+      },
+      {
+        "command_or_name": "27012",
+        "count": 9,
+        "max_ms": 0.65,
+        "mean_ms": 0.351
+      },
+      {
+        "command_or_name": "health",
+        "count": 20,
+        "max_ms": 0.638,
+        "mean_ms": 0.294
+      },
+      {
+        "command_or_name": "10038",
+        "count": 1,
+        "max_ms": 0.622,
+        "mean_ms": 0.622
+      },
+      {
+        "command_or_name": "10050",
+        "count": 84,
+        "max_ms": 0.608,
+        "mean_ms": 0.355
+      },
+      {
+        "command_or_name": "connect",
+        "count": 24,
+        "max_ms": 0.572,
+        "mean_ms": 0.243
+      },
+      {
+        "command_or_name": "client-log",
+        "count": 7,
+        "max_ms": 0.559,
+        "mean_ms": 0.336
+      },
+      {
+        "command_or_name": "game-data-upload",
+        "count": 3,
+        "max_ms": 0.557,
+        "mean_ms": 0.41
+      },
+      {
+        "command_or_name": "other",
+        "count": 2,
+        "max_ms": 0.539,
+        "mean_ms": 0.401
+      },
+      {
+        "command_or_name": "10042",
+        "count": 1,
+        "max_ms": 0.525,
+        "mean_ms": 0.525
+      },
+      {
+        "command_or_name": "20012",
+        "count": 1,
+        "max_ms": 0.516,
+        "mean_ms": 0.516
+      },
+      {
+        "command_or_name": "mix-notice",
+        "count": 1,
+        "max_ms": 0.511,
+        "mean_ms": 0.511
+      },
+      {
+        "command_or_name": "38014",
+        "count": 8,
+        "max_ms": 0.414,
+        "mean_ms": 0.327
+      },
+      {
+        "command_or_name": "agreement-update",
+        "count": 1,
+        "max_ms": 0.402,
+        "mean_ms": 0.402
+      },
+      {
+        "command_or_name": "version",
+        "count": 1,
+        "max_ms": 0.399,
+        "mean_ms": 0.399
+      },
+      {
+        "command_or_name": "http-other",
+        "count": 6,
+        "max_ms": 0.372,
+        "mean_ms": 0.229
+      },
+      {
+        "command_or_name": "base",
+        "count": 4,
+        "max_ms": 0.347,
+        "mean_ms": 0.28
+      },
+      {
+        "command_or_name": "activation-log",
+        "count": 1,
+        "max_ms": 0.336,
+        "mean_ms": 0.336
+      },
+      {
+        "command_or_name": "age-tip",
+        "count": 1,
+        "max_ms": 0.326,
+        "mean_ms": 0.326
+      },
+      {
+        "command_or_name": "38016",
+        "count": 1,
+        "max_ms": 0.256,
+        "mean_ms": 0.256
+      }
+    ],
+    "errors": [
+      {
+        "command_or_name": "http-other",
+        "status": "rejected",
+        "error": "http-rejected",
+        "count": 6
+      },
+      {
+        "command_or_name": "other",
+        "status": "rejected",
+        "error": "http-rejected",
+        "count": 1
+      },
+      {
+        "command_or_name": "activation-log",
+        "status": "rejected",
+        "error": "http-rejected",
+        "count": 1
+      },
+      {
+        "command_or_name": "client-log",
+        "status": "rejected",
+        "error": "http-rejected",
+        "count": 7
+      },
+      {
+        "command_or_name": "game-data-upload",
+        "status": "rejected",
+        "error": "http-rejected",
+        "count": 3
+      },
+      {
+        "command_or_name": "20012",
+        "status": "rejected",
+        "error": "game-result-rejected",
+        "count": 1
+      }
+    ],
+    "input_sha256": {
+      "profile.json": "4171dbe9f82ee0bf95fd4338492fcbe8606828b1e88200bd8c296825ac7a217b",
+      "manifest.json": "199a052628031693ec407b01b2e5757c1094f6a77232f78b47b4ef44db444b55",
+      "settings.json": "302b29553560e3eca2f57a841f1f374937571048796c9ffc6f4df5d515c83fde",
+      "runtime.json": "0a3924289a4bb7559841c4f00180bbbc11c515518304b87a64b61655889744ac",
+      "settings_store_config.json": "df953ba0c9a8b74cdeeb4b7c63270278ac94b8f1261296777cb8e73ebbaa1229",
+      "client-template.json": "f181c48106f9865f22e6c1aa6df9854fe2b93f0699359865fe920e7919d7c6a4"
+    }
+  },
+  "cache_change": {
+    "scope": [
+      "role/task settings exclude mail_reads and mail_collection",
+      "role context excludes mail summary provider30001"
+    ],
+    "existing_runtime_startup_prewarm_retained": true,
+    "background_shared_plan_worker_added": false,
+    "wallet_story_rules_catalog_typed_ledger_and_time_guards_preserved": true,
+    "measurements": {
+      "frozen_sha256": "302b29553560e3eca2f57a841f1f374937571048796c9ffc6f4df5d515c83fde",
+      "comparison_wall_now": 1792910933,
+      "baseline_unchanged_both": true,
+      "sources_unchanged_each_run": true,
+      "before_mode_source_snapshot_sha256": {
+        "h07_task_rewards.py": "e9b07a13574e2934923874bab04eee14f922fe5838c40e5f0b087f05bc6f98ee",
+        "h07_role_transactions.py": "007c800ebc227e25ea2098a6d0ffa955f0249c903c31a2739f6af06da0caea41"
+      },
+      "cases": [
+        {
+          "scenario": "mail_read",
+          "provider_encoding_equal": true,
+          "task_projection_equal": true,
+          "rpc_signature_equal": true,
+          "temporary_save_bytes_equal": true,
+          "role_ledger_equal": true,
+          "role_rows_equal": true,
+          "temp_revision_equal": true,
+          "cold_provider_equality_before": true,
+          "cold_provider_equality_after": true,
+          "cold_values_equality_before": true,
+          "cold_values_equality_after": true,
+          "slowest_30004_ms_before": 1992.939,
+          "slowest_30004_ms_after": 394.71
+        },
+        {
+          "scenario": "mail_collection",
+          "provider_encoding_equal": true,
+          "task_projection_equal": true,
+          "rpc_signature_equal": true,
+          "temporary_save_bytes_equal": true,
+          "role_ledger_equal": true,
+          "role_rows_equal": true,
+          "temp_revision_equal": true,
+          "cold_provider_equality_before": true,
+          "cold_provider_equality_after": true,
+          "cold_values_equality_before": true,
+          "cold_values_equality_after": true,
+          "slowest_30004_ms_before": 4160.586,
+          "slowest_30004_ms_after": 352.438
+        },
+        {
+          "scenario": "resource_sweep",
+          "provider_encoding_equal": true,
+          "task_projection_equal": true,
+          "rpc_signature_equal": true,
+          "temporary_save_bytes_equal": true,
+          "role_ledger_equal": true,
+          "role_rows_equal": true,
+          "temp_revision_equal": true,
+          "cold_provider_equality_before": true,
+          "cold_provider_equality_after": true,
+          "cold_values_equality_before": true,
+          "cold_values_equality_after": true,
+          "slowest_30004_ms_before": 1793.946,
+          "slowest_30004_ms_after": 287.284
+        }
+      ]
+    },
+    "measurement_limit": "One offline run per scenario, disposable save copies, fixed identical inputs; not native E2E."
+  },
+  "unicode": {
+    "format_version": 1,
+    "save_audit": {
+      "baseline": {
+        "sha256": "60150715de6ab838df7c2a94571f0d77c9c749a7a914e97d4b153f9717bb4a95",
+        "revision": 463,
+        "gm_mail_count": 3,
+        "fields": {
+          "title": {
+            "value_count": 3,
+            "string_count": 3,
+            "type_counts": {
+              "str": 3
+            },
+            "replacement_character_value_count": 0,
+            "gbk_to_utf8_reversible_candidate_count": 0
+          },
+          "sender": {
+            "value_count": 3,
+            "string_count": 3,
+            "type_counts": {
+              "str": 3
+            },
+            "replacement_character_value_count": 0,
+            "gbk_to_utf8_reversible_candidate_count": 0
+          },
+          "body": {
+            "value_count": 3,
+            "string_count": 3,
+            "type_counts": {
+              "str": 3
+            },
+            "replacement_character_value_count": 0,
+            "gbk_to_utf8_reversible_candidate_count": 0
+          }
+        }
+      },
+      "current": {
+        "sha256": "302b29553560e3eca2f57a841f1f374937571048796c9ffc6f4df5d515c83fde",
+        "revision": 471,
+        "gm_mail_count": 5,
+        "fields": {
+          "title": {
+            "value_count": 5,
+            "string_count": 5,
+            "type_counts": {
+              "str": 5
+            },
+            "replacement_character_value_count": 0,
+            "gbk_to_utf8_reversible_candidate_count": 2
+          },
+          "sender": {
+            "value_count": 5,
+            "string_count": 5,
+            "type_counts": {
+              "str": 5
+            },
+            "replacement_character_value_count": 0,
+            "gbk_to_utf8_reversible_candidate_count": 0
+          },
+          "body": {
+            "value_count": 5,
+            "string_count": 5,
+            "type_counts": {
+              "str": 5
+            },
+            "replacement_character_value_count": 0,
+            "gbk_to_utf8_reversible_candidate_count": 0
+          }
+        }
+      },
+      "current_matches_baseline": false,
+      "modified_by_agent": false
+    },
+    "tests": {
+      "cp936_default_byte_pipe_round_trip_and_invalid_utf8": {
+        "status": "passed",
+        "tests_passed": 2
+      },
+      "python_owned_control_service_h08_gm_suite": {
+        "status": "passed",
+        "tests_passed": 34
+      },
+      "multilingual_gm_protobuf_save_cold_reopen": {
+        "status": "passed",
+        "tests_passed": 1
+      },
+      "desktop_npm_check": {
+        "status": "passed"
+      },
+      "supervisor_vitest": {
+        "status": "passed",
+        "tests_passed": 45
+      },
+      "full_vitest_reported_by_parent": {
+        "status": "passed",
+        "tests_passed": 134,
+        "tests_skipped": 1
+      },
+      "production_patch_reverse_check": {
+        "status": "passed"
+      },
+      "shutdown_reader_open_pipe": {
+        "status": "passed",
+        "tests_passed": 1,
+        "child_exit_code": 0,
+        "child_stderr_bytes": 0,
+        "parent_pipe_closed_before_exit": false
+      },
+      "shutdown_patch_reverse_check": {
+        "status": "passed"
+      },
+      "targeted_diff_check": {
+        "status": "passed"
+      }
+    },
+    "sha256": {
+      "tools/lab/run_local_service.py": "16749bceaffec7ab960f86ff290b1e63431edd9516224d450efaa235fef63419",
+      "desktop/src/main/local-game-supervisor.ts": "9333f67fe06aece183f3da248f2a65eeeb97563c2e4e53e94631abafd95ac72c",
+      "v5_server/business/h08_gm.py": "c04b244656ec406466c1cd448519b6b279c3095c384cfc7db9ae016b342726e3",
+      "v5_server/network/codec.py": "e88ce8bff3f1278abc875f736c4c7cf4cca2e18291eb09630370695570106102",
+      "tests/lab/test_gm_owned_control.py": "68389127db51896c90a166e750a5413241bcbe43880734e5021fee9a2b14142b",
+      "desktop/tests/local-game-supervisor.test.ts": "7cc1735bcc54cbf58001520a816f92cc0589e162335d945a61440094dd45b98e",
+      "tests/network/test_h08_gm.py": "bdfab3419d4e4591dd87c1f19a434303d0bec92ae8f2c65877270615f1429de9",
+      "qa/h08-mail-unicode-20261025/before-after.patch": "f65fe98ee817e2482b9a3a8fd7a184edf7c362e41b9a7a4acc0404658db17cba",
+      "qa/h08-mail-unicode-20261025/shutdown-reader-before-after.patch": "e23c554b7a127db4bcabd3decd9c33626e4d86999df2f1330ca069a1680ac4bd"
+    }
+  },
+  "old_corrupted_titles_rewritten": false,
+  "binding": {
+    "passed": true,
+    "changed_modules": [
+      "v5_server.business.h07_role_transactions",
+      "v5_server.business.h07_task_rewards"
+    ],
+    "changed_launch_files": [
+      "tools/lab/run_local_service.py"
+    ],
+    "profile_sha256": "8fefe8c9e3c26dc0f8cd76d4cae798144ee91f63b6dc60335f7d2cf4d998f082",
+    "manifest_sha256": "6b24f4349e6d0caa3a96d8a169f27df0972d98fcc3d768e6dedd788a63fa0909",
+    "client_template_unchanged": true,
+    "rules_and_settings_config_unchanged": true,
+    "module_count": 85,
+    "handler_count": 130,
+    "save_revision": 471,
+    "save_sha256": "302b29553560e3eca2f57a841f1f374937571048796c9ffc6f4df5d515c83fde",
+    "actual_save_unchanged": true,
+    "controller_shutdown_fix": {
+      "previous_profile_sha256": "bf665e31a26c8f9745c8f8da570427002025a215f842accfbdb9abe058204759",
+      "source_sha256": "16749bceaffec7ab960f86ff290b1e63431edd9516224d450efaa235fef63419",
+      "game_manifest_unchanged": true
+    }
+  },
+  "package": {
+    "at": "2026-10-25T07:06:39.526Z",
+    "directory": "D:\\ag-local\\desktop\\out\\portable-5jUzTy\\Masurca Regulus-win32-x64",
+    "executable": "D:\\ag-local\\desktop\\out\\portable-5jUzTy\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+    "productName": "Masurca Regulus",
+    "version": "0.1.0",
+    "electron": "44.7.0",
+    "platform": "win32",
+    "architecture": "x64",
+    "asarSha256": "6e3d367876d8ee4912309150ab407d943b62b9dad77594e1bbc72a0444c9c7a1",
+    "executableSha256": "b8267c167e98225f3247f6e83854064dab8fed27d94359eecd13ab5b90e11522",
+    "localRuntimeSha256": "f6810e3ebafd271243949eaa06b5f14be7596a5a7fb83d9c24090dca90169877",
+    "profileSha256": "8fefe8c9e3c26dc0f8cd76d4cae798144ee91f63b6dc60335f7d2cf4d998f082"
+  },
+  "controllers": [
+    {
+      "instance": "ad06935c-3062-4a4c-816d-dc390bd22f15",
+      "sha256": "d80f0b8e945f8ec6e739addecaa9e07a48c82544dca258c7894f4485f982f3ba",
+      "exit_code": 0,
+      "listeners_released": true
+    },
+    {
+      "instance": "b22c34fa-7226-4c4f-bbd6-9e9092af05e3",
+      "sha256": "6ca8465d9af8a44329e4a59e8a60f5d61ed04dc17dbdcbc7f26cd37ac7eb1579",
+      "exit_code": 0,
+      "listeners_released": true
+    }
+  ],
+  "python_integration_checks": 175,
+  "tests_record_sha256": "6818ad5a6cffa3797cfdd06830d785260b32b7857d4076f2dcba4dd1896f5d5c",
+  "desktop_tests": {
+    "passed": 134,
+    "skipped": 1,
+    "typecheck_and_build": true
+  },
+  "packaged_checks": {
+    "count": 52,
+    "path": "desktop\\qa\\h08-packaged\\run-i2sZfa\\local-game-smoke.json",
+    "sha256": "f17e5b3dafc41de9161f03be20b52fea6d7eae2eeb7272c34d2ee27df86e2d71",
+    "application_quit_verified": true
+  },
+  "initial_smoke_failure": {
+    "output": "desktop/qa/h08-packaged/run-oVKmOs",
+    "cause": "Buffered stdin reader daemon still waiting during Python shutdown.",
+    "service_had_stopped_normally": true,
+    "failed_windowless_test_app_closed_after_lifecycle_and_package_identity_checks": true,
+    "real_client_or_service_force_terminated": false
+  },
+  "upstream": {
+    "repository": "Mint-ARK/Alpha-Persei-Cluster",
+    "default_branch": "main",
+    "main_sha": "8caf1863cd66ad45697aa7bdb00d69414d101e66",
+    "latest_commit_message": "更新README",
+    "latest_commit_date_utc": "2026-10-21T02:19:36Z",
+    "repository_updated_at_utc": "2026-10-25T06:07:31Z",
+    "repository_pushed_at_utc": "2026-10-21T02:19:37Z",
+    "latest_commit_changed_runtime_code": false,
+    "latest_commit_change_summary": "README_EN.md only; two added lines",
+    "read_only_api_urls": [
+      "https://api.github.com/repos/Mint-ARK/Alpha-Persei-Cluster",
+      "https://api.github.com/repos/Mint-ARK/Alpha-Persei-Cluster/commits/main",
+      "https://api.github.com/repos/Mint-ARK/Alpha-Persei-Cluster/compare/83c03f1d75004ecb9f0ac1484676f6b5181dfa4e...8caf1863cd66ad45697aa7bdb00d69414d101e66"
+    ],
+    "latest_commit_url": "https://github.com/Mint-ARK/Alpha-Persei-Cluster/commit/8caf1863cd66ad45697aa7bdb00d69414d101e66",
+    "latest_commit_files": [
+      {
+        "path": "README_EN.md",
+        "additions": 2,
+        "deletions": 0
+      }
+    ],
+    "compare_interpretation": "GitHub compare used old checkout 83c03f1d as base and main 8caf1863 as head. status=ahead, ahead_by=7, behind_by=0 means main is seven commits ahead of the old checkout; the old checkout has no commits absent from main.",
+    "fixed_source_urls": [
+      "https://github.com/Mint-ARK/Alpha-Persei-Cluster/blob/8caf1863cd66ad45697aa7bdb00d69414d101e66/v5_server/shop_service.py",
+      "https://github.com/Mint-ARK/Alpha-Persei-Cluster/blob/8caf1863cd66ad45697aa7bdb00d69414d101e66/v5_server/achievement_service.py",
+      "https://github.com/Mint-ARK/Alpha-Persei-Cluster/blob/8caf1863cd66ad45697aa7bdb00d69414d101e66/v5_server/draw_service.py",
+      "https://github.com/Mint-ARK/Alpha-Persei-Cluster/blob/8caf1863cd66ad45697aa7bdb00d69414d101e66/v5_server/inventory_service.py",
+      "https://github.com/Mint-ARK/Alpha-Persei-Cluster/blob/8caf1863cd66ad45697aa7bdb00d69414d101e66/v5_server/operations.py",
+      "https://github.com/Mint-ARK/Alpha-Persei-Cluster/blob/8caf1863cd66ad45697aa7bdb00d69414d101e66/v5_server/gm_api.py",
+      "https://github.com/Mint-ARK/Alpha-Persei-Cluster/blob/8caf1863cd66ad45697aa7bdb00d69414d101e66/v5_server/stage_service.py",
+      "https://github.com/Mint-ARK/Alpha-Persei-Cluster/blob/8caf1863cd66ad45697aa7bdb00d69414d101e66/v5_server/polyhedron_service.py",
+      "https://github.com/Mint-ARK/Alpha-Persei-Cluster/blob/8caf1863cd66ad45697aa7bdb00d69414d101e66/v5_server/autochess_service.py",
+      "https://github.com/Mint-ARK/Alpha-Persei-Cluster/blob/8caf1863cd66ad45697aa7bdb00d69414d101e66/v5_server/rogueteam_service.py"
+    ],
+    "source_interpretation": "These files belong to the upstream repository's local simulator and GM implementation; they are not authoritative official server rules."
+  },
+  "next_plan": "docs/refactor/upstream-gap-and-next-sampling-20261025.md",
+  "actual_save_unchanged": true,
+  "actual_revision": 471,
+  "actual_save_sha256": "302b29553560e3eca2f57a841f1f374937571048796c9ffc6f4df5d515c83fde",
+  "service_stopped": true,
+  "game_client_started": false,
+  "native_acceptance_pending": [
+    "New multilingual mail send/read/claim and reopen",
+    "Mail read/collect/claim latency in actual client",
+    "Weekly reset at actual boundary"
+  ]
+}

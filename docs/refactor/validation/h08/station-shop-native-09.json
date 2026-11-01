@@ -1,0 +1,372 @@
+{
+  "format_version": 1,
+  "scope": "Read-only reconciliation of the three latest profile-matched manual-service runs, the official station-business capture, and persisted role-transaction metadata. No token, settings values, or inventory balances included.",
+  "current_pointer_instance": "a7da5d25-9641-46ed-9c5e-acef3c87f7c9",
+  "manual_service_instances_latest_first": [
+    {
+      "instance": "a7da5d25-9641-46ed-9c5e-acef3c87f7c9",
+      "profile_matches_current_pointer": true,
+      "recorded_utc": "2026-10-20T15:22:09.433628+00:00",
+      "service_status": "stopped",
+      "controller_passed": true,
+      "client_started_by_controller": false,
+      "forced_termination": false,
+      "graceful_shutdown_exit_code": 0,
+      "binding_receipt_status": "manual-client-binding-installed",
+      "save_revision": 127,
+      "save_unchanged_during_binding": true,
+      "event_counts": {
+        "connect_received": 24,
+        "connection_rejected": 1,
+        "extension_response_sent": 13,
+        "frame_observed": 14,
+        "phase_request": 16,
+        "phase_response_sent": 206,
+        "ready": 1,
+        "request_rejected": 18,
+        "resource_index_response_sent": 5,
+        "sdk_mix_login_request_shape": 1,
+        "sdk_policy_request_shape": 1,
+        "sdk_public_query_request_shape": 2,
+        "sdk_server_list_request_shape": 3,
+        "sdk_token_request_shape": 1,
+        "status": 7,
+        "stopped": 1,
+        "tls_established": 24
+      },
+      "selected_command_event_counts": {
+        "28019": {
+          "phase_response_sent": 1
+        },
+        "15009": {
+          "phase_response_sent": 1
+        },
+        "20009": {
+          "phase_response_sent": 1
+        },
+        "67001": {
+          "phase_response_sent": 1
+        }
+      },
+      "selected_command_observation_counts": {
+        "28019": 1,
+        "15009": 1,
+        "20009": 1,
+        "67001": 1
+      },
+      "request_rejected_http_status_counts": {
+        "400": 18
+      },
+      "request_rejection_reason_counts": {
+        "header-content-length": 11
+      },
+      "connection_rejected_code_counts": {
+        "tcp-io-error": 1
+      },
+      "phase_result_label_counts": {},
+      "binding_receipt_sha256": "31c71aeeee15b754b6644e7d4d025e0b60f1688f742c61e01dcedbceae0713a3",
+      "saved_snapshot_sha256": "ddcda4d50041b132b6202044f7d8df30493e3f5f43f33db7a3bd486e9f5982ac"
+    },
+    {
+      "instance": "8e0d7dd1-c705-4d2e-9406-4e84d5c75c5e",
+      "profile_matches_current_pointer": true,
+      "recorded_utc": "2026-10-20T15:15:07.306670+00:00",
+      "service_status": "stopped",
+      "controller_passed": true,
+      "client_started_by_controller": false,
+      "forced_termination": false,
+      "graceful_shutdown_exit_code": 0,
+      "binding_receipt_status": "manual-client-binding-installed",
+      "save_revision": 122,
+      "save_unchanged_during_binding": true,
+      "event_counts": {
+        "connect_received": 24,
+        "connection_rejected": 1,
+        "extension_response_sent": 13,
+        "frame_observed": 72,
+        "phase_request": 74,
+        "phase_response_sent": 272,
+        "ready": 1,
+        "request_rejected": 18,
+        "resource_index_response_sent": 5,
+        "sdk_mix_login_request_shape": 1,
+        "sdk_policy_request_shape": 1,
+        "sdk_public_query_request_shape": 2,
+        "sdk_server_list_request_shape": 3,
+        "sdk_token_request_shape": 1,
+        "status": 8,
+        "stopped": 1,
+        "tls_established": 24
+      },
+      "selected_command_event_counts": {
+        "20012": {
+          "frame_observed": 3,
+          "phase_request": 3
+        },
+        "20013": {
+          "phase_response_sent": 3
+        },
+        "17023": {
+          "phase_response_sent": 5
+        },
+        "28007": {
+          "phase_response_sent": 4
+        },
+        "28016": {
+          "frame_observed": 1,
+          "phase_request": 1
+        },
+        "28017": {
+          "phase_response_sent": 1
+        },
+        "28019": {
+          "phase_response_sent": 1
+        },
+        "15009": {
+          "phase_response_sent": 1
+        },
+        "20009": {
+          "phase_response_sent": 1
+        },
+        "67001": {
+          "phase_response_sent": 1
+        }
+      },
+      "selected_command_observation_counts": {
+        "20012": 6,
+        "20013": 3,
+        "17023": 5,
+        "28007": 4,
+        "28016": 2,
+        "28017": 1,
+        "28019": 1,
+        "15009": 1,
+        "20009": 1,
+        "67001": 1
+      },
+      "request_rejected_http_status_counts": {
+        "400": 18
+      },
+      "request_rejection_reason_counts": {
+        "header-content-length": 11
+      },
+      "connection_rejected_code_counts": {
+        "tcp-io-error": 1
+      },
+      "phase_result_label_counts": {
+        "local_daily_activity_box_claimed": 1,
+        "local_task_claimed": 1,
+        "station_shop_updated": 3
+      },
+      "binding_receipt_sha256": "44d96a25dfa41cc34ac9d5c81f420925d5eee3616a55bc4e2bbbcfd0746d4556",
+      "saved_snapshot_sha256": "2b4d3c5dafb34240197bcace46de9e4e9fe25e8dec60a791b28e49d67339251a"
+    },
+    {
+      "instance": "1ac2d608-238a-4a32-adaf-c17040afadf3",
+      "profile_matches_current_pointer": true,
+      "recorded_utc": "2026-10-20T14:56:49.258001+00:00",
+      "service_status": "stopped",
+      "controller_passed": true,
+      "client_started_by_controller": false,
+      "forced_termination": false,
+      "graceful_shutdown_exit_code": 0,
+      "binding_receipt_status": "manual-client-binding-installed",
+      "save_revision": 122,
+      "save_unchanged_during_binding": true,
+      "event_counts": {
+        "ready": 1,
+        "request_rejected": 1,
+        "status": 3,
+        "stopped": 1
+      },
+      "selected_command_event_counts": {},
+      "selected_command_observation_counts": {},
+      "request_rejected_http_status_counts": {
+        "400": 1
+      },
+      "request_rejection_reason_counts": {},
+      "connection_rejected_code_counts": {},
+      "phase_result_label_counts": {},
+      "binding_receipt_sha256": "5c51d138a88afcb31ab6dd969bb0d8516f47f827697cc8fbbb47c135b471d62f",
+      "saved_snapshot_sha256": "2b4d3c5dafb34240197bcace46de9e4e9fe25e8dec60a791b28e49d67339251a"
+    }
+  ],
+  "client_runs": [
+    {
+      "run_id": "effbf21d-363e-4517-8fa2-6acd5a231e7f",
+      "service_instance": "8e0d7dd1-c705-4d2e-9406-4e84d5c75c5e",
+      "client_observation": {
+        "client_started": true,
+        "business_acceptance": false,
+        "business_passed": false,
+        "hall_passed": false,
+        "gateway_login_acceptance": false,
+        "sdk_passed": false
+      },
+      "manifest_sha256": "662b767b4ac261eeb11a32c686174f2ad321bdba74380128d1ab4d3ca6d28d73",
+      "start_receipt": {
+        "instance_id": "8e0d7dd1-c705-4d2e-9406-4e84d5c75c5e",
+        "operation_id": "f951a523-66a8-4808-8db0-8a922281fd10",
+        "started_at": "2026-10-20T15:16:30.2149016Z",
+        "manifest_matches_observation": true
+      },
+      "exit_receipt": {
+        "instance_id": "8e0d7dd1-c705-4d2e-9406-4e84d5c75c5e",
+        "operation_id": "f951a523-66a8-4808-8db0-8a922281fd10",
+        "exited_at": "2026-10-20T15:21:48.3346999Z",
+        "exit_code": 0,
+        "manifest_matches_observation": true
+      },
+      "player_log_marker_counts": {
+        "line_count": 10647,
+        "error_word": 5,
+        "exception_word": 4,
+        "fatal_error": 0,
+        "unhandled_exception": 0
+      }
+    },
+    {
+      "run_id": "a7e559e4-e255-4e1d-8a9f-7b0cb4dd3e3c",
+      "service_instance": "a7da5d25-9641-46ed-9c5e-acef3c87f7c9",
+      "client_observation": {
+        "client_started": true,
+        "business_acceptance": false,
+        "business_passed": false,
+        "hall_passed": false,
+        "gateway_login_acceptance": false,
+        "sdk_passed": false
+      },
+      "manifest_sha256": "9a600525b988ad89e8e79b6e9e21744566080475314f7f08b6c62563fec6e93e",
+      "start_receipt": {
+        "instance_id": "a7da5d25-9641-46ed-9c5e-acef3c87f7c9",
+        "operation_id": "faeb3bc3-937f-48f7-939c-dc3f89c51b7d",
+        "started_at": "2026-10-20T15:43:49.4119971Z",
+        "manifest_matches_observation": true
+      },
+      "exit_receipt": {
+        "instance_id": "a7da5d25-9641-46ed-9c5e-acef3c87f7c9",
+        "operation_id": "faeb3bc3-937f-48f7-939c-dc3f89c51b7d",
+        "exited_at": "2026-10-20T15:46:38.2770283Z",
+        "exit_code": 0,
+        "manifest_matches_observation": true
+      },
+      "player_log_marker_counts": {
+        "line_count": 10288,
+        "error_word": 5,
+        "exception_word": 4,
+        "fatal_error": 0,
+        "unhandled_exception": 0
+      }
+    }
+  ],
+  "official_reference_capture": {
+    "run_id": "a06f734e-2a15-4eca-868b-c0e63ecc718c",
+    "pcap_sha256": "015f3fb22fc27f4fbc6f02f281093fb87aee450c54e85e36972066a8c17a80f0",
+    "variant": "native-hotfix-20261020-307-321",
+    "decoded_business_frame_count": 212,
+    "selected_command_counts": {
+      "20012": 3,
+      "20013": 3,
+      "17023": 6,
+      "28007": 3,
+      "28016": 0,
+      "28017": 0,
+      "28019": 1
+    },
+    "20013_result_code_counts": {
+      "0": 3
+    },
+    "timeline_steps": {
+      "login-hall": {
+        "status": "done",
+        "start_utc": "2026-10-20T14:22:35.7731922Z",
+        "end_utc": "2026-10-20T14:23:44.4711158Z"
+      },
+      "station-before": {
+        "status": "done",
+        "start_utc": "2026-10-20T14:23:44.4803894Z",
+        "end_utc": "2026-10-20T14:24:43.4845959Z"
+      },
+      "station-finish": {
+        "status": "skipped",
+        "start_utc": "2026-10-20T14:24:43.4888396Z",
+        "end_utc": "2026-10-20T14:25:02.0407212Z"
+      },
+      "station-weekly": {
+        "status": "skipped",
+        "start_utc": "2026-10-20T14:25:02.0498470Z",
+        "end_utc": "2026-10-20T14:25:02.5913251Z"
+      },
+      "station-unlock": {
+        "status": "skipped",
+        "start_utc": "2026-10-20T14:25:02.5950076Z",
+        "end_utc": "2026-10-20T14:25:03.0181818Z"
+      },
+      "station-skill": {
+        "status": "skipped",
+        "start_utc": "2026-10-20T14:25:03.0221818Z",
+        "end_utc": "2026-10-20T14:25:03.5526029Z"
+      },
+      "station-dispatch": {
+        "status": "skipped",
+        "start_utc": "2026-10-20T14:25:03.5564209Z",
+        "end_utc": "2026-10-20T14:25:04.0862650Z"
+      },
+      "task-after": {
+        "status": "skipped",
+        "start_utc": "2026-10-20T14:25:04.0906041Z",
+        "end_utc": "2026-10-20T14:25:05.0483914Z"
+      },
+      "station-reopen": {
+        "status": "done",
+        "start_utc": "2026-10-20T14:25:05.0539462Z",
+        "end_utc": "2026-10-20T14:25:20.1960505Z"
+      }
+    },
+    "station_reopen_status": "done"
+  },
+  "store_metadata": {
+    "baseline_revision": 122,
+    "baseline_sha256": "2b4d3c5dafb34240197bcace46de9e4e9fe25e8dec60a791b28e49d67339251a",
+    "baseline_role_transaction_count": 51,
+    "pre_purchase_revision": 122,
+    "post_save_revision": 127,
+    "post_save_sha256": "ddcda4d50041b132b6202044f7d8df30493e3f5f43f33db7a3bd486e9f5982ac",
+    "actual_store_sha256": "ddcda4d50041b132b6202044f7d8df30493e3f5f43f33db7a3bd486e9f5982ac",
+    "post_save_copy_byte_identical_to_actual_store": true,
+    "post_save_role_transaction_count": 56,
+    "latest_saved_copy_matches_actual_store": true,
+    "role_transaction_kind_changes": {
+      "station_shop_purchase": {
+        "before": 0,
+        "after": 3,
+        "delta": 3
+      },
+      "task_reward": {
+        "before": 4,
+        "after": 5,
+        "delta": 1
+      },
+      "task_activity_reward": {
+        "before": 0,
+        "after": 1,
+        "delta": 1
+      }
+    },
+    "total_role_transaction_delta": 5,
+    "specific_inventory_values_omitted": true
+  },
+  "shop_native_acceptance": {
+    "user_confirmed_purchase_and_save": true,
+    "service_phase_request_counts": {
+      "local_daily_activity_box_claimed": 1,
+      "local_task_claimed": 1,
+      "station_shop_updated": 3
+    },
+    "service_20013_response_count": 3,
+    "current_pointer_reopens_saved_revision": true,
+    "saved_copy_byte_identical_to_actual_store": true,
+    "exact_inventory_balances_compared": false
+  },
+  "conclusion": "The mapped local lab receipts show the desktop client started and exited with code 0 for the shop run and the later current-pointer run. The shop run has three phase requests labeled station_shop_updated and three 20013 phase responses; frame_observed and phase_request are separate observations of each 20012 request. The current pointer reopens revision 127, and its saved snapshot is byte-identical to the actual store. The official capture remains reference-only. Exact before/after inventory balances were not compared."
+}

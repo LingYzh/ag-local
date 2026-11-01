@@ -1,0 +1,336 @@
+{
+  "format_version": 1,
+  "created_utc": "2026-10-21T17:59:51.201044+00:00",
+  "passed": true,
+  "observed_instance": "8e59726e-f132-4e7f-b161-6d0edbf4ee2e",
+  "native_retest_pending": true,
+  "native": {
+    "equipment_one_key_rejections": 1,
+    "servant_refine_rejections": 1,
+    "unregistered_chip_command": 50002,
+    "request_bodies_not_retained": true,
+    "station_claim_success": 5,
+    "station_dispatch_success": 5,
+    "hero_rebuild_success": 1
+  },
+  "cultivation": {
+    "break_times": "incremental",
+    "donor_exp": "owned-exp-plus-configured-star-base",
+    "one_key_minimum_xp_enforced": true,
+    "one_key_refund": "upstream-local-500-100-50-discard-remainder",
+    "ordinary_donor_break_materials_returned": true,
+    "one_key_donor_break_materials_returned": false,
+    "locks_all_hero_and_proposal_references_protected": true,
+    "removed_inventory_notified": true,
+    "same_id_servant_refinement_type": 0,
+    "duplicate_servant_gain_stages": 1
+  },
+  "chips": {
+    "request": 50002,
+    "reply": 50003,
+    "provider": 50001,
+    "configured": 469,
+    "character_chips": 405,
+    "character_modules": 45,
+    "conditions": [
+      1014,
+      1015,
+      1025,
+      1026,
+      1027
+    ],
+    "unrestored_conditions_business_rejected": true,
+    "base_and_extra_order_enforced": true,
+    "favor_distinct_from_trust": true,
+    "duplicate_does_not_charge": true,
+    "ack_only": true,
+    "source_bundle_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+    "dispatcher_sha256": "b5c1c80a3408c48b134fd225d9e9c6d3447de26d2145050be7390043658bf65f",
+    "numeric_source_sha256": "2d843c642d0e3b2ae4fa97bc655f22677a1f05a1d123244097e1094a950d6e22"
+  },
+  "authorized_test_mail": {
+    "added": 4,
+    "mail_ids": [
+      900000000005,
+      900000000006,
+      900000000007,
+      900000000008
+    ],
+    "catalog_sha256": "735714d682e9636468d4bb4ed71f9222bf36a0eafc85cf2dba810081ce136bc7",
+    "data_catalog_sha256": "735714d682e9636468d4bb4ed71f9222bf36a0eafc85cf2dba810081ce136bc7",
+    "gold_total": 10000000,
+    "chip_currency_total": 100000,
+    "old_mail_and_claims_preserved": true,
+    "backpack_unchanged_until_claim": true,
+    "fixture_sha256": [
+      "6fe81ed4a0c1b87b1ce317a55026878de7e9428e7a3b14edf6a4cbd1f39fdf67",
+      "9aa3ab6185239040af5c3f993f9572f79d69b564ad02260b73e0f0029dcc98d4",
+      "ead6bdc2126f72da902e792cbec128eac7eb3c1014d5bf4cd7669ebfd0829304",
+      "f020d431ee93a246b03c4d31a2fcb5c9ee5379a81490259e8919a083f93a926b"
+    ]
+  },
+  "verification": {
+    "suites": {
+      "h07": {
+        "run": 613,
+        "skipped": 2,
+        "failures": 0,
+        "errors": 0,
+        "passed": true
+      },
+      "phase_runtime": {
+        "run": 23,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "passed": true
+      },
+      "service_binding_controller": {
+        "run": 28,
+        "skipped": 0,
+        "failures": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    "powershell": [
+      {
+        "runtime": "powershell51",
+        "exit_code": 0,
+        "cases": 626,
+        "child_legacy_module_path_isolated": true,
+        "log_sha256": "46ff5f04213952582402334d9792d3d817847aa6602b83dd1bccfb1cea3ccb09"
+      },
+      {
+        "runtime": "powershell7",
+        "exit_code": 0,
+        "cases": 626,
+        "child_legacy_module_path_isolated": false,
+        "log_sha256": "46ff5f04213952582402334d9792d3d817847aa6602b83dd1bccfb1cea3ccb09"
+      }
+    ],
+    "changed_source_sha256": {
+      "v5_server.business.h06_local_login": "bd3a5256fcd50f949f909f520de425ecd79fd8c0b007b2c328fd2b815df00709",
+      "v5_server.business.h07_local_initialization": "ecedafca739a14ec60f22042c6eada9dabb114cdea498c30e38a2116bf1362c0",
+      "v5_server.business.h07_task_rewards": "dd162ea4eb8bf8c3af3acb8e5149d18c75a4273d8a2915142edf2772a6ff28ca",
+      "v5_server.business.h07_mail_attachments": "720b5d0e2756c85a97692f299ce64b78d08e7075df37a2195c5491db5317670b",
+      "v5_server.business.h07_equipment": "835501897bb1dbefe6104bf014e4d7bf23deca309b70144d0a0731ab5173c3a9",
+      "v5_server.business.h07_equipment_rules": "09c8545470f93e4d134838f8d5e38b07d650746246f1f0328e266b2aae95110e",
+      "v5_server.business.h07_servants": "4f1f211236b98820829d998af9ae751f607182a337a33f5df06e11640e63106a",
+      "v5_server.business.h07_servants_rules": "ca952bdd06248ee90a6b9f8dd69ab5cd4b0e4d68d30f0937d5bea09fc6a1eb91",
+      "v5_server.business.h07_gear_rpc": "9f1621ea3d0a0f09836d84058015bbae4382d8b927a686f9efa61e306bf4efac",
+      "v5_server.business.h07_chips": "277ca0c74a78f46bbfa35bd8784ddd2f09711cf6a29b87eb03c6f83e51cbb21d",
+      "v5_server.business.h07_chips_rules": "eda5a728c0b77f7bd181d81dcdc550e658a1e31bedb40b69e2d6de341b1dfc5b"
+    },
+    "actual_save_copy": {
+      "source_revision": 211,
+      "source_store_sha256": "1cd52ee659a6cf29243f8cda5b36e8962d954bda148dcdd437551032a3943c8c",
+      "operations": [
+        {
+          "domain": "supply-mail",
+          "id": 900000000005,
+          "distinct_items": 23,
+          "rpc_ms": 688.06,
+          "duplicate_ms": 0.67
+        },
+        {
+          "domain": "supply-mail",
+          "id": 900000000006,
+          "distinct_items": 8,
+          "rpc_ms": 798.01,
+          "duplicate_ms": 0.67
+        },
+        {
+          "domain": "supply-mail",
+          "id": 900000000007,
+          "distinct_items": 6,
+          "rpc_ms": 659.36,
+          "duplicate_ms": 0.63
+        },
+        {
+          "domain": "supply-mail",
+          "id": 900000000008,
+          "distinct_items": 12,
+          "rpc_ms": 786.32,
+          "duplicate_ms": 0.65
+        },
+        {
+          "domain": "chip",
+          "type": 3,
+          "id": 101105,
+          "rpc_ms": 1138.42,
+          "duplicate_ms": 686.16
+        },
+        {
+          "domain": "servant-duplicate",
+          "rpc_ms": 958.2
+        },
+        {
+          "domain": "equipment-donor-one-key-break",
+          "rpc_ms": 761.31,
+          "target_level": 21,
+          "break_times": 1
+        }
+      ],
+      "skips": [
+        {
+          "domain": "chip",
+          "type": 1,
+          "reason": "no-unlocked-eligible-target"
+        },
+        {
+          "domain": "chip",
+          "type": 2,
+          "reason": "no-unlocked-eligible-target"
+        },
+        {
+          "domain": "chip",
+          "type": 4,
+          "reason": "no-unlocked-eligible-target"
+        }
+      ],
+      "temporary_revision": 218,
+      "passed": true,
+      "actual_store_unchanged": true,
+      "reopen_equal": true
+    },
+    "station_batch_regression": {
+      "passed": true,
+      "source_revision": 211,
+      "source_store_sha256": "1cd52ee659a6cf29243f8cda5b36e8962d954bda148dcdd437551032a3943c8c",
+      "actual_store_unchanged": true,
+      "runs": [
+        {
+          "count": 5,
+          "rpc": [
+            {
+              "command": 67006,
+              "ms": 1021.25
+            },
+            {
+              "command": 67006,
+              "ms": 243.8
+            },
+            {
+              "command": 67006,
+              "ms": 256.84
+            },
+            {
+              "command": 67006,
+              "ms": 216.09
+            },
+            {
+              "command": 67006,
+              "ms": 210.65
+            },
+            {
+              "command": 67004,
+              "ms": 205.32
+            },
+            {
+              "command": 67004,
+              "ms": 223.17
+            },
+            {
+              "command": 67004,
+              "ms": 248.26
+            },
+            {
+              "command": 67004,
+              "ms": 200.53
+            },
+            {
+              "command": 67004,
+              "ms": 194.28
+            }
+          ],
+          "claims_total_ms": 1948.63,
+          "dispatches_total_ms": 1071.56,
+          "individually_committed": true,
+          "reopened_equal": true
+        }
+      ]
+    },
+    "timing_scope": "direct production RPC with disposable saves; excludes client and network; local regression only"
+  },
+  "binding": {
+    "passed": true,
+    "profile_sha256": "61f9cf29c12d8d7a9527bf554d8a7c6c6dccf311809be70442d7477c500b602d",
+    "approved_manifest_sha256": "b4cd5a846f58f5a3d4c3ac2704f9c5ffaa49b66197d0e364ad1f27b099406608",
+    "role_rules_sha256": "4f0d0e7194f9f1b48f4e4a2af139a66350fb1bad22f359c602dc544050b33cef",
+    "settings_config_sha256": "e2441d9e87ea4f4dfd969c70529158fdd9c80a60e3af3fd8a08a4f644556e81f",
+    "client_template_sha256": "36e360ae531a953cac2e2a0b21510caca469566d7504279f8a78f757e00b5607",
+    "changed_modules": [
+      "v5_server.business.h06_local_login",
+      "v5_server.business.h07_local_initialization",
+      "v5_server.business.h07_task_rewards",
+      "v5_server.business.h07_mail_attachments",
+      "v5_server.business.h07_equipment",
+      "v5_server.business.h07_equipment_rules",
+      "v5_server.business.h07_servants",
+      "v5_server.business.h07_servants_rules",
+      "v5_server.business.h07_gear_rpc"
+    ],
+    "new_modules": [
+      "v5_server.business.h07_chips",
+      "v5_server.business.h07_chips_rules"
+    ],
+    "changed_launch_files": [
+      "tools/lab/local_service_binding.py",
+      "tools/lab/run_sdk_initialization_login.py",
+      "tools/lab/start-client-initialization-login.ps1"
+    ],
+    "module_count": 50,
+    "authentication_handler_count": 82,
+    "navigation_catalog_sha256": "735714d682e9636468d4bb4ed71f9222bf36a0eafc85cf2dba810081ce136bc7",
+    "added_test_mails": 4,
+    "actual_store_unchanged": true,
+    "actual_revision": 211,
+    "actual_store_sha256": "1cd52ee659a6cf29243f8cda5b36e8962d954bda148dcdd437551032a3943c8c",
+    "account_seed_unchanged": true,
+    "official_capture_not_imported": true,
+    "navigation_path_corrected_before_acceptance": true,
+    "runtime_file_count": 3964,
+    "all_pinned_runtime_files_unchanged": true,
+    "external_runtime_only": true,
+    "executable_sha256": "75f5e2fa9a2f14dafbcef55c9066aa8074c02f2f90e84bbb6ba8326a73fa44b0",
+    "asar_sha256": "57399ba47194591e269a8d3f35a5b902219c9cbf030dd5b74b18236d59e0e3c2"
+  },
+  "service": {
+    "status": "stopped",
+    "client_started": false,
+    "forced_termination": false,
+    "controller_exit_code": 0,
+    "instance": "53db5934-4c6e-4e4c-9c1a-018ef447b632",
+    "ports_released": true
+  },
+  "qa_sha256": {
+    "native-audit.json": "1c1f3b0cd1dedca1897a98194198b421b87c5d9c26b20f5766f2be29c3d6df3e",
+    "compile_chip_rules.py": "fce8dc7e27d34ff5dd7a0e040ceb2e30b26f0e43ca2a2e0bf770a895a21e546b",
+    "generate_mail_supply_candidate.py": "76f007df91337b53194d804c1e5e53e87437e33c69316e751cd2077ec2de52cb",
+    "mail-supply-candidate.json": "3de44c6b5cd135f5fe6a06ed01d044510463f94eb6ff202e7b9e913df2b2476c",
+    "prepare_supply_catalog.py": "c5aac598ca0338ee8d2d3acdec90415746929ca148d54035779ccb7e343e4742",
+    "supply-catalog.json": "db775626e3fa457277c718aeef7fdbe177f3944993d4e4a81e3f3dc15105d659",
+    "replay_account.py": "99128d1d3a71372c4440511b803165351e4d6ffc4e1b25768b9eb56b8b95fb0f",
+    "account-replay.json": "64bf7ccf6aa28e650a3eb2aa9b13beb26320cd4823d90e1056703737ea7afef4",
+    "run-verification.py": "1c06862ae5bb8c07916a3c2646fc031a09fdec3f1207f44a644a40ae598aef43",
+    "tests.json": "924d212b2ea237f3821060d51097689ff0bd43babc5e26a453af3f98792c3188",
+    "validate_powershell.py": "e467e43cead4f64d21b19f59f9d085c7a73e8472fe245b1e111f32efd4b36652",
+    "powershell-final.json": "ca788b8d1a6f1bcaa8d8f1e7f42895124b631a13e8a2ad23aa1b38f7e2d9ae13",
+    "rebind_runtime.py": "3e8a592543137cd72efea706f3887aa973e4d6cd954a8bd82607a5eada4095db",
+    "binding.json": "c4074a576765d0acce2458b8cbb0a5b94a55a2905b12d60060bd968e3f6a7680",
+    "refresh-package-runtime.py": "0c8b222bb3e9dfcbb342e296c3c9a5f7a0038c56ba72e8059a7e215a68b6398d",
+    "package-runtime-refresh.json": "cc4d11b8e7b9d7af832da008aae58527251ce269c8de53735a191c97fc38662a",
+    "controller-smoke.py": "0ad31d2550bb6ce010d3d224521313b3f198547c7febada05c1423a567f17ed1",
+    "controller-smoke.json": "872add3ac427a2b12b88a916332b73a37c9da1f01e074653d03dd32f3ddef627",
+    "station_regression.py": "99df7a9cad06c0be5c02702a4ae78315331bf8b07ab6c70f82dbc79954c66de0",
+    "station-batch.json": "f5aea555f5de56600d9b0b3a9e02b378c911f9208e4d57843967b1602231ab91",
+    "correct_navigation_path.py": "7fe5f2a465ee0c09e6595c68fa129570a6e1424f75eea111cf85fda27ad2c53e",
+    "install_navigation_data.py": "7f04531d55ba6e5a0f0e78021cc8a2fc32ed87ed4b666830ac7ecbd8a873d9d0",
+    "navigation-data-install.json": "485c31841a9d951c4f80da6079ae960778a01208ec58e087bfbe9c9d6668dc03"
+  },
+  "raw_account_values_in_report": false,
+  "actual_revision_preserved": 211,
+  "rollback_performed": false,
+  "official_account_progress_imported": false
+}

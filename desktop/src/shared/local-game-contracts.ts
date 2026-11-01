@@ -15,7 +15,6 @@ export type LocalGameEventCode =
     | 'LOCAL_GAME_READY'
     | 'LOCAL_GAME_STOPPING'
     | 'LOCAL_GAME_STOPPED'
-    | 'LOCAL_GAME_EXPIRED'
     | 'LOCAL_GAME_FAILED';
 
 export interface LocalGameEvent {
@@ -26,7 +25,7 @@ export interface LocalGameEvent {
 }
 
 export interface LocalGameListener {
-    capability: 'sdk' | 'gateway' | 'authentication';
+    capability: 'sdk' | 'gateway' | 'authentication' | 'battle_udp';
     address: '127.0.0.1';
     port: number;
     ready: boolean;
@@ -49,7 +48,7 @@ export interface LocalGameSnapshot {
     manifestSha256: string;
     profileSha256: string;
     startedAt: string;
-    expiresAt: string;
+    expiresAt: string | null;
     outputDirectory: string;
     listeners: LocalGameListener[];
     save: LocalGameSaveSummary;

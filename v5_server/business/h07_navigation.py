@@ -2,10 +2,13 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from copy import copy as shallow_copy
 import hashlib
 import json
 import math
 import re
+import threading
+import weakref
 
 from v5_server.business.h07_initialization import InitializationError
 from v5_server.network.codec import CodecError
@@ -127,6 +130,13 @@ def _content_is_nonempty(detail: dict) -> bool:
 class NavigationCatalog:
     """Validate an immutable, privately generated catalog for observed mail."""
 
+    def __deepcopy__(self, memo):
+        # Catalog instances are immutable once constructed. In particular,
+        # Codec contains mappingproxy tables that cannot be copied; replay
+        # checkpoints may safely retain the catalog identity as read-only.
+        memo[id(self)] = self
+        return self
+
     def __init__(
         self,
         raw: bytes,
@@ -167,10 +177,18 @@ class NavigationCatalog:
             OverflowError,
         ):
             _fail("navigation-catalog-json-invalid")
-        if type(value) is not dict or set(value) != _CATALOG_KEYS:
+        if type(value) is not dict:
             _fail("navigation-catalog-shape-invalid")
-        if type(value["format_version"]) is not int or value["format_version"] != 1:
+        version = value.get("format_version")
+        if type(version) is not int or version not in (1, 2, 3):
             _fail("navigation-catalog-version-invalid")
+        expected_keys = _CATALOG_KEYS
+        if version == 2 or version == 3 and "additional_mails" in value:
+            expected_keys = expected_keys | {"additional_mails"}
+        if version == 3:
+            expected_keys = expected_keys | {"backhome_details"}
+        if set(value) != expected_keys:
+            _fail("navigation-catalog-shape-invalid")
         tuple_value = value["tuple"]
         if (
             type(tuple_value) is not dict
@@ -227,6 +245,7 @@ class NavigationCatalog:
         self._validate_seed_summary(codec, seed_records, inbox)
 
         self._sha256 = actual_sha256
+        self._codec = codec
         self._capture_sha256 = value["capture_sha256"]
         self._decoded_sha256 = value["decoded_sha256"]
         self._inbox = deepcopy(inbox)
@@ -236,6 +255,230 @@ class NavigationCatalog:
         )
         self._details = details
         self._collect_details = collect_details
+        self._wire_perpetual_mail_ids = set()
+        if "additional_mails" in value:
+            self._add_bound_mails(codec, value["additional_mails"])
+        self._wire_perpetual_mail_ids = frozenset(self._wire_perpetual_mail_ids)
+        self._backhome_details = None
+        if version == 3:
+            from v5_server.business.h08_backhome_details import BackhomeDetailsCatalog
+            try:
+                self._backhome_details = BackhomeDetailsCatalog(
+                    value["backhome_details"], codec=codec, seed_records=seed_records,
+                    seed_sha256=seed_sha256, session_config_sha256=session_config_sha256,
+                    schema_sha256=schema_sha256,
+                )
+            except (ValueError, CodecError):
+                _fail("navigation-backhome-details-invalid")
+
+    @property
+    def backhome_details(self):
+        """Return the independently validated, read-only home detail catalog."""
+        return self._backhome_details
+
+    def _add_bound_mails(self, codec, additions):
+        """Add explicitly bound mail samples after validating the base seed."""
+        from v5_server.business.h07_mail_attachments import validate_mail_rewards
+        if type(additions) is not list or not 1 <= len(additions) <= 16:
+            _fail("navigation-additional-mails-invalid")
+        if len(self._mail_ids) + len(additions) > MAX_MAIL_COUNT:
+            _fail("navigation-additional-mails-invalid")
+        for addition in additions:
+            if type(addition) is not dict:
+                _fail("navigation-additional-mail-source-invalid")
+            if set(addition) == {"capture_sha256", "decoded_sha256", "summary", "detail"}:
+                source_kind = "capture"
+                if (not _valid_hash(addition["capture_sha256"])
+                        or not _valid_hash(addition["decoded_sha256"])):
+                    _fail("navigation-additional-mail-source-invalid")
+            elif set(addition) == {"source", "fixture_sha256", "summary", "detail"}:
+                source_kind = addition["source"]
+                if addition["source"] != "local-test-fixture" or not _valid_hash(addition["fixture_sha256"]):
+                    _fail("navigation-additional-mail-source-invalid")
+                fixture = json.dumps({"summary": addition["summary"], "detail": addition["detail"]},
+                                     sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+                if hashlib.sha256(fixture).hexdigest() != addition["fixture_sha256"]:
+                    _fail("navigation-additional-mail-source-invalid")
+            else:
+                _fail("navigation-additional-mail-source-invalid")
+            normalized = _roundtrip(codec, "p30_pb.sc_30003", {
+                "mail_list": [addition["summary"]], "total_num": 1,
+            })
+            item = normalized["mail_list"][0]
+            mail_id = item.get("id")
+            if (not _positive_uint64(mail_id) or mail_id in self._mail_ids
+                    or item.get("attach_flag") != 1 or item.get("read_flag") not in (1, 2)
+                    or item.get("star_state") != 0
+                    or type(item.get("date")) is not int or not 1 <= item["date"] <= _UINT32_MAX
+                    or type(item.get("timeout_timestamp")) is not int
+                    or not 0 <= item["timeout_timestamp"] <= _UINT32_MAX
+                    or (item["timeout_timestamp"] != 0 and item["timeout_timestamp"] <= item["date"])):
+                _fail("navigation-additional-mail-policy-invalid")
+            detail = self._detail_map(codec, [addition["detail"]], {mail_id: item})[mail_id]
+            try:
+                summary_rewards = validate_mail_rewards(item.get("attachment_list"))
+                detail_rewards = validate_mail_rewards(detail.get("attachment_list"))
+            except ValueError:
+                _fail("navigation-additional-mail-rewards-invalid")
+            if summary_rewards != detail_rewards:
+                _fail("navigation-additional-mail-rewards-mismatch")
+            self._inbox["mail_list"].append(deepcopy(item))
+            self._inbox["total_num"] += 1
+            self._mail_ids = self._mail_ids | {mail_id}
+            if item["read_flag"] == 2:
+                self._initial_mail_reads = self._initial_mail_reads | {mail_id}
+            self._details[mail_id] = deepcopy(detail)
+            self._collect_details[mail_id] = deepcopy(detail)
+            if source_kind == "local-test-fixture" and item["timeout_timestamp"] == 0:
+                # The client expires every timestamp <= server time, including zero.
+                # Keep zero as the immutable local storage/replay value; only project
+                # explicit local perpetual fixtures to a fixed far-future wire value.
+                self._wire_perpetual_mail_ids.add(mail_id)
+
+    @staticmethod
+    def _minimum_message(codec, message: str, depth: int = 0) -> dict:
+        if depth > 32:
+            _fail("gm-mail-schema-invalid")
+        result = {}
+        for field in codec.messages[message]:
+            if field.label != "required":
+                continue
+            if field.ref is not None:
+                result[field.name] = NavigationCatalog._minimum_message(codec, field.ref, depth + 1)
+            elif field.type in ("string", "bytes"):
+                result[field.name] = "" if field.type == "string" else b""
+            elif field.type == "bool":
+                result[field.name] = False
+            elif field.type in ("float", "double"):
+                result[field.name] = 0.0
+            else:
+                result[field.name] = 0
+        return result
+
+    def _append_gm_mail(self, transaction: dict) -> None:
+        from v5_server.business.h08_gm import validate_intent
+        try:
+            validate_intent(transaction)
+        except ValueError:
+            _fail("gm-mail-ledger-invalid")
+        mail_id = transaction["mail_id"]
+        if mail_id in self._mail_ids or len(self._inbox["mail_list"]) >= MAX_MAIL_COUNT + 100:
+            _fail("gm-mail-catalog-limit")
+        attachments = [{"id": row["id"], "number": row["num"]}
+                       for row in transaction["attachments"]]
+        summary = self._minimum_message(self._codec, "p30_pb.mail_sigle")
+        summary.update({
+            "id": mail_id,
+            "date": transaction["created_at"],
+            "title": transaction["title"],
+            "attach_flag": 1 if attachments else 2,
+            "read_flag": 1,
+            "attachment_list": deepcopy(attachments),
+            "timeout_timestamp": transaction["deadline"],
+            "star_state": 0,
+            "mail_template_id": 0,
+        })
+        detail = {
+            "id": mail_id,
+            "content_list": [{"content_type": 2, "text": transaction["body"]}],
+            "attachment_list": deepcopy(attachments),
+            "sender": transaction["sender"],
+            "mail_template_id": 0,
+            "sender_format": [],
+            "content_format": [],
+            "i18n_info": [],
+            "link_param": [],
+        }
+        try:
+            encoded_summary = self._codec.encode("p30_pb.sc_30003", {
+                "mail_list": [summary], "total_num": 1,
+            })
+            normalized_summary = self._codec.decode("p30_pb.sc_30003", encoded_summary)["mail_list"][0]
+            encoded_detail = self._codec.encode("p30_pb.mail_detail", detail)
+            normalized_detail = self._codec.decode("p30_pb.mail_detail", encoded_detail)
+            if (self._codec.encode("p30_pb.sc_30003", {"mail_list": [normalized_summary], "total_num": 1})
+                    != encoded_summary
+                    or self._codec.encode("p30_pb.mail_detail", normalized_detail) != encoded_detail):
+                _fail("gm-mail-schema-invalid")
+            if attachments:
+                from v5_server.business.h07_mail_attachments import validate_mail_rewards
+                if validate_mail_rewards(normalized_summary.get("attachment_list")) != \
+                        validate_mail_rewards(normalized_detail.get("attachment_list")):
+                    _fail("gm-mail-rewards-invalid")
+        except InitializationError:
+            raise
+        except Exception:
+            _fail("gm-mail-schema-invalid")
+        self._inbox["mail_list"].append(deepcopy(normalized_summary))
+        self._inbox["total_num"] += 1
+        self._mail_ids = frozenset(set(self._mail_ids) | {mail_id})
+        self._details[mail_id] = deepcopy(normalized_detail)
+        self._collect_details[mail_id] = deepcopy(normalized_detail)
+
+    def with_gm(self, settings: dict):
+        """Return a stable detached catalog clone with validated GM mail rows."""
+        if type(settings) is not dict or type(settings.get("role_transactions")) is not list:
+            _fail("gm-settings-invalid")
+        transactions = settings["role_transactions"]
+        gm_rows = [row for row in transactions if type(row) is dict and row.get("kind") == "gm_mail"]
+        if not gm_rows:
+            return self
+        from v5_server.business.h08_gm import validate_intent
+        try:
+            for row in gm_rows:
+                validate_intent(row)
+        except ValueError:
+            _fail("gm-mail-ledger-invalid")
+        keys = tuple((row["mail_id"], row["payload_sha256"], row["operation_id"],
+                      row["created_at"], row["deadline"], row["timestamp"])
+                     for row in gm_rows)
+        with _GM_CATALOG_CACHE_LOCK:
+            by_key = _GM_CATALOG_CACHE.setdefault(self, {})
+            cached = by_key.get(keys)
+            if cached is not None:
+                return cached
+            source = self
+            prefix_len = 0
+            for length in range(len(keys) - 1, 0, -1):
+                prefix = by_key.get(keys[:length])
+                if prefix is not None:
+                    source = prefix
+                    prefix_len = length
+                    break
+            result = shallow_copy(source)
+            result._inbox = deepcopy(source._inbox)
+            result._mail_ids = frozenset(source._mail_ids)
+            result._initial_mail_reads = frozenset(source._initial_mail_reads)
+            result._details = deepcopy(source._details)
+            result._collect_details = deepcopy(source._collect_details)
+            result._wire_perpetual_mail_ids = frozenset(source._wire_perpetual_mail_ids)
+            for transaction in gm_rows[prefix_len:]:
+                result._append_gm_mail(transaction)
+            by_key[keys] = result
+            return result
+
+    def attachment_claim_rule(self, mail_id):
+        """Return a private immutable rule; reward calculation stays server-side."""
+        item = next((row for row in self._inbox["mail_list"] if row["id"] == mail_id), None)
+        return None if item is None else deepcopy(item)
+
+    def _claimed_attachment_ids(self, settings):
+        return {row["target_id"] for row in settings.get("role_transactions", [])
+                if row.get("kind") == "mail_attachment_claim"}
+
+    def deleted_mail_ids(self, settings):
+        return {row["target_id"] for row in settings.get("role_transactions", [])
+                if type(row) is dict and row.get("kind") == "mail_delete"}
+
+    def delete_source_eligible(self, mail_id):
+        item = self.attachment_claim_rule(mail_id)
+        detail = self.detail(mail_id)
+        return (type(item) is dict and type(detail) is dict
+                and item.get("attach_flag") in (0, 2)
+                and item.get("mail_template_id") == 0
+                and detail.get("mail_template_id") == 0
+                and not item.get("attachment_list", [])
+                and not detail.get("attachment_list", []))
 
     @staticmethod
     def _detail_map(
@@ -345,23 +588,49 @@ class NavigationCatalog:
             or len(saved) != len(set(saved))
         ):
             _fail("navigation-settings-invalid")
-        return set(saved) | set(self._initial_mail_reads)
+        return set(saved) | set(self._initial_mail_reads) | self._claimed_attachment_ids(settings)
 
-    def render_summary(self, settings: dict) -> dict:
-        read_ids = self._read_ids(settings)
-        unread = sum(
-            1
-            for item in self._inbox["mail_list"]
-            if item["id"] not in read_ids and item["read_flag"] == 1
-        )
-        return {"total_number": self._inbox["total_num"], "unread_number": unread}
+    def effective_timeout_timestamp(self, mail_id: int) -> int | None:
+        """Return the deadline sent to the client, including fixture-only overlay."""
+        if type(mail_id) is not int or mail_id not in self._mail_ids:
+            return None
+        source = next((item for item in self._inbox["mail_list"] if item["id"] == mail_id), None)
+        if source is None:
+            return None
+        if mail_id in self._wire_perpetual_mail_ids:
+            return _UINT32_MAX
+        return source["timeout_timestamp"]
 
-    def render_inbox(self, settings: dict) -> dict:
+    def is_mail_expired(self, mail_id: int, now: int) -> bool | None:
+        """Return the client-visible expiry state; None means the ID is unknown."""
+        if type(now) is not int or not 1 <= now <= _UINT32_MAX:
+            _fail("navigation-clock-invalid")
+        timeout_timestamp = self.effective_timeout_timestamp(mail_id)
+        return None if timeout_timestamp is None else timeout_timestamp <= now
+
+    def render_summary(self, settings: dict, *, now: int | None = None) -> dict:
+        inbox = self.render_inbox(settings, now=now)
+        unread = sum(1 for item in inbox["mail_list"] if item["read_flag"] == 1)
+        return {"total_number": inbox["total_num"], "unread_number": unread}
+
+    def render_inbox(self, settings: dict, *, now: int | None = None) -> dict:
+        if now is not None and (type(now) is not int or not 1 <= now <= _UINT32_MAX):
+            _fail("navigation-clock-invalid")
         read_ids = self._read_ids(settings)
+        claimed = self._claimed_attachment_ids(settings)
+        deleted = self.deleted_mail_ids(settings)
         mail_list = []
         for source in self._inbox["mail_list"]:
+            if source["id"] in deleted:
+                continue
             item = deepcopy(source)
             item["read_flag"] = 2 if item["id"] in read_ids else 1
+            if item["id"] in claimed:
+                item["attach_flag"] = 2
+            if item["id"] in self._wire_perpetual_mail_ids:
+                item["timeout_timestamp"] = _UINT32_MAX
+            if now is not None and item["timeout_timestamp"] <= now:
+                continue
             mail_list.append(item)
         return {"mail_list": mail_list, "total_num": len(mail_list)}
 
@@ -372,6 +641,7 @@ class NavigationCatalog:
         if type(source) is not dict:
             _fail("navigation-settings-invalid")
         collected = []
+        deleted = self.deleted_mail_ids(settings)
         inbox_by_id = {item["id"]: item for item in self._inbox["mail_list"]}
         for mail_key, state in source.items():
             if (
@@ -391,7 +661,7 @@ class NavigationCatalog:
                 or (not state["collected"] and state["collect_date"] != 0)
             ):
                 _fail("navigation-settings-invalid")
-            if not state["collected"]:
+            if not state["collected"] or int(mail_key) in deleted:
                 continue
             mail = inbox_by_id[int(mail_key)]
             record = {
@@ -415,6 +685,10 @@ class NavigationCatalog:
         return None if detail is None else deepcopy(detail)
 
 
+_GM_CATALOG_CACHE = weakref.WeakKeyDictionary()
+_GM_CATALOG_CACHE_LOCK = threading.RLock()
+
+
 def _settings_snapshot(connection, frame: ClientFrame) -> tuple[object, dict]:
     plan = connection._plan
     catalog = getattr(plan, "_navigation_catalog", None)
@@ -427,6 +701,11 @@ def _settings_snapshot(connection, frame: ClientFrame) -> tuple[object, dict]:
         settings = store.snapshot()
     except Exception:
         connection._reject(frame.command, "navigation-settings-unavailable")
+    if getattr(plan, "_role_transactions_enabled", False):
+        try:
+            catalog = catalog.with_gm(settings)
+        except Exception:
+            connection._reject(frame.command, "navigation-settings-invalid")
     return catalog, settings
 
 
@@ -434,8 +713,11 @@ def _reject(connection, frame: ClientFrame, code: str) -> None:
     connection._reject(frame.command, code)
 
 
-def _handle_mail_list(connection, frame: ClientFrame, catalog) -> tuple:
-    values = catalog.render_inbox(_settings_snapshot(connection, frame)[1])
+def _handle_mail_list(connection, frame: ClientFrame, catalog, settings, now=None) -> tuple:
+    if now is None:
+        plan = getattr(connection, "_plan", None)
+        now = plan._now() if plan is not None else None
+    values = catalog.render_inbox(settings, now=now)
     return connection._encode_owned_rpc_reply(
         frame,
         30003,
@@ -445,10 +727,21 @@ def _handle_mail_list(connection, frame: ClientFrame, catalog) -> tuple:
     )
 
 
-def _handle_mail_detail(connection, frame: ClientFrame, catalog, request: dict) -> tuple:
+def _handle_mail_detail(connection, frame: ClientFrame, catalog, settings, request: dict, now=None) -> tuple:
     mail_id = request.get("id")
-    if mail_id not in catalog.allowed_mail_ids:
+    if mail_id not in catalog.allowed_mail_ids or mail_id in catalog.deleted_mail_ids(settings):
         _reject(connection, frame, "local_mail_detail_not_owned")
+    if now is None:
+        plan = getattr(connection, "_plan", None)
+        now = plan._now() if plan is not None else None
+    if now is not None and catalog.is_mail_expired(mail_id, now) is True:
+        return connection._encode_owned_rpc_reply(
+            frame,
+            30009,
+            "p30_pb.sc_30009",
+            "local_mail_detail_expired",
+            response_values={"result": 2},
+        )
     detail = catalog.detail(mail_id)
     if detail is None:
         _reject(connection, frame, "local_mail_detail_unavailable")
@@ -462,8 +755,8 @@ def _handle_mail_detail(connection, frame: ClientFrame, catalog, request: dict) 
     )
 
 
-def _handle_collection_list(connection, frame: ClientFrame, catalog) -> tuple:
-    values = catalog.render_collection(_settings_snapshot(connection, frame)[1])
+def _handle_collection_list(connection, frame: ClientFrame, catalog, settings) -> tuple:
+    values = catalog.render_collection(settings)
     return connection._encode_owned_rpc_reply(
         frame,
         30021,
@@ -474,14 +767,13 @@ def _handle_collection_list(connection, frame: ClientFrame, catalog) -> tuple:
 
 
 def _handle_collection_toggle(
-    connection, frame: ClientFrame, catalog, request: dict
+    connection, frame: ClientFrame, catalog, settings, request: dict, now=None
 ) -> tuple:
     mail_id, opt = request.get("mail_id"), request.get("opt")
-    if mail_id not in catalog.allowed_mail_ids:
+    if mail_id not in catalog.allowed_mail_ids or mail_id in catalog.deleted_mail_ids(settings):
         _reject(connection, frame, "local_mail_collection_not_owned")
     if type(opt) is not int or opt not in (0, 1):
         _reject(connection, frame, "local_mail_collection_option_unsupported")
-    _catalog, settings = _settings_snapshot(connection, frame)
     current = settings["mail_collection"].get(
         str(mail_id), {"collected": False, "collect_date": 0}
     )
@@ -490,6 +782,17 @@ def _handle_collection_toggle(
     collected = opt == 1
     collection = catalog.render_collection(settings)
     already_collected = current.get("collected") is True
+    if now is None and collected:
+        plan = getattr(connection, "_plan", None)
+        now = plan._now() if plan is not None else None
+    if collected and now is not None and catalog.is_mail_expired(mail_id, now) is True:
+        return connection._encode_owned_rpc_reply(
+            frame,
+            30015,
+            "p30_pb.sc_30015",
+            "local_mail_collection_expired",
+            response_values={"result": 2},
+        )
     if (
         collected
         and not already_collected
@@ -499,11 +802,11 @@ def _handle_collection_toggle(
     if collected:
         collect_date = current.get("collect_date", 0) if already_collected else 0
         if collect_date == 0:
-            collect_date = connection._plan._now()
+            collect_date = now if now is not None else connection._plan._now()
         if type(collect_date) is not int or not 1 <= collect_date <= _UINT32_MAX:
             _reject(connection, frame, "mail_collection_clock_invalid")
         mailbox = next(
-            (item for item in catalog.render_inbox(settings)["mail_list"] if item["id"] == mail_id),
+            (item for item in catalog.render_inbox(settings, now=now)["mail_list"] if item["id"] == mail_id),
             None,
         )
         if mailbox is None:
@@ -539,12 +842,11 @@ def _handle_collection_toggle(
 
 
 def _handle_collection_detail(
-    connection, frame: ClientFrame, catalog, request: dict
+    connection, frame: ClientFrame, catalog, settings, request: dict
 ) -> tuple:
     mail_id = request.get("mail_id")
-    if mail_id not in catalog.allowed_mail_ids:
+    if mail_id not in catalog.allowed_mail_ids or mail_id in catalog.deleted_mail_ids(settings):
         _reject(connection, frame, "local_mail_collection_not_owned")
-    _catalog, settings = _settings_snapshot(connection, frame)
     record = settings["mail_collection"].get(str(mail_id))
     if type(record) is not dict or record.get("collected") is not True:
         _reject(connection, frame, "local_mail_collection_not_collected")
@@ -588,19 +890,22 @@ def handle_navigation_rpc(connection, frame: ClientFrame):
         or frame.command not in _HANDLERS
     ):
         return None
-    catalog, _settings = _settings_snapshot(connection, frame)
+    catalog, settings = _settings_snapshot(connection, frame)
     message, code, fields = _HANDLERS[frame.command]
     request = connection._decode_owned_rpc(frame, message, code, set(fields))
     if frame.command == 30002:
-        return _handle_mail_list(connection, frame, catalog)
+        now = connection._plan._now()
+        return _handle_mail_list(connection, frame, catalog, settings, now)
     if frame.command == 30008:
-        return _handle_mail_detail(connection, frame, catalog, request)
+        now = connection._plan._now()
+        return _handle_mail_detail(connection, frame, catalog, settings, request, now)
     if frame.command == 30020:
-        return _handle_collection_list(connection, frame, catalog)
+        return _handle_collection_list(connection, frame, catalog, settings)
     if frame.command == 30014:
-        return _handle_collection_toggle(connection, frame, catalog, request)
+        now = connection._plan._now()
+        return _handle_collection_toggle(connection, frame, catalog, settings, request, now)
     if frame.command == 30022:
-        return _handle_collection_detail(connection, frame, catalog, request)
+        return _handle_collection_detail(connection, frame, catalog, settings, request)
     return _handle_favorite(connection, frame, frame.command, request)
 
 

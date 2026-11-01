@@ -1,0 +1,104 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-19T17:16:11.578867+00:00",
+  "user_instance": "ed7e9bf8-a1c3-4c72-9ee9-4ee1c21ffdcd",
+  "native_gui_client_exit_acceptance": true,
+  "native_daily_claim_acceptance": false,
+  "observed_rejection": {
+    "command": 28010,
+    "code": "role-picture-not-unlocked",
+    "count": 1
+  },
+  "cause": "Task inventory replay explicitly passed raw seed and bypassed persisted story/CG overlays.",
+  "fix": "All six before/after projections use the existing canonical path; pure task/EXP replay retains immutable seed.",
+  "regressions_passed": {
+    "task_rpc": 18,
+    "task_rules": 15,
+    "role_collections": 4
+  },
+  "actual_store_clone_before": {
+    "store_sha256": "b876849bd33d7d78b3d6326814a21810ac48901cc6c48c60fd26a06faba415fb",
+    "revision": 107,
+    "raw_seed_replay_error": "role-picture-not-unlocked",
+    "canonical_projection_passed": true,
+    "task_error": "role-picture-not-unlocked",
+    "original_seed_unchanged": true,
+    "actual_store_byte_unchanged": true
+  },
+  "actual_store_clone_after": {
+    "store_sha256": "b876849bd33d7d78b3d6326814a21810ac48901cc6c48c60fd26a06faba415fb",
+    "revision": 107,
+    "raw_seed_replay_error": "role-picture-not-unlocked",
+    "canonical_projection_passed": true,
+    "task_error": null,
+    "reply_commands": [
+      17023,
+      28011
+    ],
+    "temporary_revision_delta": 1,
+    "original_seed_unchanged": true,
+    "actual_store_byte_unchanged": true
+  },
+  "binding": {
+    "profile_sha256": "b63aa23c3bc8562349128f372cb3805aa39d201fc6eec91a1e9c5bea6ecfd12b",
+    "approved_manifest_sha256": "0f2ec606652a903f5292e1d6a60cc860532ccf58808a068cae0ea9a485d3b44f",
+    "role_rules_sha256": "52eab858ae8615cd27cf73a54d75fb484655a912f7dac9fc654b55bfacb83469",
+    "settings_config_sha256": "9ce4024820b8d4df310b33c7c282d36d5b24dfce2f98f6bc461166b96adfe2d2",
+    "changed_modules": [
+      "v5_server.business.h07_task_rewards"
+    ],
+    "authentication_handlers": 41,
+    "store_unchanged": true,
+    "store_sha256": "b876849bd33d7d78b3d6326814a21810ac48901cc6c48c60fd26a06faba415fb",
+    "revision": 107
+  },
+  "package": {
+    "at": "2026-10-19T17:15:14.850Z",
+    "directory": "D:\\ag-local\\desktop\\out\\portable-qTlZfY\\Masurca Regulus-win32-x64",
+    "executable": "D:\\ag-local\\desktop\\out\\portable-qTlZfY\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+    "productName": "Masurca Regulus",
+    "version": "0.1.0",
+    "electron": "44.7.0",
+    "platform": "win32",
+    "architecture": "x64",
+    "asarSha256": "57399ba47194591e269a8d3f35a5b902219c9cbf030dd5b74b18236d59e0e3c2",
+    "executableSha256": "75f5e2fa9a2f14dafbcef55c9066aa8074c02f2f90e84bbb6ba8326a73fa44b0",
+    "localRuntimeSha256": "4700cc8d2bbbb69d2bfa7d0b4bfb1ba2524f2d869e20506a8aa96bdeb768c037",
+    "profileSha256": "b63aa23c3bc8562349128f372cb3805aa39d201fc6eec91a1e9c5bea6ecfd12b"
+  },
+  "controlled_service": {
+    "passed": true,
+    "profile_sha256": "b63aa23c3bc8562349128f372cb3805aa39d201fc6eec91a1e9c5bea6ecfd12b",
+    "store_sha256": "b876849bd33d7d78b3d6326814a21810ac48901cc6c48c60fd26a06faba415fb",
+    "store_unchanged": true,
+    "instance": "56beade5-56ff-4f06-a360-ce7877f1cd10",
+    "output": "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\initialization-login-manual-56beade5-56ff-4f06-a360-ce7877f1cd10",
+    "client_started": false,
+    "gui_launched": false,
+    "controller_exit_code": 0
+  },
+  "service_stopped": true,
+  "store": {
+    "revision": 107,
+    "role_transactions": 39,
+    "sha256": "b876849bd33d7d78b3d6326814a21810ac48901cc6c48c60fd26a06faba415fb",
+    "unchanged_during_fix_validation": true
+  },
+  "evidence_sha256": {
+    "D:\\ag-local\\v5_server\\business\\h07_task_rewards.py": "21a2fdf8e4ca0e39b0a51a36b2e9da851d599f7d232fb9931e397bd1ef53b620",
+    "D:\\ag-local\\tests\\network\\test_h07_task_reward_rpc.py": "d2cdb0ba1ef66d1c3f218e029175f212743c8ee53e65c69eb4cb78e9720f30e1",
+    "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\initialization-login-manual-ed7e9bf8-a1c3-4c72-9ee9-4ee1c21ffdcd\\controller-report.json": "886bc86e0bf06a43f9beb035a71045c431b4c7c0a7fd562a5702946837d63e47",
+    "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\initialization-login-manual-ed7e9bf8-a1c3-4c72-9ee9-4ee1c21ffdcd\\service-events.jsonl": "9c2539d5fb0bbeb38c23d4b0044267ca1c87e93bf219d9da32386ce5d9600be0",
+    "D:\\ag-local-lab\\logs\\5.3.1-307-321\\initialization-login-2f0fe29e-b4b7-4fb4-b345-24498bf5a601\\desktop-client-started.json": "1cc6187563117cf6a77da97474be7c3432eefa30205c4f9fd09792b660e856e9",
+    "D:\\ag-local-lab\\logs\\5.3.1-307-321\\initialization-login-2f0fe29e-b4b7-4fb4-b345-24498bf5a601\\desktop-client-exited.json": "da8e379904fdcfa0d9324706dbc3aad2e5df31da31e0d45d83362816c190b299",
+    "D:\\ag-local-lab\\logs\\5.3.1-307-321\\initialization-login-2f0fe29e-b4b7-4fb4-b345-24498bf5a601\\helper-status.json": "764f3e7f676c71c6d4db937078af973c69da1dad375d249f93adc2f8c32570f4",
+    "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\initialization-login-manual-56beade5-56ff-4f06-a360-ce7877f1cd10\\controller-report.json": "14aef91005872ccfc84196180701d65f4b000a4e6d0ccf359bb6ba65db0e4ca7",
+    "D:\\ag-local\\qa\\h08-client-exit-20261019\\task-context-before.log": "568aad0c2dd9d79a8064a04c751d0ccb929a674ca65b31586e126d436137e865",
+    "D:\\ag-local\\qa\\h08-client-exit-20261019\\task-context-after.log": "fc1a725b78005eeda6166f8b515a548cd6a6ddeed24bbd05cfc12124491d2bbb",
+    "D:\\ag-local\\qa\\h08-client-exit-20261019\\task-context-regression.log": "458db30a9c4e4ea198f56832c9e020aa948fccc3768422c49213daee09479e81",
+    "D:\\ag-local\\qa\\h08-client-exit-20261019\\task-context-binding.json": "e2dccbd4e5fab62b67f77f578f666e29c0cb0cab504d3efa291094e4417e4d80",
+    "D:\\ag-local\\qa\\h08-client-exit-20261019\\task-context-package.log": "cae09d13b9b7872ad19fb251157b0f0cfb8c0e6f1232ea89834422347e540c3f",
+    "D:\\ag-local\\qa\\h08-client-exit-20261019\\controller-context-smoke.json": "83dda6f29e31073e4226071bd8eedb154b43e32af0b69430fa3dd4e32ad9b85f"
+  },
+  "remaining": "User reopens manager, starts service/client and retries native daily claim."
+}

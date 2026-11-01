@@ -1,0 +1,219 @@
+{
+  "format_version": 1,
+  "date": "2026-10-20",
+  "scope": "station-shop99-exchange-and-frozen-clone-launch",
+  "engineering_passed": true,
+  "new_shop_native_acceptance": false,
+  "capture": {
+    "run_id": "a06f734e-2a15-4eca-868b-c0e63ecc718c",
+    "filename": "station-business.pcapng",
+    "sha256": "015f3fb22fc27f4fbc6f02f281093fb87aee450c54e85e36972066a8c17a80f0",
+    "bytes": 34966864,
+    "variant": "native-hotfix-20261020-307-321",
+    "inputs_unchanged": true,
+    "schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+    "analysis": {
+      "format_version": 1,
+      "capture_sha256": "015f3fb22fc27f4fbc6f02f281093fb87aee450c54e85e36972066a8c17a80f0",
+      "schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+      "analysis_passed": true,
+      "analysis_complete": true,
+      "game_flow_count": 3,
+      "equivalent_duplicate_flow_count": 2,
+      "game_stream_hashes": {
+        "client_to_server_stream_sha256": "7c6593d2f029da9e156cace1db9fb9221ac2f47cddf8af4a6538769ad32b1992",
+        "server_to_client_stream_sha256": "1f3c8cec6ec1c3ab431ce897291cc800f25010c77b63e6880f6ea339a34a8029",
+        "client_to_server_boundary_sha256": "df3114e845f3aaa3494ae70fedb5ed14ae3934c8902bc16a3b9d48816bfeea7b",
+        "server_to_client_boundary_sha256": "c096b53792a9cc496799b38dc25ec71f51b97d6b6be6388a01ed4e6968558855"
+      },
+      "decoded_business_frame_count": 212,
+      "skipped_protected_frame_count": 29
+    },
+    "observed_success_skus": [
+      99000017,
+      99000005,
+      99000016
+    ],
+    "dispatch_not_finished_user_confirmed": true,
+    "settlement_success_observed": false
+  },
+  "contract": {
+    "shop_id": 99,
+    "sku_count": 19,
+    "request": 20012,
+    "response": 20013,
+    "cost_currency_ids": [
+      54,
+      55,
+      56
+    ],
+    "exploration_level_currency": 53,
+    "shop_rules_sha256": "a2cbc35bf889c2e18fd20625479b93b4a1f74f773b7c0aad5e9c58b92eec4497",
+    "role_rules_sha256": "052802bba5db2b7e1ed22e18358fef98c191a78c70e898dfdbc6862e1859f2aa",
+    "local_extension_supported": [
+      "single",
+      "quantity",
+      "atomic-distinct-sku-batch"
+    ],
+    "official_batch_sample_present": false
+  },
+  "tests": {
+    "h07": {
+      "run": 390,
+      "passed": 388,
+      "permission_skipped": 2
+    },
+    "shop_specialized_included_in_h07": 13,
+    "local_service_and_binding": {
+      "run": 24,
+      "passed": 24
+    },
+    "controlled_runtime": {
+      "run": 36,
+      "passed": 35,
+      "permission_skipped": 1
+    },
+    "protected_input_receipts": {
+      "run": 6,
+      "passed": 6
+    },
+    "powershell_51_initialization_cases": 568,
+    "powershell_7_initialization_cases": 568,
+    "static_all_19_rules_match": true,
+    "account_replay": {
+      "actual_store_sha256": "2b4d3c5dafb34240197bcace46de9e4e9fe25e8dec60a791b28e49d67339251a",
+      "revision": 122,
+      "scope": "real-plan-extension-and-provider-replay-on-temporary-save; no game or TCP authentication",
+      "capture_orders": [
+        {
+          "sku": 99000017,
+          "commands": [
+            17023,
+            28007,
+            20013
+          ],
+          "response_matches_capture": true
+        },
+        {
+          "sku": 99000005,
+          "commands": [
+            17023,
+            28007,
+            20013
+          ],
+          "response_matches_capture": true
+        },
+        {
+          "sku": 99000016,
+          "commands": [
+            17023,
+            28007,
+            20013
+          ],
+          "response_matches_capture": true
+        }
+      ],
+      "other_skus": [
+        99000001,
+        99000002,
+        99000003,
+        99000004,
+        99000006,
+        99000007,
+        99000008,
+        99000009,
+        99000010,
+        99000011,
+        99000012,
+        99000013,
+        99000014,
+        99000015,
+        99000018,
+        99000019
+      ],
+      "provider_reopen_equal": true,
+      "monthly_refresh_and_repurchase": true,
+      "all_19_skus_passed": true,
+      "bad_price_and_monthly_limit_unchanged": true,
+      "temporary_revision_delta": 22,
+      "actual_store_byte_unchanged": true,
+      "passed": true
+    },
+    "service_smoke": {
+      "passed": true,
+      "profile_sha256": "b174fad7ee67a94582ba59ad32781ff8464bc9d45294ebef82fe74f1d3b61363",
+      "store_sha256": "2b4d3c5dafb34240197bcace46de9e4e9fe25e8dec60a791b28e49d67339251a",
+      "store_unchanged": true,
+      "instance": "1ac2d608-238a-4a32-adaf-c17040afadf3",
+      "output": "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\initialization-login-manual-1ac2d608-238a-4a32-adaf-c17040afadf3",
+      "client_started": false,
+      "gui_launched": false,
+      "controller_exit_code": 0
+    }
+  },
+  "runtime_binding": {
+    "profile_sha256": "b174fad7ee67a94582ba59ad32781ff8464bc9d45294ebef82fe74f1d3b61363",
+    "approved_manifest_sha256": "4038b0dc96d17c699ab02cfd630d02586556b4bc4f745aa2061baa7a16787235",
+    "role_rules_sha256": "052802bba5db2b7e1ed22e18358fef98c191a78c70e898dfdbc6862e1859f2aa",
+    "settings_config_sha256": "98448b162e083085df294f866b489ba153f95d928fad1734f488fb02272e3a45",
+    "changed_modules": [
+      "v5_server.business.h06_local_login",
+      "v5_server.business.h07_account_snapshot",
+      "v5_server.business.h07_local_initialization",
+      "v5_server.business.h07_settings_store",
+      "v5_server.business.h07_role_transactions",
+      "v5_server.business.h07_task_rewards"
+    ],
+    "authentication_handlers": 46,
+    "module_count": 34,
+    "store_unchanged": true,
+    "store_sha256": "2b4d3c5dafb34240197bcace46de9e4e9fe25e8dec60a791b28e49d67339251a",
+    "revision": 122
+  },
+  "package": {
+    "at": "2026-10-20T14:57:15.179Z",
+    "directory": "D:\\ag-local\\desktop\\out\\portable-dUp2ub\\Masurca Regulus-win32-x64",
+    "executable": "D:\\ag-local\\desktop\\out\\portable-dUp2ub\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+    "productName": "Masurca Regulus",
+    "version": "0.1.0",
+    "electron": "44.7.0",
+    "platform": "win32",
+    "architecture": "x64",
+    "asarSha256": "57399ba47194591e269a8d3f35a5b902219c9cbf030dd5b74b18236d59e0e3c2",
+    "executableSha256": "75f5e2fa9a2f14dafbcef55c9066aa8074c02f2f90e84bbb6ba8326a73fa44b0",
+    "localRuntimeSha256": "468407364c2f88cfc0b12c38130caa9d0e19116f04cd00544581f6d3d0d115d7",
+    "profileSha256": "b174fad7ee67a94582ba59ad32781ff8464bc9d45294ebef82fe74f1d3b61363"
+  },
+  "source_sha256": {
+    "v5_server/business/h07_station_shop.py": "fe467529583bb1809932d19f69471696a529e23e432144c6fd016e7eb15c271c",
+    "v5_server/business/h07_role_transactions.py": "374572fd7d8d6979cc4d4fba8cd9cc4995873ad4570b17ae1158d3e537f5ee89",
+    "v5_server/business/h07_settings_store.py": "33b04572ddea12bdecafc5de1f6f37a23ab399cbdb5be23604770e8526bdb61c",
+    "v5_server/business/h07_task_rewards.py": "34a929a158e0befb21caac36fb310c1f111195e27ba0a0af48bd94c798166ffb",
+    "v5_server/business/h07_account_snapshot.py": "5b887e5ba14b3360f53f5f63b49391a9a67cfc7c2241c0a2c646478b36d2f7ca",
+    "v5_server/business/h07_local_initialization.py": "0ad10d955cd4cdc402c795318e219cbc563afdd615abe0d9636ee5fde0bc975e",
+    "v5_server/business/h06_local_login.py": "6c113f488dee826fbde4b63c4f0861c4c222f8c7be500ac5769656f7764f1240",
+    "tools/lab/run_sdk_initialization_login.py": "147ff8bdaccdeb29715ff72b6dccd1e4018d650b83c0dea066e09a37d4527430",
+    "tools/lab/local_service_binding.py": "5ee7e76f3f076c7281564cbc4fa16d5fbb777dbbfb36c783684b13865a71d2e1",
+    "tools/lab/start-client-initialization-login.ps1": "3a6931b898334dca24fd905d4043cc2a83c75fa4c841985d4ac3b1feafdab884",
+    "tools/evidence/record_g1_hall.py": "f9e39ca64328bf5e4bb7ae9ce01bdff983fb604677759493ec8f6476097e0fbb",
+    "tests/network/test_h07_station_shop.py": "91c338b3682e14b11ca03c7cb461b69c120f37fe7b08b6fceaa0b2e5fcd919eb",
+    "tests/network/test_h07_task_rewards.py": "12b0bd91ac118198e1217746431b5661ad08a627c8211e16cdc105717767c763",
+    "tests/network/test_h07_local_initialization.py": "6c177306a6b7392fb65a47059fd5355ae60ab575fdce28dcd0e4792a46732a22",
+    "tests/lab/test_local_service_binding.py": "4a7b66062b82a732ec67077cf40edbba8743f46755785bff151b14759a4a924d",
+    "tests/evidence/test_record_g1_hall.py": "82a0778e9f87a502d12bdc3e385096b6fc61468b9fd3f8c4489a24ad3d9604ad",
+    "tools/validation/test_client_initialization_login.ps1": "0163842b65f128fbb2cc7cf96f88906be95d3c5204702659a75134d976f21665"
+  },
+  "verification_inputs": {
+    "replay-station-shop.py": "50ae4c87fe4b5cb4753d3e6f44cb43911e0d33ea375f36bb853227d8c847b8a3",
+    "controller-station-shop-smoke.py": "8c8f549cde235116db80020f21a89d2fd0de796f410a6b27ff8d77ac3c19ac3b",
+    "rebind-station-shop.py": "830eed9efffa68bdffe611f13991208bd1574c91f4dbb29353bd2837c2f992e4",
+    "station-shop-network-tests.log": "1f58dd728db1709aa2ad0c8905ddfdf7c820924838c0591d90bc54a7febf5af1",
+    "station-shop-package.log": "d272c2f2de271fe489042e13fe97594a23fbd4461bba4771cb820fd450c40f58"
+  },
+  "final_state": {
+    "service_stopped": true,
+    "game_client_started_by_engineering": false,
+    "actual_store_unchanged": true,
+    "actual_store_revision": 122
+  }
+}

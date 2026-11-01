@@ -1,0 +1,129 @@
+{
+    "passed": true,
+    "date": "2026-10-26",
+    "accepted_instance": "ec77dc51-4233-4167-b63c-40de3da41721",
+    "business": {
+        "black_zone_tiers": [
+            1,
+            30
+        ],
+        "single_team_tiers": [
+            1,
+            19
+        ],
+        "two_team_tiers": [
+            20,
+            30
+        ],
+        "stage_roster": "current 44021, validated static groups",
+        "black_zone_claim_commands": [
+            44028,
+            44030
+        ],
+        "dream_claim_commands": [
+            45102,
+            45112
+        ],
+        "dream_advance": 102,
+        "dream_thresholds": [
+            10000,
+            13000,
+            16000,
+            19000,
+            22000,
+            25000,
+            28000,
+            31000,
+            34000,
+            37000,
+            40000,
+            43000,
+            46000
+        ],
+        "reward_claims_survive_resets": true,
+        "automatic_reward_cycle_rollover": false,
+        "native_gameplay_validation_this_round": false,
+        "validation": "authenticated disposable revision513/427 copy, RPC, UDP reports and cold initialization"
+    },
+    "validation": {
+        "python_tests": 546,
+        "python_suites": 35,
+        "initialization_checks_per_host": 809,
+        "powershell_hosts": [
+            "Windows PowerShell 5.1",
+            "PowerShell 7.6.5"
+        ],
+        "desktop_launcher_suites_passed": true,
+        "packaged_control_checks": 52,
+        "disposable_integration_passed": true
+    },
+    "binding": {
+        "modules": 93,
+        "authentication_handlers": 144,
+        "seed_providers": 196,
+        "client_template_version": 34,
+        "profile_sha256": "69827c95a6a61f51a922f3354652cc46617e585c0c71256a012cb6d7362ecadf",
+        "manifest_sha256": "02141519d67bbe8e2dbd945dacd7cf65f74d54136ee53cd872e7d75d979eb16f",
+        "role_rules_sha256": "1544dcbb9314fb942eaad851c912e15ff8494bf7c250b1a2b3bd026d3d18d06d",
+        "weekly_rules_sha256": "6c2975134917e9f3dcb0eccfbf853b205c152e3f0b0bb1f5d12c11a50bccbf35"
+    },
+    "save": {
+        "revision": 513,
+        "role_transactions": 427,
+        "sha256": "c802c0ba0a4a40bccd3c0e4d00453f569f5b01f9202f8c5556e9f4f9a8fbde4b",
+        "original_bytes_preserved": true
+    },
+    "final_service": {
+        "instance": "82e344f3-aa95-4b2c-a309-9e400e1f3fef",
+        "stopped": true,
+        "exit_code": 0,
+        "stderr_bytes": 0,
+        "listeners_released": true
+    },
+    "package": {
+        "at": "2026-10-25T15:53:55.720Z",
+        "directory": "D:\\ag-local\\desktop\\out\\portable-baXYPm\\Masurca Regulus-win32-x64",
+        "executable": "D:\\ag-local\\desktop\\out\\portable-baXYPm\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+        "productName": "Masurca Regulus",
+        "version": "0.1.0",
+        "electron": "44.7.0",
+        "platform": "win32",
+        "architecture": "x64",
+        "asarSha256": "6b11449dafb4ba1aad0cfde96e8e9ece95043d1ce459de450e430d0f368cfba9",
+        "executableSha256": "064ea8347cb040822fb938b995309b386851ac1405956449705e6747f266fd01",
+        "localRuntimeSha256": "601ad2627d37e34e7a5ce4c46df281e1bb7259cefe04e65e980ed50491d9c30c",
+        "profileSha256": "69827c95a6a61f51a922f3354652cc46617e585c0c71256a012cb6d7362ecadf"
+    },
+    "package_rebuilt": false,
+    "changed_preexisting_working_files": [
+        "docs/refactor/business-progress.md",
+        "docs/refactor/handoff-20261025-current-state.md",
+        "tests/lab/test_local_service_binding.py",
+        "tests/lab/test_run_local_service.py",
+        "tests/network/test_h07_local_initialization.py",
+        "tests/network/test_h08_captured_selections.py",
+        "tests/network/test_h08_weekly_modes.py",
+        "tools/lab/local_service_binding.py",
+        "tools/lab/run_sdk_initialization_login.py",
+        "tools/lab/start-client-initialization-login.ps1",
+        "tools/validation/test_client_initialization_login.ps1",
+        "v5_server/business/h06_local_login.py",
+        "v5_server/business/h07_local_initialization.py",
+        "v5_server/business/h08_battle_session.py",
+        "v5_server/business/h08_weekly_mode_rules.py",
+        "v5_server/business/h08_weekly_modes.py"
+    ],
+    "other_preexisting_working_files_unchanged": true,
+    "evidence": {
+        "qa/h08-weekly-tiers-rewards-20261026/baseline.json": "a9fb605193037b498feb0e9ee5dca0caddb67f9ba5333e8ade869d2a98bcdc55",
+        "qa/h08-weekly-tiers-rewards-20261026/static-black-tiers.json": "c547d5afcb9e43e1e6abb4c0555e353d6a9b811e45ccd20859b22c94d9658387",
+        "qa/h08-weekly-tiers-rewards-20261026/weekly-mode-review.json": "467aac12ee4048bf768397a3847941988ae85f3e7ecec251ddf783dd4e2668de",
+        "qa/h08-weekly-tiers-rewards-20261026/reward-research/reward-config.json": "810fd44f69de26b4c9c8b769e1460d3d47058f0e35153e474c6a270f56c19c9d",
+        "qa/h08-weekly-tiers-rewards-20261026/reward-research/static-weekly-rewards.json": "e722411bad72292a7940f1eeeec4de0862eca04bfd2647fda1aac4b77cd9c11d",
+        "qa/h08-weekly-tiers-rewards-20261026/launcher-validation.json": "0279698e3a9f928e98e0413b383b439e1f340777ed9bf6ed9626417e2acfec4a",
+        "qa/h08-weekly-tiers-rewards-20261026/tests.json": "7c74a2b9d115ae9d383813c1edd503ff7e61cf52a010d355eca8d0e1948b086c",
+        "qa/h08-weekly-tiers-rewards-20261026/integration.json": "650cca594dcbafae6bf655872a737db4d74dd8e59264a171482c1e16300f60dd",
+        "qa/h08-weekly-tiers-rewards-20261026/binding.json": "1552937d767781aa439f14645fbc1725eddd9162fa5d911646aed56105d7f033",
+        "desktop/qa/h08-packaged/run-dptkJi/local-game-smoke.json": "c4d3d867e8a47bbea33604ea5b7c28260c4cfd632b25dc8a38bc9a6f2db5cedb"
+    }
+}

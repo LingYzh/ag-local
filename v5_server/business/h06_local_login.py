@@ -419,7 +419,23 @@ def _validated_manifest_binding(context, contract: StageContract = DEFAULT_CONTR
             30002, 30008, 30020, 30014, 30022, 14106, 14108,
             12002, 14104, 73020, 73016, 11010, 34024, 73012, 73014,
             14100, 52004, 52014, 71106, 71108, 71114,
-            28010,
+            28010, 28014, 28016, 12046, 15016, 17012, 67012, 20012,
+            30004, 14036, 46018, 14030, 14044, 34030, 34032, 34036,
+            12112, 14014, 46016, 34034, 14120,
+            13012, 13014, 13016, 13022, 13058, 46012, 46014, 46020, 46034,
+            67002, 67004, 67006, 67008, 67010, 13028, 13030, 13032, 13034,
+            13044, 13046, 13052, 13060, 50002, 50018, 14026, 14028, 14038, 14040, 50008, 50010, 50012, 13026, 13036, 13038, 13040, 63002, 63010, 43002, 43004, 35014, 54030, 54032, 54300, 54034, 17018, 24014, 13054,
+            54038, 15024, 19030, 32042, 56002, 44016, 44024, 42004, 42002, 69002,
+            32012, 32014, 32032, 32034, 32114, 32116, 32120,
+            32038, 32056, 19034,
+            91002, 91006, 91014, 91016,
+            16012, 16018, 53004, 53006, 45202, 45104, 45102, 45112,
+            20014, 20016, 45204, 45106, 44028, 44030, 18034, 16016, 16020, 14012, 30006, 50014, 13018, 14032, 73010, 14118, 46032, 14116, 46030, 20020, 15012, 14112, 14114, 15022, 58218, 52022, 58126, 58200, 88312, 30018, 17028, 17030, 34116, 13024,
+            34012, 34118, 71116, 44014, 44032, 15020,
+            73022, 52016, 52018, 73018, 59004, 60054, 68156,
+            14510,
+            58002, 58058, 63000, 58054, 12024, 58010, 58180, 58216,
+            58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100,
         )
     if (
         contract.gateway_handlers != expected_gateway_handlers
@@ -438,7 +454,7 @@ def _validated_manifest_binding(context, contract: StageContract = DEFAULT_CONTR
         if manifest.get("disabled_phases") != DISABLED_PHASES:
             _config_error("h06-disabled-phase-binding")
     else:
-        if type(manifest.get("format_version")) is not int or manifest["format_version"] != 2:
+        if type(manifest.get("format_version")) is not int or manifest["format_version"] not in (2, 3):
             _config_error("h06-phase-format-binding")
         if manifest.get("enabled_phases") != _INITIALIZATION_ENABLED_PHASES:
             _config_error("h06-enabled-phase-binding")
@@ -478,7 +494,9 @@ def _validated_manifest_binding(context, contract: StageContract = DEFAULT_CONTR
         _config_error("h06-schema-binding")
 
     listeners = manifest.get("listeners")
-    if type(listeners) is not list or len(listeners) != 3:
+    battle_enabled = contract.phase == "initialization" and manifest.get("format_version") == 3
+    expected_capabilities = {"sdk", "gateway", "authentication"} | ({"battle_udp"} if battle_enabled else set())
+    if type(listeners) is not list or len(listeners) != len(expected_capabilities):
         _config_error("h06-listener-capabilities")
     rows: dict[str, dict[str, object]] = {}
     ports = set()
@@ -487,7 +505,7 @@ def _validated_manifest_binding(context, contract: StageContract = DEFAULT_CONTR
             type(row) is not dict
             or set(row) != {"capability", "address", "port"}
             or type(row.get("capability")) is not str
-            or row["capability"] not in {"sdk", "gateway", "authentication"}
+            or row["capability"] not in expected_capabilities
             or row["capability"] in rows
             or row["address"] != "127.0.0.1"
             or type(row["port"]) is not int
@@ -497,13 +515,15 @@ def _validated_manifest_binding(context, contract: StageContract = DEFAULT_CONTR
             _config_error("h06-listener-capabilities")
         rows[row["capability"]] = row
         ports.add(row["port"])
-    if set(rows) != {"sdk", "gateway", "authentication"}:
+    if set(rows) != expected_capabilities:
         _config_error("h06-listener-capabilities")
     expected_handlers = {
         "sdk": list(contract.sdk_handlers),
         "gateway": list(contract.gateway_handlers),
         "authentication": list(contract.authentication_handlers),
     }
+    if battle_enabled:
+        expected_handlers["battle_udp"] = [100, 123, 130, 132]
     if manifest.get("handlers") != expected_handlers:
         _config_error("h06-handler-binding")
     cwd = manifest.get("cwd")

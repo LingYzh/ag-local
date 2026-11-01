@@ -1,0 +1,457 @@
+{
+  "format_version": 1,
+  "generated_at": "2026-10-25T11:11:16.703983+00:00",
+  "passed": true,
+  "scope": "Official general-business capture analysis, Shop10 fixed purchases and bounded ordinary package use",
+  "capture": {
+    "run": "dbfecffb-3117-4d3a-ae0d-73cd21e2d601",
+    "pcap_sha256": "d62773afd73c1d6869a10a161ed215620bf8065b1e2f9cb88ae90b14300d10b2",
+    "business_frames": 579,
+    "protected_frames_skipped": 590,
+    "all_udp_frames_retained": 16988,
+    "screenshot_count": 21,
+    "screenshots_original_hashes_unchanged": true,
+    "post_sample_check_scope": "script-return",
+    "official_progress_imported": false,
+    "analysis_summary_sha256": "be97815e9fc84351fb353939fd90a3e4ac54477a01fa631b86dbd0d1fba70586"
+  },
+  "new_behavior": {
+    "shop_id": 10,
+    "fixed_skus": 14,
+    "separate_kind": "general_shop_purchase",
+    "monthly_boundary": "UTC+8 day1 05:00",
+    "task6005_per_accepted_sku": 1,
+    "fixed_currency_packages": [
+      22001,
+      22002,
+      22003,
+      22004
+    ],
+    "single_choice_packages": [
+      30091,
+      30092,
+      30093,
+      30094,
+      30095,
+      30096,
+      30097
+    ],
+    "choice_options": 32,
+    "fixed_count_local_rule": "1..999 times configured per-box amount",
+    "choice_count": 1,
+    "atomic_max_distinct_item_rows": 128,
+    "unknown_random_expired_asset_and_mixed_potion_requests_rejected": true
+  },
+  "python_validation": {
+    "count": 272,
+    "suites": [
+      "tests.network.test_h07_station_shop",
+      "tests.network.test_h07_general_shop",
+      "tests.network.test_h08_item_use",
+      "tests.network.test_h07_local_resources",
+      "tests.network.test_request_telemetry",
+      "tests.network.test_h07_local_initialization",
+      "tests.network.test_h07_role_transaction_store",
+      "tests.network.test_h07_role_transactions_rpc",
+      "tests.network.test_h07_task_rewards",
+      "tests.network.test_h07_task_reward_rpc",
+      "tests.lab.test_local_service_binding",
+      "tests.lab.test_run_local_service",
+      "tests.controlled_service.test_phase_runtime"
+    ],
+    "record_sha256": "c7a7adba28c4ff74ce03f2fab0a3e4afd14f21f87dbe6fbcab13b1eba7066a0e"
+  },
+  "launcher_validation": {
+    "passed": true,
+    "hosts": [
+      {
+        "host": "winps51",
+        "passed": true,
+        "passed_checks": 756
+      },
+      {
+        "host": "pwsh7",
+        "passed": true,
+        "passed_checks": 756
+      }
+    ],
+    "source_sha256": {
+      "tools\\validation\\test_client_initialization_login.ps1": "3b21a3479716c29f14c889204604888be13dbe5ca8d6bcf7207f9fe600df64dd",
+      "tools\\lab\\start-client-initialization-login.ps1": "8901cdf7a75e1e0fa4845bd53b6c4c47109e2eb30004b54da38cb983ae13bdb6"
+    }
+  },
+  "exact_revision477_new_business_replay": {
+    "passed": true,
+    "source_revision": 477,
+    "source_transactions": 391,
+    "actual_save_unchanged": true,
+    "service_started": false,
+    "client_started": false,
+    "runs": [
+      {
+        "label": "observed-shop10-dust",
+        "result": 0,
+        "commands": [
+          17023,
+          17023,
+          28007,
+          20013
+        ],
+        "frames": [
+          [
+            17023,
+            "9b8b848f5c86ca2b02563e9dea0a161d4517171695bd84336222849e705d8ca0"
+          ],
+          [
+            17023,
+            "67fb47fba401b211fa11a8a6172e7c079c80a59c373916672a339303a57112d9"
+          ],
+          [
+            28007,
+            "7fdc950accabfdc0d0cb5609012f4b4c1c3635c0035648ec6f56de3901a75289"
+          ],
+          [
+            20013,
+            "0fb38bc0818eeeb1d47e1defc40d1730c1d07a58f4bf92abbbd4a119e407ee35"
+          ]
+        ],
+        "revision_delta": 1
+      },
+      {
+        "label": "buy-fixed-box",
+        "result": 0,
+        "commands": [
+          17023,
+          17023,
+          28007,
+          20013
+        ],
+        "frames": [
+          [
+            17023,
+            "2c044d29a4e8a727bedbb5ee806550e73912aa31ee484db94bd76dc60db8e78b"
+          ],
+          [
+            17023,
+            "c19ee967ce5af5e2e8fb5d23f3d2b69880948c01d77eec5d79f700e33051c47d"
+          ],
+          [
+            28007,
+            "01b82c57e837bea06ab13734e6627a6d9f107d4c3b2b3b060d8623f633065196"
+          ],
+          [
+            20013,
+            "ab6502579dc0c209dc6cd614cdf2158bb6a789ba389ffe139be278311e5c47e3"
+          ]
+        ],
+        "revision_delta": 1
+      },
+      {
+        "label": "open-purchased-box",
+        "result": 0,
+        "commands": [
+          17023,
+          17023,
+          17013
+        ],
+        "frames": [
+          [
+            17023,
+            "7b7bee09fcb236a632edc385b87b768f522e6f64f62a9735156ec3a423cbfcf8"
+          ],
+          [
+            17023,
+            "2193c7511a55aea7512606a056ffc45a671cb4770d4cf61b57860050fc75be5c"
+          ],
+          [
+            17013,
+            "41627ca0ffa94634264812adb2dacdb40c9f40009cc7ec67d56c339ff7cafa9b"
+          ]
+        ],
+        "revision_delta": 1
+      },
+      {
+        "label": "observed-fixed-large-box",
+        "result": 0,
+        "commands": [
+          17023,
+          17023,
+          17013
+        ],
+        "frames": [
+          [
+            17023,
+            "4f503a8593df83a5e8b552844c13944477bf13a8bd7cc8a641c8e50cb4cd7a73"
+          ],
+          [
+            17023,
+            "fc807aa617ad680b844b1284005d602e239a1d7108f1c0483316cb9bf9d83c02"
+          ],
+          [
+            17013,
+            "7c66b0f0c4d71b2b29c61c153a9f3eb5566cccdc52f1d5f78375b57ae99ead7c"
+          ]
+        ],
+        "revision_delta": 1
+      },
+      {
+        "label": "observed-choice-lightning",
+        "result": 0,
+        "commands": [
+          17023,
+          17023,
+          17013
+        ],
+        "frames": [
+          [
+            17023,
+            "5782b1e63646ce5b2ece56c1497776a501b38b69645b9b0df29aeaf9accdd40e"
+          ],
+          [
+            17023,
+            "9eb4fc10c7b2bd0f819df5e266372b75964d0fed5c4177f2f601767ac4cabcba"
+          ],
+          [
+            17013,
+            "d28afcf9d0831664c8d44120fcfffaa90f4fbd0d823a221455ac768d705e6b75"
+          ]
+        ],
+        "revision_delta": 1
+      },
+      {
+        "label": "invalid-cost",
+        "result": 2,
+        "commands": [
+          20013
+        ],
+        "frames": [
+          [
+            20013,
+            "7a53cc5deb60512f3dacacc7695dd5072077c6f4984dbedbff76e27092393b1c"
+          ]
+        ],
+        "revision_delta": 0
+      },
+      {
+        "label": "unsupported-skin-shop",
+        "result": 2,
+        "commands": [
+          20013
+        ],
+        "frames": [
+          [
+            20013,
+            "7a53cc5deb60512f3dacacc7695dd5072077c6f4984dbedbff76e27092393b1c"
+          ]
+        ],
+        "revision_delta": 0
+      },
+      {
+        "label": "unsupported-box",
+        "result": 2,
+        "commands": [
+          17013
+        ],
+        "frames": [
+          [
+            17013,
+            "7a53cc5deb60512f3dacacc7695dd5072077c6f4984dbedbff76e27092393b1c"
+          ]
+        ],
+        "revision_delta": 0
+      },
+      {
+        "label": "mixed-package-potion",
+        "result": 2,
+        "commands": [
+          17013
+        ],
+        "frames": [
+          [
+            17013,
+            "7a53cc5deb60512f3dacacc7695dd5072077c6f4984dbedbff76e27092393b1c"
+          ]
+        ],
+        "revision_delta": 0
+      },
+      {
+        "label": "duplicate-box",
+        "result": 2,
+        "commands": [
+          17013
+        ],
+        "frames": [
+          [
+            17013,
+            "7a53cc5deb60512f3dacacc7695dd5072077c6f4984dbedbff76e27092393b1c"
+          ]
+        ],
+        "revision_delta": 0
+      },
+      {
+        "label": "choice-no-selection",
+        "result": 2,
+        "commands": [
+          17013
+        ],
+        "frames": [
+          [
+            17013,
+            "7a53cc5deb60512f3dacacc7695dd5072077c6f4984dbedbff76e27092393b1c"
+          ]
+        ],
+        "revision_delta": 0
+      }
+    ],
+    "temporary_gm_funding": [],
+    "checked_wallet_deltas": {
+      "36": -10,
+      "40411": 2,
+      "2": 7000,
+      "22002": 0,
+      "22003": -1,
+      "30091": -1,
+      "40306": 10
+    },
+    "all196_encodable_and_cold_reopen_equal": true,
+    "original391_ledger_prefix_unchanged": true,
+    "seed_unchanged": true,
+    "final_temporary_save_sha256": "640aca4bc37f0c90364348c749dfbacab20052235a143af597562efebf7839ae",
+    "final_temporary_revision": 482
+  },
+  "exact_revision477_old_behavior_comparison": {
+    "passed": true,
+    "wire_frames_and_temporary_save_bytes_equal": true,
+    "all196_provider_encodings_equal": true,
+    "cold_reopen_equal": true,
+    "actual_save_unchanged": true,
+    "source_revision": 477,
+    "branches": [
+      "unknown-shop",
+      "cost-mismatch",
+      "existing-station-purchase"
+    ]
+  },
+  "working_tree_preservation": {
+    "passed": true,
+    "changed_existing_files": [
+      "docs/refactor/business-progress.md",
+      "docs/refactor/handoff-20261025-current-state.md",
+      "docs/refactor/upstream-gap-and-next-sampling-20261025.md",
+      "tests/controlled_service/test_phase_runtime.py",
+      "tests/lab/test_local_service_binding.py",
+      "tests/lab/test_run_local_service.py",
+      "tests/network/test_h07_local_initialization.py",
+      "tests/network/test_h07_station_shop.py",
+      "tools/lab/local_service_binding.py",
+      "tools/lab/run_sdk_initialization_login.py",
+      "tools/lab/start-client-initialization-login.ps1",
+      "tools/validation/test_client_initialization_login.ps1",
+      "v5_server/business/h07_account_snapshot.py",
+      "v5_server/business/h07_gear_rpc.py",
+      "v5_server/business/h07_local_resources.py",
+      "v5_server/business/h07_settings_store.py",
+      "v5_server/business/h07_station_shop.py",
+      "v5_server/business/h07_task_rewards.py"
+    ],
+    "other_existing_worktree_files_unchanged": true,
+    "preexisting_working_files": 336
+  },
+  "binding": {
+    "passed": true,
+    "at_utc": "2026-10-25T11:04:01.955863+00:00",
+    "changed_modules": [
+      "v5_server.business.h07_account_snapshot",
+      "v5_server.business.h07_settings_store",
+      "v5_server.business.h07_task_rewards",
+      "v5_server.business.h07_local_resources",
+      "v5_server.business.h07_station_shop",
+      "v5_server.business.h07_gear_rpc"
+    ],
+    "new_modules": [
+      "v5_server.business.h08_item_use"
+    ],
+    "changed_launch_files": [
+      "tools/lab/local_service_binding.py",
+      "tools/lab/run_sdk_initialization_login.py",
+      "tools/lab/start-client-initialization-login.ps1"
+    ],
+    "module_count": 86,
+    "handler_count": 130,
+    "client_template_unchanged": true,
+    "all_artifacts_unchanged": false,
+    "actual_save_unchanged": true,
+    "save_revision": 477,
+    "save_sha256": "046e22a24a6f1174edead33d13d7c967cfe2b0ded64825e206635768a5de1615",
+    "profile_sha256": "37d3d0c98b2c8987a91f92722ca53a6ea34c70214cfa459edcac6778d16bbc62",
+    "manifest_sha256": "1ab9630dead0e2e7aad04eff04a3b2bb7ad5084e43429c6bd6b29576f37a1ad7",
+    "packaged_external_runtime_updated": true,
+    "package_rebuilt": false,
+    "executable_and_asar_unchanged": true,
+    "package": {
+      "at": "2026-10-25T07:06:39.526Z",
+      "directory": "D:\\ag-local\\desktop\\out\\portable-5jUzTy\\Masurca Regulus-win32-x64",
+      "executable": "D:\\ag-local\\desktop\\out\\portable-5jUzTy\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+      "productName": "Masurca Regulus",
+      "version": "0.1.0",
+      "electron": "44.7.0",
+      "platform": "win32",
+      "architecture": "x64",
+      "asarSha256": "6e3d367876d8ee4912309150ab407d943b62b9dad77594e1bbc72a0444c9c7a1",
+      "executableSha256": "b8267c167e98225f3247f6e83854064dab8fed27d94359eecd13ab5b90e11522",
+      "localRuntimeSha256": "08a7683fd95ae9fbc56c8522eed45a9ab4bc768243f85e83b170b04970a82fa2",
+      "profileSha256": "37d3d0c98b2c8987a91f92722ca53a6ea34c70214cfa459edcac6778d16bbc62"
+    },
+    "changed_artifact_fields": {
+      "settings_store_config": [
+        "role_gift_rules_sha256"
+      ]
+    },
+    "role_rules_sha256": "f93c51ffd91efca30174239aed07cd111325e9be8f3b68d09b7a7021348526d5",
+    "settings_store_config_sha256": "244cfbc4f544869aa8bf17306065b5c9eb299227a26cda0cc448e3fad48d88e8",
+    "other21_artifact_hashes_unchanged": true,
+    "initial_preflight_failure": "stale-role-rule-fingerprint-in-config-no-service-started",
+    "settings_config_canonical_master_updated": true
+  },
+  "controllers": [
+    {
+      "instance": "fac9eab9-f161-4ad3-b059-4a31c68ee9d7",
+      "sha256": "ea0fad9f19145ae065723964a80b543f2288aba977cc8f60e388a19987ae16f2",
+      "exit_code": 0,
+      "listeners_released": true,
+      "stderr_bytes": 0
+    },
+    {
+      "instance": "14d6ada0-a4ed-4341-aca6-e0b819929160",
+      "sha256": "0781f06005b2a9299c0731d47f9ebd4d00155a33e0174a77429e3884f380c38a",
+      "exit_code": 0,
+      "listeners_released": true,
+      "stderr_bytes": 0
+    }
+  ],
+  "packaged_checks": {
+    "count": 52,
+    "path": "desktop/qa/h08-packaged/run-sD8HXK/local-game-smoke.json",
+    "sha256": "b19be5724b8106ead3beb278c48c3bce2e62916606c47c4e6a6909f2b4c89ddf",
+    "application_quit_verified": true
+  },
+  "startup_issues_resolved": [
+    "updated rule fingerprint and fixed config master",
+    "retained two generated sqlite stdlib caches outside frozen runtime"
+  ],
+  "failed_qa_windows_closed_after_verified_service_exit": true,
+  "actual_save_unchanged": true,
+  "actual_revision": 477,
+  "role_transactions": 391,
+  "actual_save_sha256": "046e22a24a6f1174edead33d13d7c967cfe2b0ded64825e206635768a5de1615",
+  "service_stopped": true,
+  "game_client_started": false,
+  "next": "Seed-completed achievements, then six-pool readonly history",
+  "not_newly_admitted": [
+    "skin asset purchase",
+    "random daily shop refresh",
+    "achievement claim/read RPCs",
+    "gacha history/draw/up-choice",
+    "black-zone and dream mode rules"
+  ]
+}

@@ -1,0 +1,400 @@
+{
+  "format_version": 1,
+  "created_on": "2026-11-01",
+  "scope": {
+    "mode": "read_only_inventory",
+    "repository": "D:\\ag-local",
+    "writes_allowed": [
+      "qa/h08-raw-consumption-20261101/remaining-features/inventory.json",
+      "qa/h08-raw-consumption-20261101/remaining-features/report.md"
+    ],
+    "excluded": [
+      "Player.log",
+      "private raw payloads",
+      "game execution",
+      "new captures",
+      "production source changes",
+      "old QA changes"
+    ]
+  },
+  "capture_coverage": {
+    "latest_batch_review_index": {
+      "direct_review_rows": 26,
+      "distinct_client_to_server_ids_in_batch_index": 78,
+      "reextract_rows": 7,
+      "distinct_client_to_server_ids_in_reextract_index": 32,
+      "combined_final_index_classifications": {
+        "complete_source_and_decode_with_prior_provenance": 8,
+        "complete_protocol_reference_only": 10,
+        "duplicate": 1,
+        "no_anchor_game_undetermined": 5,
+        "no_qualified_game_flow": 1,
+        "partial_or_incomplete": 2,
+        "missing_declared_or_indexed_original": 8
+      },
+      "interpretation": "The batch index and targeted re-extraction index describe separate source subsets and include review classifications. They are not interchangeable with the independently recomputed 117-command strict-stream union and are not counts of successful business samples."
+    },
+    "evidence_paths": [
+      "qa/h08-raw-consumption-20261101/batch-recovery/final-index.json",
+      "qa/h08-raw-consumption-20261101/batch-recovery/batch-index.json",
+      "qa/h08-raw-consumption-20261101/batch-recovery/reextract-index.json",
+      "qa/h08-raw-consumption-20261101/batch-recovery/report.md"
+    ],
+    "cross_capture_command_union": {
+      "status": "independently_recomputed_from_root_index",
+      "distinct_client_to_server_commands": 117,
+      "registered_handlers": 203,
+      "unregistered_commands": [
+        10700
+      ],
+      "scope": "Strictly decoded business streams, including protocol-reference-only inputs and archive; excludes protected, incomplete, and unanchored streams. This is command-ID coverage, not 117 successful business samples.",
+      "canteen_58100_original_capture_count": 0,
+      "evidence": "qa/h08-raw-consumption-20261101/root-command-coverage.json"
+    }
+  },
+  "remaining_groups": [
+    {
+      "id": "canteen-dispatch-and-auto-business",
+      "status": "partially_implemented_supported_flows_native_verified",
+      "current_coverage": [
+        "58102 ordinary one-to-three-member dispatch/cancel and one/two-member mature claim; native single1059/double1059+1060 dispatch and cancellation restored all original fatigue.",
+        "58100 supports one-to-four-position atomic ordinary batches. The current caller sends archive IDs; contextual factories now accept only unambiguous current hero/archive identities and persist existing canonical hero IDs. Unknown, ambiguous and normalized duplicate identities are rejected without commit.",
+        "NPC jobs58104, menu removal/new listing58114 and zero-start automatic income58106 verified in native UI and cold restart. Old16000 remains capacity, never opening money.",
+        "24 static recipes use a bounded local model; real owned101..120 only,121..124 rejected. Native dishes114/117 and additional116 verified; no claim of every-recipe official/native proof.",
+        "Warm/cold/targeted rounds ended at r637/530, old515 and published528 prefixes retained; claims6+19=25, all fatigue/locks restored, all four task rows idle."
+      ],
+      "uncovered": [
+        "Human job production, fatigue depletion/regeneration, feeding/recovery58012/58013, special type7/type10 fatigue effects and unsupported reward/success skills lack a complete general contract.",
+        "Positive quota edits on an existing listing, other furniture configurations, and missing food-owned rows remain unsupported.",
+        "Post-fix automatic batch positive native path was not attempted because the fourth card could not be reliably reached/cancelled. Positive codec/RPC and real-save-copy tests are available.",
+        "The original unknown black-hat candidate still returned result2 after ID adaptation; its exact identity and rejection subcause were not captured. Do not assign a cause from an avatar guess.",
+        "The native TcpConnection.SendSync callback construction and authoritative entrust-row identity convention are not fully statically reconstructed; no nonexistent response fields were fabricated."
+      ],
+      "evidence_conclusion": "Bounded supported flows and contextual identity adaptation are implemented; three native rounds verified supported operations and cold persistence, with explicit automatic-batch and unknown-candidate limits.",
+      "next_evidence": "Complete the planned native integration check for 58100 and a few naturally owned dishes. Keep human jobs, fatigue/recovery/feed behavior, and special reduction teams unsupported until separate contracts or explicit local product policy exist.",
+      "evidence": [
+        "v5_server/business/h08_canteen_claim.py:28",
+        "v5_server/business/h08_canteen_business.py:23",
+        "v5_server/business/h08_canteen_business_rules.py:9",
+        "qa/h08-sdk-producers-20261031/canteen/findings.md:26-38",
+        "qa/h08-raw-consumption-20261101/business-audit/report.md",
+        "qa/h08-raw-consumption-20261101/production-evidence/report.md",
+        "qa/h08-raw-consumption-20261101/production-evidence/model-fit-index.md",
+        "qa/h08-canteen-sampling-20261101/rules/canteen-fixed-rules-notes.md:59-63",
+        "v5_server/business/h08_canteen_claim.py:28-31,933-949",
+        "v5_server/business/h07_gear_rpc.py:690-768",
+        "v5_server/business/h08_canteen_business.py:23-32,308-327,451-455",
+        "v5_server/business/h08_canteen_business_rules.py:11-16,40-45",
+        "Targeted current RPC-spec search for 58012/58013 returned no match.",
+        "qa/h08-raw-consumption-20261101/native/root-final-review.json",
+        "qa/h08-raw-consumption-20261101/native/dispatch-id-contract-research.md"
+      ]
+    },
+    {
+      "id": "hero-unlock-skin-unlock-heart-rate",
+      "status": "missing_authoritative_state_or_effect; natural-positive-case_not_established",
+      "uncovered": [
+        "14016 hero unlock has a frozen caller and 20/30/50 piece thresholds, but no current RPC handler. Static UI threshold alone does not settle shard deduction, excess retention, new-hero initialization, or 17023/14009 changes.",
+        "14110 ordinary skin unlock has a caller but no current handler. The pinned 319-row SkinCfg has no nonempty unlock_id_list; price, timed/permanent ownership, and provider updates cannot be inferred as free unlocks.",
+        "14122 heart-rate query has a caller and returns optional uint32 value, but the value's authoritative source, units, range, and cold-state behavior are not known; no current handler exists."
+      ],
+      "eligibility_boundary": "No retained seed or capture establishes a naturally valid positive 14016/14110 operation. Do not edit the seed or invent eligibility. For 14122, the minimal useful sample is a nonzero result with the matching state source.",
+      "next_evidence": "Continue frozen HeroAction/SkinCfg/provider tracing for 14016 and 14110; only use a native positive branch if the actual account naturally qualifies. For 14122, identify a provider or obtain one naturally returned nonzero value and its state mapping.",
+      "evidence": [
+        "v5_server/business/h07_character_growth.py:843-855",
+        "v5_server/business/h07_character_growth.py",
+        "qa/h08-offline-completion-20261028/progression/offline-completion-inventory-20261029.md:35-40",
+        "qa/h08-contract-exhaustion-20261029/progression/remaining-cold-audit-20261029.md",
+        "qa/h08-performance-followup-20261030/remaining-recheck/remaining-recheck.md:29-35"
+      ]
+    },
+    {
+      "id": "oath-claim-contract-and-nickname",
+      "status": "14510_read_route_only; other_oath_operations_unhandled",
+      "uncovered": [
+        "14512 reward claim lacks an authoritative task-to-reward mapping and claimed-receipt source.",
+        "14514 contract/photo operation lacks authoritative upload URL, timestamp, relationship persistence, and eligibility behavior.",
+        "14516 nickname belongs to the same oath feature group; validation, length/character rules, cooldown, and persistence are not closed. Do not count it as a separate unrelated business."
+      ],
+      "eligibility_boundary": "Current retained 14501/14503 oath providers are empty in the cited root projection; there is no natural successful claim or contract candidate to promote into a sample. 14510 story-read is already a separate implemented read-marker route.",
+      "next_evidence": "Trace oath callbacks/config/provider fields offline first. Add no positive local state unless the account naturally satisfies the task/contract gate; sample only the still-ambiguous successful sub-operation if static evidence cannot resolve it.",
+      "evidence": [
+        "v5_server/business/h08_oath_story_reads.py:16-37",
+        "qa/h08-offline-completion-20261028/progression/offline-completion-inventory-20261029.md:45-55",
+        "qa/h08-contract-exhaustion-20261029/oath-research/",
+        "qa/h08-raw-consumption-20261101/business-audit/inventory.json"
+      ]
+    },
+    {
+      "id": "chip-enable-and-reset-wire-contract",
+      "status": "caller_known_schema_missing",
+      "uncovered": [
+        "Frozen ChipAction explicitly calls 50006/50007 for kernel_id, secondary_id, oper=1/2 and 50016/50017 for kernel_id, with local enable/reset callbacks.",
+        "The same-bundle schema SHA 917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0 contains no cs/sc_50006/50007 or cs/sc_50016/50017 definitions; the current server has no route for these operations.",
+        "50014 is a distinct bounded acknowledgement route and does not supply active-state persistence or missing messages for 50006/50016."
+      ],
+      "next_evidence": "Recover the four same-version protobuf message definitions (field number, type, repetition, response) and complete callback/callsite binding. Do not guess from the command number or 50014.",
+      "evidence": [
+        "qa/h08-offline-completion-20261028/progression/contract-candidates-5/ChipAction.lua.bytes",
+        "qa/h08-offline-completion-20261028/progression/diamond-exchange/remaining-offline-audit.md:45-55",
+        "v5_server/artifacts/app307-resource321-static/schema.json",
+        "v5_server/business/h07_mimir_plans.py:56"
+      ]
+    },
+    {
+      "id": "randomized-draw-businesses",
+      "status": "not_implemented_random_model_requires_authoritative_rules_or_product_policy",
+      "uncovered": [
+        "16010 standard draw, 68152 activity skin draw, and 68186 oath draw need cost, eligibility, weights, pity/guarantees, duplicate conversion, history, and notification ordering. A single observed result cannot define their distributions.",
+        "16018/16019 detail is not a remaining gap for the current pinned six-pool set: the handler covers pools 5030601, 5030301, 3000801, 4080101, 10002, and 3200901; the existing report validates six request/response pairs with six exact codec-body matches. Unknown pools and unsupported UP semantics remain outside that exact set."
+      ],
+      "next_evidence": "For draws, continue static config/caller analysis and require an explicit local RNG/pity policy or authoritative full rules; do not spend resources or infer odds from one result. No further 16018 capture is needed for the six observed pools.",
+      "evidence": [
+        "v5_server/business/h08_draw_queries.py:54-68",
+        "v5_server/business/h08_draw_details_rules.py:11-18",
+        "qa/h08-sample-integration-20261031/draw/draw-details-report.json",
+        "qa/h08-contract-exhaustion-20261029/economy-remaining.md"
+      ]
+    },
+    {
+      "id": "event-and-recurring-reward-families",
+      "status": "bounded_routes_plus_unresolved_families",
+      "current_coverage": [
+        "60054 is implemented only for fixed activity 3639701 and its ten configured reward IDs; it is not a generic reward projector for all activity callers.",
+        "59004 handles five fixed newbie-level rewards. 34012 and 34118 are separate deterministic recharge-reward claims; 17028/17030 is cumulative-sign v1/v2."
+      ],
+      "uncovered": [
+        "11081 seven-day skin-sign state/receipt transition has no current business route or retained provider baseline.",
+        "34110 monthly-card daily/accumulated sign has no current route; the retained 34101 state lacks daily_record and total_sign_receive_list. Do not substitute the already-handled 34116 expiry tip or the separate deterministic 34012/34118 claim routes.",
+        "59002 direct-hero reward and 59006 branch-specific newbie reward, plus adjacent newbie/Noob branches, are not covered by the 59004 level handler; direct-hero duplicate conversion and provider/notification semantics remain open.",
+        "62001/62011 regression-event providers and receipt/reset semantics are absent from the retained seed; 62019 flags are not substitutes.",
+        "60054 branches for activities other than 3639701 lack their own provider, qualification, reward, and receipt mapping."
+      ],
+      "eligibility_boundary": "Positive claims depend on the actual active event, owned card, completed level, or natural hero eligibility. No seed/provider should be fabricated to force a positive sample.",
+      "next_evidence": "Continue caller-to-provider/config mapping per active family. If it remains non-unique, acquire only the natural branch and provider before/after needed for that family; no payment or event state should be created for testing.",
+      "evidence": [
+        "v5_server/business/h08_activity_point_rewards.py:16-20,44-54",
+        "v5_server/business/h08_newbie_level_rewards.py:1-20",
+        "v5_server/business/h08_recharge_rewards.py:19-28",
+        "v5_server/business/h08_accumulate_sign.py:58-63",
+        "qa/h08-contract-exhaustion-20261029/economy-remaining.json",
+        "qa/h08-contract-exhaustion-20261029/consolidated-remaining.md"
+      ]
+    },
+    {
+      "id": "item-choice-and-expiry-lifecycle",
+      "status": "partial_item_use_and_claim; lifecycle_contract_open",
+      "current_coverage": [
+        "17018 is the expired-material claim route; it does not create the expired-material queue.",
+        "Current 17012 item-use supports listed fixed packages and selected 515/516 paths. The bounded 515 hero path is one selected box for a configured existing locked hero and does not implement duplicate or Omega conversion; 516 fragments use configured fixed choices and do not imply Omega conversion."
+      ],
+      "uncovered": [
+        "517 choice boxes 30047/30048 have no recovered selection index path; do not infer first-option or random settlement.",
+        "30054 temporary-skin package is explicitly blocked pending duration, ownership, duplicate, expiry, and invalid-item queue rules.",
+        "No general timer/scheduler contract establishes when expired 17009 material rows move into 17007.invalid_item_list, ordering, restart, or overlapping-expiry behavior."
+      ],
+      "next_evidence": "Complete frozen ItemUseView/ItemCfg and expiry-source tracing first. Use a naturally owned eligible package only if a required branch remains ambiguous; decide a transparent local expiry model before implementing scheduler behavior.",
+      "evidence": [
+        "v5_server/business/h08_item_use.py:26-35,140-145,271-321",
+        "v5_server/business/h08_hero_choice_rules.py:741-756",
+        "v5_server/business/h08_expired_materials.py:110-126",
+        "qa/h08-contract-exhaustion-20261029/economy-remaining.json"
+      ]
+    },
+    {
+      "id": "stage-effects-and-native-battle-acceptance",
+      "status": "stage101_route_bounded_stage102_103_contract_open",
+      "current_coverage": [
+        "Training stage 101 has a local 58186/58164 implementation for its supported effects. The current implementation rejects other stages and unsupported effect types.",
+        "Black Zone route/session/weekly settlement code already exists; completing two teams at Omega resentment 30 is user-native acceptance, not an absent route."
+      ],
+      "uncovered": [
+        "Stage 102/103 effect execution, scoring, and NPC effects are not closed by static config labels alone; no complete native combat sample exists in the retained 17 decoded business captures.",
+        "Stage 101 has no native victory acceptance in the current evidence; this remains a user action after integration, not an unimplemented RPC."
+      ],
+      "next_evidence": "Continue offline static execution-chain analysis for 102/103; only sample after a concrete unresolved effect remains and a natural stage is available. Keep stage101 and Black Zone victory checks with the user.",
+      "evidence": [
+        "v5_server/business/h08_idol_pve.py:18-20,72-74",
+        "v5_server/business/h08_idol_score.py:37",
+        "qa/h08-sdk-producers-20261031/idol/offline-engine-implementation-spec.md",
+        "qa/h08-sdk-producers-20261031/idol/extracted/manifest.json",
+        "docs/refactor/validation/h08/sdk-producers-82.json",
+        "docs/refactor/validation/h08/sample-integration-79.json"
+      ]
+    },
+    {
+      "id": "external-commerce-and-shared-online-state",
+      "status": "external_receipt_or_product_scope_required",
+      "uncovered": [
+        "34010 external payment delivery and 34114 monthly-card purchase need a valid platform receipt/order state and idempotent fulfillment; ordinary 34012/34118 reward claims or 15020 in-game exchange are not purchase evidence.",
+        "Remote home visits/gifts, external online opponents/matchmaking, global ranking state, and signed remote APIs depend on other accounts/services or keys and cannot be inferred from one local offline account."
+      ],
+      "next_evidence": "Use a sandbox/authorized receipt contract or explicit local product policy for commerce; define separate service boundaries for shared online opponents and remote state. Do not arrange real-money payment or fabricate remote users.",
+      "evidence": [
+        "qa/h08-contract-exhaustion-20261029/consolidated-remaining.md",
+        "docs/refactor/validation/h08/sample-integration-79.json"
+      ]
+    },
+    {
+      "id": "signed-time-external-service-10700",
+      "status": "unregistered_initialization_contract_with_connection_failure_risk",
+      "captured_contract": [
+        "The captured request is 10700 with an empty body; the paired 10701 response has timestamp:uint32 and timestamp_sign:string of length 32. Only one pair is retained; the signature value is intentionally omitted.",
+        "Current CAB static Lua identifies an Operation URL consumer: OperationAction calls GetCurServerTimestampAndSign, copies the 10701 timestamp and timestamp_sign into globals, and continues to ParseUrl/OpenUrl; OperationConst exposes timestamp and sign URL-parameter getters that read those globals.",
+        "No signature generation or verification algorithm is visible in the inspected OperationAction/OperationConst Lua path. The current bundle evidence does not include the native GameToSDK implementation, so its validation or handoff behavior remains unknown; this is not a payment-specific caller.",
+        "The retained pair comes from a separately restored complete-protocol-reference-only archive decode; its protocol bytes are complete, but independent sampling provenance is not established. It is not native acceptance."
+      ],
+      "risk": "When the initialized client invokes this Operation URL flow, the current server has no 10700 handler; unsupported-client-command marks the connection failed, discards pending output, releases the lease, and raises InitializationError. 10701 has no result field, so a generic result=2 business fallback is not safe. The local 54030 battle main path does not depend on the 10700 signature exchange.",
+      "next_evidence": "Recover the external signed-time and native GameToSDK/OpenUrl contract, including verification or handoff semantics, before implementing a local substitute. Do not fabricate a token or replay the observed official token; no token value is stored in this inventory.",
+      "evidence": [
+        "qa/h08-raw-consumption-20261101/root-command-coverage.json",
+        "qa/h08-raw-consumption-20261101/signed-time-research/inventory.json",
+        "qa/h08-raw-consumption-20261101/signed-time-research/report.md",
+        "docs/refactor/h08-raw-consumption-20261101.md",
+        "v5_server/business/h07_account_snapshot.py:1439-1458,1475-1527,1529-1550",
+        "v5_server/business/h07_gear_rpc.py:233-275",
+        "qa/h08-raw-consumption-20261101/batch-recovery/final-index.json"
+      ]
+    }
+  ],
+  "not_remaining_or_out_of_scope": [
+    {
+      "id": "backhome-details-58002-58003",
+      "status": "bounded_read_only_route_exists",
+      "note": "Current hash-bound BackhomeDetailsCatalog renders the 58003 detail body over current 58001 state; older business-audit text that said successful 58003 was missing predates this implementation.",
+      "evidence": [
+        "v5_server/business/h08_backhome_details.py:140-190,245-260,358-398"
+      ]
+    },
+    {
+      "id": "normal-guide-12012",
+      "status": "implemented",
+      "evidence": [
+        "v5_server/business/h08_normal_guides.py:16-24",
+        "v5_server/business/h07_gear_rpc.py:256-275"
+      ]
+    },
+    {
+      "id": "73018-and-73022",
+      "status": "bounded_local_compatibility_handlers_exist",
+      "evidence": [
+        "v5_server/business/h08_combo_skill_upgrade.py:16-24",
+        "v5_server/business/h08_relation_story_rewards.py:14-24",
+        "v5_server/business/h07_gear_rpc.py:249-275"
+      ]
+    },
+    {
+      "id": "52016-52018-and-71116",
+      "status": "bounded_handlers_exist",
+      "evidence": [
+        "v5_server/business/h08_loading_preferences.py:10-13",
+        "v5_server/business/h07_astrolabe.py:123-125",
+        "v5_server/business/h07_gear_rpc.py:249-275"
+      ]
+    },
+    {
+      "id": "16018-pinned-six-pool-set",
+      "status": "all_six_observed_pools_have_exact_codec_body_matches",
+      "note": "Pools: 5030601, 5030301, 3000801, 4080101, 10002, 3200901; six native 16018/16019 pairs and six exact matches.",
+      "evidence": [
+        "qa/h08-sample-integration-20261031/draw/draw-details-report.json",
+        "v5_server/business/h08_draw_details_rules.py:11-18"
+      ]
+    },
+    {
+      "id": "no-current-caller",
+      "status": "not_a_current_business_gap",
+      "note": "shop.available_limit has no identified current consumer; 68162 has no current caller. Do not create work solely because a field or command label exists."
+    },
+    {
+      "id": "manual-canteen-business",
+      "status": "excluded",
+      "note": "No current manual-business feature is in scope; do not revive 58120 or historical RestaurantManual remnants."
+    },
+    {
+      "id": "58100-batch-dispatch",
+      "status": "bounded_local_handler_present_no_native_capture",
+      "note": "The old no-capture fact is retained (root index confirms original capture count 0). 58100 now maps to one atomic parent intent with positions 1..4 and the ordinary one-to-three-member, cost-120 equally-divided local dispatch policy; it is not an unregistered route.",
+      "evidence": [
+        "v5_server/business/h08_canteen_claim.py:28-31,933-949",
+        "v5_server/business/h07_gear_rpc.py:690-768"
+      ]
+    },
+    {
+      "id": "canteen-static-recipes-101-124",
+      "status": "bounded_local_compatibility_implemented",
+      "note": "All 24 static recipe rows use the local 7308/730800 rational model. Only owned rich.food rows 101..120 are usable in the current seed; 121..124 are rejected without an owned row. Existing observed production evidence does not prove every recipe on the official server.",
+      "evidence": [
+        "v5_server/business/h08_canteen_business_rules.py:11-16,40-45",
+        "v5_server/business/h08_canteen_business.py:152-170,308-327",
+        "qa/h08-raw-consumption-20261101/production-evidence/report.md"
+      ]
+    }
+  ],
+  "user_acceptance_only": [
+    {
+      "feature": "\u8bad\u7ec3\u5ba4\u300c\u5173\u5361\u6311\u6218\u300d1-1\uff1a\u5b9e\u9645\u8868\u73b0\u3001\u901a\u5173\u7ed3\u7b97\u4e0e\u8fbe\u6807\u5956\u52b1",
+      "reason": "\u5df2\u6709stage101\u5c40\u90e8\u4e1a\u52a1\uff0c\u6218\u6597\u5b8c\u6210\u6309\u7528\u6237\u8981\u6c42\u7559\u7ed9\u7528\u6237\u3002"
+    },
+    {
+      "feature": "\u9ed1\u533a\u51c0\u5316\u03a9\uff1a\u6028\u5ff5\u7b49\u7ea730\u5b8c\u6574\u53cc\u961f\u901a\u5173\u3001\u8fdb\u5ea6\u53ca\u7ed3\u7b97",
+      "reason": "\u5df2\u6709\u53cc\u961f\u7f16\u961f\u3001\u5165\u573a\u53ca\u7ed3\u7b97\u8def\u5f84\uff1b\u5b8c\u6574\u6218\u6597\u6309\u7528\u6237\u8981\u6c42\u7559\u7ed9\u7528\u6237\u3002"
+    }
+  ],
+  "limitations": [
+    "117 strictly decoded C2S IDs are command coverage, not complete business semantics or117 successful samples.",
+    "The24-recipe production model is explicit local compatibility; native and official per-recipe proof are not implied.",
+    "10700 is still unregistered and triggering the optional Operation URL signing flow may terminate the session; native/external signing contract remains missing.",
+    "Earlier audit paragraphs are historical read-only findings; root_final_verification records the final source/binding/native review without erasing failures."
+  ],
+  "current_source_snapshot": {
+    "business_modules": 151,
+    "registered_handlers": 203,
+    "sdk_handlers": 24,
+    "bound_sources": 433,
+    "state": "published; service and client stopped normally after three native rounds",
+    "full_and_native_status": "2182 full tests and89 focused checks passed; supported native flows verified with explicit limits",
+    "profile_sha256": "9375f3dd9d04c82204d0654006100ba6f8feca0ad30bfa4f3af206d7d63d0d63",
+    "manifest_sha256": "b0f29bcb735d6f4cae955df6ff45c3159152e450e6df3fa2b138c8d0afff5859"
+  },
+  "remaining_group_count": 10,
+  "root_final_verification": {
+    "revision": 637,
+    "transactions": 530,
+    "save_sha256": "f3370096fca834c420a50fed3c9baafc65b8e45d0b285040c9a15650adca96f2",
+    "profile_sha256": "9375f3dd9d04c82204d0654006100ba6f8feca0ad30bfa4f3af206d7d63d0d63",
+    "manifest_sha256": "b0f29bcb735d6f4cae955df6ff45c3159152e450e6df3fa2b138c8d0afff5859",
+    "bound_sources": 433,
+    "old515_prefix_preserved": true,
+    "published528_prefix_preserved": true,
+    "income_credited": 25,
+    "all_heroes_fatigue_and_locks_restored": true,
+    "all_four_entrust_rows_idle": true,
+    "client_and_service_stopped": true,
+    "ports_free": true,
+    "full_suite": {
+      "run": 2182,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4
+    },
+    "focused_rpc": 89,
+    "identity_rpc": true,
+    "publisher_safety_tests": 5,
+    "powershell_initialization_cases_per_version": 1069,
+    "native_operator": "gpt-6.1-terra max",
+    "native_rounds": 3,
+    "native_all_flows_passed": false,
+    "evidence": [
+      "qa/h08-raw-consumption-20261101/dispatch-id-fix/gates.json",
+      "qa/h08-raw-consumption-20261101/dispatch-id-fix/binding.json",
+      "qa/h08-raw-consumption-20261101/native/report.md",
+      "qa/h08-raw-consumption-20261101/native/root-final-review.json"
+    ]
+  },
+  "noncombat_native_limits": [
+    "Automatic batch positive after ID repair remains unverified because fourth-card cancellation was unreachable through the available UI tool.",
+    "Normal guide12012 did not naturally trigger in this account. New one/two-member mature claims were not held open for8h; automatic/copy evidence is separate.",
+    "Only114/116/117 were natively observed; the other static recipes retain automated local-model evidence."
+  ]
+}

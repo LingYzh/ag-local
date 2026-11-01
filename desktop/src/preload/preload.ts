@@ -1,6 +1,8 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import { IPC_CHANNELS } from '../shared/contracts';
 import type { DesktopBridge } from '../shared/contracts';
+import type { GmSendRequest } from '../shared/gm-contracts';
+import type { RequestLogQuery } from '../shared/request-log-contracts';
 
 // One method per allowlisted operation. No raw ipcRenderer, path argument,
 // shell execution, SQL or filesystem API crosses the isolated bridge.
@@ -18,8 +20,11 @@ const bridge: DesktopBridge = Object.freeze({
     stopLocalService: () => ipcRenderer.invoke(IPC_CHANNELS.localStop),
     refreshLocalService: () => ipcRenderer.invoke(IPC_CHANNELS.localRefresh),
     openLocalServiceLogs: () => ipcRenderer.invoke(IPC_CHANNELS.localLogs),
+    getLocalRequests: (query: RequestLogQuery) => ipcRenderer.invoke(IPC_CHANNELS.localRequests, query),
     getLocalClientStatus: () => ipcRenderer.invoke(IPC_CHANNELS.clientStatus),
-    launchLocalClient: () => ipcRenderer.invoke(IPC_CHANNELS.clientLaunch)
+    launchLocalClient: () => ipcRenderer.invoke(IPC_CHANNELS.clientLaunch),
+    gmView: () => ipcRenderer.invoke(IPC_CHANNELS.gmView),
+    gmSend: (request: GmSendRequest) => ipcRenderer.invoke(IPC_CHANNELS.gmSend, request)
 });
 
 contextBridge.exposeInMainWorld('apDesktop', bridge);

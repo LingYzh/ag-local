@@ -1,0 +1,175 @@
+{
+  "format_version": 1,
+  "date": "2026-10-21",
+  "scope": "native-feedback-before-followup",
+  "tested_profile_sha256": "fd6a081ee7137db65d4636ab9361122366d0b61ee9a6ea335019a5856f626d42",
+  "user_confirmed": {
+    "mail_operations": true,
+    "skill_upgrade": true,
+    "attribute_strengthening": true,
+    "persistence_after_service_restart": true
+  },
+  "open": {
+    "hero_experience": 14014,
+    "weapon_experience": 46016,
+    "passport_navigation_first_blocker": 12112
+  },
+  "passport_task_shop_buy_request_acceptance_proven": false,
+  "runs": [
+    {
+      "instance": "5f6c5e52-c39e-4dd2-b796-1e0b920ee7e2",
+      "controller_sha256": "b50e40c2d576c25f2accc88c2567a72ae82d8ea47891f9292c37e6a18aa2abbc",
+      "events_sha256": "414517677ed8cbfbb0067b9538ee52cb1b0f3f85379c1a2593992d66b3753949",
+      "accepted_actions": {
+        "gateway_ticket_issued": 7,
+        "new_session_ticket_issued": 1,
+        "local_auth_accepted": 7,
+        "boundary_10200": 7,
+        "initialization_batch_ready": 7,
+        "empty_chat_receipt_accepted": 7,
+        "owned_poster_selection_confirmed": 8,
+        "local_chat_room_created": 8,
+        "local_telemetry_discarded": 18,
+        "local_mail_list_served": 1,
+        "local_collect_mail_list_served": 1,
+        "chat_ui_notification_local_accepted": 8,
+        "local_mail_detail_read": 4,
+        "heartbeat_replied": 107,
+        "mail_attachment_claimed": 1,
+        "mail_attachment_batch_claimed": 1,
+        "gateway_relogin_ticket_issued": 6,
+        "local_stay_time_discarded": 2,
+        "growth_updated": 5
+      },
+      "tcp_rejections": [
+        {
+          "command": 12112,
+          "phase": "initialization",
+          "code": "unsupported-client-command"
+        },
+        {
+          "command": 12112,
+          "phase": "initialization",
+          "code": "unsupported-client-command"
+        },
+        {
+          "command": 12112,
+          "phase": "initialization",
+          "code": "unsupported-client-command"
+        },
+        {
+          "command": 12112,
+          "phase": "initialization",
+          "code": "unsupported-client-command"
+        },
+        {
+          "command": 46016,
+          "phase": "initialization",
+          "code": "unsupported-client-command"
+        },
+        {
+          "command": 46016,
+          "phase": "initialization",
+          "code": "unsupported-client-command"
+        },
+        {
+          "command": 14014,
+          "phase": "initialization",
+          "code": "unsupported-client-command"
+        },
+        {
+          "command": 10050,
+          "phase": "gateway",
+          "code": "tcp-io-error"
+        }
+      ],
+      "business_commands_observed": [
+        10042,
+        10050,
+        10200,
+        12112,
+        14014,
+        14030,
+        14044,
+        19036,
+        27012,
+        30002,
+        30004,
+        30008,
+        30020,
+        32132,
+        38014,
+        38016,
+        46016
+      ],
+      "normal_service_exit": true
+    },
+    {
+      "instance": "eaf22f0e-f285-47ee-bef6-af66f0803c5f",
+      "controller_sha256": "62b857a51481498941c8c478004d7a7011ac1d71b829283d8597773be7b09100",
+      "events_sha256": "78f3dd36dde2cf22625872d5d9c8faac1e4cd25e399d2e353d2dbcec699bcca0",
+      "accepted_actions": {
+        "gateway_ticket_issued": 1,
+        "new_session_ticket_issued": 1,
+        "local_auth_accepted": 1,
+        "boundary_10200": 1,
+        "initialization_batch_ready": 1,
+        "empty_chat_receipt_accepted": 1,
+        "owned_poster_selection_confirmed": 3,
+        "local_chat_room_created": 3,
+        "heartbeat_replied": 10,
+        "local_telemetry_discarded": 2,
+        "local_mail_list_served": 1,
+        "local_collect_mail_list_served": 1,
+        "chat_ui_notification_local_accepted": 2,
+        "local_mail_detail_read": 2
+      },
+      "tcp_rejections": [
+        {
+          "command": 10050,
+          "phase": "gateway",
+          "code": "tcp-io-error"
+        }
+      ],
+      "business_commands_observed": [
+        10042,
+        10050,
+        10200,
+        19036,
+        27012,
+        30002,
+        30008,
+        30020,
+        32132,
+        38014
+      ],
+      "normal_service_exit": true
+    }
+  ],
+  "save": {
+    "sha256": "cd0f89eed8227cc837d5ceb8b0c9096cb27a2e24931a637d2e23660e2f26e74c",
+    "revision": 138,
+    "role_transactions": 65,
+    "kinds": {
+      "picture_view": 3,
+      "picture_reward": 7,
+      "trust_gift": 7,
+      "trust_upgrade": 5,
+      "super_story_read": 2,
+      "hero_story_reward": 1,
+      "favor_gift": 11,
+      "archive_wallpaper_hero": 2,
+      "task_reward": 5,
+      "stamina_dessert": 2,
+      "stamina_purchase": 3,
+      "stamina_item": 3,
+      "station_weekly_open": 1,
+      "station_shop_purchase": 3,
+      "task_activity_reward": 1,
+      "mail_attachment_claim": 4,
+      "hero_attribute": 2,
+      "hero_skill": 3
+    }
+  },
+  "engineering_changed_live_store": false
+}

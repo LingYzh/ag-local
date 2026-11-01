@@ -1,0 +1,79 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-21T15:16:24.442569+00:00",
+  "scope": "native-station-equipment-first-batch-followup",
+  "instance": "43f43bf5-b915-45ed-ac86-b7cac7af9813",
+  "client_run": "initialization-login-7ec971be-082b-41db-a112-41f29bb988e0",
+  "service_events_sha256": "71d406a49872d74e0687dd3cb174b2cb56346ea92d60c414406e36b441e0bffd",
+  "client_log_sha256": "4364c54d8311f43f757f35d1dff2f905ea34e5959015c81ac7a8928808619cf0",
+  "successful_requests": [
+    {
+      "command": 13012,
+      "code": "equipment_updated",
+      "count": 3
+    },
+    {
+      "command": 13014,
+      "code": "equipment_updated",
+      "count": 3
+    },
+    {
+      "command": 13022,
+      "code": "equipment_updated",
+      "count": 2
+    },
+    {
+      "command": 13058,
+      "code": "equipment_updated",
+      "count": 1
+    }
+  ],
+  "intentionally_rejected_requests": [
+    {
+      "command": 13014,
+      "code": "local_gear_rejected",
+      "count": 1
+    },
+    {
+      "command": 13028,
+      "code": "business_contract_pending",
+      "count": 1
+    },
+    {
+      "command": 13032,
+      "code": "business_contract_pending",
+      "count": 1
+    },
+    {
+      "command": 13058,
+      "code": "local_gear_rejected",
+      "count": 2
+    },
+    {
+      "command": 67006,
+      "code": "business_contract_pending",
+      "count": 6
+    }
+  ],
+  "new_unsupported_command": {
+    "command": 13060,
+    "disconnect_count": 1,
+    "name": "directional-enchant"
+  },
+  "user_reported_failures": [
+    "station-finish",
+    "equipment-one-key-with-breakthrough",
+    "equipment-EXP-refund",
+    "enchant",
+    "race-rebuild"
+  ],
+  "actual_store_revision": 170,
+  "actual_store_sha256": "1d5421b835e41498c182cc36458b7c4018286ade42f885a62d6571bbdbbc5b33",
+  "service_gracefully_stopped": true,
+  "new_feature_acceptance_not_claimed": true,
+  "followup_policy_decisions": {
+    "station": "user-approved-current-configuration-driven-local-settlement",
+    "random_equipment": "user-approved-current-configuration-driven-local-random-state-machine",
+    "official_algorithm_reproduction_claimed": false
+  }
+}

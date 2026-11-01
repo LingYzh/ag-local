@@ -2,17 +2,49 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime, timezone
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
+import socket
 import ssl
 import sys
+import tempfile
+import threading
+import time
 from types import MappingProxyType
+import urllib.error
+import urllib.request
 
 from v5_server.business import h05_tls_base_probe as _base
+
+
+_EVENT_LOCK = threading.Lock()
+
+
+def _emit_event(instance, event_name, **values):
+    """Serialize stdout events; observability must never change request behavior."""
+    try:
+        with _EVENT_LOCK:
+            print(json.dumps({"event": event_name, "instance": instance, **values},
+                             separators=(",", ":")), flush=True)
+    except Exception:
+        pass
+
+
+def _request_completed(event, started, transport, command, name, status,
+                       result_code=None, error=None):
+    try:
+        event("request_completed", at=datetime.now(timezone.utc).isoformat(),
+              transport=transport, command=command, name=name, status=status,
+              duration_ms=max(0.0, (time.perf_counter() - started) * 1000),
+              result_code=result_code, error=error)
+    except Exception:
+        pass
 
 
 BASE_HOST = "prod-api-activity.ys4fun.com"
@@ -49,6 +81,12 @@ MAX_PRIVATE_KEY_BYTES = 64 * 1024
 MAX_BASE_RESPONSE_BYTES = 16 * 1024
 MAX_UPDATE_RESPONSE_BYTES = 16 * 1024
 MAX_RESOURCE_INDEX_BYTES = 16 * 1024 * 1024
+MAX_INDEXED_ASSET_BYTES = 576 * 1024 * 1024
+ASSET_CACHE_ROOT = Path(r"D:\ag-local-lab\resources\5.3.1-307-321")
+ASSET_DOWNLOAD_TIMEOUT_SECONDS = 30.0
+ASSET_DOWNLOAD_DEADLINE_SECONDS = 180.0
+ASSET_DOWNLOAD_CONCURRENCY = 2
+ASSET_DOWNLOAD_CHUNK_BYTES = 256 * 1024
 MAX_HEADER_BYTES = _base.MAX_HEADER_BYTES
 MAX_HEADER_COUNT = _base.MAX_HEADER_COUNT
 # The current SDK starts five independent requests in a burst. Keep bounded
@@ -90,6 +128,7 @@ _OBSERVED_SDK_REQUEST_KINDS = {
     b"/mix-sdk-api/pass/game/activate/log/add": "activation-log",
     b"/mix-sdk-api/pass/game/client/log/add": "client-log",
     b"/mix-sdk-api/auth/game/data/upload": "game-data-upload",
+    b"/mix-sdk-api/pass/oss/getStsUploadToken": "sdk-image-sts",
 }
 _CAPTCHA_INIT_PATH = b"/sdk-api/pass/captcha/init"
 MAX_CAPTCHA_BODY_BYTES = 8192
@@ -166,6 +205,7 @@ class _Prepared:
     resource_index: bytes
     extension: object | None = None
     fixed_resources: Mapping[str, bytes] | None = None
+    asset_resolver: object | None = None
 
 
 @dataclass(frozen=True)
@@ -193,6 +233,14 @@ class AdditionalListener:
     row: Mapping[str, object]
     handler: Callable[[asyncio.StreamReader, asyncio.StreamWriter], Awaitable[None]]
     max_connections: int = 4
+
+
+@dataclass(frozen=True, slots=True)
+class DatagramListener:
+    """Manifest-v3 battle_udp endpoint; factory returns a lifecycle-owned protocol."""
+
+    row: Mapping[str, object]
+    factory: Callable
 
 
 def _extension_response_status_valid(response: bytes, status: int) -> bool:
@@ -657,6 +705,25 @@ def _parse_tls_header(raw: bytes, connect_role: str) -> str:
     return "update"
 
 
+def _http_request_name(raw: bytes) -> str:
+    """Fixed route labels only; arbitrary paths and query values stay private."""
+    parts = raw.split(b"\r\n", 1)[0].split(b" ")
+    if len(parts) != 3:
+        return "http-other"
+    path = parts[1].partition(b"?")[0]
+    if path.startswith(b"/aglocal-media/v1/"):
+        return "sdk-image-object"
+    public = {
+        b"/sdk-api/pass/gamecfg/getInfo": "game-config",
+        b"/sdk-api/pass/game/notice/getCurrent": "sdk-notice",
+        b"/mix-sdk-api/pass/game/channelext/getAgeTip": "age-tip",
+        b"/mix-sdk-api/pass/game/notice/getCurrent": "mix-notice",
+        b"/mix-sdk-api/pass/game/agreementupdate/getLatest": "agreement-update",
+        HEALTH_PATH.encode("ascii"): "health",
+    }
+    return public.get(path, _sdk_request_kind(raw))
+
+
 def _sdk_request_kind(raw: bytes | None) -> str:
     """Classify only known paths; no header, query or unknown path is exported."""
     if raw is None:
@@ -978,6 +1045,349 @@ RESOURCE_HANDLER = f"GET {RESOURCE_PATH}"
 RESOURCE_CHUNK_BYTES = 64 * 1024
 RESOURCE_WRITE_TIMEOUT_SECONDS = 15.0
 _RANGE = re.compile(rb"bytes=([0-9]{1,10})?-([0-9]{1,10})?\Z")
+_ASSET_HASH = re.compile(r"[0-9a-f]{32}\Z", re.ASCII)
+_ASSET_ROW_SIZE = re.compile(r"[0-9]{1,10}\Z", re.ASCII)
+_ASSET_RELATIVE_PATH = re.compile(
+    r"[0-9a-f]/[0-9a-f]/[0-9a-f]{32}\.ys\Z", re.ASCII
+)
+_ASSET_HOSTS = ("download-eo.ys4fun.com", "download.ys4fun.com")
+
+
+class _AssetIndexError(ValueError):
+    pass
+
+
+class _AssetFetchFailure(Exception):
+    def __init__(self, status: int, category: str):
+        self.status = status
+        self.category = category
+        super().__init__(category)
+
+
+@dataclass(frozen=True)
+class _IndexedAsset:
+    digest: str
+    size: int
+    request_path: str
+    relative_path: str
+
+
+def _parse_indexed_assets(index: bytes) -> Mapping[str, _IndexedAsset]:
+    """Return only paths derived from the already hash-bound Windows index."""
+    if type(index) is not bytes or not 1 <= len(index) <= MAX_RESOURCE_INDEX_BYTES:
+        raise _AssetIndexError("index-size")
+    try:
+        value = _base._decode_json(index)
+    except (ValueError, UnicodeError, RecursionError, OverflowError):
+        raise _AssetIndexError("index-json") from None
+    if type(value) is not dict or type(value.get("assetHashList")) is not list:
+        raise _AssetIndexError("index-shape")
+    rows = value["assetHashList"]
+    if not rows or len(rows) > 100_000:
+        raise _AssetIndexError("index-row-count")
+    assets: dict[str, _IndexedAsset] = {}
+    for row in rows:
+        if type(row) is not str:
+            raise _AssetIndexError("index-row")
+        fields = row.rsplit("|", 2)
+        if len(fields) != 3:
+            raise _AssetIndexError("index-row")
+        logical_path, digest, size_text = fields
+        digest = digest.lower()
+        if (not logical_path or _ASSET_HASH.fullmatch(digest) is None
+                or _ASSET_ROW_SIZE.fullmatch(size_text) is None):
+            raise _AssetIndexError("index-row")
+        size = int(size_text)
+        if size > MAX_INDEXED_ASSET_BYTES:
+            raise _AssetIndexError("index-asset-size")
+        request_path = f"{digest}.ys"
+        request_uri = f"/pc/resources/{request_path}"
+        relative_path = f"{digest[0]}/{digest[1]}/{digest}.ys"
+        existing = assets.get(request_uri)
+        if existing is not None:
+            if existing.digest != digest or existing.size != size:
+                raise _AssetIndexError("index-hash-size-conflict")
+            continue
+        assets[request_uri] = _IndexedAsset(
+            digest, size, request_path, relative_path
+        )
+    return MappingProxyType(assets)
+
+
+class _RejectAssetRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+class _IndexedAssetResolver:
+    """Fetch only hash-addressed .ys resources named in the bound Windows index."""
+
+    def __init__(self, index: bytes, voice_indexes: Mapping[str, bytes] | None = None,
+                 cache_root: Path = ASSET_CACHE_ROOT, opener_factory=None):
+        try:
+            self.assets = _parse_indexed_assets(index)
+            self.index_valid = True
+        except _AssetIndexError:
+            # The index itself is still served from its pinned fixed response;
+            # malformed maps disable downloads without rejecting initialization.
+            self.assets = MappingProxyType({})
+            self.index_valid = False
+        if voice_indexes is None:
+            voice_indexes = {}
+        if (not isinstance(voice_indexes, Mapping)
+                or any(type(key) is not str or type(value) is not bytes
+                       for key, value in voice_indexes.items())):
+            raise _AssetIndexError("voice-index-input")
+        # The voice indexes are retained as verified prepare inputs, but this
+        # resolver intentionally exposes no voice-payload route without a
+        # captured or statically verified payload URL contract.
+        self._voice_indexes = MappingProxyType(dict(voice_indexes))
+        self.cache_root = Path(os.path.abspath(os.fspath(cache_root)))
+        self._opener_factory = opener_factory
+        self._semaphore = asyncio.Semaphore(ASSET_DOWNLOAD_CONCURRENCY)
+        self._locks: dict[str, asyncio.Lock] = {}
+
+    def request_asset(self, raw: bytes, port: int):
+        target, headers = _resource_target(raw, port)
+        path = self.assets.get(target)
+        return (path, headers) if path is not None else (None, headers)
+
+    def _make_opener(self):
+        if self._opener_factory is not None:
+            return self._opener_factory()
+        return urllib.request.build_opener(
+            urllib.request.ProxyHandler({}),
+            _RejectAssetRedirects(),
+            urllib.request.HTTPSHandler(context=ssl.create_default_context()),
+        )
+
+    async def resolve(self, asset: _IndexedAsset) -> tuple[Path, bool]:
+        lock = self._locks.setdefault(asset.digest, asyncio.Lock())
+        async with lock:
+            async with self._semaphore:
+                return await asyncio.to_thread(self._ensure_cached, asset)
+
+    def _ensure_directory(self, directory: Path) -> None:
+        try:
+            directory = Path(os.path.abspath(os.fspath(directory)))
+        except ValueError:
+            raise _AssetFetchFailure(502, "cache-scope") from None
+        chain = []
+        cursor = Path(directory.anchor)
+        chain.append(cursor)
+        for part in directory.parts[1:]:
+            cursor = cursor / part
+            chain.append(cursor)
+        # Check/create each component in order so a pre-existing junction is
+        # rejected before it can redirect a write outside the cache root.
+        for item in chain:
+            try:
+                metadata = item.lstat()
+            except FileNotFoundError:
+                try:
+                    item.mkdir()
+                except FileExistsError:
+                    pass
+                except OSError:
+                    raise _AssetFetchFailure(502, "cache-unavailable") from None
+                try:
+                    metadata = item.lstat()
+                except OSError:
+                    raise _AssetFetchFailure(502, "cache-unavailable") from None
+            except OSError:
+                raise _AssetFetchFailure(502, "cache-unavailable") from None
+            attributes = getattr(metadata, "st_file_attributes", 0)
+            if (item.is_symlink() or attributes & 0x400
+                    or not item.is_dir()):
+                raise _AssetFetchFailure(502, "cache-reparse")
+
+    def _target_path(self, asset: _IndexedAsset) -> Path:
+        if (_ASSET_HASH.fullmatch(asset.digest) is None
+                or _ASSET_RELATIVE_PATH.fullmatch(asset.relative_path) is None
+                or asset.relative_path != f"{asset.digest[0]}/{asset.digest[1]}/{asset.digest}.ys"
+                or asset.request_path != f"{asset.digest}.ys"
+                or type(asset.size) is not int
+                or not 0 <= asset.size <= MAX_INDEXED_ASSET_BYTES):
+            raise _AssetFetchFailure(502, "asset-spec")
+        target = self.cache_root / "Windows" / Path(asset.relative_path)
+        try:
+            target.relative_to(self.cache_root)
+        except ValueError:
+            raise _AssetFetchFailure(502, "cache-scope") from None
+        return target
+
+    @staticmethod
+    def _regular_file(path: Path):
+        try:
+            metadata = path.lstat()
+        except FileNotFoundError:
+            return None
+        except OSError:
+            raise _AssetFetchFailure(502, "cache-unavailable") from None
+        attributes = getattr(metadata, "st_file_attributes", 0)
+        if (path.is_symlink() or attributes & 0x400
+                or not path.is_file()):
+            raise _AssetFetchFailure(502, "cache-reparse")
+        return metadata
+
+    def _verify_file(self, path: Path, asset: _IndexedAsset) -> bool:
+        metadata = self._regular_file(path)
+        if metadata is None:
+            return False
+        if metadata.st_size != asset.size:
+            return False
+        digest = hashlib.md5(usedforsecurity=False)
+        total = 0
+        try:
+            with path.open("rb") as stream:
+                before = os.fstat(stream.fileno())
+                for block in iter(lambda: stream.read(ASSET_DOWNLOAD_CHUNK_BYTES), b""):
+                    total += len(block)
+                    digest.update(block)
+                    if total > asset.size:
+                        return False
+                after = os.fstat(stream.fileno())
+        except OSError:
+            raise _AssetFetchFailure(502, "cache-read") from None
+        return (before.st_size == after.st_size == asset.size
+                and before.st_mtime_ns == after.st_mtime_ns
+                and total == asset.size and digest.hexdigest() == asset.digest)
+
+    def _download_once(self, asset: _IndexedAsset, host: str, temp_path: Path) -> None:
+        if host not in _ASSET_HOSTS:
+            raise _AssetFetchFailure(502, "host-rejected")
+        url = f"https://{host}/pc/resources/{asset.request_path}"
+        deadline = time.monotonic() + ASSET_DOWNLOAD_DEADLINE_SECONDS
+        request = urllib.request.Request(
+            url, headers={"Accept-Encoding": "identity"}, method="GET"
+        )
+        opener = self._make_opener()
+        try:
+            response = opener.open(request, timeout=ASSET_DOWNLOAD_TIMEOUT_SECONDS)
+        except urllib.error.HTTPError as error:
+            try:
+                error.close()
+            except Exception:
+                pass
+            if error.code == 404:
+                raise _AssetFetchFailure(404, "upstream-not-found") from None
+            if 300 <= error.code < 400:
+                raise _AssetFetchFailure(502, "redirect-rejected") from None
+            raise _AssetFetchFailure(502, "upstream-http") from None
+        except (TimeoutError, socket.timeout):
+            raise _AssetFetchFailure(504, "upstream-timeout") from None
+        except Exception:
+            raise _AssetFetchFailure(502, "upstream-io") from None
+        try:
+            status = getattr(response, "status", None)
+            if status != 200 or response.geturl() != url:
+                raise _AssetFetchFailure(502, "upstream-response")
+            digest = hashlib.md5(usedforsecurity=False)
+            total = 0
+            with open(temp_path, "wb") as stream:
+                while True:
+                    if time.monotonic() >= deadline:
+                        raise _AssetFetchFailure(504, "upstream-deadline")
+                    block = response.read(ASSET_DOWNLOAD_CHUNK_BYTES)
+                    if not block:
+                        break
+                    if time.monotonic() >= deadline:
+                        raise _AssetFetchFailure(504, "upstream-deadline")
+                    total += len(block)
+                    if total > asset.size:
+                        raise _AssetFetchFailure(502, "upstream-size")
+                    digest.update(block)
+                    stream.write(block)
+                stream.flush()
+                os.fsync(stream.fileno())
+            if total != asset.size:
+                raise _AssetFetchFailure(502, "upstream-size")
+            if digest.hexdigest() != asset.digest:
+                raise _AssetFetchFailure(502, "upstream-md5")
+        except _AssetFetchFailure:
+            raise
+        except (TimeoutError, socket.timeout):
+            raise _AssetFetchFailure(504, "upstream-timeout") from None
+        except Exception:
+            raise _AssetFetchFailure(502, "upstream-read") from None
+        finally:
+            try:
+                response.close()
+            except Exception:
+                pass
+
+    def _ensure_cached(self, asset: _IndexedAsset) -> tuple[Path, bool]:
+        target = self._target_path(asset)
+        self._ensure_directory(target.parent)
+        if self._verify_file(target, asset):
+            return target, True
+        existing = self._regular_file(target)
+        if existing is not None:
+            try:
+                target.unlink()
+            except OSError:
+                raise _AssetFetchFailure(502, "cache-unavailable") from None
+        errors = []
+        for host in _ASSET_HOSTS:
+            try:
+                fd, temp_name = tempfile.mkstemp(
+                    prefix=f".{asset.digest}.", suffix=".tmp", dir=target.parent
+                )
+                os.close(fd)
+                temp_path = Path(temp_name)
+                try:
+                    self._download_once(asset, host, temp_path)
+                    self._regular_file(target)
+                    os.replace(temp_path, target)
+                    if not self._verify_file(target, asset):
+                        try:
+                            target.unlink()
+                        except OSError:
+                            pass
+                        raise _AssetFetchFailure(502, "cache-publish")
+                    return target, False
+                finally:
+                    try:
+                        temp_path.unlink()
+                    except FileNotFoundError:
+                        pass
+                    except OSError:
+                        pass
+            except _AssetFetchFailure as error:
+                if error.category == "redirect-rejected":
+                    raise
+                errors.append(error)
+            except OSError:
+                errors.append(_AssetFetchFailure(502, "cache-write"))
+        if errors and all(error.status == 404 for error in errors):
+            raise errors[-1]
+        if any(error.status == 504 for error in errors):
+            raise _AssetFetchFailure(504, "upstream-timeout")
+        raise _AssetFetchFailure(502, errors[-1].category if errors else "upstream-io")
+
+
+def _resource_request_metadata(raw: bytes) -> dict:
+    """Non-sensitive evidence for missing static assets, never a raw URL.
+
+    Only an MD5-shaped asset basename may be logged verbatim. Arbitrary paths,
+    query parameters, HTTP headers, and credentials are never included.
+    """
+    parts = raw.split(b"\r\n", 1)[0].split(b" ")
+    if len(parts) != 3:
+        return {"resource_target_kind": "unavailable"}
+    target = parts[1]
+    if target.startswith(b"http://"):
+        target = b"/" + target.split(b"/", 3)[-1]
+    path = target.split(b"?", 1)[0].split(b"#", 1)[0]
+    basename = path.rsplit(b"/", 1)[-1]
+    result = {"resource_target_kind": "static-other",
+              "resource_path_sha256": hashlib.sha256(path).hexdigest()}
+    if path == RESOURCE_PATH.encode("ascii"):
+        result["resource_target_kind"] = "asset-index"
+    elif re.fullmatch(rb"[0-9a-f]{32}\.(?:ys|usm|awb|acb|bytes)", basename):
+        result.update(resource_target_kind="hashed-asset",
+                      resource_asset_key=basename.decode("ascii"))
+    return result
 
 
 def _resource_reply(
@@ -986,6 +1396,21 @@ def _resource_reply(
     index: bytes,
     fixed_resources: Mapping[str, bytes] | None = None,
 ):
+    target_path, headers = _resource_target(raw, port)
+    if fixed_resources is None:
+        resource = index if target_path == RESOURCE_PATH else None
+    elif isinstance(fixed_resources, Mapping):
+        resource = fixed_resources.get(target_path)
+    else:
+        raise _RequestRejected()
+    if type(resource) is not bytes:
+        return NOT_FOUND_RESPONSE, memoryview(b""), 404, 0, -1
+    head, status, start, end, body_length = _resource_response_head(headers, len(resource))
+    body = memoryview(resource)[start:start + body_length]
+    return head, body, status, start, end
+
+
+def _resource_target(raw: bytes, port: int) -> tuple[str, dict[bytes, bytes]]:
     request_line, headers = _base._header_parts(raw)
     parts = request_line.split(b" ")
     authority = f"127.0.0.1:{port}".encode("ascii")
@@ -1003,15 +1428,10 @@ def _resource_reply(
         target_path = target.decode("ascii", errors="strict")
     except UnicodeError:
         raise _RequestRejected() from None
-    if fixed_resources is None:
-        resource = index if target_path == RESOURCE_PATH else None
-    elif isinstance(fixed_resources, Mapping):
-        resource = fixed_resources.get(target_path)
-    else:
-        raise _RequestRejected()
-    if type(resource) is not bytes:
-        return NOT_FOUND_RESPONSE, memoryview(b""), 404, 0, -1
-    size = len(resource)
+    return target_path, headers
+
+
+def _resource_response_head(headers: Mapping[bytes, bytes], size: int):
     start, end, status = 0, size - 1, 200
     requested = headers.get(b"range")
     if requested is not None:
@@ -1030,15 +1450,15 @@ def _resource_reply(
         if start >= size or end < start:
             head = (b"HTTP/1.1 416 Range Not Satisfiable\r\nContent-Length: 0\r\nContent-Range: bytes */"
                     + str(size).encode() + b"\r\nConnection: close\r\n\r\n")
-            return head, memoryview(b""), 416, start, end
+            return head, 416, start, end, 0
         status = 206
-    body = memoryview(resource)[start:end+1]
+    body_length = max(0, end - start + 1)
     head = (b"HTTP/1.1 " + (b"206 Partial Content" if status == 206 else b"200 OK")
             + b"\r\nContent-Type: application/octet-stream\r\nCache-Control: no-store\r\nAccept-Ranges: bytes\r\nContent-Length: "
-            + str(len(body)).encode() + b"\r\n")
+            + str(body_length).encode() + b"\r\n")
     if status == 206:
         head += b"Content-Range: bytes " + str(start).encode() + b"-" + str(end).encode() + b"/" + str(size).encode() + b"\r\n"
-    return head + b"Connection: close\r\n\r\n", body, status, start, end
+    return head + b"Connection: close\r\n\r\n", status, start, end, body_length
 
 
 async def _write_resource(writer, head, body):
@@ -1054,19 +1474,100 @@ async def _write_resource(writer, head, body):
         return False
 
 
+async def _write_resource_file(writer, head: bytes, path: Path, start: int,
+                               body_length: int) -> bool:
+    stream = None
+    try:
+        async with asyncio.timeout(RESOURCE_WRITE_TIMEOUT_SECONDS):
+            stream = await asyncio.to_thread(_open_regular_resource_file, path)
+            if start:
+                await asyncio.to_thread(stream.seek, start)
+            writer.write(head)
+            await writer.drain()
+            remaining = body_length
+            while remaining:
+                block = await asyncio.to_thread(
+                    stream.read, min(RESOURCE_CHUNK_BYTES, remaining)
+                )
+                if not block:
+                    return False
+                writer.write(block)
+                await writer.drain()
+                remaining -= len(block)
+            return True
+    except (OSError, ConnectionError, asyncio.TimeoutError, RuntimeError):
+        return False
+    finally:
+        if stream is not None:
+            try:
+                await asyncio.to_thread(stream.close)
+            except OSError:
+                pass
+
+
+def _open_regular_resource_file(path: Path):
+    """Open a cache file only when its path is a regular non-reparse file."""
+    path = Path(path)
+    try:
+        before = path.lstat()
+    except OSError:
+        raise OSError("resource-file-unavailable") from None
+    attributes = getattr(before, "st_file_attributes", 0)
+    if (path.is_symlink() or attributes & 0x400 or not path.is_file()):
+        raise OSError("resource-file-not-regular")
+    stream = path.open("rb")
+    try:
+        opened = os.fstat(stream.fileno())
+        after = path.lstat()
+        after_attributes = getattr(after, "st_file_attributes", 0)
+        if (path.is_symlink() or after_attributes & 0x400 or not path.is_file()
+                or (before.st_dev, before.st_ino, before.st_size)
+                != (opened.st_dev, opened.st_ino, opened.st_size)
+                or (after.st_dev, after.st_ino, after.st_size)
+                != (opened.st_dev, opened.st_ino, opened.st_size)):
+            raise OSError("resource-file-changed")
+        return stream
+    except Exception:
+        stream.close()
+        raise
+
+
 def _fixed_status_response(status: int) -> bytes:
     if status == 404:
         return NOT_FOUND_RESPONSE
-    return REFUSAL_RESPONSE
+    if status == 400:
+        return REFUSAL_RESPONSE
+    if status == 504:
+        return (b"HTTP/1.1 504 Gateway Timeout\r\nContent-Length: 0\r\n"
+                b"Connection: close\r\n\r\n")
+    return (b"HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\n"
+            b"Connection: close\r\n\r\n")
 
 
 def _validate_additional_listeners(
-    context, prepared: _Prepared, bindings
+    context, prepared: _Prepared, bindings, datagram_listener=None
 ) -> tuple[AdditionalListener, ...]:
     if type(bindings) is not tuple:
         raise ProbeError("h05-additional-listener-binding")
     manifest = context.get("manifest") if type(context) is dict else None
     declared = manifest.get("listeners") if type(manifest) is dict else None
+    if datagram_listener is not None:
+        if (type(datagram_listener) is not DatagramListener
+                or manifest.get("format_version") != 3
+                or not callable(datagram_listener.factory)
+                or not isinstance(datagram_listener.row, Mapping)
+                or type(declared) is not list):
+            raise ProbeError("h08-datagram-listener-binding")
+        udp_row = dict(datagram_listener.row)
+        if (set(udp_row) != {"capability", "address", "port"}
+                or udp_row["capability"] != "battle_udp" or udp_row["address"] != "127.0.0.1"
+                or type(udp_row["port"]) is not int or not 1 <= udp_row["port"] <= 65535
+                or sum(item == udp_row for item in declared) != 1
+                or any(item.get("port") == udp_row["port"] and item != udp_row for item in declared)):
+            raise ProbeError("h08-datagram-listener-binding")
+        declared = [item for item in declared if item != udp_row]
+    elif manifest.get("format_version") == 3:
+        raise ProbeError("h08-datagram-listener-required")
     if type(declared) is not list or not declared:
         raise ProbeError("h05-additional-listener-binding")
     declared_rows = {}
@@ -1144,10 +1645,12 @@ async def serve(
     prepared: _Prepared,
     *,
     additional_listeners: tuple[AdditionalListener, ...] = (),
+    datagram_listener: DatagramListener | None = None,
+    owned_control_handler: Callable[[dict], Awaitable[dict]] | None = None,
 ) -> int:
     instance, digest = _runtime_identity(context)
     additional_listeners = _validate_additional_listeners(
-        context, prepared, additional_listeners
+        context, prepared, additional_listeners, datagram_listener
     )
     extension = prepared.extension
     stage_mode = extension.MODE if extension is not None else MODE
@@ -1162,14 +1665,8 @@ async def serve(
         ["sdk", *(item.capability for item in additional_listeners)]
     )
 
-    def event(name, **values):
-        print(
-            json.dumps(
-                {"event": name, "instance": instance, **values},
-                separators=(",", ":"),
-            ),
-            flush=True,
-        )
+    def event(event_name, **values):
+        _emit_event(instance, event_name, **values)
 
     async def handle_tls(reader, writer, connection_id: int, raw_transport, role: str) -> None:
         try:
@@ -1186,64 +1683,95 @@ async def serve(
             event("tls_failed", connection=connection_id, role=role)
             return
         event("tls_established", connection=connection_id, role=role)
-        raw = None
         try:
             raw = await _base._read_header(reader)
-            if extension is not None:
-                result = await extension.handle_request(reader, raw, role)
-                if (
-                    type(result) is not ExtensionResult
-                    or type(result.response) is not bytes
-                    or type(result.request_kind) is not str
-                    or type(result.events) is not tuple
-                ):
-                    raise _RequestRejected(reason="extension-result")
-                if not _extension_response_status_valid(result.response, result.status):
-                    raise _RequestRejected(reason="extension-result")
-                for name, values in result.events:
-                    if (
-                        type(name) is not str
-                        or not isinstance(values, Mapping)
-                        or {"connection", "role", "instance", "event"}.intersection(values)
-                    ):
-                        raise _RequestRejected(reason="extension-event")
-                    event(name, connection=connection_id, role=role, **dict(values))
-                if await _base._write_fixed(writer, result.response):
-                    event(
-                        "extension_response_sent",
-                        connection=connection_id,
-                        role=role,
-                        request_kind=result.request_kind,
-                        http_status=result.status,
-                    )
-                else:
-                    event("tls_failed", connection=connection_id, role=role)
-                return
-            route = _parse_tls_header(raw, role)
         except _RequestRejected as error:
-            if extension is None and error.reason == "header-content-length":
-                shape = await _captcha_request_shape(reader, raw, role)
-                if shape is not None:
-                    event("sdk_captcha_request_shape", connection=connection_id, **shape)
-            event(
-                "request_rejected",
-                connection=connection_id,
-                role=role,
-                status=error.status,
-                reason=error.reason,
-                request_kind=_sdk_request_kind(raw),
-            )
-            await _base._write_fixed(writer, _fixed_status_response(error.status))
+            started = time.perf_counter()
+            event("request_rejected", connection=connection_id, role=role,
+                  status=error.status, reason=error.reason, request_kind="unavailable")
+            sent = await _base._write_fixed(writer, _fixed_status_response(error.status))
+            _request_completed(event, started, "http", None, "http-other",
+                               "rejected" if sent else "error", error.status,
+                               "http-rejected" if sent else "http-write-failed")
             return
-        response = prepared.base_response if route == "base" else prepared.update_response
-        if await _base._write_fixed(writer, _json_response(response)):
-            event(
-                "base_response_sent" if route == "base" else "update_response_sent",
-                connection=connection_id,
-                role=role,
-            )
-        else:
-            event("tls_failed", connection=connection_id, role=role)
+        started = time.perf_counter()
+        http_status, http_error = None, None
+        try:
+            try:
+                if extension is not None:
+                    if getattr(type(extension), "handle_stream_request", None) is not None:
+                        result = await extension.handle_stream_request(reader, writer, raw, role)
+                    else:
+                        result = await extension.handle_request(reader, raw, role)
+                    if (
+                        type(result) is not ExtensionResult
+                        or type(result.response) is not bytes
+                        or type(result.request_kind) is not str
+                        or type(result.events) is not tuple
+                    ):
+                        raise _RequestRejected(reason="extension-result")
+                    if not _extension_response_status_valid(result.response, result.status):
+                        raise _RequestRejected(reason="extension-result")
+                    http_status = result.status
+                    for name, values in result.events:
+                        if (
+                            type(name) is not str
+                            or not isinstance(values, Mapping)
+                            or {"connection", "role", "instance", "event"}.intersection(values)
+                        ):
+                            raise _RequestRejected(reason="extension-event")
+                        event(name, connection=connection_id, role=role, **dict(values))
+                    if await _base._write_fixed(writer, result.response):
+                        event(
+                            "extension_response_sent",
+                            connection=connection_id,
+                            role=role,
+                            request_kind=result.request_kind,
+                            http_status=result.status,
+                        )
+                    else:
+                        http_error = "http-write-failed"
+                        event("tls_failed", connection=connection_id, role=role)
+                    return
+                route = _parse_tls_header(raw, role)
+            except _RequestRejected as error:
+                http_status = error.status
+                if extension is None and error.reason == "header-content-length":
+                    shape = await _captcha_request_shape(reader, raw, role)
+                    if shape is not None:
+                        event("sdk_captcha_request_shape", connection=connection_id, **shape)
+                event(
+                    "request_rejected",
+                    connection=connection_id,
+                    role=role,
+                    status=error.status,
+                    reason=error.reason,
+                    request_kind=_sdk_request_kind(raw),
+                )
+                if not await _base._write_fixed(writer, _fixed_status_response(error.status)):
+                    http_error = "http-write-failed"
+                return
+            response = prepared.base_response if route == "base" else prepared.update_response
+            http_status = 200
+            if await _base._write_fixed(writer, _json_response(response)):
+                event(
+                    "base_response_sent" if route == "base" else "update_response_sent",
+                    connection=connection_id,
+                    role=role,
+                )
+            else:
+                http_error = "http-write-failed"
+                event("tls_failed", connection=connection_id, role=role)
+        except asyncio.CancelledError:
+            http_error = "request-cancelled"
+            raise
+        except Exception:
+            http_error = "http-handler-failed"
+            raise
+        finally:
+            _request_completed(event, started, "http", None, _http_request_name(raw),
+                               "error" if http_error else ("rejected" if http_status is not None and http_status >= 400 else "ok"),
+                               http_status, http_error or ("http-rejected" if http_status is not None and http_status >= 400 else None))
 
     async def connection(reader, writer):
         nonlocal next_connection
@@ -1258,8 +1786,12 @@ async def serve(
         next_connection += 1
         connection_id = next_connection
         role = None
+        started = None
+        http_name, http_status, http_error = "http-other", None, None
         try:
             if not admitted:
+                started = time.perf_counter()
+                http_status = 400
                 event(
                     "request_rejected",
                     connection=connection_id,
@@ -1269,21 +1801,108 @@ async def serve(
                     limit=MAX_CONCURRENT_CONNECTIONS,
                     request_kind="unavailable",
                 )
-                await _base._write_fixed(writer, REFUSAL_RESPONSE)
+                if not await _base._write_fixed(writer, REFUSAL_RESPONSE):
+                    http_error = "http-write-failed"
                 return
             try:
                 header = await _base._read_header(reader)
+                started = time.perf_counter()
+                http_name = _http_request_name(header)
                 request_line = header.split(b"\r\n", 1)[0]
                 if b" /pc/resources/" in request_line or b" http://" in request_line:
+                    http_name = "static-resource"
                     head, body, status, start, end = _resource_reply(
                         header,
                         prepared.row["port"],
                         prepared.resource_index,
                         prepared.fixed_resources,
                     )
+                    if status == 404 and prepared.asset_resolver is not None:
+                        asset, request_headers = prepared.asset_resolver.request_asset(
+                            header, prepared.row["port"]
+                        )
+                        if asset is not None:
+                            asset_key = hashlib.sha256(
+                                asset.digest.encode("ascii")
+                            ).hexdigest()
+                            asset_head, asset_status, asset_start, asset_end, asset_length = (
+                                _resource_response_head(request_headers, asset.size)
+                            )
+                            if asset_status == 416:
+                                sent = await _write_resource(
+                                    writer, asset_head, memoryview(b"")
+                                )
+                                http_status = asset_status
+                                if not sent:
+                                    http_error = "http-write-failed"
+                                event(
+                                    "resource_asset_response_rejected",
+                                    connection=connection_id,
+                                    status=asset_status,
+                                    asset_key_sha256=asset_key,
+                                    bytes=0,
+                                    cache_hit=False,
+                                    result="range-unsatisfiable",
+                                )
+                                return
+                            try:
+                                asset_path, cache_hit = await prepared.asset_resolver.resolve(asset)
+                                sent = await _write_resource_file(
+                                    writer, asset_head, asset_path, asset_start, asset_length
+                                )
+                                http_status = asset_status
+                                if not sent:
+                                    http_error = "http-write-failed"
+                                event(
+                                    "resource_asset_response_sent" if sent and asset_status in (200, 206)
+                                    else "resource_asset_response_rejected",
+                                    connection=connection_id,
+                                    status=asset_status,
+                                    asset_key_sha256=asset_key,
+                                    bytes=asset_length if sent else 0,
+                                    cache_hit=cache_hit,
+                                    result="cache-hit" if cache_hit else "downloaded",
+                                )
+                            except _AssetFetchFailure as failure:
+                                http_status = failure.status
+                                sent = await _base._write_fixed(
+                                    writer, _fixed_status_response(failure.status)
+                                )
+                                if not sent:
+                                    http_error = "http-write-failed"
+                                event(
+                                    "resource_asset_fetch_rejected",
+                                    connection=connection_id,
+                                    status=failure.status,
+                                    asset_key_sha256=asset_key,
+                                    bytes=0,
+                                    cache_hit=False,
+                                    result=failure.category,
+                                )
+                            except Exception:
+                                http_status = 502
+                                sent = await _base._write_fixed(
+                                    writer, _fixed_status_response(502)
+                                )
+                                if not sent:
+                                    http_error = "http-write-failed"
+                                event(
+                                    "resource_asset_fetch_rejected",
+                                    connection=connection_id,
+                                    status=502,
+                                    asset_key_sha256=asset_key,
+                                    bytes=0,
+                                    cache_hit=False,
+                                    result="internal-error",
+                                )
+                            return
                     sent = await _write_resource(writer, head, body)
+                    http_status = status
+                    if not sent:
+                        http_error = "http-write-failed"
                     event("resource_index_response_sent" if sent and status in (200, 206) else "resource_request_rejected",
-                          connection=connection_id, status=status, start=start, end=end, bytes=len(body) if sent else 0)
+                          connection=connection_id, status=status, start=start, end=end, bytes=len(body) if sent else 0,
+                          **_resource_request_metadata(header))
                     return
                 role = (
                     extension.parse_plain_header(header, instance)
@@ -1291,28 +1910,51 @@ async def serve(
                     else _parse_plain_header(header, instance)
                 )
             except _RequestRejected:
+                if started is None:
+                    started = time.perf_counter()
+                http_status = 400
                 event("request_rejected", connection=connection_id, status=400)
-                await _base._write_fixed(writer, REFUSAL_RESPONSE)
+                if not await _base._write_fixed(writer, REFUSAL_RESPONSE):
+                    http_error = "http-write-failed"
             else:
                 if role is None:
+                    http_status = 200
                     health = (
                         extension.health_response(instance, digest)
                         if extension is not None
                         else _health_response(instance, digest)
                     )
-                    await _base._write_fixed(writer, health)
+                    if not await _base._write_fixed(writer, health):
+                        http_error = "http-write-failed"
                 else:
+                    http_name = "connect"
                     event("connect_received", connection=connection_id, role=role)
-                    if await _base._write_fixed(writer, CONNECT_RESPONSE):
+                    sent = await _base._write_fixed(writer, CONNECT_RESPONSE)
+                    _request_completed(event, started, "http", None, http_name,
+                                       "ok" if sent else "error", 200,
+                                       None if sent else "http-write-failed")
+                    started = None
+                    if sent:
                         await handle_tls(reader, writer, connection_id, raw_transport, role)
                     else:
                         event("tls_failed", connection=connection_id, role=role)
         except (OSError, ConnectionError, ssl.SSLError):
+            http_error = "http-io-error"
             values = {"connection": connection_id, "status": 400}
             if role is not None:
                 values["role"] = role
             event("request_rejected", **values)
+        except asyncio.CancelledError:
+            http_error = "request-cancelled"
+            raise
+        except Exception:
+            http_error = "http-handler-failed"
+            raise
         finally:
+            if started is not None:
+                _request_completed(event, started, "http", None, http_name,
+                                   "error" if http_error else ("rejected" if http_status is not None and http_status >= 400 else "ok"),
+                                   http_status, http_error or ("http-rejected" if http_status is not None and http_status >= 400 else None))
             defer_cleanup = stop.is_set() or (task is not None and task.cancelling())
             try:
                 if not defer_cleanup:
@@ -1365,10 +2007,11 @@ async def serve(
                     connection_tasks.discard(task)
 
     async def control() -> bool:
+        control_limit = 16 * 1024 if owned_control_handler is not None else MAX_CONTROL_LINE_BYTES
         while not stop.is_set():
             try:
                 line = await asyncio.to_thread(
-                    sys.stdin.readline, MAX_CONTROL_LINE_BYTES + 1
+                    sys.stdin.readline, control_limit + 1
                 )
             except (OSError, UnicodeError):
                 event("control_failed", code="control-input-unavailable")
@@ -1376,9 +2019,25 @@ async def serve(
             if not line:
                 event("control_eof", code="control-input-closed")
                 return False
-            if len(line) > MAX_CONTROL_LINE_BYTES or not line.endswith("\n"):
+            if len(line.encode("utf-8")) > control_limit or not line.endswith("\n"):
                 event("control_rejected", code="control-input-invalid")
                 continue
+            if owned_control_handler is not None:
+                try:
+                    request = json.loads(line, object_pairs_hook=_base._unique_json_pairs)
+                    if type(request) is dict and request.get("command") == "gm":
+                        if (set(request) != {"command", "instance", "requestId", "payload"}
+                                or request["instance"] != instance
+                                or type(request["requestId"]) is not str
+                                or re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", request["requestId"]) is None
+                                or type(request["payload"]) is not dict):
+                            raise ValueError()
+                        result = await owned_control_handler(request["payload"])
+                        event("gm_response", requestId=request["requestId"], result=result)
+                        continue
+                except (ValueError, TypeError, RecursionError):
+                    event("control_rejected", code="control-input-invalid")
+                    continue
             try:
                 command = _base._control_command(line, instance)
             except ValueError:
@@ -1401,6 +2060,9 @@ async def serve(
         return False
 
     exit_code = 1
+    datagram_protocol = None
+    if datagram_listener is not None:
+        capabilities = sorted([*capabilities, "battle_udp"])
     try:
         failed_capability = "sdk"
         try:
@@ -1430,6 +2092,20 @@ async def serve(
                         backlog=binding.max_connections,
                     )
                 )
+            if datagram_listener is not None:
+                failed_capability = "battle_udp"
+                udp_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+                try:
+                    if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+                        udp_socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+                    udp_socket.bind((datagram_listener.row["address"], datagram_listener.row["port"]))
+                    udp_socket.setblocking(False)
+                    _transport, datagram_protocol = await asyncio.get_running_loop().create_datagram_endpoint(
+                        datagram_listener.factory, sock=udp_socket,
+                    )
+                except BaseException:
+                    udp_socket.close()
+                    raise
         except OSError:
             event(
                 "listener_failed",
@@ -1451,6 +2127,12 @@ async def serve(
                 exit_code = 0
     finally:
         stop.set()
+        if datagram_protocol is not None:
+            datagram_protocol.close()
+            try:
+                await datagram_protocol.wait_closed()
+            except asyncio.TimeoutError:
+                exit_code = 1
         for server in servers:
             server.close()
         await asyncio.sleep(0)

@@ -1,0 +1,204 @@
+{
+  "date": "2026-10-27 UTC+8",
+  "created_at_utc": "2026-10-26T18:44:30.413054+00:00",
+  "passed_for_executed_scope": true,
+  "full_capture_completion": false,
+  "remaining_catalog_mapping_complete": true,
+  "catalog": {
+    "official20007_rows": 742,
+    "new_rules": 635,
+    "total_rules": 1045,
+    "shops": 13,
+    "new_deterministic_routes": 560,
+    "blocked": {
+      "rmb": 30,
+      "periodic": 42,
+      "fukubukuro": 3
+    },
+    "deterministic_open_at_sample_clock": 101,
+    "deterministic_closed_at_sample_clock": 459
+  },
+  "native": {
+    "method": "Computer Use skill via @oai/sky; packaged manager and isolated native client",
+    "credentialless_launches": 2,
+    "purchases": [
+      {
+        "shop_id": 3,
+        "sku": 3001486,
+        "quantity": 1
+      },
+      {
+        "shop_id": 4,
+        "sku": 4034501,
+        "quantity": 1
+      },
+      {
+        "shop_id": 5,
+        "sku": 5000011,
+        "quantity": 1
+      },
+      {
+        "shop_id": 17,
+        "sku": 17000019,
+        "quantity": 1
+      },
+      {
+        "shop_id": 17,
+        "sku": 17010008,
+        "quantity": 1
+      }
+    ],
+    "other_transaction": {
+      "kind": "polyhedron_redpoint",
+      "activity_id": 4407301
+    },
+    "cold_ui_observations": [
+      "Shop 3 package purchase: currency 32 decreased by 150, monthly stock 2/2 became 1/2, reward popup displayed.",
+      "Shop 4 free daily coolant package: reward popup displayed, balances unchanged; card and its front-page redpoint removed.",
+      "Shop 5 novice package: currency 32 decreased by 100, rewards displayed, card became sold out.",
+      "Shop 17 permanent skin 128403: currency 1 decreased by 980, unlock animation and reward displayed. Equip/assistant prompt cancelled; existing hero was already unlocked.",
+      "Shop 17 paired scene 6059: zero-price purchase completed, balances unchanged, scene owned. Missing movie was skipped in the first run.",
+      "18034 cleared current activity 4407301 new-season marker; returning to the challenge page showed the new badge removed. No gameplay rewards were granted.",
+      "Cold run: hall balances 1=3246, 32=3837; shop 3 still 1/2; shop 4 free card and front redpoint absent; shop 5 sold-out card present; purchased-skin filter showed hero 1284 skin face. No repeat purchases.",
+      "Cold run: existing scene Youxian Shengxia rendered in shop preview. This does not establish a CDN fetch for that scene."
+    ],
+    "unverified": [
+      "Purchased skin/scene cards were disabled in the bought filter, so purchased scene Rainy Night Promise video playback was not verified.",
+      "The polyhedron new badge was visually checked after the first read, not revisited in the second cold UI round; persisted provider state is checked separately by native-audit.py."
+    ],
+    "first_service": "ae2ecc30-5cba-49e7-8117-4a8794efcaed",
+    "first_client": "2d7389de-0b0f-42d9-bd3a-99cc407caa7e",
+    "cold_service": "3e17e590-1d05-4705-a485-e6572f49f2b5",
+    "cold_client": "1beafc79-2a20-4454-9539-c447a77154cc",
+    "both_clients_exited_normally": true,
+    "both_services_stopped_normally": true
+  },
+  "baseline": {
+    "revision": 540,
+    "role_transactions": 451,
+    "save_sha256": "4320e3be2f448125db01f80344dc09eb71f62d69754aae5827ad02ebe62837d9"
+  },
+  "final": {
+    "revision": 546,
+    "role_transactions": 457,
+    "save_sha256": "2752835f8c34d29f46b5867a717dd1c9298e38498130309057b3a6aed02e0ca5"
+  },
+  "original451_prefix_preserved": true,
+  "manual_save_edits": false,
+  "formal_unchanged_during_closeout": true,
+  "module_count": 98,
+  "authentication_handlers": 145,
+  "providers": 196,
+  "template": "v34",
+  "profile_sha256": "a4a1fb535bc49916e28db0ee82ed8ce498baf3edb16b7a3ddf63468d1e9becb4",
+  "base_manifest_sha256": "ca3072d41d37fa603636b67439c3add51af23abd7cf4e3ea1c6b65a075da680b",
+  "package": {
+    "at": "2026-10-25T15:53:55.720Z",
+    "directory": "D:\\ag-local\\desktop\\out\\portable-baXYPm\\Masurca Regulus-win32-x64",
+    "executable": "D:\\ag-local\\desktop\\out\\portable-baXYPm\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+    "productName": "Masurca Regulus",
+    "version": "0.1.0",
+    "electron": "44.7.0",
+    "platform": "win32",
+    "architecture": "x64",
+    "asarSha256": "6b11449dafb4ba1aad0cfde96e8e9ece95043d1ce459de450e430d0f368cfba9",
+    "executableSha256": "064ea8347cb040822fb938b995309b386851ac1405956449705e6747f266fd01",
+    "localRuntimeSha256": "57aec2be613ab83bbd4cf5f5ae26f29b0d372f2e438e4bbd36a99df0769412b5",
+    "profileSha256": "a4a1fb535bc49916e28db0ee82ed8ce498baf3edb16b7a3ddf63468d1e9becb4"
+  },
+  "source_after_sha256": {
+    "v5_server/business/h05_tls_resources_probe.py": "2faf6d1c54e60f4cdec1039a49a4bf3f9bc440202d01e4a96ad73adac53f4334",
+    "v5_server/business/h07_local_initialization.py": "6b7e801757c6afdfc482a26a3b06dd713c342b4b630eecbfda1a5dbe9a9bd5d9"
+  },
+  "automated": {
+    "final_test_count": 824,
+    "launcher_matrix_runs": 4,
+    "native_audit_passed": true,
+    "fixture_checks_are_not_native_gameplay": true
+  },
+  "resource_http": {
+    "passed": true,
+    "native_gameplay": false,
+    "method": "real service HTTP Range requests",
+    "instance": "3e17e590-1d05-4705-a485-e6572f49f2b5",
+    "asset_md5": "88e1b7bfcb96b2266fee45c5bc11d4d6",
+    "asset_key_sha256": "f8b9ea1d368c197872bed8a8c2ef5fb5da5263034167eb52ed7825c8e7a1d6db",
+    "logical_path": "SofdecAsset/function/dlc/128403_login.usm",
+    "bytes": 45513216,
+    "cache_sha256": "2bfb309726e9395ae0ae679a361a036800d608436ed664c78fd5b5da62120bac",
+    "cache_present_before_probe": false,
+    "requests": [
+      {
+        "range": "bytes=0-0",
+        "status": 206,
+        "body_bytes": 1,
+        "content_range": "bytes 0-0/45513216",
+        "duration_ms": 1985.3
+      },
+      {
+        "range": "bytes=1-1024",
+        "status": 206,
+        "body_bytes": 1024,
+        "content_range": "bytes 1-1024/45513216",
+        "duration_ms": 64.9
+      }
+    ],
+    "formal_save_unchanged": true,
+    "save_sha256": "2752835f8c34d29f46b5867a717dd1c9298e38498130309057b3a6aed02e0ca5"
+  },
+  "resource_inventory": {
+    "indexed_namespace_hashes": 71244,
+    "client_directory_missing": 57,
+    "client_directory_missing_bytes": 801284329,
+    "available_only_in_server_cache": 1,
+    "still_undownloaded": 56,
+    "still_undownloaded_bytes": 755771113,
+    "groups": {
+      "背景": {
+        "count": 30,
+        "bytes": 139689975
+      },
+      "角色特效": {
+        "count": 3,
+        "bytes": 61247246
+      },
+      "视频": {
+        "count": 11,
+        "bytes": 480565376
+      },
+      "中文剧情语音": {
+        "count": 12,
+        "bytes": 74268516
+      }
+    },
+    "official_and_clone_check": "file type and size only",
+    "present_service_cache_check": "complete size and MD5",
+    "voice_payload_download_implemented": false,
+    "bulk_download_performed": false
+  },
+  "service": {
+    "instance": "3e17e590-1d05-4705-a485-e6572f49f2b5",
+    "status": "stopped",
+    "exit_code": 0,
+    "stderr_bytes": 0,
+    "listener_closed_by_exclusive_bind": true
+  },
+  "evidence_sha256": {
+    "qa/h08-remaining-catalog-20261027/tests.json": "a3087053be672b00c58e36a1c36a77713acca4cec1095ebacae796a6a0f2fdc0",
+    "qa/h08-remaining-catalog-20261027/integration.json": "c01fc3fbf95477da04de434ff1e93e629cc9b433ef0c2c4e3c524acefe188548",
+    "qa/h08-remaining-catalog-20261027/mixed-integration.json": "d957fa86f161eb0b98da363f93833bd9d2512cb8a4cb0f66ba69be37c7a6ece1",
+    "qa/h08-remaining-catalog-20261027/phase2poly-integration.json": "6ae2ab83f5db474cef65beb31db591f14f4f3b68ce77dfa770a6dc84c5a15f2f",
+    "qa/h08-remaining-catalog-20261027/binding.json": "894ab6cdceffaa8922b90c0fbcf1cf086732fc2f06f728a05ab687e70a29e0ac",
+    "qa/h08-remaining-catalog-20261027/native-notes.json": "4ff51b46911ee4b37d7c350f7f09b92c8dd00ed20bc144b66aa00daea595f73a",
+    "qa/h08-remaining-catalog-20261027/native-audit.py": "37ecfcbbe1ed85da27bb9fc5ce561cc3d19dd4aba9af1a59eb251ea096d3d9cc",
+    "qa/h08-remaining-catalog-20261027/native-audit.json": "d12cd335a89a20f51c2b5ba66719a9ca3a04e23fd8b77a6d17d2587f08fd395d",
+    "qa/h08-remaining-catalog-20261027/native-stages/final.json": "a02c3cd23bd07e2d396298db70a620f090eb1e89b80a3b81d5a18b016425c9bd",
+    "qa/h08-resource-download-20261027/tests.json": "e3355a421748223ffd5695d4ab72188f0f355c083fb71c69cfdf70450e7fec48",
+    "qa/h08-resource-download-20261027/launcher-validation.json": "aa8d59c5a5548cabf74cc61890435a0f082faa52167365ec2c8e7c405e2838ea",
+    "qa/h08-resource-download-20261027/binding.json": "2b75199c4d3b0dec9e9ef482b981c256140955ea77a6df467d11c4f792c0b4c2",
+    "qa/h08-resource-download-20261027/http-verification.json": "f76d8eed53f89580f9858e5bf18ccc56ad1c1b69abf59fac4bccafd95701f5ae",
+    "qa/h08-resource-download-20261027/inventory.py": "a50d37b0b6380c5fa470e713a61fd003c70743c6abec3a059a7b52e04a5abd0c",
+    "qa/h08-resource-download-20261027/inventory-20261027.json": "e65f6a9856e817e6e9985e16c94f826f857ad286735c1ce66f83036a725a7d68",
+    "qa/h08-resource-download-20261027/inventory-20261027.md": "a40ea458182ae04010b65dcbeee5acf5b8b1a60a8c8938b53a9410339bf793e9"
+  }
+}

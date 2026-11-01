@@ -129,14 +129,16 @@ class H07FavorGiftRpcTests(unittest.TestCase):
 
         before = self.plan._settings_store.snapshot()
         cursor_before = self._cursors(self.game)
-        with self.assertRaises(InitializationError) as caught:
-            self._request(
-                self.game, 14102, 1, self.frames[-1].server_index,
-                "p14_pb.cs_14102", {"archive_id": 1084, "text_list": [2]},
-            )
-        self.assertEqual(caught.exception.code, "archive-text-read-not-supported")
+        rejected = self._request(
+            self.game, 14102, 1, self.frames[-1].server_index,
+            "p14_pb.cs_14102", {"archive_id": 1084, "text_list": [2]},
+        )
+        self.assertEqual([frame.command for frame in rejected], [14103])
+        self.assertEqual(self._decode(14103, rejected[0]), {"result": 2})
+        self.assertEqual(self.game.state, "initialized")
         self.assertEqual(self.plan._settings_store.snapshot(), before)
-        self.assertEqual(self._cursors(self.game), cursor_before)
+        self.assertEqual(self._cursors(self.game),
+                         (1, self.frames[-1].server_index, cursor_before[3], cursor_before[3] + 1))
         self.game, self.frames = self.base._initialized_game()
 
         first_server_index = self.game._next_server_index

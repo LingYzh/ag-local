@@ -135,7 +135,25 @@ def collect_bound_artifacts(manifest: dict[str, Any], workspace: Path) -> dict[s
     return result
 
 
+def input_verification_mode(observation: dict[str, Any]) -> str:
+    legacy_key = "critical_original_and_clone_inputs_verified"
+    clone_key = "critical_clone_inputs_verified"
+    declared_keys = sorted(
+        key for key in observation if key.startswith("critical_") and key.endswith("_inputs_verified")
+    )
+    if declared_keys not in ([legacy_key], [clone_key]):
+        raise EvidenceError("Native observation has an unknown or ambiguous protected-input verification shape")
+    if legacy_key in observation and observation[legacy_key] is True:
+        return "historical-original-and-clone"
+    if clone_key in observation and observation[clone_key] is True:
+        return "clone-only"
+    raise EvidenceError("Native observation does not confirm its declared protected-input verification")
+
+
 def collect_protected_inputs(observations: list[dict[str, Any]], clone_root: Path, original_root: Path | None) -> dict[str, Any]:
+    if len(observations) != 2:
+        raise EvidenceError("Exactly two native observations are required")
+    verification_modes = [input_verification_mode(observation) for observation in observations]
     reports = [observation.get("critical_client_inputs") for observation in observations]
     if any(not isinstance(items, list) or len(items) != 5 for items in reports):
         raise EvidenceError("Native observation does not contain exactly five protected input hashes")
@@ -166,12 +184,14 @@ def collect_protected_inputs(observations: list[dict[str, Any]], clone_root: Pat
             record["original_matches"] = True
         records.append(record)
 
-    if any(observation.get("critical_original_and_clone_inputs_verified") is not True for observation in observations):
-        raise EvidenceError("A native observation lacks startup verification of original and clone inputs")
     return {
         "count": len(records),
         "records": records,
-        "startup_original_and_clone_verified_both_runs": True,
+        "startup_verification_modes": verification_modes,
+        "startup_clone_verified_both_runs": True,
+        "startup_original_and_clone_verified_both_runs": all(
+            mode == "historical-original-and-clone" for mode in verification_modes
+        ),
         "current_original_root_rechecked": original_root is not None,
         "current_clone_root_rechecked": True,
     }
@@ -285,7 +305,9 @@ def build_report(workspace: Path, lab_root: Path, profile_path: Path, output_pat
                         and (event.get("event") != "ready" or event.get("manifest_sha256") == controller.get("manifest_sha256"))
                         for event in lifecycle_events)
             ),
-            "original_and_clone_inputs_verified_at_start": observation.get("critical_original_and_clone_inputs_verified") is True,
+            "clone_inputs_verified_at_start": input_verification_mode(observation) in (
+                "historical-original-and-clone", "clone-only"
+            ),
             "network_guard_verified": observation.get("network_guard_verified") is True,
             "module_and_handler_counts": receipt.get("module_count") == 32 and receipt.get("authentication_handler_count") == 39,
             "settings_store_config_matches_approved_base": receipt.get("settings_store_config_sha256") == artifacts["settings_store_config"],
@@ -302,6 +324,8 @@ def build_report(workspace: Path, lab_root: Path, profile_path: Path, output_pat
             "profile_sha256": controller.get("profile_sha256"),
             "service_manifest_sha256": controller.get("manifest_sha256"),
             "probe_manifest_sha256": observation.get("probe_manifest_sha256"),
+            "protected_input_verification_mode": input_verification_mode(observation),
+            "original_inputs_verified_at_start": input_verification_mode(observation) == "historical-original-and-clone",
             "controller_report": {
                 "path": f"private-evidence/initialization-login-manual-{instance}/controller-report.json",
                 "sha256": controller_sha,
@@ -458,9 +482,9 @@ def build_report(workspace: Path, lab_root: Path, profile_path: Path, output_pat
             {"id": 3, "passed": True, "evidence": ["native_runs", "user_acceptance"], "limitation": "Visible/interactive stable hall is user-confirmed; the intermittent login-view 404 remains unassigned."},
             {"id": 4, "passed": True, "evidence": ["native_runs", "user_acceptance"], "limitation": "User confirms persistence; save snapshots advanced from revision 92 to 104, so snapshots are not described as byte-identical."},
             {"id": 5, "passed": True, "evidence": ["protected_inputs"], "limitation": (
-                "Both the explicitly supplied original root and isolated clone were rehashed for the five protected inputs; no whole-client completeness claim."
+                "Both the explicitly supplied original root and isolated clone were rehashed for the five protected inputs; startup verification modes are recorded per run; no whole-client completeness claim."
                 if original_client_root is not None else
-                "Current isolated clone was rehashed; original and clone were verified at startup, but current original-root rehash was not requested."
+                "Current isolated clone was rehashed; startup verification modes are recorded per run, and no current original-root rehash was requested."
             )},
             {"id": 6, "passed": True, "evidence": ["native_runs", "error_observations"], "limitation": "404 text is not counted as an HTTP request failure without a parsed status/request association; failures outside hall scope remain out of claim."},
             {"id": 7, "passed": True, "evidence": ["service_fingerprint", "native_runs", "shared_client_business_bindings"], "limitation": "Per-instance manifest hashes differ as expected for per-instance bindings; both resolve to the same approved profile/base, with identical module inventory fingerprint and core business artifact hashes."},

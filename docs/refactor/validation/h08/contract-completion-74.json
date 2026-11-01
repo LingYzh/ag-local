@@ -1,0 +1,1004 @@
+{
+  "passed": true,
+  "recorded_utc": "2026-10-28T14:32:18.280623+00:00",
+  "baseline_revision": 561,
+  "baseline_transactions": 469,
+  "regression_tests": 973,
+  "binding": {
+    "passed": true,
+    "at_utc": "2026-10-28T13:27:23.661526+00:00",
+    "parent_profile_sha256": "31db33d64b6998b5d241578e3b174eed84153996ed01ca45061548cd3e1fcd1c",
+    "parent_manifest_sha256": "78a558b68539f6647386dbf2b38fad4c182e5bb08b6dc4c9b5892f8b16e6faaa",
+    "profile_sha256": "45cf70b8f29e41467328afe9eb1db8256e75ec488cd8b809396badc4b8ecfc14",
+    "manifest_sha256": "58a46218c19486c79eb17a54e40816825795ad540b833ec9f658b9209ee3fc93",
+    "changed_modules": [
+      "v5_server.business.h06_local_login",
+      "v5_server.business.h07_astrolabe",
+      "v5_server.business.h07_gear_rpc",
+      "v5_server.business.h07_local_initialization",
+      "v5_server.business.h07_role_transactions",
+      "v5_server.business.h07_settings_store",
+      "v5_server.business.h08_configured_shop"
+    ],
+    "new_modules": [
+      "v5_server.business.h07_servant_exchange",
+      "v5_server.business.h07_weapon_modules"
+    ],
+    "source_sha256": {
+      "v5_server/business/h08_configured_shop.py": "52ebb0023bf199d9fb791e370c2cfb3f3154b59b2b92151fd9b5908a481ce1e4",
+      "v5_server/business/h07_weapon_modules.py": "c416631b8abb4230fcc5f50815372db6c17f032b72c4ca483eccbf5a3f546230",
+      "v5_server/business/h06_local_login.py": "c6af52c180ee6bea654516804abdcf539edfcdbf95ac0ab5081f9ccaf7232a2d",
+      "v5_server/business/h07_astrolabe.py": "910bfc85e65b328a9a077c07fc37a7887555467d1db88c3108f0b10e9e0b47c6",
+      "v5_server/business/h07_role_transactions.py": "81d810aa4a28ead1b877136f2c2ea3920ef9ef503e5c9f5149cfce9d39deb11f",
+      "v5_server/business/h07_gear_rpc.py": "05ca449d4727cd0d48800fb11a81249f2e54dced7aa38437346fa30f7a97a964",
+      "v5_server/business/h07_settings_store.py": "870cd00bb1edc93002a842d137c2a80639f91b06b47dd0d33cb86752e364dbbe",
+      "v5_server/business/h07_servant_exchange.py": "27bb9407254dc8da49fc40243ba710774f7a0999d0028faf2cbc6240cd3a3b55",
+      "v5_server/business/h07_local_initialization.py": "a3496d7790c36e8f396f0a19b626e26b6011ffe297dc8cbf5de0f057c1f5970b"
+    },
+    "changed_launch_files": [
+      "tools/lab/local_service_binding.py",
+      "tools/lab/run_sdk_initialization_login.py",
+      "tools/lab/start-client-initialization-login.ps1"
+    ],
+    "module_count": 104,
+    "handler_count": 157,
+    "previous153_handler_prefix_preserved": true,
+    "actual_save_unchanged": true,
+    "save_revision": 561,
+    "role_transactions": 469,
+    "save_sha256": "1f73f96eaf421978dd24b4f8f02cdf3ac8e9944a3293adec107db8dec6b14bab",
+    "role_rules_sha256": "3d532c5e608769ac8d31fc9810952e57090786465bfc06e692c3624a22430f0e",
+    "master_config_sha256": "6b6fb75946313f9609dd8e602606be556308a594565b997b7a616b2f45955794",
+    "client_template_unchanged": true,
+    "other_artifacts_unchanged": true,
+    "package_rebuilt": false,
+    "executable_and_asar_unchanged": true,
+    "packaged_external_runtime_updated": true,
+    "package": {
+      "at": "2026-10-25T15:53:55.720Z",
+      "directory": "D:\\ag-local\\desktop\\out\\portable-baXYPm\\Masurca Regulus-win32-x64",
+      "executable": "D:\\ag-local\\desktop\\out\\portable-baXYPm\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+      "productName": "Masurca Regulus",
+      "version": "0.1.0",
+      "electron": "44.7.0",
+      "platform": "win32",
+      "architecture": "x64",
+      "asarSha256": "6b11449dafb4ba1aad0cfde96e8e9ece95043d1ce459de450e430d0f368cfba9",
+      "executableSha256": "064ea8347cb040822fb938b995309b386851ac1405956449705e6747f266fd01",
+      "localRuntimeSha256": "c3258e0e20250f2c9bebec4b611c612ab60e2def9a0c6905e7afc1521a4d467c",
+      "profileSha256": "45cf70b8f29e41467328afe9eb1db8256e75ec488cd8b809396badc4b8ecfc14"
+    }
+  },
+  "native": {
+    "passed": true,
+    "recorded_utc": "2026-10-28T14:31:56.117378+00:00",
+    "actor_model": "gpt-6.1-terra",
+    "modules": 104,
+    "authentication_handlers": 157,
+    "screenshot_sha256": {
+      "native-terra/cold-action-records.png": "d28a5085b836527d8b101ced57c8f1cad098bb3a298f170e373af81e5d7cd7a8",
+      "native-terra/cold-module-level3.png": "752776d5516c3100e01cd0101bb34799eec4a5a1d9fbfd37f1f46490d0355eac",
+      "native-terra/cold-recycle-stock.png": "a060e346cde884858f71e9ee08c18954e6d2f7a76589aa5ad3b9d0cb6a6a7d70",
+      "native-terra/cold-servant-count.png": "afe1ad614ae88b61a0109bd75287974862d0c9c21e0b1ea5058bf8bdb3acb1b6",
+      "native-terra/cold-service-stopped.png": "7002a66697a524f0f184eb4043550c126327a8b26aa19ce78643b8a3cbb69802",
+      "native-terra/module-decompose-balance.png": "83f7b1e7a59e0f65879df8b3a5b3465503b3e0eefb99a2a6a6d0037f178fa14a",
+      "native-terra/module-decompose-preview.png": "c2c118b10cedf06fdf3498d12dbf160af7ae1713a6bf112da8d03c58b6ae6f15",
+      "native-terra/module-decompose-reward.png": "e7ea1667e7d2ea4cb13a7d4d2682b89b9709949fe89dd20e1c9aac381b93821b",
+      "native-terra/module-upgrade-preview.png": "5467ac0027ca5481097bf3aad53158f8eaba213e33eec6f50df9bc221967ac14",
+      "native-terra/module-upgrade-result.png": "8937719603c11f28f1d7c4fa864a0fc3572da3dbe25b050b628a8d7322548008",
+      "native-terra/servant-decompose-after.png": "05196d711e58d2fbd98856208f9c09b9dc9785dbcfedb8d5673085243e9befcc",
+      "native-terra/servant-decompose-preview.png": "8a14c3a63e951dcb3d15289466b3e7e177f1e44b323a0c95d4cc7b281ab775a8",
+      "native-terra/servant-decompose-reward.png": "8edf7464e634b67aac27d24e3c6d19e60bfa22442939c72f924543850033c3e0",
+      "native-terra/shop-after-balance.png": "7645dc08df5ade801ea65648c537df7cea33f51898c2c12cf0af1a7473636852"
+    },
+    "provider_count": 196,
+    "client_template_version": 34,
+    "formal_revision": 568,
+    "role_transactions": 473,
+    "formal_save_sha256": "77a63be9ff360ad3226f3b99a9c18029202f71a51d0232921da67a2ba653df73",
+    "original469_prefix_preserved": true,
+    "native_transactions": [
+      {
+        "items": [
+          {
+            "id": 81058,
+            "num": 1
+          }
+        ],
+        "kind": "module_material_resolve",
+        "target_id": 1,
+        "timestamp": 1793194403
+      },
+      {
+        "items": [],
+        "kind": "servant_decompose",
+        "request": {
+          "servant_list": [
+            576
+          ]
+        },
+        "target_id": 1,
+        "timestamp": 1793194526
+      },
+      {
+        "items": [
+          {
+            "id": 14000004,
+            "num": 8
+          }
+        ],
+        "kind": "configured_shop_purchase",
+        "request": {
+          "servant_uids": []
+        },
+        "target_id": 14,
+        "timestamp": 1793196091
+      },
+      {
+        "items": [],
+        "kind": "weapon_module_upgrade",
+        "target_id": 1011,
+        "timestamp": 1793197173
+      }
+    ],
+    "native_kind_counts": {
+      "module_material_resolve": 1,
+      "servant_decompose": 1,
+      "configured_shop_purchase": 1,
+      "weapon_module_upgrade": 1
+    },
+    "natural_login_rewards": {
+      "daily_sign_claims": {
+        "day": "2026-10-28",
+        "reward_id": 40103,
+        "reward_num": 2
+      },
+      "monthly_card_claims": {
+        "day": "2026-10-28",
+        "reward_id": 1,
+        "reward_num": 90
+      },
+      "seven_day_sign_claims": {
+        "activity_id": 4400101,
+        "day": "2026-10-28",
+        "reward_id": 20003,
+        "reward_num": 20
+      }
+    },
+    "first_login_revision": 564,
+    "independently_recomputed_wallet_equal": true,
+    "wallet_delta": {
+      "81058": -1,
+      "41601": -36,
+      "40201": 1,
+      "81011": -7,
+      "40203": -40,
+      "41501": -30,
+      "2": -160000
+    },
+    "hero1011_module_level": [
+      2,
+      3
+    ],
+    "removed_servant": {
+      "id": 2310001,
+      "is_locked": 0,
+      "stage": 1,
+      "uid": 576
+    },
+    "cold_save_bytes_equal": true,
+    "native_runs": [
+      {
+        "service_instance": "e346857f-97a4-4e31-9fd6-e3d21b547e4b",
+        "client_run": "6a5786cc-e81e-4009-95fd-099562767d0c",
+        "lifecycle": {
+          "start_and_exit_receipts_match_notes_and_controller": true,
+          "client_exit_code": 0,
+          "helper_exit_code": 0,
+          "controller_binding_receipt_verified": true,
+          "client_source_artifacts_matched": 8,
+          "profile_probe_verified": true,
+          "controller_profile_stage": "resource",
+          "controller_owner_client_started_flag": false
+        },
+        "safe_code_counts": [
+          {
+            "command": 10038,
+            "code": "gateway_ticket_issued",
+            "count": 1
+          },
+          {
+            "command": 10038,
+            "code": "new_session_ticket_issued",
+            "count": 1
+          },
+          {
+            "command": 10042,
+            "code": "local_auth_accepted",
+            "count": 1
+          },
+          {
+            "command": 10050,
+            "code": "heartbeat_replied",
+            "count": 602
+          },
+          {
+            "command": 10050,
+            "code": "tcp-io-error",
+            "count": 1
+          },
+          {
+            "command": 10200,
+            "code": "boundary_10200",
+            "count": 1
+          },
+          {
+            "command": 10200,
+            "code": "initialization_batch_ready",
+            "count": 1
+          },
+          {
+            "command": 11010,
+            "code": "daily_sign_claimed",
+            "count": 1
+          },
+          {
+            "command": 11010,
+            "code": "seven_day_sign_claimed",
+            "count": 1
+          },
+          {
+            "command": 14116,
+            "code": "weapon_module_upgraded",
+            "count": 1
+          },
+          {
+            "command": 14118,
+            "code": "module_material_resolved",
+            "count": 1
+          },
+          {
+            "command": 19036,
+            "code": "gm_chat_unknown_ack_ignored",
+            "count": 1
+          },
+          {
+            "command": 20012,
+            "code": "configured_shop_updated",
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "code": "chat_ui_notification_local_accepted",
+            "count": 6
+          },
+          {
+            "command": 27012,
+            "code": "local_chat_room_created",
+            "count": 7
+          },
+          {
+            "command": 32132,
+            "code": "owned_poster_selection_confirmed",
+            "count": 7
+          },
+          {
+            "command": 34024,
+            "code": "monthly_card_claimed",
+            "count": 1
+          },
+          {
+            "command": 38014,
+            "code": "local_telemetry_discarded",
+            "count": 8
+          },
+          {
+            "command": 38016,
+            "code": "local_stay_time_discarded",
+            "count": 10
+          },
+          {
+            "command": 46032,
+            "code": "servant_updated",
+            "count": 1
+          }
+        ],
+        "request_commands": [
+          {
+            "command": 10038,
+            "count": 1
+          },
+          {
+            "command": 10042,
+            "count": 1
+          },
+          {
+            "command": 10050,
+            "count": 602
+          },
+          {
+            "command": 10200,
+            "count": 1
+          },
+          {
+            "command": 11010,
+            "count": 2
+          },
+          {
+            "command": 14116,
+            "count": 1
+          },
+          {
+            "command": 14118,
+            "count": 1
+          },
+          {
+            "command": 19036,
+            "count": 1
+          },
+          {
+            "command": 20012,
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "count": 13
+          },
+          {
+            "command": 32132,
+            "count": 7
+          },
+          {
+            "command": 34024,
+            "count": 1
+          },
+          {
+            "command": 38014,
+            "count": 8
+          },
+          {
+            "command": 38016,
+            "count": 10
+          },
+          {
+            "command": 46032,
+            "count": 1
+          }
+        ],
+        "game_business_nonzero": [],
+        "http_rejected": [
+          {
+            "status": 400,
+            "count": 17
+          }
+        ],
+        "safe_request_errors": [
+          {
+            "transport": "http",
+            "error": "http-rejected",
+            "count": 17
+          }
+        ]
+      },
+      {
+        "service_instance": "7a7c0e5e-be93-4f03-b2d4-bbe44388e15f",
+        "client_run": "76ba0bc9-6d57-44a0-94f0-1f96ff52ed6c",
+        "lifecycle": {
+          "start_and_exit_receipts_match_notes_and_controller": true,
+          "client_exit_code": 0,
+          "helper_exit_code": 0,
+          "controller_binding_receipt_verified": true,
+          "client_source_artifacts_matched": 8,
+          "profile_probe_verified": true,
+          "controller_profile_stage": "resource",
+          "controller_owner_client_started_flag": false
+        },
+        "safe_code_counts": [
+          {
+            "command": 10038,
+            "code": "gateway_ticket_issued",
+            "count": 1
+          },
+          {
+            "command": 10038,
+            "code": "new_session_ticket_issued",
+            "count": 1
+          },
+          {
+            "command": 10042,
+            "code": "local_auth_accepted",
+            "count": 1
+          },
+          {
+            "command": 10050,
+            "code": "heartbeat_replied",
+            "count": 62
+          },
+          {
+            "command": 10050,
+            "code": "tcp-io-error",
+            "count": 1
+          },
+          {
+            "command": 10200,
+            "code": "boundary_10200",
+            "count": 1
+          },
+          {
+            "command": 10200,
+            "code": "initialization_batch_ready",
+            "count": 1
+          },
+          {
+            "command": 19036,
+            "code": "gm_chat_unknown_ack_ignored",
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "code": "chat_ui_notification_local_accepted",
+            "count": 2
+          },
+          {
+            "command": 27012,
+            "code": "local_chat_room_created",
+            "count": 2
+          },
+          {
+            "command": 32132,
+            "code": "owned_poster_selection_confirmed",
+            "count": 2
+          },
+          {
+            "command": 38014,
+            "code": "local_telemetry_discarded",
+            "count": 2
+          },
+          {
+            "command": 38016,
+            "code": "local_stay_time_discarded",
+            "count": 5
+          }
+        ],
+        "request_commands": [
+          {
+            "command": 10038,
+            "count": 1
+          },
+          {
+            "command": 10042,
+            "count": 1
+          },
+          {
+            "command": 10050,
+            "count": 62
+          },
+          {
+            "command": 10200,
+            "count": 1
+          },
+          {
+            "command": 19036,
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "count": 4
+          },
+          {
+            "command": 32132,
+            "count": 2
+          },
+          {
+            "command": 38014,
+            "count": 2
+          },
+          {
+            "command": 38016,
+            "count": 5
+          }
+        ],
+        "game_business_nonzero": [],
+        "http_rejected": [
+          {
+            "status": 400,
+            "count": 17
+          }
+        ],
+        "safe_request_errors": [
+          {
+            "transport": "http",
+            "error": "http-rejected",
+            "count": 17
+          }
+        ]
+      }
+    ],
+    "service_stopped_normally": true,
+    "formal_unchanged_during_audit": true,
+    "profile_sha256": "45cf70b8f29e41467328afe9eb1db8256e75ec488cd8b809396badc4b8ecfc14",
+    "manifest_sha256": "58a46218c19486c79eb17a54e40816825795ad540b833ec9f658b9209ee3fc93",
+    "native_limits": [
+      "\u5524\u540d\u6210\u529f native positive path: no sleeping servant donor on formal save; no donor fabricated and entry not rechecked.",
+      "\u795e\u683c 1007 new unlock native positive path: \u96cf\u5fc3 nine nodes already unlocked; automated fixture only.",
+      "Cold recycle item name was not visible; 81058 attribution requires root ledger rather than screenshot alone."
+    ],
+    "mixed_operation": true,
+    "operation_attribution": {
+      "list_navigation": "User assisted after slow scrolling; agent resumed on explicit instruction.",
+      "shop_purchase": "Exact eight-piece transaction verified in ledger after user Escape; Terra did not observe its submission.",
+      "other_actions": "See native-terra/native-notes.json for observed operator actions."
+    }
+  },
+  "disposable_integration": {
+    "passed": true,
+    "native_gameplay": false,
+    "synthetic_inventory": false,
+    "cases": {
+      "module_resolve": {
+        "item_id": 81037,
+        "consumed": 2,
+        "returned_41601": 8
+      },
+      "servant_decompose": {
+        "consumed": [
+          {
+            "id": 2330001,
+            "is_locked": 0,
+            "stage": 1,
+            "uid": 704
+          },
+          {
+            "id": 2390001,
+            "is_locked": 0,
+            "stage": 1,
+            "uid": 1328
+          }
+        ],
+        "returned_40201": 2
+      },
+      "module_upgrade": {
+        "hero_id": 1011,
+        "before_level": 2,
+        "after_level": 3,
+        "normal_shop_preparation": {
+          "goods_id": 14000004,
+          "quantity": 8,
+          "cost_41601": 40
+        },
+        "costs": {
+          "40203": 40,
+          "2": 160000,
+          "41501": 30,
+          "81011": 15
+        },
+        "no_14007_before_callback": true
+      }
+    },
+    "frames": {
+      "module-0": [
+        17023,
+        14119
+      ],
+      "module-1": [
+        17023,
+        14119
+      ],
+      "servant-0": [
+        17023,
+        46033
+      ],
+      "servant-1": [
+        17023,
+        46033
+      ],
+      "module-upgrade-insufficient": [
+        14117
+      ],
+      "module-normal-shop-preparation": [
+        17023,
+        28007,
+        20013
+      ],
+      "module-upgrade": [
+        28007,
+        17023,
+        14117
+      ],
+      "module-empty": [
+        14119
+      ],
+      "module-output-as-input": [
+        14119
+      ],
+      "module-insufficient": [
+        14119
+      ],
+      "servant-consumed": [
+        46033
+      ],
+      "servant-duplicate": [
+        46033
+      ],
+      "servant-empty": [
+        46033
+      ],
+      "module-max-level": [
+        14117
+      ],
+      "module-assignment-unfinished": [
+        14117
+      ]
+    },
+    "initialization_frames": 199,
+    "cold_replay_equal": true,
+    "original_ledger_prefix_preserved": true,
+    "disposable_revision": 567,
+    "disposable_ledger": 475,
+    "formal_unchanged": true
+  },
+  "source_changes": [
+    {
+      "path": "tests/lab/test_local_service_binding.py",
+      "before_sha256": "bc9c3bef18d20d839ab67d8b80815ed219e9218a0bc8e28a546ab5d6491d33bf",
+      "after_sha256": "386e487ff74344310f5aa1cc19dcec35c3abcaa10c1ffb77b967d96b80ccba30"
+    },
+    {
+      "path": "tests/lab/test_run_local_service.py",
+      "before_sha256": "6697ba10ee1cd4eede918930474b677634283bf7aabb5d02013dfb40a3f85a7d",
+      "after_sha256": "7f494606d9e5b8c3396a404a0c6236bcdf5e2bbc1e82cdbe84e1e582176b5ddb"
+    },
+    {
+      "path": "tests/network/test_h07_astrolabe.py",
+      "before_sha256": "22a6a0f408759349ff3c2786ccb6a35bb9d2fd28e37b161d99310c243dfc7ec2",
+      "after_sha256": "9a1116b8412ef2c8eea6590cf89c1391c73095c36540fd9a0169ab716eb0c59d"
+    },
+    {
+      "path": "tests/network/test_h07_local_initialization.py",
+      "before_sha256": "5ef2ea0da5fbdfbb47f66a3d121f06698fc4cbb4877cf3d07c00e14fb7f1a11f",
+      "after_sha256": "86ae8cd35fe431c75f424c5d9cd0a6edd8e85760b789eb9095dc73d09c508339"
+    },
+    {
+      "path": "tests/network/test_h07_servant_exchange.py",
+      "before_sha256": null,
+      "after_sha256": "33ab77c762013c6e0c52722bcb42713630ec5f67a7e21276ebaba9e6325fabeb"
+    },
+    {
+      "path": "tests/network/test_h07_weapon_modules.py",
+      "before_sha256": null,
+      "after_sha256": "162e6f35b355b7f8e3f19ecc47211059ff2a3223bd459bfc0f944f9ef797428e"
+    },
+    {
+      "path": "tests/network/test_h08_configured_shop.py",
+      "before_sha256": "ce0cde55bd0b93127ab56717ab27595b0f1419b22d49f56022b7cdc73a36b2a0",
+      "after_sha256": "7afa995591cf11832678918219651c0b9f9170733abbd76123e0b2791862e9ec"
+    },
+    {
+      "path": "tests/network/test_h08_contract_completion_rpc.py",
+      "before_sha256": null,
+      "after_sha256": "49dd4f1b970b42927e7c577a104ab1ff07d31803eafc6d1ba99a3588f3d8084e"
+    },
+    {
+      "path": "tools/lab/local_service_binding.py",
+      "before_sha256": "8f3a0416a23b749e3122ffc28fccca449e693d208520988112b8bc689a2577d0",
+      "after_sha256": "fc6f65e13a0c25d4ee5d6a606cdc5b7060c5cb45d3bfa40d6239370f6834aeb7"
+    },
+    {
+      "path": "tools/lab/run_sdk_initialization_login.py",
+      "before_sha256": "06d4017403b54bf171aefd0ee200b1c2f8fa5a44f06388d1dc2116ed0c238d85",
+      "after_sha256": "2605317d4f8dd4c54fd2ac2b96f1400fd5940e31baebbd820a640d659251c17e"
+    },
+    {
+      "path": "tools/lab/start-client-initialization-login.ps1",
+      "before_sha256": "447a53dde9c331e479fd97bfd304de7157321803dbd7f984cc4b9a89f2633ec0",
+      "after_sha256": "ac058e6432a7f8186eee285bfe3c0b916b06817c678486eed9c2a79798c0583f"
+    },
+    {
+      "path": "tools/validation/test_client_initialization_login.ps1",
+      "before_sha256": "60b6a7de36f28c5a384a869e0c347282fcb3a6911c591877ea1cfc2987ac70ef",
+      "after_sha256": "097e006f8c4778de73197bbc0b8cc7790bbe5a3ef71ad34c3422cd435e17dc3c"
+    },
+    {
+      "path": "v5_server/business/h06_local_login.py",
+      "before_sha256": "fea19f3c18608aa8453afd19ea7caa5d4840a008a9605cd7b156257d27661e07",
+      "after_sha256": "c6af52c180ee6bea654516804abdcf539edfcdbf95ac0ab5081f9ccaf7232a2d"
+    },
+    {
+      "path": "v5_server/business/h07_astrolabe.py",
+      "before_sha256": "64140b48358a7a38ee9b90e861bf6634fb9621fe7b5fc207f50cd5da40228afb",
+      "after_sha256": "910bfc85e65b328a9a077c07fc37a7887555467d1db88c3108f0b10e9e0b47c6"
+    },
+    {
+      "path": "v5_server/business/h07_gear_rpc.py",
+      "before_sha256": "a73dc39afdff0f9bb2319726cc927b0a13d09f1e481d9758211d1cacbe8e951a",
+      "after_sha256": "05ca449d4727cd0d48800fb11a81249f2e54dced7aa38437346fa30f7a97a964"
+    },
+    {
+      "path": "v5_server/business/h07_local_initialization.py",
+      "before_sha256": "aa4aa8db526408db790a2b793b9ddc9cb41a50727f603d1ad374c0d7ba9806d1",
+      "after_sha256": "a3496d7790c36e8f396f0a19b626e26b6011ffe297dc8cbf5de0f057c1f5970b"
+    },
+    {
+      "path": "v5_server/business/h07_role_transactions.py",
+      "before_sha256": "a5da3307ecb56f192a082f7bbc15ff099608a4f01ef2550c39c7fc1ed91ee8e3",
+      "after_sha256": "81d810aa4a28ead1b877136f2c2ea3920ef9ef503e5c9f5149cfce9d39deb11f"
+    },
+    {
+      "path": "v5_server/business/h07_servant_exchange.py",
+      "before_sha256": null,
+      "after_sha256": "27bb9407254dc8da49fc40243ba710774f7a0999d0028faf2cbc6240cd3a3b55"
+    },
+    {
+      "path": "v5_server/business/h07_settings_store.py",
+      "before_sha256": "a19f791c214ab1bc0c798ff8c7d85793c40408867ded2808a7a23eb552ed7b01",
+      "after_sha256": "870cd00bb1edc93002a842d137c2a80639f91b06b47dd0d33cb86752e364dbbe"
+    },
+    {
+      "path": "v5_server/business/h07_weapon_modules.py",
+      "before_sha256": null,
+      "after_sha256": "c416631b8abb4230fcc5f50815372db6c17f032b72c4ca483eccbf5a3f546230"
+    },
+    {
+      "path": "v5_server/business/h08_configured_shop.py",
+      "before_sha256": "91e611f8bcb2e19e61cccb54f35cf9e239d915e2ac6634bdf9ec12ab6af04404",
+      "after_sha256": "52ebb0023bf199d9fb791e370c2cfb3f3154b59b2b92151fd9b5908a481ce1e4"
+    }
+  ],
+  "qa_artifact_sha256": {
+    "qa/h08-contract-completion-20261028/admission/source-admission-report.md": "e98b7ca76d2d25db9d820c71664f4531af273e5ed004ebe46c6efc6d78122657",
+    "qa/h08-contract-completion-20261028/baseline-extra.json": "55be87a8c673668126a175e99ea8375da25d1f2854dbdbaa60c5a4ed55f5c51c",
+    "qa/h08-contract-completion-20261028/baseline.json": "628091deb4d8622e82d32fd779be711e7946904a9db25061d4cba575f1f92cbe",
+    "qa/h08-contract-completion-20261028/binding.json": "bdca3f363f30759335c47e7199e931bdcf95fabf966f882dcfcaa2ad62ae93fe",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/ArchiveData.lua__-6719733248109628942.bytes": "64e5b99ab21f0eb609ae9836e6b95ad0912ae579ac54b07c6f9e246c217a8be7",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/ArchiveData.lua__-6719733248109628942.traces.json": "b4cce9d1f0b935db08e02c1ac2a17962ca1a9b8e176c2f5aca717133d3623d80",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/BattleStageAction.lua__-4528121345607204614.bytes": "193d41e8e261386ef747e092fed1e9215eaf4572f7344abe4807f48f1242416c",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/BattleStageAction.lua__-4528121345607204614.traces.json": "053a6e35eb287ce138bd0b16feb56a6bae2573fe0718c4a9cb98ecf6f26c0d46",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/BattleStageData.lua__8873145290822330965.bytes": "b3ad597edaed3b159f42d938b29a9aba2ee9fe15b645d0abea312e7d379bcf13",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/BattleStageData.lua__8873145290822330965.traces.json": "f7fef96284171a3cd8a21d70950c76c72dcc1596a66bb0ee2ac76c2be4d7ecb2",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/DefalutHeroDataTemplate.lua__-1152003949430257837.bytes": "504b85dbc87e0d4fd2ca28fcfe0d86241b0783ae2528238d027192397c11c998",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/DefalutHeroDataTemplate.lua__-1152003949430257837.traces.json": "fa3423b414f442acc1731be6e9fa52720849853449bc6d4930df2461560235b0",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/GameSetting.lua__-1199967010278986121.bytes": "42cad091ec23059971a2450fd9cac870c83ba4bbc6bc9fac65c087d91ec3ed81",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/GameSetting.lua__-1199967010278986121.traces.json": "146677d9dfe3d4e5f1ad0b36bd864d32bea41971fe5b7d4bae4af27603dfef15",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/HeroData.lua__-4862112912823709709.bytes": "d18ac9a3f7856a31fb1cf9dfb3f0ace3ee5de7c3a030b4b2941b0e1dcee4a507",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/HeroData.lua__-4862112912823709709.traces.json": "d39a516817e6df6b8a6d2db305e9146bc17e0557ab60d2546ff4edc56e54aecc",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/HeroTools.lua__-5787913577601379390.bytes": "7116103716b455f65a77ce0a7a6d9b3157e5c07447425ba148d7d23829ec6d30",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/HeroTools.lua__-5787913577601379390.traces.json": "3bf311a7ce9d03239ae7e48a6c2fc12a66500b83622b91b35ab3c6eba6e5b18f",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/HistoryAction.lua__-7807223503677118438.bytes": "ac8eca166eff541028dbfea67ae79068f71340affc33c4a4435e0fd900863350",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/HistoryAction.lua__-7807223503677118438.traces.json": "98c49200a92699bbacc56123391bcb07591fc2d2698e71393ba89f69ec008176",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/HistoryData.lua__8653346859741207236.bytes": "dae555c9060ee9e03f40465a6a9abe70185d3ededb1d3115692df00701770a34",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/HistoryData.lua__8653346859741207236.traces.json": "1a5a6401f5bad69f81e771f4252f255ffc1acd8fce05eaa169d0da9d01db0e1c",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/manifest.json": "7731ae95ded319a69ed9535dd954f3a0f5cd0049752f391eac29490120b10d25",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/P08Support.lua__-3628464301320211574.bytes": "b5c1c80a3408c48b134fd225d9e9c6d3447de26d2145050be7390043658bf65f",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/P08Support.lua__-3628464301320211574.traces.json": "4b3d785c1bef1e1dd3fd9b81ab24aa6ea96363972ff6b69a503e055fe7004127",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/p24_pb.lua__4027035197929178204.bytes": "876963c9c9705692884fd5cfe2359e19c6fa413afbf74ae42214b8eb99e8b517",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/p24_pb.lua__4027035197929178204.traces.json": "d1ca9174f47153f3e3e92cbe26f30fca144c39c4061c57dc33c8dc461bc12769",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/p51_pb.lua__-619104347743411698.bytes": "12a771c555ed57656049494e4b047f7b60bd5816e24b90640ba7826dff543d22",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/p51_pb.lua__-619104347743411698.traces.json": "4253850346e3b4caf1f4ad66b5841c79978491cd3a2ee8beba0ad957bc42040e",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/WeaponModuleLevelUpView.lua__-2574640794718000945.bytes": "df0a84862e3fd6bed2526cb8d2abf2e871a9a920950720f60e1ef306bd9763e3",
+    "qa/h08-contract-completion-20261028/conditions/bundle-provider-assets/WeaponModuleLevelUpView.lua__-2574640794718000945.traces.json": "553c25540be9269f3e3df4e674396fcb6a43fc4456f2b330fd1bf0820f876e65",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ActivityFactoryStoryView.lua__345675865577175708.bytes": "921e9fe8f19f4791c4ac81f0b6dd7e229e7e4995ba10addadc2dccf73236bca3",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ActivityFactoryStoryView.lua__345675865577175708.traces.json": "20b88cd2e3049be9311fa32eb777f835db8aa91dd1143dbeb4715962c0c9a35d",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ActivityHeroEnhanceSectionView.lua__679983960800434557.bytes": "6f11af37deadc7e2654b9e421054086f8ee3d54fd7aea18334b911f6b58afc47",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ActivityHeroEnhanceSectionView.lua__679983960800434557.traces.json": "71eefc24b5c41cfb585b080f1120d49b8d73ab327c1c56886ee23ffb92ec82ad",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ActivityHeroEnhanceSectionView_4_5.lua__-4819335514981392697.bytes": "560fae2f97f1418465ed6b75715afc81c1c6a37df19d493b53177790ff66a5df",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ActivityHeroEnhanceSectionView_4_5.lua__-4819335514981392697.traces.json": "ed0f0a18d00b4b11c437d19da3dbc1c0dcef9c8c776626878ae86e9a3a3d2067",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ActivityStoryStageBaseView.lua__4267845372325223020.bytes": "cc38707422a418400f76b817f7285b641e2034a6b444c0553c061188b10085de",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ActivityStoryStageBaseView.lua__4267845372325223020.traces.json": "2fe4cc28c4ee7d44f173cdd0383d51cc223e77176fb4ece6d1c080fd8649a7d4",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ActivitySummerChessBoardAction.lua__-6863219892605482854.bytes": "bb56fe2bf265217088ee5e0854892c28b7f4c3df2c5b73c82cd33c945e7ce72b",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ActivitySummerChessBoardAction.lua__-6863219892605482854.traces.json": "340604a773895d1d814759452bdf8867b32da4a2916024f2967f23148eda516f",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ActivityWaterData.lua__-8027477535788088784.bytes": "97a3b6787d90e4237c3be95fdf69d2f8ee187c7b0ca679302e961e7ae91e0b1f",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ActivityWaterData.lua__-8027477535788088784.traces.json": "63d206e49535910832bb3267b810c1071b24d712a7657d401e150fedb8f7a2c5",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/AdvanceMonsterTestMainView.lua__-1191337662136852122.bytes": "9ad527fadefca7189b42275f103e7af7999ba3a76fab7c87ffaa9efec6215ff7",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/AdvanceMonsterTestMainView.lua__-1191337662136852122.traces.json": "0752e91ba63a192bde550aed9c69285f9e1f1e2822b50dac21914d60c2f6b9e4",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/AutoChessPVESelectStageView.lua__-7679583569925918596.bytes": "f2fe91c69077e6be2acc6ba95184e41269507ef1f373bda590d6dbdd31c7a652",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/AutoChessPVESelectStageView.lua__-7679583569925918596.traces.json": "6517b0334ca615c34e760d0bac453dc0504e38a81327ea85802ec81a2806288a",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/BattleStageAction.lua__-4528121345607204614.bytes": "193d41e8e261386ef747e092fed1e9215eaf4572f7344abe4807f48f1242416c",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/BattleStageAction.lua__-4528121345607204614.traces.json": "053a6e35eb287ce138bd0b16feb56a6bae2573fe0718c4a9cb98ecf6f26c0d46",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/BattleStageData.lua__8873145290822330965.bytes": "b3ad597edaed3b159f42d938b29a9aba2ee9fe15b645d0abea312e7d379bcf13",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/BattleStageData.lua__8873145290822330965.traces.json": "f7fef96284171a3cd8a21d70950c76c72dcc1596a66bb0ee2ac76c2be4d7ecb2",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/BattleTeachData.lua__1335358238109351949.bytes": "1205e2462eab30d3cfb41e8fa49ad87a3e4776fcc90ec61979dbfbda5c9eefcc",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/BattleTeachData.lua__1335358238109351949.traces.json": "b16dd1a445382088b354109082394cbbd550fb3c90bce0debde33125a93d5192",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ChallengeRogueTeamAction.lua__3546303920741778231.bytes": "c63bc8655716a74cb3040438f62610c3e54f6e71d2795b7aa9b95592965f1d03",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ChallengeRogueTeamAction.lua__3546303920741778231.traces.json": "54935bc95d0f673d265e26a290b0ea56adba3262798c7253554ae25f35a877ca",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ChallengeRogueTeamExitPlayingPanel.lua__7630361039325907211.bytes": "0fe579e1ac73c0c6c1fcfddffafa6f47c5de0807e52f6719b8f5b273ac693c65",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ChallengeRogueTeamExitPlayingPanel.lua__7630361039325907211.traces.json": "20d20c3ab403fb51845339f0f95860537d79c8ab18a3d3a3555839a8c75bf3ab",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ChallengeRogueTeamPathMainView.lua__1650219537858088456.bytes": "0f9669e3726beedf587bdf8337664a40323d8945e935d5f9fb957d0591a756cc",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ChallengeRogueTeamPathMainView.lua__1650219537858088456.traces.json": "30a78df1bb14124adc6237bced4478ea84b959abdab34a1057095a4a19a343ed",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ChessBoardOverView.lua__-7266920356721289255.bytes": "b004f2be6cf64acf838cead352b3a81b0ddc7339d8c3f042cbb33187774d2983",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ChessBoardOverView.lua__-7266920356721289255.traces.json": "bede291dbf339dd512401bb1f9a672962703e74b6ac586b56794cc3f349e230c",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ContinueBattleCostPopView.lua__442924721315959577.bytes": "e12a0da48b2ef3b221fffee6f9552c7a5ce5d242e25eecdf5e33bbe3a34016cc",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/ContinueBattleCostPopView.lua__442924721315959577.traces.json": "e16d062c4697d72ae80b57245c38cf8a82c9af2787dda0cbd13926e7cff8a2cd",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/DataInclude.lua__184077953130238522.bytes": "2132efce3088bcae1ecdb032d3a343375a60d1b04d9d72af09537ade75b3fec1",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/DataInclude.lua__184077953130238522.traces.json": "e242ebf3dc2bc9d08a6c02a508cd60633e3059a77c7fbc9093f2acb6d05267db",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/DodgeBarrageMainView.lua__-3603822528797687294.bytes": "89bb7e6f6acfa7c9bff1182d49786e87c86b94b1e322c9cac54180247827f45e",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/DodgeBarrageMainView.lua__-3603822528797687294.traces.json": "5a2097e9323de9c68a004c3b58d1186a42c2a9e329597316be9003c66db7c743",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/DormIlluDanceDetailInfoView.lua__6180193018458597061.bytes": "6cd5ee90e48066894dec2bf8a14c30aa430adef777540fe1080107bbee02bced",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/DormIlluDanceDetailInfoView.lua__6180193018458597061.traces.json": "97b7150cdaa31ca655db201cf2bdd1c6d3d6878c6d54602c5658bbd056d81bda",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/EquipBreakThroughMaterialData.lua__4880672138010336916.bytes": "f7fa002cd33dd0661e73b733c0c67f92ba02f9f6db3b625398a27d34ecb56932",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/EquipBreakThroughMaterialData.lua__4880672138010336916.traces.json": "31f90a96a3dc8033ac24902eb377c17eeef39509f6cc13dad1f14032fa116c2c",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/EquipSectionView.lua__-573672406242218590.bytes": "68db3dfc949e998862297d730b29bbae6e420fc70f1288fdb81908a911ac48f0",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/EquipSectionView.lua__-573672406242218590.traces.json": "8f3c96dc81832fd35154ae3c578afed1953329ddb89821537cc0e6047da10236",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/GuildActivityTools.lua__-239902423609787455.bytes": "fccd7d8cb520263bc74c121c62e6a3f333ae50df97db56dbdce1a7b44917d9bf",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/GuildActivityTools.lua__-239902423609787455.traces.json": "663c68fb5a5eb8a7b6db070b49abcdf21afcb70614533cd30beb7b2f65ff157f",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/HellaStoryRemasteredView.lua__2673042861117188819.bytes": "177e28580f093cfed4d796bd3af0a8d5370f2de1e87233c5222de6ff707bdc0e",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/HellaStoryRemasteredView.lua__2673042861117188819.traces.json": "a66b811f28b1469f8ed8fcecb31b935aad74fde133430f0124289ece4c22bea8",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/HistoryAction.lua__-7807223503677118438.bytes": "ac8eca166eff541028dbfea67ae79068f71340affc33c4a4435e0fd900863350",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/HistoryAction.lua__-7807223503677118438.traces.json": "98c49200a92699bbacc56123391bcb07591fc2d2698e71393ba89f69ec008176",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/HistoryData.lua__8653346859741207236.bytes": "dae555c9060ee9e03f40465a6a9abe70185d3ededb1d3115692df00701770a34",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/HistoryData.lua__8653346859741207236.traces.json": "1a5a6401f5bad69f81e771f4252f255ffc1acd8fce05eaa169d0da9d01db0e1c",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/HodurMainlineView.lua__-6765331696260692017.bytes": "000d5e5e80533dcbb550efc6257e102c56e188a2c50f660f82a3526209da316b",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/HodurMainlineView.lua__-6765331696260692017.traces.json": "f5b2b9ab6729fae119b7291b1531b323d3849d034f152ee60c3d252b81314d7e",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/IdolTraineeAction.lua__2469237697908023594.bytes": "7d62667839164fb976c1dd3e2e90c0336755428b985bd354b9e388a8ac961e0a",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/IdolTraineeAction.lua__2469237697908023594.traces.json": "0f91084c4517162f6eb6c5ffb3ecbf8f45456ff1abd5268a334bb0b4dadcece1",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/IdolTraineeData.lua__4771590571912748029.bytes": "36f53ec0f65d6f46354f9ef1ccb759970bea7374faee00eb7127a7eec897217a",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/IdolTraineeData.lua__4771590571912748029.traces.json": "a71ca9639d51269bd6b85669c7f18e3436bf2eacb22063c3a20cd67cc233b508",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/manifest.json": "e7a50aec1c3dc297fd2c4ffc80c7c63df9ab2ade6d9efbcde52801b12c963007",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/MonsterCosplayStageView.lua__5436454761712818294.bytes": "1c0b0b9fa67fd8577e252dd8c2a35737c8cc66f83c518817d7dd87cec01e056d",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/MonsterCosplayStageView.lua__5436454761712818294.traces.json": "0ff6248ce4f3046bf6286c322fdb796b7cbeb4eeb90120207cf38b4a31420b65",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/OsirisStoryStageRemasteredView.lua__8798861986698389850.bytes": "2daf30936569a68ae06498ef9c1ce8087d79fcc9f34ae64753acff4378024273",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/OsirisStoryStageRemasteredView.lua__8798861986698389850.traces.json": "7dfbdceb726a8cead55455a8c0f3f2f7086e2aee53b9ff07b4f7897c3691e747",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/OsirisStoryStageView.lua__6690208705248836643.bytes": "0077c2a9ec6825abe7b7d466f8709fbcdcd0323fc2d2cf71f4cc378734565100",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/OsirisStoryStageView.lua__6690208705248836643.traces.json": "62eda3702cf9bc2a266e5ceec27695329e4b16f2873bcea843f1aad229eca16e",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/P08Support.lua__-3628464301320211574.bytes": "b5c1c80a3408c48b134fd225d9e9c6d3447de26d2145050be7390043658bf65f",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/P08Support.lua__-3628464301320211574.traces.json": "4b3d785c1bef1e1dd3fd9b81ab24aa6ea96363972ff6b69a503e055fe7004127",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/p24_pb.lua__4027035197929178204.bytes": "876963c9c9705692884fd5cfe2359e19c6fa413afbf74ae42214b8eb99e8b517",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/p24_pb.lua__4027035197929178204.traces.json": "d1ca9174f47153f3e3e92cbe26f30fca144c39c4061c57dc33c8dc461bc12769",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/PinballStageView.lua__-2154221804293440185.bytes": "aa1f5306b5a72fd9a147090e3f31eded16025e07602b5473ababf450d0a910ca",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/PinballStageView.lua__-2154221804293440185.traces.json": "48860c71e1151d73612a9c7ab7c7fdd0dc30dc2c00ca564cfcb2b4990b26685a",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SectionBaseView.lua__3568949599499583147.bytes": "70c0dd863801398ea7bd49210e93abaff72c2ae3ddcc69fd87e1ed726fb40d00",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SectionBaseView.lua__3568949599499583147.traces.json": "82719ed8d6f73bd5c16d8a19cf77df6c7b59eb8d3046f18d655d804254c5c02b",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SoloChallengeSelectView.lua__-8550204720194159047.bytes": "4e67f7496e9617a3275db9969f31e2d79da5f09f4a98d5ec815ad8548e788416",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SoloChallengeSelectView.lua__-8550204720194159047.traces.json": "50f97b69327d2ef612f6b70885940fcd41163b2d017ff6843785b2bb79b5461d",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SoloChallengeSelectView_1_7.lua__1615547043426400209.bytes": "2aa9c31dc001031c5157a8670b80c12b0282744ea7e7971207684ff35af24c7c",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SoloChallengeSelectView_1_7.lua__1615547043426400209.traces.json": "a70c15d14a73786ca966fe74f50bd447bbb5cec4e524f56f3e82757f18b25351",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SPHeroChallengeStoryView.lua__-2625949591158477759.bytes": "1d141296ae41bf659e11a22d1d28fd42c373b371a9bf2ba82cdda8a2c1ed9750",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SPHeroChallengeStoryView.lua__-2625949591158477759.traces.json": "551fb68940671baf487d44b776425165882b2bbbbed680df2958e35f39cb39f7",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SPKailiChallengeIllustratedView.lua__-8644271551576371731.bytes": "233daef638113ba550a47e42e53e85de7545fb68fc0a0f9e6bb708960b4e9113",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SPKailiChallengeIllustratedView.lua__-8644271551576371731.traces.json": "9ef9304ab8a10bd8708ee3048a899be7a4a8fc28b2823ec69481c12123299d4a",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SPKailiChallengeRollView.lua__8149364156430870505.bytes": "4badbfceab06d33068da7bcc464869b81fc1af7002045d7e171418331700d908",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SPKailiChallengeRollView.lua__8149364156430870505.traces.json": "b540c81250c0f3f69986ac3ce18320bda0e4e80e62b032e0d20cfba12f88637f",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SPKailiChallengeView.lua__-3208177299773780582.bytes": "be0d49dfdbf176b4bb4a8eba55940e716e17942d70a35a3413108324b96b7bc8",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SPKailiChallengeView.lua__-3208177299773780582.traces.json": "e4e03981bffa5403b3cd34869e6af52e16fe7851afdb521e72fada725708770f",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/StoryStageActivityData.lua__-7338614106237482593.bytes": "790dbe6bd3045c9b655a77cf4b8e5c695674a147c74735f79dc2678e3cf09323",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/StoryStageActivityData.lua__-7338614106237482593.traces.json": "8f77984e9cc2d187ec7d6e759823e0c5f9dc1c854f0dc68e194d419b5683fdf5",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/StoryStageActivityView.lua__-2579226603129835424.bytes": "1b800eb9d54ab4ce42f88d8bc8444ac4640b4cf7281912474554975faa0e8d92",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/StoryStageActivityView.lua__-2579226603129835424.traces.json": "d057f2f33d17bbfdeb8d04fc3da4c30ab8d5737f307774cbb478ff09fac807a4",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SubPlotBaseView.lua__1664517873150307834.bytes": "e895227874f6a6036d6526a5acb38ceb8059d21093584c3e02dc72a33e079698",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SubPlotBaseView.lua__1664517873150307834.traces.json": "233c0dd14ed17ea43549257cc58ae2d2d04e1a9a1aea4c1f86cc481b66fa0b58",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SubPlotLuWuAndZhiMingView.lua__-5080265671722798571.bytes": "a6fbfebe23e925f4683e660500b523cdab363cf3a738063f42279623fdfce9ca",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SubPlotLuWuAndZhiMingView.lua__-5080265671722798571.traces.json": "f1c25297a48847475cc860df854bcbb4669861a9731f2ec96e305209777ce341",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SubPlotNoahView.lua__-5022523676948997303.bytes": "3b6248602714f90da76242da3ff0920ff8532917aaba545a8fe7dbb15436e6b3",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SubPlotNoahView.lua__-5022523676948997303.traces.json": "cb6cb8b789416776500d492ae2d3321537aa66d285a8c9fcdb2a56398f8d9383",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SummerChessBoardData.lua__8804973438075017345.bytes": "a0b753ab3f643de9ccb2b2a346198face5c8a5c43c5c1750d10faf2ea3982431",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SummerChessBoardData.lua__8804973438075017345.traces.json": "7d4f7a364157f8249c10b6658273364b96cb27c756925d1e9cc8a40c88777a4b",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SummerChessBoardLevelView.lua__7297766550315983576.bytes": "ac7579cc3af119b3462e0b0b173fc208bf5b927f1ee18bce2290164edaf2e9b9",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SummerChessBoardLevelView.lua__7297766550315983576.traces.json": "7752ea5e29e8fe6b1a9d2fec4e233ccb760fc564fd9a054c3437c51cecfb6956",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SummerSeabedStoryRemasteredView.lua__-7877446626487034097.bytes": "2ede4587dbca5bdd7ebb56110e377d841bd8c5e33b8cff8e4be9bfd5a7e77f7d",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SummerSeabedStoryRemasteredView.lua__-7877446626487034097.traces.json": "e59fc5dea0d8dba9e27ab75024da94135ff8db97807de22319d4bf7a493e9b96",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SummerStageBaseView.lua__3982789702366450602.bytes": "797fbfc3823914fbcba3c93bcb82c2f1ee490ae9e5a89e77387e4acef584c0b0",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SummerStageBaseView.lua__3982789702366450602.traces.json": "e4a977fd7417463b126fb7b7be7b7f1ae4081e9fd7e2b1cccfa7da0fec636f04",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SummerStoryRemasteredView.lua__522691895167917491.bytes": "950b5b4bd8d2099ec698a015c3183994fff1d9843600115e330aafc15e327590",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/SummerStoryRemasteredView.lua__522691895167917491.traces.json": "447bb72683d1f869bdbadea111899a0cbfc73759f1b8dd2ebfc5b49da3132560",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/TeachStageBaseView.lua__-888715364338531100.bytes": "2b2f19f3fe3b815d964c8c41c0bc451d9362f6a1a1f5168bf3bea31c684fa8dd",
+    "qa/h08-contract-completion-20261028/conditions/bundle-state-assets/TeachStageBaseView.lua__-888715364338531100.traces.json": "327d21bd57b6c89ca8dcc6cbcb103380479197332a23e9aa524705cd4036e1c4",
+    "qa/h08-contract-completion-20261028/conditions/condition-consumer-branches.txt": "feac9b34abe6ef963d7b7c3b71ab1bf4724a26921250487343ee81bbe8acc1ec",
+    "qa/h08-contract-completion-20261028/conditions/condition-provider-findings.md": "496131e9dc89bbad7d8dada65e53b737ddb2340d3868b32d6f89f37552622996",
+    "qa/h08-contract-completion-20261028/conditions/condition-provider-methods.txt": "010bf68403fbce614b62d17810408c0719ee9a05d97768aaed9992eb91566a97",
+    "qa/h08-contract-completion-20261028/conditions/condition-type-5003-raw-branch.txt": "41d5416ceb436dd58e43a27dad69c90ddafbd3db2bc5ee0b213fea75fb5bb072",
+    "qa/h08-contract-completion-20261028/conditions/disassemble_condition_providers.py": "3ea001807ba39573933a2c80f6b8ada10028bf2982a5026fe160cc2a2e273ed6",
+    "qa/h08-contract-completion-20261028/conditions/disassemble_p08.py": "f8a2839a6793ee99995366f1f4aee8cfc59b6db24dea418eddce243a934a9e9c",
+    "qa/h08-contract-completion-20261028/conditions/disassemble_view_gate_prototypes.py": "75e38aa87bb6ae26364520ea3a4e878553df2850bea4f09e7b00ad5638286145",
+    "qa/h08-contract-completion-20261028/conditions/extract_condition_branches.py": "e90db56ee9534ef56ae00fb668db1398509ed519cc6b7249f093272ed243fe77",
+    "qa/h08-contract-completion-20261028/conditions/extract_condition_mappings.py": "95b8e614631eb9ed39968b6dcd3da585874ba2e3ae5a8583ca68bb2fecac728e",
+    "qa/h08-contract-completion-20261028/conditions/extract_condition_provider_assets.py": "c9de7dc6d62f60241763c0e8cd61ec6f1dcaa44ba8a3af2817056a33d036e779",
+    "qa/h08-contract-completion-20261028/conditions/extract_condition_type_5003.py": "7d05b3ffcea7837365b70234212baf64da2d196b41a33b64fbb4721aba413313",
+    "qa/h08-contract-completion-20261028/conditions/extract_state_sources.py": "e054e08650fc692b4a7f2247d1723d5f61d72884290e68b8e6cddf19b342a405",
+    "qa/h08-contract-completion-20261028/conditions/global-condition-bundle-scan.json": "652c07fdcc59639635417ae62a300feec866c7a17faaddb1b68069e4e1b9aa72",
+    "qa/h08-contract-completion-20261028/conditions/hero-module-condition-map.json": "e5c6233a57c203299f5450d0fb0a1b9b7c0a4ddb69e14d23e08e0ac1ef1e67b8",
+    "qa/h08-contract-completion-20261028/conditions/inspect_condition_configs.py": "96b823d1b0eaee0efdfb2362cb50d68cb3b599ad1ebb7e6a1637570ef8b21037",
+    "qa/h08-contract-completion-20261028/conditions/inspect_module_levelup_gate.py": "e23359fce02eea9126b088a9f463cc584d041967b32ec1e687d51036c309e9f3",
+    "qa/h08-contract-completion-20261028/conditions/inspect_stage_and_history_routes.py": "b35400954596dc32e7d2275cad858e729384b81baff0c1db9b9d504b1713b5bb",
+    "qa/h08-contract-completion-20261028/conditions/locate_condition_providers.py": "4824be4d4e690ccbbf77f142ccf2c6e51a78bcb3fb82ba1f3b9c59c564feb7a0",
+    "qa/h08-contract-completion-20261028/conditions/module-levelup-view-gate-disassembly.txt": "497a218f170c6e01276dcdb8eee14b47ac5630e18b20007ddb1556ddd551e533",
+    "qa/h08-contract-completion-20261028/conditions/p08-condition-comparison-operands.txt": "9a1d8b819754db6390e2eea1d156f482774e2702d2d061614022e8218b252c64",
+    "qa/h08-contract-completion-20261028/conditions/p08-condition-function-disassembly.txt": "d38326bd7c3d15d5537f6abb83d73e375cbb250df8a030dc2bc44c3b6fd56bc5",
+    "qa/h08-contract-completion-20261028/conditions/provider-literal-hits.json": "41a10352306296998120fe4b8fe49ef7db20cb6b79c01ca7237922d3eb45001c",
+    "qa/h08-contract-completion-20261028/conditions/resolve_condition_operands.py": "3ef58ed5ecaa1dc056b64432964ca60cfb9f7bf1bdbbe71d176533591956696e",
+    "qa/h08-contract-completion-20261028/conditions/scan_condition_globals.py": "d462e7743bd4dbcd2a1600a788856c4608c95775997d785522785d9d28aeb070",
+    "qa/h08-contract-completion-20261028/conditions/stage-and-history-provider-routes.txt": "f125ca356b87bc72bcebc21cbd732eb9742484b86b3a672a744e2f86fbb32493",
+    "qa/h08-contract-completion-20261028/conditions/static-condition-and-module-config.json": "890f91f14d375a44dcda93fea73129903e1cc07912fdcdba257ac72b41b74f05",
+    "qa/h08-contract-completion-20261028/conditions/summarize_module_conditions.py": "80ee39aba73ae45cf0c593a869e64660b281a969b75759fd3cb2554e8fa5c08e",
+    "qa/h08-contract-completion-20261028/conditions/weapon-module-condition-tiers.json": "fb5ea5b9795d3c927ec5830eb403eb62e33db0c49f56f63881dc907ba985cc76",
+    "qa/h08-contract-completion-20261028/conditions/weapon-module-view-full-gate-protos.txt": "73a350f092330bf837e06b797d5d048e08596af0d66fded8ca2937ca5a906df9",
+    "qa/h08-contract-completion-20261028/desktop-launch-pwsh-7.log": "f13ff67132a8ea4e9f445ea238288d9ce2aa14f067747b06d732729c454fc666",
+    "qa/h08-contract-completion-20261028/desktop-launch-windows-powershell-5.1.log": "58c639053baf94e046c535459476a9a07cb8abbf243948485b011d44c05c3359",
+    "qa/h08-contract-completion-20261028/finish-docs.py": "2b4ee525a8d0941d2cddbb787183efa86248ae516775289994b1bf6ad327b0c0",
+    "qa/h08-contract-completion-20261028/finish-fixtures.py": "57d98f4155d1329103e7c2a10281cf2a75799ac518e5ba43dcd1c055453a7492",
+    "qa/h08-contract-completion-20261028/freeze-extra.py": "b842466471b9a3af8985cfc4944c0c4e5252f66126e537e6477147ba7b604340",
+    "qa/h08-contract-completion-20261028/hero-unlock/14016-offline-contract.md": "ec2fcb31d427898789d9169a99824f766ed86c909ea8ca6526b88fbe41d7d7a2",
+    "qa/h08-contract-completion-20261028/hero-unlock/scan_saved_unlock_captures.py": "611ec676eb0a8a5ea5fe1224660774a7374391248f79db03c2bdec2f77c1f075",
+    "qa/h08-contract-completion-20261028/hero-unlock/verify_unlock_contract.py": "ae48d26506c0d1c8d2eba2b35196ab7fdec74cd1318648407195e35e10d11033",
+    "qa/h08-contract-completion-20261028/initialization-pwsh-7.log": "b12e22c9c0794d7b6a59549fa311fb3480388cbfe30d208bc1c564cecb03c98a",
+    "qa/h08-contract-completion-20261028/initialization-windows-powershell-5.1.log": "b12e22c9c0794d7b6a59549fa311fb3480388cbfe30d208bc1c564cecb03c98a",
+    "qa/h08-contract-completion-20261028/inspect-trace.py": "3bd9d7b832b0aa8ae1bb19ae2dc417c40381ec438da9e30485e42cbbfa321f92",
+    "qa/h08-contract-completion-20261028/integration-cold-differences.json": "d2975ff2f2e7e5297c320b08e9128ecf4d818d012e4c4f39fb020d93d49ec1cc",
+    "qa/h08-contract-completion-20261028/integration.json": "5e53772084553e84bd590fce0ff9e2202dc8ead66d1bc1045dd54527c63925e8",
+    "qa/h08-contract-completion-20261028/integration.py": "851aa913bd06a4a4b69e6b47a8a5c79449ef30ea03cbfd56af1ebe1494e0c48a",
+    "qa/h08-contract-completion-20261028/inventory.json": "8e294f56ed0ed2d300c99b062a85f6133d37461face7b0cdc5e0354e837566ba",
+    "qa/h08-contract-completion-20261028/inventory.py": "51f67d271ab121ef691ab97914c785f6806e2e11d76a34635b4f92e57d030636",
+    "qa/h08-contract-completion-20261028/launcher-validation.json": "129ac7d29134b3e6fc257a17a7537174f3bef828d10fe8164863ea0a851202ac",
+    "qa/h08-contract-completion-20261028/modules/astrolabe-condition-1007-correction.md": "9093127e1954506dd76373be9f040d531305a51c4398d4421bd5278116bc6148",
+    "qa/h08-contract-completion-20261028/modules/build_module_evidence.py": "46a0d777410626695a215ab32ebb4860b22dc0c260b53da94c9b7b2e627fcbe4",
+    "qa/h08-contract-completion-20261028/modules/build_native_inventory.py": "d55dae32ab8b104cadffa7613f0dc524b28904c58eb4f6f360bbef8fdc26ce4c",
+    "qa/h08-contract-completion-20261028/modules/module-contract-evidence.json": "efa042aba6b857b366defb5c5c18a7b55830fd7e285353241c1efa6a2bb8ccf2",
+    "qa/h08-contract-completion-20261028/modules/module-contract-findings.md": "bac59ee078a1abf168fe7bdf3f535b1aeb6b75476c6aa41334457f7460bed009",
+    "qa/h08-contract-completion-20261028/modules/native-inventory-evidence.json": "e63bc95330695a19d8490a7e2167d804f02ef6957086ddde244f6f5b172b222a",
+    "qa/h08-contract-completion-20261028/modules/render_static_upgrade_tables.py": "b93fc46e7225453a7b2058e3d87c78d6028d43f44621d82f31c367919ec354bc",
+    "qa/h08-contract-completion-20261028/modules/rpc-integration-results.md": "70343d0b6bd61e79eb1b02f6939f8e3859551b4ba1d0f28e98b0d887463f2982",
+    "qa/h08-contract-completion-20261028/modules/weapon-module-upgrade-14116.md": "3d69240a02d34a227f1c11f244420520eda46954c32ac23e00fd2e3eadd7b909",
+    "qa/h08-contract-completion-20261028/native-audit.json": "c0873efe6636b1e134dbdbeac272ea07c138e99cbcff3d819799a54209f4395f",
+    "qa/h08-contract-completion-20261028/native-audit.py": "f7ac00386c81a7959b31e9146f3c21cbf84501dcc31c4105d2691907996ab414",
+    "qa/h08-contract-completion-20261028/native-candidates.json": "be583cf08d27f3b57c97b06e8cbde76c5c5181acb853c345e8d78ceeba77da56",
+    "qa/h08-contract-completion-20261028/native-candidates.py": "c7dc0f2d8922883439d29aa649b7ed3bb7e552745b368a6dd31e7ef10da51279",
+    "qa/h08-contract-completion-20261028/native-interrupted.json": "6a903eee4e82b9e4fb704335916f3a2b24af7b65109a0c852c6ad60959701028",
+    "qa/h08-contract-completion-20261028/native-plan.md": "73bde8d299c1bbaac40ee2cdbbc2c8e55f6b1f4465db373d2267980caa76f284",
+    "qa/h08-contract-completion-20261028/native-stages/before-cold-restart-settings.json": "77a63be9ff360ad3226f3b99a9c18029202f71a51d0232921da67a2ba653df73",
+    "qa/h08-contract-completion-20261028/native-stages/before-cold-restart.json": "d49791a74c327156bb99faad4645a7dd34fcafefa7f4abff96c75861146c9306",
+    "qa/h08-contract-completion-20261028/native-stages/cold-login-settings.json": "77a63be9ff360ad3226f3b99a9c18029202f71a51d0232921da67a2ba653df73",
+    "qa/h08-contract-completion-20261028/native-stages/cold-login.json": "d2c356db1a84a4a973e1c447975a322c70f0140ede0be895262da8e092963ad4",
+    "qa/h08-contract-completion-20261028/native-stages/final-settings.json": "77a63be9ff360ad3226f3b99a9c18029202f71a51d0232921da67a2ba653df73",
+    "qa/h08-contract-completion-20261028/native-stages/final.json": "91a545d513f1530d98cd6e8827210f916e52c8630b5c4fb5695356a8370ea803",
+    "qa/h08-contract-completion-20261028/native-stages/first-login-settings.json": "03d3d039f1f4da4ad565df842edd6b512c412211813839721be637c2a1266481",
+    "qa/h08-contract-completion-20261028/native-stages/first-login.json": "d32359efeb369a258361f5e3dfbc274ec9a95bf79b832f4ec461c3738eec3900",
+    "qa/h08-contract-completion-20261028/native-stages/pre-login-settings.json": "1f73f96eaf421978dd24b4f8f02cdf3ac8e9944a3293adec107db8dec6b14bab",
+    "qa/h08-contract-completion-20261028/native-stages/pre-login.json": "61d5353afd9f607a8a3a62bd6cce534d85a4bacb66e9bbfdccdd6879f6b5307a",
+    "qa/h08-contract-completion-20261028/native-status.py": "9cda05b84d8b7aa60af3f65420ca188a0cdfddef98d48fa56911f688a2abec50",
+    "qa/h08-contract-completion-20261028/native-terra/cold-action-records.png": "d28a5085b836527d8b101ced57c8f1cad098bb3a298f170e373af81e5d7cd7a8",
+    "qa/h08-contract-completion-20261028/native-terra/cold-module-level3.png": "752776d5516c3100e01cd0101bb34799eec4a5a1d9fbfd37f1f46490d0355eac",
+    "qa/h08-contract-completion-20261028/native-terra/cold-recycle-stock.png": "a060e346cde884858f71e9ee08c18954e6d2f7a76589aa5ad3b9d0cb6a6a7d70",
+    "qa/h08-contract-completion-20261028/native-terra/cold-servant-count.png": "afe1ad614ae88b61a0109bd75287974862d0c9c21e0b1ea5058bf8bdb3acb1b6",
+    "qa/h08-contract-completion-20261028/native-terra/cold-service-stopped.png": "7002a66697a524f0f184eb4043550c126327a8b26aa19ce78643b8a3cbb69802",
+    "qa/h08-contract-completion-20261028/native-terra/module-decompose-balance.png": "83f7b1e7a59e0f65879df8b3a5b3465503b3e0eefb99a2a6a6d0037f178fa14a",
+    "qa/h08-contract-completion-20261028/native-terra/module-decompose-preview.png": "c2c118b10cedf06fdf3498d12dbf160af7ae1713a6bf112da8d03c58b6ae6f15",
+    "qa/h08-contract-completion-20261028/native-terra/module-decompose-reward.png": "e7ea1667e7d2ea4cb13a7d4d2682b89b9709949fe89dd20e1c9aac381b93821b",
+    "qa/h08-contract-completion-20261028/native-terra/module-upgrade-preview.png": "5467ac0027ca5481097bf3aad53158f8eaba213e33eec6f50df9bc221967ac14",
+    "qa/h08-contract-completion-20261028/native-terra/module-upgrade-result.png": "8937719603c11f28f1d7c4fa864a0fc3572da3dbe25b050b628a8d7322548008",
+    "qa/h08-contract-completion-20261028/native-terra/native-notes.json": "de5a769cd7f9ec098232890c42e1a84bc220d9c659a26974a6c998cf0e9ff047",
+    "qa/h08-contract-completion-20261028/native-terra/servant-decompose-after.png": "05196d711e58d2fbd98856208f9c09b9dc9785dbcfedb8d5673085243e9befcc",
+    "qa/h08-contract-completion-20261028/native-terra/servant-decompose-preview.png": "8a14c3a63e951dcb3d15289466b3e7e177f1e44b323a0c95d4cc7b281ab775a8",
+    "qa/h08-contract-completion-20261028/native-terra/servant-decompose-reward.png": "8edf7464e634b67aac27d24e3c6d19e60bfa22442939c72f924543850033c3e0",
+    "qa/h08-contract-completion-20261028/native-terra/shop-after-balance.png": "7645dc08df5ade801ea65648c537df7cea33f51898c2c12cf0af1a7473636852",
+    "qa/h08-contract-completion-20261028/prepare-validation.py": "778761657fcf13ce8cb26a1a9c2e6e506725c5df05b491910bc4d5304527652e",
+    "qa/h08-contract-completion-20261028/prepare.py": "216b90cfacf3b9b46b569dc014331e0293d5728716b675edab32e7ae12bc933e",
+    "qa/h08-contract-completion-20261028/publish-final.py": "3664f9732523bf550250e8aa5a495eccf28bc48a8d5121e69f3c0d6bebc8c47c",
+    "qa/h08-contract-completion-20261028/rebind.py": "00087eb8698f3dc60e7ac31666e5da6c8bda1e4084a06570dc3d39b2bb8db755",
+    "qa/h08-contract-completion-20261028/review-source.py": "e8998bf28f6e177a5135c8d356efccad1a0407f0ced2a6892695656826051869",
+    "qa/h08-contract-completion-20261028/reviewed-source.diff": "26a1e4da7c8f9628d37868353521160d3655514d072c4eff8826459f30053094",
+    "qa/h08-contract-completion-20261028/reviewed-source.json": "36dbe3f28e96615b8faa9f4dfbce90bbd6bd25a9ef07aee0a7b87dc3355cd82c",
+    "qa/h08-contract-completion-20261028/root-native-visual-review.md": "23bd423d0698fb6ba884d370b698125f0541474d9e4ee501b7ada4112347e222",
+    "qa/h08-contract-completion-20261028/root-review.md": "dacf6d50b6613683b216e7972c648e082a467930ca8276b948d73ad53d1cf354",
+    "qa/h08-contract-completion-20261028/servant-hide/bundle-assets/ConfigHelper.lua__7895909930484357483.bytes": "c765106d3903daded4c170acc0586d2a3f8410bddf7c3db526aa9aa397ff0319",
+    "qa/h08-contract-completion-20261028/servant-hide/bundle-assets/ConfigHelper.lua__7895909930484357483.instructions.json": "abd67c2983b32b8b8e5d23a7ea80153bea7579ebd8e3a0914eb80669b700b0a1",
+    "qa/h08-contract-completion-20261028/servant-hide/bundle-assets/HeroTools.lua__-5787913577601379390.bytes": "7116103716b455f65a77ce0a7a6d9b3157e5c07447425ba148d7d23829ec6d30",
+    "qa/h08-contract-completion-20261028/servant-hide/bundle-assets/HeroTools.lua__-5787913577601379390.instructions.json": "f40eb32202be4be89ae6c2f55d7040ae3988e15f7ec2920837d94d513d85d84f",
+    "qa/h08-contract-completion-20261028/servant-hide/scan_spec_servant_bundle.py": "d92734bb6a1f59657c52f0426a9a850bc09e0c03778ab6b6923d23ec7debdd1e",
+    "qa/h08-contract-completion-20261028/servant-hide/spec-servant-fullbundle-scan.json": "c8aa5339f359eb6019489b4d170ecfc18cfcb1b7a40d6ce2c72865fbca5a72c3",
+    "qa/h08-contract-completion-20261028/servant-hide/spec-servant-init-verification.json": "a58926a15ca2f1a7ad05984f27aeb3a5c5cb4fa500ccb56d16bac7754b3db318",
+    "qa/h08-contract-completion-20261028/servant-hide/spec-servant-init-verification.md": "16584618bece16d8a527eadd2412dfbbccef611a6a737cc90a8321dafe47e1c3",
+    "qa/h08-contract-completion-20261028/servant-hide/verify_spec_servant_initialization.py": "b5adf904c9baa2e308ed5b427e95aebb1e6bea5ee7ae5e9c7e5577be90112902",
+    "qa/h08-contract-completion-20261028/servants/extract_contract.py": "9143faf42ecf1b737f44e4d303bfb123f3bbb984f91d90736edc8a3b6cdbcc42",
+    "qa/h08-contract-completion-20261028/servants/servant-bytecode-evidence.json": "3e22e67103c1ab32b50948141a74dacb2505d92728335d1e18571a066b89bd5f",
+    "qa/h08-contract-completion-20261028/servants/servant-contract-findings.md": "68b8a6551c0d74e3c677a7be07c4538bc544e369b33392b7e86d3f43f7a30d02",
+    "qa/h08-contract-completion-20261028/servants/servant-contract-summary.json": "e53e785944bcfe73e822e965c86db8513a61ed1679692913e7174d798a999ff1",
+    "qa/h08-contract-completion-20261028/tests.json": "37202bc7ddb16764e460e38cd0b0fbfb434f584409488e7c6c7326514ea84f47",
+    "qa/h08-contract-completion-20261028/tests.log": "b0ce9131bf4d186645701660451d8e42e99ad1921c64f09bdf40bfa0272b3491",
+    "qa/h08-contract-completion-20261028/update-validation-fixtures.py": "014b8e4eca65fc8d5c0b42a153ea44311fbcbf4fbac59fc44d002b73a6a16585",
+    "qa/h08-contract-completion-20261028/validate-launchers.py": "02cc7f57a0358133d8368d3635e78891819432b5732ed5e36361805923655c5c",
+    "qa/h08-contract-completion-20261028/verify.py": "b6210291c574c9d33c3278309f6648415f12048d441bf370be2ad89afd015ad7"
+  },
+  "old_evidence73_unchanged": true,
+  "workflow_preferences_sha256": "93554c474fc9496f5d09b360de3f04bbfaaa25deeca717377d0078144fb13a2f",
+  "implementation_contract": "Frozen-client bounded local compatibility; not official successful captures.",
+  "pending_14016": "No authoritative debit/surplus/new-hero/notification transaction captured.",
+  "no_formal_save_edit_or_rollback": true
+}

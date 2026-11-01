@@ -94,6 +94,18 @@ def _trust_upgrade(*, timestamp=100, target_id=10, items=None):
     }
 
 
+def _fixed_shop_purchase(*, timestamp=100, items=None, target_id=11):
+    return {
+        "kind": "fixed_shop_purchase",
+        "target_id": target_id,
+        "items": [
+            {"id": 11000001, "num": 2},
+            {"id": 11000038, "num": 1},
+        ] if items is None else items,
+        "timestamp": timestamp,
+    }
+
+
 class H07RoleTransactionStoreTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="h07-role-transactions-")
@@ -117,6 +129,57 @@ class H07RoleTransactionStoreTests(unittest.TestCase):
         with self.assertRaises(settings_store.SettingsStoreError) as caught:
             operation()
         self.assertEqual(caught.exception.code, code)
+
+    def test_one_key_growth_keeps_typed_fields_and_old_intents_on_reopen(self):
+        options = {
+            "allowed_role_targets": {**_ALLOWED_ROLE_TARGETS, "hero_one_key": {1012}},
+            "allowed_role_item_ids": _ALLOWED_ROLE_ITEM_IDS | {40104},
+        }
+        store = self._open(**options)
+        store.commit_role_transaction(_favor_gift(), expected_revision=0)
+        intent = {"kind": "hero_one_key", "target_id": 1012, "timestamp": 101,
+                  "level": 40, "break_list": [1, 0], "items": [{"id": 40104, "num": 5}]}
+        store.commit_role_transaction(intent, expected_revision=1)
+        expected = dict(intent, break_list=[0, 1])
+        self.assertEqual(store.snapshot()["role_transactions"], [_favor_gift(), expected])
+        self.assertEqual(store.snapshot()["revision"], 2)
+        before = self.path.read_bytes()
+        store.close()
+        reopened = self._open(**options)
+        self.assertEqual(reopened.snapshot()["role_transactions"], [_favor_gift(), expected])
+        self.assertEqual(self.path.read_bytes(), before)
+        reopened.close()
+
+    def test_one_key_growth_invalid_or_missing_typed_fields_never_write(self):
+        store = self._open(
+            allowed_role_targets={"hero_one_key": {1012}}, allowed_role_item_ids={40104},
+        )
+        intent = {"kind": "hero_one_key", "target_id": 1012, "timestamp": 100,
+                  "level": 30, "break_list": [0], "items": [{"id": 40104, "num": 3}]}
+        cases = [dict(intent, level=True), dict(intent, level=0), dict(intent, level=101),
+                 dict(intent, break_list=[True]), dict(intent, break_list=[0, 0]),
+                 dict(intent, extra=1), dict(intent, items=[])]
+        for field in ("level", "break_list"):
+            candidate = dict(intent)
+            del candidate[field]
+            cases.append(candidate)
+        before = self.path.read_bytes()
+        for candidate in cases:
+            with self.subTest(candidate=candidate):
+                with self.assertRaises(settings_store.SettingsStoreError):
+                    store.commit_role_transaction(candidate, expected_revision=0)
+                self.assertEqual(store.snapshot()["revision"], 0)
+                self.assertEqual(self.path.read_bytes(), before)
+        store.close()
+
+    def test_one_key_metadata_does_not_relax_other_intent_shapes(self):
+        store = self._open()
+        before = self.path.read_bytes()
+        for extra in ({"level": 30}, {"break_list": [0]}):
+            with self.assertRaises(settings_store.SettingsStoreError):
+                store.commit_role_transaction(dict(_favor_gift(), **extra), expected_revision=0)
+            self.assertEqual(self.path.read_bytes(), before)
+        store.close()
 
     def test_v6_migrates_to_v7_preserving_fields_and_revision_then_reopens(self):
         previous = _v6_state()
@@ -232,6 +295,59 @@ class H07RoleTransactionStoreTests(unittest.TestCase):
         self.assertEqual(
             fourth["role_transactions"], [favor, favor, third["role_transactions"][2], _trust_upgrade()]
         )
+        store.close()
+
+    def test_fixed_shop_batch_roundtrips_without_whitelisting_sku_as_inventory(self):
+        targets = {**_ALLOWED_ROLE_TARGETS, "fixed_shop_purchase": {11}}
+        options = {
+            "allowed_role_targets": targets,
+            "allowed_role_item_ids": _ALLOWED_ROLE_ITEM_IDS,
+        }
+        from v5_server.business.h07_station_shop import _PROVIDER_BY_ITEM
+        self.assertFalse({11000001, 11000038} & set(_PROVIDER_BY_ITEM))
+        store = self._open(**options)
+        valid = _fixed_shop_purchase()
+        committed = store.commit_role_transaction(valid, expected_revision=0)
+        self.assertEqual(committed["revision"], 1)
+        self.assertEqual(committed["role_transactions"], [valid])
+        before = store.snapshot()
+        self._assert_error(
+            "settings-store-role-revision-conflict",
+            lambda: store.commit_role_transaction(valid, expected_revision=0),
+        )
+        self.assertEqual(store.snapshot(), before)
+        saved_bytes = self.path.read_bytes()
+        store.close()
+        reopened = self._open(**options)
+        self.assertEqual(reopened.snapshot(), before)
+        self.assertEqual(self.path.read_bytes(), saved_bytes)
+        reopened.close()
+
+    def test_fixed_shop_shape_is_strict_and_does_not_relax_generic_item_whitelist(self):
+        store = self._open(
+            allowed_role_targets={**_ALLOWED_ROLE_TARGETS, "fixed_shop_purchase": {11}},
+            allowed_role_item_ids=_ALLOWED_ROLE_ITEM_IDS,
+        )
+        valid = _fixed_shop_purchase()
+        before = self.path.read_bytes()
+        invalid = (
+            {**valid, "target_id": 10},
+            {**valid, "items": [{"id": 11000038, "num": 1}, {"id": 11000001, "num": 2}]},
+            {**valid, "items": [{"id": 11000001, "num": 2}, {"id": 11000001, "num": 1}]},
+            {**valid, "items": [{"id": 11000050, "num": 1}]},
+            {**valid, "items": [{"id": 11000001, "num": True}]},
+            {**valid, "items": [{"id": 11000001, "num": 1000}]},
+            {**valid, "items": [{"id": 11000001, "num": 1, "extra": 1}]},
+            {**valid, "timestamp": True},
+            {**valid, "extra": 1},
+        )
+        for candidate in invalid:
+            with self.subTest(candidate=candidate):
+                with self.assertRaises(settings_store.SettingsStoreError):
+                    store.commit_role_transaction(candidate, expected_revision=0)
+                self.assertEqual(store.snapshot()["revision"], 0)
+                self.assertEqual(store.snapshot()["role_transactions"], [])
+                self.assertEqual(self.path.read_bytes(), before)
         store.close()
 
     def test_invalid_transaction_shape_ownership_counts_and_types_are_rejected(self):

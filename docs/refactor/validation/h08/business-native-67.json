@@ -1,0 +1,223 @@
+{
+  "passed_for_executed_native_scope": true,
+  "full_feature_native_coverage": false,
+  "date": "2026-10-26 UTC+8",
+  "method": "Computer Use skill via @oai/sky, existing packaged manager and isolated native game client",
+  "client": "5.3.1 / app307 / resource321",
+  "credentialless_launches": 2,
+  "native_checks": {
+    "shop11": {
+      "all_five_skus_purchased": true,
+      "quantities": {
+        "11000038": 1,
+        "11000004": 2,
+        "11000003": 1,
+        "11000002": 1,
+        "11000001": 1
+      },
+      "cost53014": 436,
+      "balance_before": 33810,
+      "balance_after": 33374,
+      "quantity2_price_recalculated": true,
+      "cold_ui_owned40603": 881,
+      "cold_ui_owned40103": 170,
+      "native_multi_sku_single_request": false
+    },
+    "achievements": {
+      "claimed": [
+        10410,
+        14509,
+        15303
+      ],
+      "single_and_one_key_claim": true,
+      "currency1_from_achievements": 40,
+      "points33": 10,
+      "frame2723_permanent_live_equipped_without_relogin": true,
+      "frame2723_cold_equipped": true,
+      "original_frame2717_restored": true,
+      "new16_asset_grants_triggered": false
+    },
+    "growth": {
+      "hero1012_skill1012101_before": 1,
+      "after": 2,
+      "cost40301": 1,
+      "cold_ui_level": 2,
+      "native_53003_threshold_crossing": false
+    },
+    "cold_restart": {
+      "service_and_client_fully_restarted": true,
+      "save_bytes_unchanged_on_second_login": true,
+      "shop_wallet_claims_frame_skill_persisted": true,
+      "login_rewards_not_duplicated": true
+    }
+  },
+  "not_natively_exercised": [
+    "One request containing several different SKUs; covered by disposable authenticated integration in evidence66.",
+    "New16 cosmetic grants: 8 of15 achievements already claimed, 7 not ready on this account. No progress or ownership was fabricated. Native frame2723 belongs to an existing reward type, not these16.",
+    "Growth crossing an achievement metric threshold and emitting53003: seed lower bounds exceed current derived hero counts. One small skill upgrade does not change the count. Dedicated success/CAS/encoding/checkpoint tests and synthetic fixture evidence remain separately labelled.",
+    "Star growth has no newly enabled native transcendence write entry; unchanged from evidence66."
+  ],
+  "save": {
+    "before": {
+      "revision": 521,
+      "role_transactions": 435,
+      "sha256": "af09f911e75aef575bca0e49888e374cc6b64504cb096bf8df308a1062e7423c"
+    },
+    "after": {
+      "revision": 535,
+      "role_transactions": 446,
+      "sha256": "e08ce33ea88093e1b274700b2e436dcb2f11047af425fe1604c5a3c3b35eb13d"
+    },
+    "original435_prefix_preserved": true,
+    "new_role_transactions": {
+      "fixed_shop_purchase": 5,
+      "achievement_claim": 3,
+      "profile_frame": 2,
+      "hero_skill": 1
+    },
+    "normal_login_claims": {
+      "daily_sign_claims": {
+        "day": "2026-10-26",
+        "reward_id": 1,
+        "reward_num": 100
+      },
+      "seven_day_sign_claims": {
+        "activity_id": 4400101,
+        "day": "2026-10-26",
+        "reward_id": 32,
+        "reward_num": 2000
+      },
+      "monthly_card_claims": {
+        "day": "2026-10-26",
+        "reward_id": 1,
+        "reward_num": 90
+      }
+    },
+    "wallet_deltas": {
+      "1": 230,
+      "32": 2000,
+      "33": 10,
+      "40103": 2,
+      "40203": 1,
+      "40301": 9,
+      "40603": 1,
+      "53014": -436,
+      "40803": 1
+    },
+    "rollback_or_manual_state_edit": false,
+    "original_frame_restored_by_normal_gameplay": true
+  },
+  "additional_read_only_validation": {
+    "all196_providers_encoded_on_three_exact_save_copies": true,
+    "other89_shop11_rows_preserved": true,
+    "all28_metric_rows_preserved": true,
+    "prior620_tests_source_pins_reverified": true,
+    "formal_not_written_by_audit": true
+  },
+  "runs": [
+    {
+      "instance": "ba7f55d2-6a72-4e35-b703-0d8ab193baee",
+      "controller_passed": true,
+      "graceful_exit_code": 0,
+      "stderr_bytes": 0,
+      "listeners_released": true,
+      "client_receipts": [
+        {
+          "runId": "9b10ac62-187b-4293-8232-55b949c43e1b",
+          "startedAt": "2026-10-26T13:43:54.1025339Z",
+          "exitedAt": "2026-10-26T14:11:32.5256592Z",
+          "exitCode": 0
+        }
+      ],
+      "business_nonzero_results": [],
+      "http_status_counts": {
+        "200": 61,
+        "400": 18,
+        "206": 5
+      },
+      "request_error_counts": [
+        {
+          "transport": "http",
+          "error": "http-rejected",
+          "count": 18
+        }
+      ],
+      "heartbeat_replies": 291,
+      "normal_logout_tcp_close_observations": 1
+    },
+    {
+      "instance": "2e02cfb0-49ce-4f66-8311-fb425908e6d9",
+      "controller_passed": true,
+      "graceful_exit_code": 0,
+      "stderr_bytes": 0,
+      "listeners_released": true,
+      "client_receipts": [
+        {
+          "runId": "7e264746-6875-44b2-9970-3bbbc26ddc0c",
+          "startedAt": "2026-10-26T14:14:15.8257906Z",
+          "exitedAt": "2026-10-26T14:20:58.5099427Z",
+          "exitCode": 0
+        }
+      ],
+      "business_nonzero_results": [],
+      "http_status_counts": {
+        "200": 61,
+        "400": 18,
+        "206": 5
+      },
+      "request_error_counts": [
+        {
+          "transport": "http",
+          "error": "http-rejected",
+          "count": 18
+        }
+      ],
+      "heartbeat_replies": 67,
+      "normal_logout_tcp_close_observations": 1
+    }
+  ],
+  "binding": {
+    "modules": 93,
+    "authentication_handlers": 144,
+    "seed_providers": 196,
+    "client_template_version": 34,
+    "profile_sha256": "4cb808d5b706c96e1b858207647626b0977765f311110bb644188aa68d903bcb",
+    "manifest_sha256": "766d7a78ea2f00850776c5a0b82ceb1fdcb99ea253b8b16451fe602202f88415",
+    "role_rules_sha256": "7839b2afda256e5d61dc40fe4ca0f587674faa4046cefcb7958cbc7925876150",
+    "shop_rules_sha256": "3c1ffc92a22e0e331d65903a56ca9c854ed03b4b1a54f8ffd7d622008a97fa93",
+    "achievement_rules_sha256": "b1611b21e67f5008bbdeef923ed7a6afb1565d5d3c43bc38405e8a305554fe5d"
+  },
+  "package": {
+    "at": "2026-10-25T15:53:55.720Z",
+    "directory": "D:\\ag-local\\desktop\\out\\portable-baXYPm\\Masurca Regulus-win32-x64",
+    "executable": "D:\\ag-local\\desktop\\out\\portable-baXYPm\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+    "productName": "Masurca Regulus",
+    "version": "0.1.0",
+    "electron": "44.7.0",
+    "platform": "win32",
+    "architecture": "x64",
+    "asarSha256": "6b11449dafb4ba1aad0cfde96e8e9ece95043d1ce459de450e430d0f368cfba9",
+    "executableSha256": "064ea8347cb040822fb938b995309b386851ac1405956449705e6747f266fd01",
+    "localRuntimeSha256": "3249d98c0b069ff047566cb5f0648ac557fb2ae3ed5f19122a628e08d8fa9a36",
+    "profileSha256": "4cb808d5b706c96e1b858207647626b0977765f311110bb644188aa68d903bcb"
+  },
+  "source_and_package_changes_this_native_turn": false,
+  "final_service_stopped": true,
+  "future_default_recorded_in": "AGENTS.md",
+  "evidence": {
+    "native_notes": {
+      "path": "qa/h08-business-native-20261026/native-notes.json",
+      "sha256": "d68d9ea4bd222d9a7d2b3e4cd2ee99dffcc8411e1a75481455fabd054bba0d53"
+    },
+    "read_only_audit": {
+      "path": "qa/h08-business-native-20261026/audit.json",
+      "sha256": "80f72b595806f7b847e384b47baca9fe786fb09d49e3b6b5b454d128be3abec0"
+    },
+    "audit_script": {
+      "path": "qa/h08-business-native-20261026/audit.py",
+      "sha256": "193fb161dd48c1e3da152460a7801a9607735bcaa41690f58432dd7f9e24a478"
+    },
+    "prior_engineering": "docs/refactor/validation/h08/business-followup-66.json",
+    "prior_engineering_sha256": "9434d958d24f09537bf2e5880a6246741d2935163875d3ec00af08550355b526"
+  }
+}

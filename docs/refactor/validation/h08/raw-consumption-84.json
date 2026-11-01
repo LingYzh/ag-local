@@ -1,0 +1,248 @@
+{
+  "format_version": 1,
+  "created_utc": "2026-11-01T07:25:28.018061+00:00",
+  "passed": true,
+  "scope": "existing-raw extraction and evidence-bounded business integration; supported native flows verified, explicit remaining limits",
+  "all_business_functions_implemented": false,
+  "all_native_flows_passed": false,
+  "new_official_captures": 0,
+  "originals_deleted": 0,
+  "raw_inventory": {
+    "sdk_originals": 18,
+    "direct_source_paths": 26,
+    "lossless_gzip_archives": 1,
+    "sdk_complete_protocol": 17,
+    "sdk_incomplete": 1,
+    "classification_counts": {
+      "complete-protocol-reference-only": 10,
+      "complete-source-and-decode-with-prior-provenance": 8,
+      "duplicate": 1,
+      "missing-declared-path": 7,
+      "missing-indexed-original": 1,
+      "no-anchor-game-undetermined": 5,
+      "no-qualified-game-flow": 1,
+      "partial-or-incomplete": 2
+    },
+    "independently_hashed_files": 65,
+    "strict_complete_c2s_command_ids": 117,
+    "sole_captured_unregistered_command": 10700
+  },
+  "runtime": {
+    "modules": 151,
+    "business_handlers": 203,
+    "sdk_handlers": 24,
+    "template_version": 38,
+    "bound_sources": 433,
+    "profile_sha256": "9375f3dd9d04c82204d0654006100ba6f8feca0ad30bfa4f3af206d7d63d0d63",
+    "approved_manifest_sha256": "b0f29bcb735d6f4cae955df6ff45c3159152e450e6df3fa2b138c8d0afff5859",
+    "binaries_unchanged": true
+  },
+  "verification": {
+    "full_suite": {
+      "run": 2182,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4,
+      "skip_reason": "Windows symlink privilege"
+    },
+    "focused_rpc_tests": 89,
+    "identity_codec_rpc_and_real_save_copy": true,
+    "publisher_safety_tests": 5,
+    "powershell_cases_each": 1069,
+    "powershell_versions": [
+      "5.1",
+      "7.6.5"
+    ],
+    "legacy_migration": {
+      "revision": 619,
+      "transactions": 515,
+      "providers": 196,
+      "wires": 198,
+      "equal": true
+    },
+    "current_migration": {
+      "revision": 635,
+      "transactions": 528,
+      "providers": 196,
+      "wires": 198,
+      "equal": true
+    },
+    "native_operator": "gpt-6.1-terra max",
+    "native_rounds": 3,
+    "client_and_helper_exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "service_graceful_exit_codes": [
+      0,
+      0,
+      0
+    ]
+  },
+  "final_state": {
+    "revision": 637,
+    "transactions": 530,
+    "save_sha256": "f3370096fca834c420a50fed3c9baafc65b8e45d0b285040c9a15650adca96f2",
+    "old515_prefix_preserved": true,
+    "published528_prefix_preserved": true,
+    "all_heroes_fatigue_and_locks_restored": true,
+    "all_four_entrust_rows_idle": true,
+    "wallet39_before": 3809667,
+    "wallet39_after": 3809692,
+    "income_credited": 25,
+    "claimed_income_increase": 25,
+    "menu": [
+      {
+        "food_id": 114,
+        "sell_num": 2161,
+        "sold_num": 646,
+        "sell_earnings": 28794
+      },
+      {
+        "food_id": 117,
+        "sell_num": 1520,
+        "sold_num": 2,
+        "sell_earnings": 124
+      }
+    ],
+    "images_unchanged": true,
+    "client_and_service_stopped": true,
+    "ports_free": true
+  },
+  "native_limits": [
+    "Post-fix automatic batch positive not attempted: fourth-card cancellation unreachable in fixed game window/tool bounds. Positive codec/RPC and real-save-copy tests are separate.",
+    "Unknown black-hat candidate remains rejected; identity and rejection subcause not captured. Four rejected requests made no ledger/resource changes or disconnects.",
+    "Guide12012 did not naturally trigger; one/two-member maturity not held open8h; other recipes not individually natively observed."
+  ],
+  "remaining_business_groups": 10,
+  "user_combat_acceptance": [
+    "训练室「关卡挑战」1-1实际表现/结算/达标奖励",
+    "黑区净化Ω怨念30完整双队通关、进度及结算"
+  ],
+  "evidence": {
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\root-raw-review.json": {
+      "sha256": "d0086c3d7304f0d52b032a74396aa8595ec07da3f59f0ed0e315f5924660c60e",
+      "bytes": 19831
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\root-command-coverage.json": {
+      "sha256": "85442c394306d7bb389f563ccfd98397dbe0d992ee21a19ab32248165e1ea603",
+      "bytes": 1738
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\batch-recovery\\final-index.json": {
+      "sha256": "a79c3ba2898ae606373442e60b97574f056a806dfe22ff7aa204ea652b246da5",
+      "bytes": 221187
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\batch-recovery\\report.md": {
+      "sha256": "91b0a91da303dbcd9a8153706ea11d815f636c9fb1436152928dcfe89f9bb1ca",
+      "bytes": 3514
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\production-evidence\\report.md": {
+      "sha256": "35afe92b8e020c923050c942bc755485ff77ad649fbcd66f8bc968602092ff43",
+      "bytes": 9098
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\root-production-invariants.json": {
+      "sha256": "b9fba242720d87e69bf3f10aa0f23c9971d86d582ede10799611e93489837280",
+      "bytes": 3732
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\dispatch-id-fix\\gates.json": {
+      "sha256": "313124329fd8b2e08faece32b6a966d6504f24129a24866d11e6e13fabe7aacb",
+      "bytes": 57878
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\dispatch-id-fix\\binding.json": {
+      "sha256": "3303435bf029d61700883b2000b84cd83047ad53c6f826ba382b10f2bd9ba225",
+      "bytes": 54188
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\dispatch-id-fix\\final-identity-report.json": {
+      "sha256": "93d73f8c7b087bb558d574f5c45d7659223d078dd04b772ed47731aaa556c36a",
+      "bytes": 264
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\dispatch-id-fix\\recheck-publisher-tests.log": {
+      "sha256": "5ad33af719f4af2aafa35dc0d095a3ece03507f93768c3e6cd22a6d26c9995be",
+      "bytes": 108
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\native\\report.md": {
+      "sha256": "94ebe1a7c01014fc4a7364eb18b3c269f5f9a4632bb2b7fe98545b8bca3af521",
+      "bytes": 9324
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\native\\root-final-review.json": {
+      "sha256": "5531d51313554519a2c7052cb7c6fbdbb22a3ae64e708faea97b2f7b1a9ecd86",
+      "bytes": 11846
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\native\\final-checkpoint.json": {
+      "sha256": "fbb5f48af3f8290e713910c98128d2a230902cf11fac73fcb3e34724804bf8ec",
+      "bytes": 30700
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\native\\dispatch-id-contract-research.md": {
+      "sha256": "82cc5345d4ba00f73675b17f8fc96544775375e84e86468ed68a9d94c9b3812f",
+      "bytes": 6246
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\signed-time-research\\report.md": {
+      "sha256": "cbf2d77de1c13e2e13d6d6aa1219ea7e575eb0ff434f76386d2a573071ed0b06",
+      "bytes": 4899
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\remaining-features\\inventory.json": {
+      "sha256": "1d4e1703febc38ab330d9ae76c8d02429867555e2a1f17ed5f6717be40f710af",
+      "bytes": 28311
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\remaining-features\\report.md": {
+      "sha256": "061a5a5a9c5752bb56afdff39ee44cf461f25e4778547fe353fc0f20ab88d625",
+      "bytes": 9437
+    },
+    "D:\\ag-local\\docs\\refactor\\h08-raw-consumption-20261101.md": {
+      "sha256": "e530fcb2b7defca3dbc6865134e2d956e4e2d15c487812726c95636e8ab2e47f",
+      "bytes": 10227
+    },
+    "D:\\ag-local\\docs\\refactor\\handoff-20261101-raw-consumption.md": {
+      "sha256": "2eede926a62fa0891676c461f9d1a299575335b890934e93c6145c9740f78789",
+      "bytes": 7408
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\validation-20261101T065511Z\\source-snapshot.json": {
+      "sha256": "02350219980e1c1cc50adafb23b2152754f186ac23eb3d0461938fd02fcb53cd",
+      "bytes": 53791
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\validation-20261101T065511Z\\suite.json": {
+      "sha256": "b7ecb73eeceb2de7f1c77233e12bb455c77232f7997a63a31d882c2b2a47623e",
+      "bytes": 441
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\migration-20261101T070008Z\\report.json": {
+      "sha256": "0d4243339b80b84eb8a1cd2447bc08a678c1639fbd888c69367e2e845c6bc0fb",
+      "bytes": 258
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\dispatch-id-fix\\migration635-20261101T070024Z\\report.json": {
+      "sha256": "df73dca81dec3e4e603c79d18ca8f14c20ef69368cff3602ce4f5ed5e71cfd15",
+      "bytes": 357
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\native\\exit-57f7f8a5-3a83-4046-a107-9b652ad24399.json": {
+      "sha256": "2d8eb0ff1dc9f2d560087a7ac213ce77c6e0d2283ebf2a53033e7c57390e13c1",
+      "bytes": 2423
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\native\\exit-aef654fe-f2d9-40dd-9c98-c4c214300c5c.json": {
+      "sha256": "fda0ef4e72bd51692bab99d4b4a071ffe19e296b92d21e0c4e88b74a1cd65e50",
+      "bytes": 2423
+    },
+    "D:\\ag-local\\qa\\h08-raw-consumption-20261101\\native\\exit-da340503-e087-421d-98bb-826d896af186.json": {
+      "sha256": "86bdf712e9ba869f58a45c6a3207345352d3e378c37d40e996ce2c571bc03a28",
+      "bytes": 2423
+    },
+    "D:\\ag-local\\docs\\refactor\\h08-remaining-business-20261101.md": {
+      "sha256": "ce9f9524b84b84cb45b74d6c59b1d0d943de2a67a77d5c8e975a943af7da1bb4",
+      "bytes": 9925
+    },
+    "D:\\ag-local\\docs\\refactor\\validation\\h08\\raw-consumption-remaining-84.json": {
+      "sha256": "1d4e1703febc38ab330d9ae76c8d02429867555e2a1f17ed5f6717be40f710af",
+      "bytes": 28311
+    }
+  },
+  "git_checkpoint_validation": {
+    "desktop_typecheck": "passed",
+    "desktop_vitest": {
+      "passed": 134,
+      "skipped": 1
+    },
+    "runtime_source_sha256_unchanged": true,
+    "portable_remaining_summary": "docs/refactor/h08-remaining-business-20261101.md",
+    "local_qa_and_runtime_artifacts_not_uploaded": true,
+    "preserve_verified_crlf_bytes": true
+  }
+}

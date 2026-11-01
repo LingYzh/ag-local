@@ -222,7 +222,7 @@ class ProgressionCatalog:
 
     @property
     def allowed_stories(self):
-        return set(self._story_index)
+        return set(self._story_index) | set(getattr(self, "_chapter_story_stages", {}))
 
     def enable_role_story_rules(self, own=None):
         """Extend only v7 with the source-bound current-client story tables."""
@@ -248,6 +248,11 @@ class ProgressionCatalog:
                     "minimum_exp": 0, "picture_ids": list(pictures), "super_index": index,
                 }
         self._role_story_rules_enabled = True
+        # This is a chapter cutscene, not an affection/archive story. The
+        # sampled 1030001 entry completes it via 12002 before UDP is ready.
+        # Its completion adds only 12001 history, never 52001/CG rewards.
+        from v5_server.business.h08_story_rules import MAINLINE_STORY_IDS
+        self._chapter_story_stages = {103000101: 1030001, **MAINLINE_STORY_IDS}
 
     @property
     def allowed_trust_heroes(self):
@@ -344,7 +349,7 @@ class ProgressionCatalog:
         plot_info = values.get(52001, {}).get("plot_info")
         if type(plot_info) is list:
             by_id = {row.get("id"): row for row in plot_info if type(row) is dict}
-            for story_id in completed:
+            for story_id in sorted(completed - set(getattr(self, "_chapter_story_stages", {}))):
                 row = by_id.get(story_id)
                 if row is None:
                     plot_info.append({"id": story_id, "is_view": 1})
@@ -447,6 +452,37 @@ def _story_notifications(connection, catalog: ProgressionCatalog, story_ids: lis
     return result
 
 
+def _complete_chapter_cutscene(connection, frame, settings, story_id, stage_id):
+    """Record the sampled cutscene without fabricating a battle completion.
+
+    Admission follows the issued battle ticket, not the client-supplied story
+    number alone. UDP-ready is intentionally not required: the scene plays
+    during loading. Repeated reads are read-only. The original prologue
+    completion also keeps its existing reconnect behavior.
+    """
+    completed = (set(settings.get("story_completions", []))
+                 | _seed_completed_story_ids(connection))
+    # Preserve the original prologue's reconnect idempotency. The newly
+    # captured pure-story IDs always require their exact owned story ticket,
+    # including a repeated read, so another stage cannot authorize them.
+    if story_id not in completed or story_id != 103000101:
+        sessions = getattr(connection._plan, "_battle_sessions", None)
+        session = sessions.current() if sessions is not None else None
+        if (session is None or session.owner is not connection
+                or session.mode != ("prologue" if story_id == 103000101 else "story")
+                or session.stage_id != stage_id
+                or session.settled or session.report is not None):
+            return connection._encode_owned_rpc_reply(
+                frame, 12003, "p12_pb.sc_12003", "chapter_cutscene_not_active",
+                response_values={"result": 2},
+            )
+    return connection._encode_owned_rpc_reply(
+        frame, 12003, "p12_pb.sc_12003", "chapter_cutscene_completed",
+        response_values={"result": 0},
+        setting=None if story_id in completed else ("story_completions", ([story_id],)),
+    )
+
+
 def handle_progression_rpc(connection, frame: ClientFrame):
     """Handle the four explicitly allowlisted local progression RPCs."""
     if not isinstance(frame, ClientFrame) or type(frame.command) is not int:
@@ -470,6 +506,10 @@ def handle_progression_rpc(connection, frame: ClientFrame):
     settings = connection._plan._settings_store.snapshot()
     if frame.command == 12002:
         story_id = request.get("story_id")
+        chapter_stage = (getattr(catalog, "_chapter_story_stages", {}).get(story_id)
+                         if type(story_id) is int else None)
+        if chapter_stage is not None:
+            return _complete_chapter_cutscene(connection, frame, settings, story_id, chapter_stage)
         story = catalog.story(story_id) if type(story_id) is int else None
         if story is None or not _story_allowed(connection, catalog, story, settings):
             connection._reject(frame.command, "progression-story-not-supported")

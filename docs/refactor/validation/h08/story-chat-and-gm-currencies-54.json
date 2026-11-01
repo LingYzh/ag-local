@@ -1,0 +1,133 @@
+{
+  "format_version": 1,
+  "date": "2026-10-25",
+  "recorded_utc": "2026-10-24T19:08:25.225591+00:00",
+  "scope": "delivered MomoTalk story sessions and three GM transfer-flower currencies",
+  "engineering_passed": true,
+  "native_story_chat_acceptance_pending": true,
+  "h08_complete": false,
+  "native_prior_run": {
+    "instance": "d55c7119-7229-4faa-b457-5b5d9910d767",
+    "user_reported_gm_functional": true,
+    "disconnect_command": 91014,
+    "disconnect_code": "unsupported-client-command",
+    "events_sha256": "a4af0e0bd17d0727ae6980b0ec910ab07705c52253c69f9260adb1aaae0beff5"
+  },
+  "upstream": {
+    "repository": "Mint-ARK/Alpha-Persei-Cluster",
+    "commit": "8caf1863cd66ad45697aa7bdb00d69414d101e66",
+    "four_story_handlers_exist": true,
+    "unlock_all_policy_copied": false
+  },
+  "story_chat": {
+    "provider_command": 91001,
+    "request_commands": [
+      91002,
+      91006,
+      91014,
+      91016
+    ],
+    "static_session_count": 266,
+    "static_content_count": 4105,
+    "currently_delivered_sessions": 4,
+    "all_static_session_graphs_validated": true,
+    "seed_only_authorization": true,
+    "new_sessions_generated": false,
+    "choice_state_is_configured_option_id": true,
+    "choice_semantics_source": "frozen client bytecode; successful official choice capture not established",
+    "read_and_choice_and_checkpoint_persisted": true,
+    "known_checkpoint_retry_does_not_rewind": true,
+    "icons_require_existing_ownership": true,
+    "current_seed_extra_owned_icons": 0,
+    "story_rewards_generated": false,
+    "lua_executed": false,
+    "rules_sha256": "614c3337120784a066ccd9dd431b59faeab2705b2cb5dab4a4d0712cce805f92",
+    "numeric_tables_sha256": "d2bf9f3a1615c1f6a1bf8d48b3acf0a6b4cd76ad5619d1a7a2c387b1ab805019"
+  },
+  "gm": {
+    "item_count_before": 38,
+    "item_count_after": 41,
+    "added_item_ids": [
+      30,
+      31,
+      32
+    ],
+    "currency_provider": 15009,
+    "inventory_notification": 17023,
+    "separate_platform_and_free_balances": true,
+    "claim_once_verified": true,
+    "rules_sha256": "f7b98114e0cd38f7d1d639a931550176d17a3ad870149f80ddd68d0ea70b517a",
+    "mail_rules_sha256": "354b07c36dfe76b6557962291a5910029ad084a984f273e2241d03a65d7b25e5"
+  },
+  "validation": {
+    "business_control_tests": 223,
+    "binding_tests": 27,
+    "local_initialization_tests": 13,
+    "powershell_5_1_synthetic_cases": 745,
+    "powershell_7_synthetic_cases": 745,
+    "exact_copy_replay_checks": [
+      "All four delivered sessions resume, select configured option, mark read; only91001 changes; retries and invalid content preserve revision",
+      "41-item GM catalog; three distinct currencies mailed and claimed once with exact15009 and17023 deltas; no hero/profile changes",
+      "All196 providers encode and cold reopen byte/value equal with original seed and prior GM history retained"
+    ],
+    "all196_cold_reopen_equal": true,
+    "actual_controller_read_only_smoke": {
+      "passed": true,
+      "profile_sha256": "4fa24c5e8a25c882ddb12d227a8d0ca8ac91a9482325006cd920b2eebd18391d",
+      "store_sha256": "64eef4f33251eaa09fe7080cfa5bc58a562adcae8c8d3a2ab8b967821bd068ae",
+      "store_unchanged": true,
+      "revision": 386,
+      "gm_view_roundtrip": true,
+      "business_error_then_status": true,
+      "item_count": 41,
+      "character_count": 38,
+      "client_started": false,
+      "controller_exit_code": 0,
+      "service_stopped": true,
+      "ports_free": true,
+      "stderr_bytes": 0
+    },
+    "desktop_launcher_preview": {
+      "passed": true,
+      "mode": "Preview",
+      "exit_code": 0,
+      "client_started": false,
+      "service_started": false,
+      "stdout_bytes": 103,
+      "stderr_bytes": 0
+    },
+    "package_external_runtime_only": true,
+    "executable_and_asar_unchanged": true
+  },
+  "binding": {
+    "profile_sha256": "4fa24c5e8a25c882ddb12d227a8d0ca8ac91a9482325006cd920b2eebd18391d",
+    "approved_manifest_sha256": "1d2087b8a26e03e17d09e50f528142508019ee94cad840d9b371599a4169ef69",
+    "role_rules_sha256": "239d6c255f2abd87686a7a5c06db023bae60bbc9d93c5d81d21463e4cb5f0164",
+    "settings_config_sha256": "e5cbe1fb28bac89587f339bc5ac30a8c290690a820a62500056834ed22a627a7",
+    "client_template_sha256": "22b6827e2ea90096d8b6f4903db4a76c2d4c2f2318aeecdb6e4d701425ab77c0",
+    "module_count": 83,
+    "authentication_handler_count": 130
+  },
+  "preservation": {
+    "actual_revision": 386,
+    "actual_store_sha256": "64eef4f33251eaa09fe7080cfa5bc58a562adcae8c8d3a2ab8b967821bd068ae",
+    "actual_store_unchanged": true,
+    "real_test_mail_inserted": false,
+    "official_account_progress_imported": false,
+    "new_network_trust_changes": false,
+    "client_started": false,
+    "final_service_status": "stopped",
+    "ports_free": true
+  },
+  "evidence_sha256": {
+    "qa/h08-story-chat-20261025/tests.json": "7ed92e78ee13a6adf1e27a8dbaf76a4956d23e1ae65adf599ae8eb0325d83eac",
+    "qa/h08-story-chat-20261025/binding-tests.json": "0b232bff3a323b872bc680402efa75b397b4caf3d63d8d11f68bcb2b399106f0",
+    "qa/h08-story-chat-20261025/replay.json": "3f2990ca294c2795469ab0bb3111a7d7fd2dce32e1ccd5aa7789032adbb6bffd",
+    "qa/h08-story-chat-20261025/binding.json": "662a04b635a16072dfe0a5d58e831aa695adb9a522c0e039f3c429f7122033d3",
+    "qa/h08-story-chat-20261025/controller-smoke.json": "4811b5efc8d6f1e843bcac298c0e90036290d034925e218580f6cfd239ff5aca",
+    "qa/h08-story-chat-20261025/desktop-preview.json": "bde40c6fd69c997a8b96b255a9ce693b3986fb29b95bfe68a12b79880b93a923",
+    "qa/h08-story-chat-20261025/package-runtime-refresh.json": "ed2ee2085c992e35797d1686fc61075515b86b74ab241359dca0784907c5b0c6",
+    "qa/h08-story-chat-20261025/session-audit.json": "7751e07dda6276c977875b5e003a87611d388cf186cd55a246fa9a4f6aa3de61",
+    "qa/h08-story-chat-20261025/research/static-assets/manifest.json": "a145ed2770a05e7724e53dedee486ecc6889473075a2b209c394bfa8a621ca76"
+  }
+}

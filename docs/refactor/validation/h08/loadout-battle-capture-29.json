@@ -1,0 +1,1616 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-22T14:09:56.864803+00:00",
+  "report_number": 29,
+  "scope": "offline loadout-battle evidence extraction and exact-file cleanup",
+  "sample_run": "cc541ca1-ad3e-43ad-ab97-43793c0a3fd4",
+  "source_variant": "native-hotfix-20261020-307-321",
+  "tcp": {
+    "format_version": 1,
+    "capture_sha256": "4ab325276ddfb03858a1ba58ea6a31c839096995ee605c4ae827729ff87043ba",
+    "schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+    "analysis_passed": true,
+    "analysis_complete": true,
+    "game_flow_count": 3,
+    "equivalent_duplicate_flow_count": 2,
+    "game_stream_hashes": {
+      "client_to_server_stream_sha256": "21d65c6e059c378b17401eadb4dcf19f620d5a1ca89bfda56ac3100389470709",
+      "server_to_client_stream_sha256": "f19c50b0c095fdb00a3df0111ee9779816a01199ac8f1928ac56c4d3b10ef66f",
+      "client_to_server_boundary_sha256": "a0a6ebe5b0b2bc28c7f16d63f944df96007f40841c0293cdfcb872a53a189c94",
+      "server_to_client_boundary_sha256": "9f9934b0021d785c5ebb0264643680ffc9b58dd1011d98a09d9200a0e9ae10ab"
+    },
+    "decoded_business_frame_count": 932,
+    "skipped_protected_frame_count": 787,
+    "decoded_sha256": "c7e1e8fe9813efa152696d013c36abcb22e47d44c5d36f3a7fc04816871d5557",
+    "source_sha256": "95f2ae0538f20c1662f8a64d862a614828b25143374e46b9769a5767b738e304",
+    "commands": {
+      "client_to_server": {
+        "10200": 1,
+        "19036": 1,
+        "32132": 15,
+        "27012": 30,
+        "11010": 2,
+        "34024": 1,
+        "38016": 20,
+        "14026": 2,
+        "14040": 1,
+        "14038": 2,
+        "14028": 5,
+        "44016": 1,
+        "69002": 1,
+        "44024": 1,
+        "50008": 1,
+        "50012": 1,
+        "50010": 1,
+        "13036": 1,
+        "13012": 1,
+        "13026": 1,
+        "13040": 1,
+        "13038": 1,
+        "19030": 1,
+        "32054": 1,
+        "63010": 2,
+        "63002": 1,
+        "54030": 21,
+        "54300": 21,
+        "12002": 1,
+        "54032": 23,
+        "54034": 2,
+        "54038": 11,
+        "43002": 5,
+        "43004": 1,
+        "12046": 2,
+        "17012": 1,
+        "42004": 1,
+        "35014": 2,
+        "32042": 3,
+        "56002": 3,
+        "10700": 1,
+        "28014": 5,
+        "67006": 5,
+        "67004": 5,
+        "34034": 1
+      },
+      "server_to_client": {
+        "10503": 1,
+        "23009": 1,
+        "12099": 1,
+        "10600": 1,
+        "40035": 1,
+        "12009": 1,
+        "12001": 1,
+        "12119": 1,
+        "12011": 1,
+        "12111": 1,
+        "12019": 1,
+        "40021": 1,
+        "40033": 1,
+        "40023": 1,
+        "56001": 1,
+        "12089": 1,
+        "12029": 1,
+        "12039": 1,
+        "12045": 1,
+        "12097": 1,
+        "28837": 1,
+        "12123": 1,
+        "40031": 1,
+        "68155": 1,
+        "12033": 1,
+        "17009": 1,
+        "15009": 1,
+        "15007": 1,
+        "13009": 1,
+        "13057": 1,
+        "14009": 1,
+        "73005": 1,
+        "73007": 1,
+        "24009": 28,
+        "24017": 1,
+        "24029": 1,
+        "24043": 1,
+        "24045": 1,
+        "24061": 1,
+        "25009": 18,
+        "42001": 4,
+        "43001": 6,
+        "47001": 1,
+        "47003": 2,
+        "20007": 1,
+        "20009": 1,
+        "30001": 1,
+        "30017": 1,
+        "30099": 1,
+        "32009": 1,
+        "32011": 1,
+        "16015": 7,
+        "28001": 1,
+        "28019": 1,
+        "54201": 1,
+        "37101": 1,
+        "41001": 1,
+        "46011": 1,
+        "48001": 1,
+        "48003": 1,
+        "49023": 1,
+        "49001": 1,
+        "50001": 1,
+        "51001": 1,
+        "34007": 1,
+        "34021": 1,
+        "53001": 1,
+        "34023": 1,
+        "34101": 1,
+        "34031": 1,
+        "52001": 1,
+        "52021": 1,
+        "52025": 1,
+        "11001": 1,
+        "44021": 1,
+        "44023": 2,
+        "24051": 1,
+        "89201": 1,
+        "89207": 1,
+        "89421": 1,
+        "68151": 11,
+        "58173": 1,
+        "83124": 1,
+        "83401": 1,
+        "89011": 1,
+        "86035": 1,
+        "86037": 1,
+        "75009": 1,
+        "68161": 6,
+        "88305": 1,
+        "88029": 1,
+        "83021": 1,
+        "35011": 1,
+        "45201": 1,
+        "83020": 1,
+        "89701": 1,
+        "89801": 1,
+        "89401": 1,
+        "11013": 1,
+        "11071": 1,
+        "83026": 1,
+        "88315": 1,
+        "89601": 1,
+        "83016": 1,
+        "64031": 2,
+        "84331": 1,
+        "79601": 1,
+        "44019": 1,
+        "44007": 1,
+        "44009": 1,
+        "68171": 1,
+        "60201": 2,
+        "88309": 1,
+        "68181": 1,
+        "11015": 1,
+        "59001": 1,
+        "31977": 1,
+        "31207": 1,
+        "58001": 1,
+        "58063": 1,
+        "12023": 1,
+        "21001": 1,
+        "63005": 1,
+        "55001": 1,
+        "18001": 1,
+        "67001": 11,
+        "73001": 1,
+        "80115": 1,
+        "17021": 1,
+        "81001": 1,
+        "61047": 1,
+        "58169": 1,
+        "58191": 1,
+        "58189": 1,
+        "85035": 1,
+        "85101": 1,
+        "85105": 1,
+        "58195": 1,
+        "58203": 1,
+        "75017": 1,
+        "28801": 1,
+        "60105": 1,
+        "60107": 1,
+        "62019": 1,
+        "89021": 1,
+        "17027": 1,
+        "17033": 1,
+        "14201": 1,
+        "14501": 1,
+        "14503": 1,
+        "90007": 1,
+        "90051": 1,
+        "91001": 1,
+        "19029": 1,
+        "19039": 1,
+        "10201": 1,
+        "23015": 1,
+        "27013": 31,
+        "27005": 16,
+        "17023": 95,
+        "53003": 1,
+        "11011": 2,
+        "34025": 1,
+        "28007": 77,
+        "14027": 2,
+        "14041": 1,
+        "14039": 2,
+        "14029": 5,
+        "44017": 1,
+        "69003": 1,
+        "44025": 1,
+        "50009": 1,
+        "50013": 1,
+        "27007": 8,
+        "50011": 1,
+        "13037": 1,
+        "13013": 1,
+        "13027": 1,
+        "13041": 1,
+        "58027": 12,
+        "13039": 1,
+        "19001": 1,
+        "19031": 1,
+        "32055": 1,
+        "63011": 2,
+        "63003": 1,
+        "54031": 21,
+        "54003": 21,
+        "54007": 21,
+        "12003": 1,
+        "17025": 28,
+        "54033": 23,
+        "54035": 2,
+        "52009": 15,
+        "63999": 5,
+        "73003": 26,
+        "14007": 1,
+        "54039": 11,
+        "43003": 5,
+        "43005": 1,
+        "12047": 2,
+        "17013": 1,
+        "42005": 1,
+        "35013": 1,
+        "35015": 2,
+        "32043": 3,
+        "10701": 1,
+        "28015": 5,
+        "67007": 5,
+        "67005": 5,
+        "34035": 1
+      }
+    },
+    "phases": {
+      "login-hall": {
+        "status": "done",
+        "up_commands": {
+          "10200": 1,
+          "19036": 1,
+          "32132": 1,
+          "27012": 1,
+          "11010": 2,
+          "34024": 1
+        }
+      },
+      "tasks-before": {
+        "status": "done",
+        "up_commands": {
+          "27012": 4,
+          "32132": 2
+        }
+      },
+      "astrolabe-restore": {
+        "status": "done",
+        "up_commands": {
+          "38016": 3,
+          "27012": 2,
+          "14026": 2,
+          "14040": 1,
+          "14038": 2,
+          "14028": 5,
+          "32132": 1
+        }
+      },
+      "mimir-chip-restore": {
+        "status": "done",
+        "up_commands": {
+          "27012": 3,
+          "32132": 1,
+          "44016": 1,
+          "69002": 1,
+          "44024": 1,
+          "38016": 1
+        }
+      },
+      "mimir-plan-cycle": {
+        "status": "done",
+        "up_commands": {
+          "50008": 1,
+          "50012": 1,
+          "50010": 1
+        }
+      },
+      "equip-plan-cycle": {
+        "status": "done",
+        "up_commands": {
+          "32132": 3,
+          "27012": 6,
+          "38016": 2,
+          "13036": 1,
+          "13012": 1,
+          "13026": 1,
+          "13040": 1,
+          "13038": 1,
+          "19030": 1
+        }
+      },
+      "team-restore": {
+        "status": "done",
+        "up_commands": {
+          "32054": 1,
+          "27012": 3,
+          "63010": 2,
+          "63002": 1,
+          "32132": 1,
+          "54030": 12,
+          "54300": 12,
+          "12002": 1,
+          "38016": 11,
+          "54032": 14,
+          "54034": 2
+        }
+      },
+      "story-normal": {
+        "status": "done",
+        "up_commands": {}
+      },
+      "story-hard": {
+        "status": "done",
+        "up_commands": {
+          "54030": 1,
+          "54300": 1,
+          "54032": 1
+        }
+      },
+      "resource-battle": {
+        "status": "done",
+        "up_commands": {
+          "54038": 7,
+          "54030": 1,
+          "54300": 1,
+          "54032": 1
+        }
+      },
+      "equip-battle": {
+        "status": "done",
+        "up_commands": {
+          "43002": 5,
+          "43004": 1,
+          "12046": 2,
+          "54030": 1,
+          "54300": 1,
+          "54032": 1,
+          "54038": 1
+        }
+      },
+      "enchant-battle": {
+        "status": "done",
+        "up_commands": {
+          "17012": 1,
+          "54030": 3,
+          "54300": 3,
+          "54032": 3,
+          "54038": 3,
+          "42004": 1,
+          "35014": 2
+        }
+      },
+      "hero-trial": {
+        "status": "done",
+        "up_commands": {
+          "32132": 1,
+          "27012": 2,
+          "32042": 3,
+          "56002": 3,
+          "10700": 1,
+          "54030": 1,
+          "54300": 1,
+          "38016": 1,
+          "54032": 1
+        }
+      },
+      "damage-test": {
+        "status": "done",
+        "up_commands": {
+          "54030": 1,
+          "54300": 1,
+          "54032": 1
+        }
+      },
+      "battle-exit": {
+        "status": "done",
+        "up_commands": {
+          "54030": 1,
+          "54300": 1,
+          "54032": 1
+        }
+      },
+      "tasks-after": {
+        "status": "done",
+        "up_commands": {
+          "32132": 5,
+          "27012": 9,
+          "38016": 1,
+          "28014": 5,
+          "67006": 5,
+          "67004": 5,
+          "34034": 1
+        }
+      },
+      "state-restore-exit": {
+        "status": "done",
+        "up_commands": {
+          "38016": 1
+        }
+      }
+    }
+  },
+  "contracts": {
+    "decoded_sha256": "c7e1e8fe9813efa152696d013c36abcb22e47d44c5d36f3a7fc04816871d5557",
+    "commands": [
+      {
+        "request": 14026,
+        "response": 14027,
+        "requests": 2,
+        "paired": 2,
+        "results": {
+          "0": 2
+        },
+        "phases": [
+          "astrolabe-restore"
+        ]
+      },
+      {
+        "request": 14028,
+        "response": 14029,
+        "requests": 5,
+        "paired": 5,
+        "results": {
+          "0": 5
+        },
+        "phases": [
+          "astrolabe-restore"
+        ]
+      },
+      {
+        "request": 14038,
+        "response": 14039,
+        "requests": 2,
+        "paired": 2,
+        "results": {
+          "0": 2
+        },
+        "phases": [
+          "astrolabe-restore"
+        ]
+      },
+      {
+        "request": 14040,
+        "response": 14041,
+        "requests": 1,
+        "paired": 1,
+        "results": {
+          "0": 1
+        },
+        "phases": [
+          "astrolabe-restore"
+        ]
+      },
+      {
+        "request": 50008,
+        "response": 50009,
+        "requests": 1,
+        "paired": 1,
+        "results": {
+          "0": 1
+        },
+        "phases": [
+          "mimir-plan-cycle"
+        ]
+      },
+      {
+        "request": 50010,
+        "response": 50011,
+        "requests": 1,
+        "paired": 1,
+        "results": {
+          "0": 1
+        },
+        "phases": [
+          "mimir-plan-cycle"
+        ]
+      },
+      {
+        "request": 50012,
+        "response": 50013,
+        "requests": 1,
+        "paired": 1,
+        "results": {
+          "0": 1
+        },
+        "phases": [
+          "mimir-plan-cycle"
+        ]
+      },
+      {
+        "request": 50014,
+        "response": 50015,
+        "requests": 0,
+        "paired": 0,
+        "results": {},
+        "phases": []
+      },
+      {
+        "request": 13012,
+        "response": 13013,
+        "requests": 1,
+        "paired": 1,
+        "results": {
+          "0": 1
+        },
+        "phases": [
+          "equip-plan-cycle"
+        ]
+      },
+      {
+        "request": 13026,
+        "response": 13027,
+        "requests": 1,
+        "paired": 1,
+        "results": {
+          "per-item:0": 1
+        },
+        "phases": [
+          "equip-plan-cycle"
+        ]
+      },
+      {
+        "request": 13036,
+        "response": 13037,
+        "requests": 1,
+        "paired": 1,
+        "results": {
+          "0": 1
+        },
+        "phases": [
+          "equip-plan-cycle"
+        ]
+      },
+      {
+        "request": 13038,
+        "response": 13039,
+        "requests": 1,
+        "paired": 1,
+        "results": {
+          "0": 1
+        },
+        "phases": [
+          "equip-plan-cycle"
+        ]
+      },
+      {
+        "request": 13040,
+        "response": 13041,
+        "requests": 1,
+        "paired": 1,
+        "results": {
+          "0": 1
+        },
+        "phases": [
+          "equip-plan-cycle"
+        ]
+      },
+      {
+        "request": 63002,
+        "response": 63003,
+        "requests": 1,
+        "paired": 1,
+        "results": {
+          "0": 1
+        },
+        "phases": [
+          "team-restore"
+        ]
+      },
+      {
+        "request": 63010,
+        "response": 63011,
+        "requests": 2,
+        "paired": 2,
+        "results": {
+          "0": 2
+        },
+        "phases": [
+          "team-restore"
+        ]
+      },
+      {
+        "request": 43002,
+        "response": 43003,
+        "requests": 5,
+        "paired": 5,
+        "results": {
+          "0": 5
+        },
+        "phases": [
+          "equip-battle"
+        ]
+      },
+      {
+        "request": 43004,
+        "response": 43005,
+        "requests": 1,
+        "paired": 1,
+        "results": {
+          "0": 1
+        },
+        "phases": [
+          "equip-battle"
+        ]
+      },
+      {
+        "request": 12046,
+        "response": 12047,
+        "requests": 2,
+        "paired": 2,
+        "results": {
+          "0": 2
+        },
+        "phases": [
+          "equip-battle"
+        ]
+      },
+      {
+        "request": 42004,
+        "response": 42005,
+        "requests": 1,
+        "paired": 1,
+        "results": {
+          "0": 1
+        },
+        "phases": [
+          "enchant-battle"
+        ]
+      },
+      {
+        "request": 35014,
+        "response": 35015,
+        "requests": 2,
+        "paired": 2,
+        "results": {
+          "0": 2
+        },
+        "phases": [
+          "enchant-battle"
+        ]
+      },
+      {
+        "request": 54030,
+        "response": 54031,
+        "requests": 21,
+        "paired": 21,
+        "results": {
+          "0": 21
+        },
+        "phases": [
+          "battle-exit",
+          "damage-test",
+          "enchant-battle",
+          "equip-battle",
+          "hero-trial",
+          "resource-battle",
+          "story-hard",
+          "team-restore"
+        ]
+      },
+      {
+        "request": 54032,
+        "response": 54033,
+        "requests": 23,
+        "paired": 23,
+        "results": {
+          "0": 23
+        },
+        "phases": [
+          "battle-exit",
+          "damage-test",
+          "enchant-battle",
+          "equip-battle",
+          "hero-trial",
+          "resource-battle",
+          "story-hard",
+          "team-restore"
+        ]
+      },
+      {
+        "request": 54034,
+        "response": 54035,
+        "requests": 2,
+        "paired": 2,
+        "results": {
+          "0": 2
+        },
+        "phases": [
+          "team-restore"
+        ]
+      },
+      {
+        "request": 54038,
+        "response": 54039,
+        "requests": 11,
+        "paired": 11,
+        "results": {
+          "0": 11
+        },
+        "phases": [
+          "enchant-battle",
+          "equip-battle",
+          "resource-battle"
+        ]
+      }
+    ],
+    "battle_paths": [
+      {
+        "request": 54030,
+        "phase": "team-restore",
+        "request_index": 30,
+        "stage_type": 1,
+        "stage_id": 1030001,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 1030001,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54030,
+        "phase": "team-restore",
+        "request_index": 33,
+        "stage_type": 1,
+        "stage_id": 1030002,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 1030002,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54034,
+        "phase": "team-restore",
+        "request_index": 35,
+        "stage_type": null,
+        "stage_id": 1010607,
+        "multiplicity": null,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 1010607,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54030,
+        "phase": "team-restore",
+        "request_index": 37,
+        "stage_type": 1,
+        "stage_id": 1010603,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 1010603,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54030,
+        "phase": "team-restore",
+        "request_index": 39,
+        "stage_type": 1,
+        "stage_id": 1010606,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 1010606,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54034,
+        "phase": "team-restore",
+        "request_index": 41,
+        "stage_type": null,
+        "stage_id": 1010607,
+        "multiplicity": null,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 1010607,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54030,
+        "phase": "team-restore",
+        "request_index": 43,
+        "stage_type": 1,
+        "stage_id": 1010608,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 1010608,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54030,
+        "phase": "team-restore",
+        "request_index": 45,
+        "stage_type": 1,
+        "stage_id": 1010609,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 1010609,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54030,
+        "phase": "team-restore",
+        "request_index": 47,
+        "stage_type": 1,
+        "stage_id": 1010610,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 1010610,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54030,
+        "phase": "team-restore",
+        "request_index": 49,
+        "stage_type": 1,
+        "stage_id": 1010611,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 1010611,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54030,
+        "phase": "team-restore",
+        "request_index": 51,
+        "stage_type": 1,
+        "stage_id": 1010612,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 1010612,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54030,
+        "phase": "team-restore",
+        "request_index": 53,
+        "stage_type": 1,
+        "stage_id": 1010613,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 1010613,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54030,
+        "phase": "team-restore",
+        "request_index": 55,
+        "stage_type": 1,
+        "stage_id": 1010608,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 1010608,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54030,
+        "phase": "team-restore",
+        "request_index": 57,
+        "stage_type": 1,
+        "stage_id": 1010608,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 3,
+        "returned_stage_id": 1010608,
+        "clear_times": 0,
+        "target_times": 1,
+        "drop_group_count": 0
+      },
+      {
+        "request": 54030,
+        "phase": "story-hard",
+        "request_index": 59,
+        "stage_type": 1,
+        "stage_id": 1020101,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 1020101,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54038,
+        "phase": "resource-battle",
+        "request_index": 61,
+        "stage_type": 2,
+        "stage_id": 2010305,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 2010305,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54030,
+        "phase": "resource-battle",
+        "request_index": 62,
+        "stage_type": 2,
+        "stage_id": 2010305,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 2010305,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54038,
+        "phase": "resource-battle",
+        "request_index": 64,
+        "stage_type": 2,
+        "stage_id": 2010105,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 2010105,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54038,
+        "phase": "resource-battle",
+        "request_index": 65,
+        "stage_type": 2,
+        "stage_id": 2010206,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 2010206,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54038,
+        "phase": "resource-battle",
+        "request_index": 66,
+        "stage_type": 2,
+        "stage_id": 2010405,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 2010405,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54038,
+        "phase": "resource-battle",
+        "request_index": 67,
+        "stage_type": 2,
+        "stage_id": 2010505,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 2010505,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54038,
+        "phase": "resource-battle",
+        "request_index": 68,
+        "stage_type": 2,
+        "stage_id": 2010606,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 2010606,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54038,
+        "phase": "resource-battle",
+        "request_index": 69,
+        "stage_type": 2,
+        "stage_id": 2010105,
+        "multiplicity": 2,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 2010105,
+        "clear_times": 2,
+        "target_times": 2,
+        "drop_group_count": 2
+      },
+      {
+        "request": 54030,
+        "phase": "equip-battle",
+        "request_index": 75,
+        "stage_type": 9,
+        "stage_id": 2020041,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 2020041,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54038,
+        "phase": "equip-battle",
+        "request_index": 78,
+        "stage_type": 9,
+        "stage_id": 2020045,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 2020045,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54030,
+        "phase": "enchant-battle",
+        "request_index": 82,
+        "stage_type": 8,
+        "stage_id": 2030023,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 2030023,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54038,
+        "phase": "enchant-battle",
+        "request_index": 84,
+        "stage_type": 8,
+        "stage_id": 2030093,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 2030093,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54038,
+        "phase": "enchant-battle",
+        "request_index": 86,
+        "stage_type": 8,
+        "stage_id": 2030123,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 2030123,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54030,
+        "phase": "enchant-battle",
+        "request_index": 87,
+        "stage_type": 2,
+        "stage_id": 2010701,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 2010701,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54038,
+        "phase": "enchant-battle",
+        "request_index": 89,
+        "stage_type": 2,
+        "stage_id": 2010705,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 2010705,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54030,
+        "phase": "enchant-battle",
+        "request_index": 90,
+        "stage_type": 53,
+        "stage_id": 3070120,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 3070120,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54030,
+        "phase": "hero-trial",
+        "request_index": 98,
+        "stage_type": 13,
+        "stage_id": 4031170,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 1,
+        "returned_stage_id": 4031170,
+        "clear_times": 1,
+        "target_times": 1,
+        "drop_group_count": 1
+      },
+      {
+        "request": 54030,
+        "phase": "damage-test",
+        "request_index": 100,
+        "stage_type": 13,
+        "stage_id": 4031170,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 3,
+        "returned_stage_id": 4031170,
+        "clear_times": 0,
+        "target_times": 1,
+        "drop_group_count": 0
+      },
+      {
+        "request": 54030,
+        "phase": "battle-exit",
+        "request_index": 102,
+        "stage_type": 13,
+        "stage_id": 4031053,
+        "multiplicity": 1,
+        "response_result": 0,
+        "settlement_result": 0,
+        "battle_result": 3,
+        "returned_stage_id": 4031053,
+        "clear_times": 0,
+        "target_times": 1,
+        "drop_group_count": 0
+      }
+    ],
+    "manual_or_story_results": {
+      "1": 20,
+      "3": 3
+    },
+    "sweep_multiplicities": {
+      "1": 10,
+      "2": 1
+    },
+    "seizure_claim_batch_sizes": [
+      1,
+      1
+    ],
+    "not_observed": [
+      50006,
+      50014,
+      50016
+    ],
+    "client_changes_imported": false
+  },
+  "udp": {
+    "analysis": "bounded_offline_xserver_kcp_reassembly",
+    "analysis_script_sha256": "d916a7b64af87059515514d88b1537286b739964c2b9291036c0f7b7009f221f",
+    "capture_bytes": 16778712,
+    "capture_sha256": "adab4fa55f8983864e6fc370a93a581f8d5dcc746243e0b43110a0b17b83f426",
+    "counts": {
+      "app_evidence_session_candidates": 21,
+      "battle_kcp_by_direction": {
+        "client_to_server": {
+          "duplicate_push_observations": 725,
+          "fragment_segments": 43,
+          "fragmented_messages_complete": 21,
+          "fragmented_messages_incomplete": 0,
+          "push_out_of_order_unique_segments": 24,
+          "push_sequence_conflicts": 0,
+          "push_sequence_gap_count": 22832,
+          "segment_count": 22928,
+          "single_segment_messages": 21013
+        },
+        "server_to_client": {
+          "duplicate_push_observations": 2,
+          "fragment_segments": 0,
+          "fragmented_messages_complete": 0,
+          "fragmented_messages_incomplete": 0,
+          "push_out_of_order_unique_segments": 1,
+          "push_sequence_conflicts": 0,
+          "push_sequence_gap_count": 904,
+          "segment_count": 16962,
+          "single_segment_messages": 69
+        },
+        "unknown": {
+          "duplicate_push_observations": 0,
+          "fragment_segments": 0,
+          "fragmented_messages_complete": 0,
+          "fragmented_messages_incomplete": 0,
+          "push_out_of_order_unique_segments": 0,
+          "push_sequence_conflicts": 0,
+          "push_sequence_gap_count": 0,
+          "segment_count": 0,
+          "single_segment_messages": 0
+        }
+      },
+      "battle_opcode_counts": {
+        "123": 19954,
+        "132": 21,
+        "134": 1,
+        "135": 21
+      },
+      "battle_sessions_by_timeline_phase": {
+        "battle-exit": 1,
+        "damage-test": 1,
+        "enchant-battle": 3,
+        "equip-battle": 1,
+        "hero-trial": 1,
+        "resource-battle": 1,
+        "story-hard": 1,
+        "team-restore": 12
+      },
+      "cross_interface_mirror_pairs": 39890,
+      "cross_session_exact_hash_copies_collapsed": 0,
+      "identified_battle_sessions": 21,
+      "identified_result_sessions": 21,
+      "kcp_by_direction": {
+        "client_to_server": {
+          "duplicate_push_observations": 725,
+          "fragment_segments": 43,
+          "fragmented_messages_complete": 21,
+          "fragmented_messages_incomplete": 0,
+          "push_out_of_order_unique_segments": 24,
+          "push_sequence_conflicts": 0,
+          "push_sequence_gap_count": 22832,
+          "segment_count": 22928,
+          "single_segment_messages": 21013
+        },
+        "server_to_client": {
+          "duplicate_push_observations": 2,
+          "fragment_segments": 0,
+          "fragmented_messages_complete": 0,
+          "fragmented_messages_incomplete": 0,
+          "push_out_of_order_unique_segments": 1,
+          "push_sequence_conflicts": 0,
+          "push_sequence_gap_count": 904,
+          "segment_count": 16962,
+          "single_segment_messages": 69
+        },
+        "unknown": {
+          "duplicate_push_observations": 0,
+          "fragment_segments": 0,
+          "fragmented_messages_complete": 0,
+          "fragmented_messages_incomplete": 0,
+          "push_out_of_order_unique_segments": 0,
+          "push_sequence_conflicts": 0,
+          "push_sequence_gap_count": 0,
+          "segment_count": 0,
+          "single_segment_messages": 0
+        }
+      },
+      "kcp_command_counts": {
+        "ACK": 36034,
+        "PUSH": 43746
+      },
+      "logical_session_candidates": 42,
+      "normalized_transport_sessions": 42,
+      "outer_reject_counts": {
+        "fragment_count_out_of_range": 2108,
+        "unknown_kcp_command": 46190,
+        "unknown_xserver_type": 5145
+      },
+      "raw_ordered_conn_conv_identities": 63,
+      "result_confirmation_coverage": {
+        "report_132_count": 21,
+        "reports_with_134": 1,
+        "reports_with_135": 21,
+        "reports_with_all_kcp_acks": 1,
+        "reports_with_both_134_and_135": 1,
+        "reports_without_134": 20,
+        "reports_without_135": 0,
+        "reports_without_all_kcp_acks": 20,
+        "response_134_count": 1,
+        "response_135_count": 21
+      },
+      "result_opcode_flag_counts": {
+        "132": {
+          "1": 21
+        },
+        "134": {
+          "2": 1
+        },
+        "135": {
+          "0": 21
+        }
+      },
+      "tcp_54007_endpoint_observations": {
+        "rejected_datagrams": 48248,
+        "rejected_datagrams_by_category": {
+          "fixed_xserver_type_recognized_but_kcp20_parser_rejected": 48248,
+          "no_complete_fixed_xserver_header": 0
+        },
+        "rejected_datagrams_by_reason": {
+          "fragment_count_out_of_range": 2108,
+          "unknown_kcp_command": 46140
+        },
+        "udp_datagrams": 128196,
+        "validated_xserver_kcp_datagrams": 79948
+      },
+      "tcp_54007_server_mappings": 21,
+      "time_paired_logical_app_streams": 21,
+      "udp_datagrams": 133391,
+      "udp_sessions_matching_tcp_54007_mapping": 42,
+      "unordered_conn_conv_pairs": 42,
+      "validated_kcp_segments": 79780,
+      "validated_xserver_datagrams": 79948
+    },
+    "format_version": 1,
+    "limits": {
+      "cross_interface_pair_window_ms": 50.0,
+      "max_datagram_bytes": 65507,
+      "max_pcap_bytes": 67108864,
+      "max_reassembled_message_bytes": 1048576,
+      "max_row_bytes": 150000,
+      "max_udp_rows": 250000
+    },
+    "limits_of_evidence": [
+      "Capture packet presence does not prove the server accepted or persisted a battle result.",
+      "Cross-interface mirrors are paired only when exact KCP segment bytes occur within the configured time window.",
+      "Missing KCP sequence values are gaps inside the observed sequence span; capture-boundary loss is not inferred.",
+      "Incomplete or oversized KCP fragment groups cannot be inspected as complete application messages.",
+      "Result opcode 135 has no RPC identifier here and is correlated by session time window only.",
+      "Packets at TCP-mapped 54007 endpoints rejected by the fixed XServer/KCP parser are not classified as non-game traffic versus a protocol variant.",
+      "The fixed KCP parser uses 20-byte headers; upstream reference notes additional 2-byte-prefix offsets that were not implemented in this pass."
+    ],
+    "private_report_sha256": "1d986a957e9469ff209929b1a662bdaf1ad2e83a5e5ed1dab10bdd46a6a79283",
+    "scope": {
+      "app_message_assumption": "one XServer frame per complete KCP message; no application stream splitter",
+      "battle_opcodes_are_read_only_inferences_from_reference_source": [
+        123,
+        124,
+        125,
+        132,
+        134,
+        135,
+        136
+      ],
+      "confirmation_means_observed_response_opcode_within_5_seconds": true,
+      "dns_and_quic_are_not_classified_as_battle": true,
+      "handshake_only_session_is_not_counted_as_identified_battle": true,
+      "kcp_messages_reassembled_by_conn_conv_direction_sn_and_frg": true,
+      "outer_conn_conv_normalized_to_server_client_direction_using_54007_endpoint_or_handshake": true,
+      "recognition_requires_complete_9_byte_xserver_header_and_complete_kcp_segment_lengths": true,
+      "tcp_54007_endpoint_parser_rejects_remain_unclassified_as_non_game_or_variant": true,
+      "tcp_54007_endpoint_reject_categories_separate_unrecognized_outer_from_kcp_shape_rejects": true
+    },
+    "tcp_decoded_sha256": "c7e1e8fe9813efa152696d013c36abcb22e47d44c5d36f3a7fc04816871d5557",
+    "timeline_sha256": "fe7592a521dc93c337d2b1ff2c8b4d102bd9c7c074c6cc58f58700144873eb5a",
+    "tshark_exit_code": 0
+  },
+  "cleanup": {
+    "target": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\cc541ca1-ad3e-43ad-ab97-43793c0a3fd4\\loadout-battle.pcapng",
+    "original_sha256": "eb9abc35ec8a3e89c19bbdb55157a83c66928c954960f28b17459a8957510950",
+    "original_bytes": 811607984,
+    "exact_single_file": true,
+    "recursive": false,
+    "lossless_archive_retained": true,
+    "retained": [
+      {
+        "sha256": "4ab325276ddfb03858a1ba58ea6a31c839096995ee605c4ae827729ff87043ba",
+        "name": "game-tcp.pcapng"
+      },
+      {
+        "sha256": "adab4fa55f8983864e6fc370a93a581f8d5dcc746243e0b43110a0b17b83f426",
+        "name": "all-udp.pcapng"
+      },
+      {
+        "sha256": "c7e1e8fe9813efa152696d013c36abcb22e47d44c5d36f3a7fc04816871d5557",
+        "name": "decoded.json"
+      },
+      {
+        "sha256": "b068342a95dc1f7caba68d54d3a4518bcf2d8f1d59009e6ce5390c2775a9f930",
+        "name": "original-lossless.pcapng.gz"
+      }
+    ],
+    "deleted": true,
+    "recorded_utc": "2026-10-22T13:57:53.6597155Z"
+  },
+  "lossless_archive": {
+    "original_bytes": 811607984,
+    "original_sha256": "eb9abc35ec8a3e89c19bbdb55157a83c66928c954960f28b17459a8957510950",
+    "archive_bytes": 714368579,
+    "archive_sha256": "b068342a95dc1f7caba68d54d3a4518bcf2d8f1d59009e6ce5390c2775a9f930",
+    "archive_path": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\cc541ca1-ad3e-43ad-ab97-43793c0a3fd4\\loadout-battle-analysis-v1\\original-lossless.pcapng.gz",
+    "full_decompression_sha256_matches": true,
+    "deleted": false
+  },
+  "sources": [
+    {
+      "path": "qa\\h08-loadout-battle-20261022\\prepare.py",
+      "sha256": "2ba02d5c7a335e7c1c51605ac7af9aa14238f3e5cf8a48c01a95c6bf6d7da606"
+    },
+    {
+      "path": "qa\\h08-loadout-battle-20261022\\decode.py",
+      "sha256": "95f2ae0538f20c1662f8a64d862a614828b25143374e46b9769a5767b738e304"
+    },
+    {
+      "path": "qa\\h08-loadout-battle-20261022\\contracts.py",
+      "sha256": "ab7b5de7639b33f90fc873f4d0461e05c310d2d61d87bb6d653f2cd85359e85c"
+    },
+    {
+      "path": "qa\\h08-loadout-battle-20261022\\archive.py",
+      "sha256": "ce2f07f596d9f4837adfcc2c6d641cc3f1b8f81a956146dccb6b9f0f59ce4ff5"
+    },
+    {
+      "path": "qa\\h08-loadout-battle-20261022\\cleanup.ps1",
+      "sha256": "1c493ddf51df98b3a46d2dd3030a4d7b9296e35abb98483895560d700c6d7474"
+    },
+    {
+      "path": "qa\\h08-loadout-battle-20261022\\finalize.py",
+      "sha256": "1159ad80bbceb83f2998b53a81663bc2bf7cb53779e44a4ad52871eac49bc588"
+    },
+    {
+      "path": "qa\\h08-loadout-battle-20261022\\udp\\analyze_udp.py",
+      "sha256": "d916a7b64af87059515514d88b1537286b739964c2b9291036c0f7b7009f221f"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "qa\\h08-loadout-battle-20261022\\selection.json",
+      "sha256": "615ac092881492f497061229883e0fd6c283b7d986b5fcc2b4a329b4d1d474a4"
+    },
+    {
+      "path": "qa\\h08-loadout-battle-20261022\\tcp-summary.json",
+      "sha256": "b83d0a70352737812da5631d29949feeebeb130dc49e8be52e55ca680a8b60a0"
+    },
+    {
+      "path": "qa\\h08-loadout-battle-20261022\\contracts.json",
+      "sha256": "046a970a0fa46bb59f4bf04d480676fd5408a390d2faeb7ddf9dc48a3cff1b0a"
+    },
+    {
+      "path": "qa\\h08-loadout-battle-20261022\\archive-verification.json",
+      "sha256": "29d3fc343023a9fae56cb4435739064016d7a44474693936827be9ee0385b791"
+    },
+    {
+      "path": "qa\\h08-loadout-battle-20261022\\cleanup-receipt.json",
+      "sha256": "0f31129a42548d70ed6ddd0dd4186747b47b52524d4afd1efdd77f7022c9fcfb"
+    },
+    {
+      "path": "qa\\h08-loadout-battle-20261022\\udp\\udp-summary-final.json",
+      "sha256": "af6501763cf56a2d43cf3fbd47818484c5ff3b72978cf888bd0010b58751e1a1"
+    }
+  ],
+  "documents": [
+    {
+      "path": "docs\\refactor\\loadout-battle-capture-20261022.md",
+      "sha256": "9488a196d9ac51383ebfe0ea944cb94f736dff1919a56ddfe0c5602461d6922b"
+    },
+    {
+      "path": "docs\\refactor\\battle-matrix-sampling.md",
+      "sha256": "ec6fd78f34fcfbfbec660136db97ac51118e22f4dbe2af7f66a21bcfb9819884"
+    }
+  ],
+  "account_state_imported": false,
+  "service_started_or_stopped": false,
+  "runtime_binding_modified": false,
+  "new_business_handlers_implemented": false,
+  "native_business_acceptance": false,
+  "root_validation": {
+    "tcp_selected_requests_paired": 89,
+    "battle_paths_correlated": 34,
+    "udp_critical_offline_assertions_passed": true,
+    "lossless_full_decompression_hash_passed": true,
+    "exact_original_absent_and_retained_hashes_rechecked": true
+  },
+  "limits": [
+    "A successful sample is evidence, not implementation acceptance.",
+    "Both 35014 requests contained one reward ID; multi-ID claim behavior is not proven.",
+    "No 50006, 50014 or 50016 observed in this capture.",
+    "Original uncompressed capture removed; complete lossless archive remains locally.",
+    "UDP parser is offline research; protobuf battle report semantics and production conformance require further work."
+  ]
+}

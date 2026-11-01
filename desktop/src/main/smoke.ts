@@ -32,9 +32,9 @@ export async function runDesktopSmoke(window: BrowserWindow, supervisor: Service
     check(isolation.require === 'undefined' && isolation.process === 'undefined', 'sandboxed renderer has no Node globals');
     check(isolation.methods.join(',') === [
         'chooseBundle', 'chooseClient', 'getEnvironment', 'getLocalServiceStatus',
-        'getStatus', 'getLocalClientStatus', 'launchLocalClient', 'inspectBundle', 'inspectClient', 'openLocalServiceLogs', 'refreshLocalService',
+        'getStatus', 'getLocalClientStatus', 'getLocalRequests', 'launchLocalClient', 'inspectBundle', 'inspectClient', 'openLocalServiceLogs', 'refreshLocalService', 'gmView', 'gmSend',
         'startLocalService', 'startService', 'stopLocalService', 'stopService'
-    ].sort().join(','), 'bridge exposes fifteen semantic methods');
+    ].sort().join(','), 'bridge exposes eighteen semantic methods');
     check(isolation.title === '客户端兼容接入', 'compatibility view rendered');
     check(isolation.csp.includes("connect-src 'none';") && isolation.csp.includes("frame-src 'none'"), 'production CSP blocks network and embedded frames');
     const environment = await invoke<EnvironmentInfo>('getEnvironment');

@@ -1,0 +1,153 @@
+{
+  "format_version": 1,
+  "user_acceptance": {
+    "interactions_passed": true,
+    "restart_state_looks_preserved": true,
+    "rewards_manually_reconciled": false
+  },
+  "runs": [
+    {
+      "instance": "a3a33ce9-604c-4213-9766-92c75cd68541",
+      "service_exit_code": 0,
+      "stopped": true,
+      "listeners_released": true,
+      "stderr_bytes": 0,
+      "request_commands": {
+        "10038": 2,
+        "10042": 1,
+        "10200": 2,
+        "19036": 1,
+        "32132": 3,
+        "10050": 40,
+        "27012": 5,
+        "11010": 2,
+        "34024": 1,
+        "38014": 5,
+        "38016": 1,
+        "54038": 2,
+        "12046": 2,
+        "17012": 1,
+        "54030": 1,
+        "54300": 1,
+        "54032": 1
+      },
+      "business_rejection_codes": {},
+      "connection_rejection_codes": {
+        "tcp-io-error": 1
+      },
+      "resource_status": {
+        "200": 1,
+        "206": 5
+      }
+    },
+    {
+      "instance": "2cf0e78f-03ff-4a57-8618-6c0826c7654f",
+      "service_exit_code": 0,
+      "stopped": true,
+      "listeners_released": true,
+      "stderr_bytes": 0,
+      "request_commands": {
+        "10038": 2,
+        "10042": 1,
+        "10200": 2,
+        "19036": 1,
+        "32132": 2,
+        "27012": 3,
+        "10050": 2
+      },
+      "business_rejection_codes": {},
+      "connection_rejection_codes": {
+        "tcp-io-error": 1
+      },
+      "resource_status": {
+        "200": 1,
+        "206": 5
+      }
+    }
+  ],
+  "client_runs": [
+    {
+      "instance": "2cf0e78f-03ff-4a57-8618-6c0826c7654f",
+      "run_id": "initialization-login-310ec370-df8b-4262-92c4-2c3afe697e51",
+      "observation_sha256": "fc768e368ac52b6048f89c3766e5141658f4aeff804752d5d8cf19cc8923ab4d",
+      "timings": {
+        "desktop-child-startup-timings.json": {
+          "format_version": 1,
+          "durations_ms": {
+            "initial_static_bindings_ms": 5368,
+            "profile_route_health_ms": 1115,
+            "base_certificate_verify_ms": 575,
+            "open_certificate_verify_ms": 510,
+            "sdk_cache_verify_ms": 1622,
+            "final_static_profile_route_ms": 2085,
+            "network_guard_ms": 9744,
+            "final_bindings_and_process_setup_ms": 353,
+            "child_until_process_call_ms": 21406,
+            "game_process_create_ms": 17,
+            "child_until_process_start_ms": 21423
+          }
+        },
+        "desktop-startup-timings.json": {
+          "format_version": 1,
+          "durations_ms": {
+            "parent_checking_ms": 107,
+            "credentials_wait_ms": 6026,
+            "launching_ms": 22323
+          },
+          "credentials_wait_includes_user_input": true,
+          "global_static_preflight_included": false
+        }
+      }
+    },
+    {
+      "instance": "a3a33ce9-604c-4213-9766-92c75cd68541",
+      "run_id": "initialization-login-214e6d89-4395-4b40-80d5-b37a9a3fbab8",
+      "observation_sha256": "3b67b87d4ad21d246a007f57a8e0ab74377085d0334143547fc6f25f5e7eae30",
+      "timings": {
+        "desktop-child-startup-timings.json": {
+          "format_version": 1,
+          "durations_ms": {
+            "initial_static_bindings_ms": 5647,
+            "profile_route_health_ms": 961,
+            "base_certificate_verify_ms": 570,
+            "open_certificate_verify_ms": 525,
+            "sdk_cache_verify_ms": 1725,
+            "final_static_profile_route_ms": 1614,
+            "network_guard_ms": 11521,
+            "final_bindings_and_process_setup_ms": 361,
+            "child_until_process_call_ms": 22952,
+            "game_process_create_ms": 23,
+            "child_until_process_start_ms": 22976
+          }
+        },
+        "desktop-startup-timings.json": {
+          "format_version": 1,
+          "durations_ms": {
+            "parent_checking_ms": 111,
+            "credentials_wait_ms": 140831,
+            "launching_ms": 23719
+          },
+          "credentials_wait_includes_user_input": true,
+          "global_static_preflight_included": false
+        }
+      }
+    }
+  ],
+  "save": {
+    "revision": 352,
+    "sha256": "6a14416ebb29eec6a2764a7e167c8ab3452b7dd1e6d5470c141d3d2ab67d9b64",
+    "prior_revision": 343,
+    "prior_ledger_prefix_preserved": true,
+    "new_transaction_kinds": {
+      "resource_sweep": 2,
+      "stamina_dessert": 2,
+      "stamina_item": 1,
+      "resource_battle": 1
+    }
+  },
+  "date": "2026-10-24",
+  "scope": "resource sweep/manual native acceptance and relogin persistence",
+  "native_evidence_sha256": "3f8965db5d60120b85ae1c9de1cc61142774c9e28d60eda79bef8299801d35fe",
+  "source_report": "qa/h08-captured-next-integration-20261024/native-acceptance.json",
+  "source_receipt": "resource-native-followup-47.json"
+}

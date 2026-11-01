@@ -175,6 +175,19 @@ def _artifacts(codec: Codec):
     return content, seed, plan
 
 
+class _ArchiveValidationSettingsStore:
+    def __init__(self, state: dict):
+        self.state = copy.deepcopy(state)
+        self.snapshot_calls = 0
+
+    def snapshot(self) -> dict:
+        self.snapshot_calls += 1
+        return copy.deepcopy(self.state)
+
+    def close(self) -> None:
+        return None
+
+
 class H07OwnAccountSnapshotTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -480,6 +493,28 @@ class H07OwnAccountSnapshotTests(unittest.TestCase):
             },
         })
 
+    def _configure_archive_validation_fixture(self, archives, reads, *, baseline=None):
+        self.plan.close()
+        own = next(row["values"] for row in self.seed["records"] if row["command"] == 14009)
+        template = copy.deepcopy(own["archives"][0])
+        own["archives"] = []
+        for archive in archives:
+            row = copy.deepcopy(template)
+            row.update(copy.deepcopy(archive))
+            own["archives"].append(row)
+        self.plan = self.make_plan()
+        self.plan._settings_store = _ArchiveValidationSettingsStore({
+            "archive_text_reads": copy.deepcopy(reads),
+        })
+        if baseline is None:
+            baseline = {
+                row["archive_id"]: set(row.get("text_list", []))
+                for row in archives if row.get("text_list")
+            }
+        self.plan._baseline_archive_texts = {
+            archive_id: set(slots) for archive_id, slots in baseline.items()
+        }
+
     def test_clock_records_are_dynamic_but_business_snapshot_is_immutable(self):
         game = self._authenticated_game()
         self.now[0] = 1_800_000_360
@@ -707,6 +742,195 @@ class H07OwnAccountSnapshotTests(unittest.TestCase):
                     "p14_pb.cs_14102", {"archive_id": 1076, "text_list": [2]}), 8))
             self.assertEqual(self.plan._settings_store.snapshot(), saved)
             self.plan.close()
+
+    def test_persisted_archive_text_reads_batch_projection_matches_single_archive_resolution(self):
+        from v5_server.business.h07_archive_texts import MINIMUM_EXP
+
+        archive_rows = [
+            {"archive_id": 880001, "exp": 0, "text_list": [1]},
+            {"archive_id": 880002, "exp": 0, "text_list": []},
+            {"archive_id": 880003, "exp": 0, "text_list": []},
+            {"archive_id": 880004, "exp": 0, "text_list": []},
+            {"archive_id": 880005, "exp": 0, "text_list": []},
+        ]
+        projected_own = {"archives": [
+            {"archive_id": 880001, "exp": MINIMUM_EXP[1] - 1, "text_list": [1]},
+            {"archive_id": 880002, "exp": MINIMUM_EXP[1], "text_list": []},
+            {"archive_id": 880003, "exp": MINIMUM_EXP[2] - 1, "text_list": []},
+            {"archive_id": 880004, "exp": MINIMUM_EXP[2], "text_list": []},
+            {"archive_id": 880005, "exp": MINIMUM_EXP[3], "text_list": []},
+        ]}
+        reads = {
+            "880001": [1],
+            "880002": [2],
+            "880003": [2],
+            "880004": [3],
+            "880005": [4],
+            "990001": [5],
+        }
+        self._configure_archive_validation_fixture(
+            archive_rows, reads, baseline={880001: {1}, 990001: {5}},
+        )
+        plan = self.plan
+        plan._role_transactions_enabled = True
+        store = plan._settings_store
+        source_before = copy.deepcopy(plan._seed)
+        reads_before = copy.deepcopy(store.state)
+        projected_before = copy.deepcopy(projected_own)
+
+        with patch.object(plan, "_daily_sign_snapshot", return_value=(0, [], {}, {})) as daily_snapshot:
+            with patch.object(plan, "_role_projection", return_value=(
+                    projected_own, {}, {}, [])) as projection:
+                # The unchanged single-archive API is the oracle for the old per-key behavior.
+                old_archives = {
+                    int(key): plan._effective_archive(int(key), store.state)
+                    for key in reads
+                }
+                self.assertEqual(
+                    {archive_id: archive["exp"] for archive_id, archive in old_archives.items()
+                     if archive is not None},
+                    {
+                        880001: MINIMUM_EXP[1] - 1,
+                        880002: MINIMUM_EXP[1],
+                        880003: MINIMUM_EXP[2] - 1,
+                        880004: MINIMUM_EXP[2],
+                        880005: MINIMUM_EXP[3],
+                    },
+                )
+                self.assertIsNone(old_archives[990001])
+                for key, slots in reads.items():
+                    archive_id = int(key)
+                    archive = old_archives[archive_id]
+                    readable = set(plan._baseline_archive_texts.get(archive_id, set()))
+                    if archive is not None:
+                        readable.update(
+                            slot for slot, minimum in enumerate(MINIMUM_EXP, 1)
+                            if archive["exp"] >= minimum
+                        )
+                    self.assertTrue(set(slots).issubset(readable))
+
+                projection.reset_mock()
+                daily_snapshot.reset_mock()
+                store.snapshot_calls = 0
+                plan._validate_persisted_archive_text_reads()
+
+                self.assertEqual(projection.call_count, 1)
+                self.assertEqual(daily_snapshot.call_count, 1)
+                self.assertEqual(store.snapshot_calls, 1)
+                self.assertEqual(plan._seed, source_before)
+                self.assertEqual(store.state, reads_before)
+                self.assertEqual(projected_own, projected_before)
+
+    def test_empty_persisted_archive_reads_do_not_build_effective_projection(self):
+        class CountingProgressionCatalog:
+            def __init__(self):
+                self.calls = 0
+
+            def apply_overlays(self, _values, _settings):
+                self.calls += 1
+
+        self._configure_archive_validation_fixture(
+            [{"archive_id": 880001, "exp": 0, "text_list": []}], {},
+        )
+        plan = self.plan
+        plan._role_transactions_enabled = True
+        store = plan._settings_store
+        with patch.object(plan, "_daily_sign_snapshot", return_value=(0, [], {}, {})) as daily_snapshot:
+            with patch.object(plan, "_role_projection") as projection:
+                plan._validate_persisted_archive_text_reads()
+        self.assertEqual(projection.call_count, 0)
+        self.assertEqual(daily_snapshot.call_count, 0)
+        self.assertEqual(store.snapshot_calls, 1)
+
+        catalog = CountingProgressionCatalog()
+        plan._progression_catalog = catalog
+        plan._role_transactions_enabled = False
+        store.snapshot_calls = 0
+        plan._validate_persisted_archive_text_reads()
+        self.assertEqual(catalog.calls, 0)
+        self.assertEqual(store.snapshot_calls, 1)
+
+    def test_legacy_persisted_archive_reads_apply_progression_once_and_match_single_archive_results(self):
+        class ArchiveProgressionCatalog:
+            def __init__(self):
+                self.calls = 0
+
+            def apply_overlays(self, values, settings):
+                self.calls += 1
+                effective_exp = settings["effective_exp"]
+                for archive in values[14009].get("archives", []):
+                    archive_id = str(archive["archive_id"])
+                    if archive_id in effective_exp:
+                        archive["exp"] = effective_exp[archive_id]
+
+        archives = [
+            {"archive_id": 880001, "exp": 0, "text_list": []},
+            {"archive_id": 880002, "exp": 0, "text_list": []},
+        ]
+        reads = {"880001": [2], "880002": [3]}
+        self._configure_archive_validation_fixture(archives, reads, baseline={})
+        plan = self.plan
+        plan._role_transactions_enabled = False
+        store = plan._settings_store
+        store.state["effective_exp"] = {"880001": 100, "880002": 300}
+        catalog = ArchiveProgressionCatalog()
+        plan._progression_catalog = catalog
+        seed_before = copy.deepcopy(plan._seed)
+        settings_before = copy.deepcopy(store.state)
+
+        old_archives = {
+            int(key): plan._effective_archive(int(key), store.state)
+            for key in reads
+        }
+        self.assertEqual({key: value["exp"] for key, value in old_archives.items()},
+                         {880001: 100, 880002: 300})
+        self.assertEqual(catalog.calls, len(reads))
+        catalog.calls = 0
+        store.snapshot_calls = 0
+
+        with patch.object(plan, "_role_projection", side_effect=AssertionError("legacy replay used role projection")):
+            plan._validate_persisted_archive_text_reads()
+
+        self.assertEqual(catalog.calls, 1)
+        self.assertEqual(store.snapshot_calls, 1)
+        self.assertEqual(plan._seed, seed_before)
+        self.assertEqual(store.state, settings_before)
+
+    def test_persisted_archive_reads_reject_out_of_range_slots_and_illegal_exp(self):
+        invalid_exps = (True, -1, 0.5, 0x1_0000_0000)
+        for invalid_exp in invalid_exps:
+            with self.subTest(exp=invalid_exp):
+                self._configure_archive_validation_fixture(
+                    [{"archive_id": 880001, "exp": 0, "text_list": [1]}],
+                    {"880001": [1]}, baseline={880001: {1}},
+                )
+                plan = self.plan
+                plan._role_transactions_enabled = True
+                projected_own = {"archives": [{
+                    "archive_id": 880001, "exp": invalid_exp, "text_list": [1],
+                }]}
+                with patch.object(plan, "_daily_sign_snapshot", return_value=(0, [], {}, {})):
+                    with patch.object(plan, "_role_projection", return_value=(
+                            projected_own, {}, {}, [])):
+                        with self.assertRaises(InitializationError) as caught:
+                            plan._validate_persisted_archive_text_reads()
+                self.assertEqual(caught.exception.code, "archive-text-seed-invalid")
+
+        self._configure_archive_validation_fixture(
+            [{"archive_id": 880001, "exp": 0xFFFFFFFF, "text_list": []}],
+            {"880001": [6]}, baseline={},
+        )
+        plan = self.plan
+        plan._role_transactions_enabled = True
+        projected_own = {"archives": [{
+            "archive_id": 880001, "exp": 0xFFFFFFFF, "text_list": [],
+        }]}
+        with patch.object(plan, "_daily_sign_snapshot", return_value=(0, [], {}, {})):
+            with patch.object(plan, "_role_projection", return_value=(
+                    projected_own, {}, {}, [])):
+                with self.assertRaises(InitializationError) as caught:
+                    plan._validate_persisted_archive_text_reads()
+        self.assertEqual(caught.exception.code, "settings-store-state-invalid")
 
     def test_archive_text_policy_requires_exact_binding_and_canonical_authorized_slots(self):
         invalid_policies = [

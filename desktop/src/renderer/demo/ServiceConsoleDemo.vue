@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from 'vue'
 import { UApp, USelect, USnackbar } from '@lingyzh/ui'
-import { ApBadge, ApCard, ApEmptyState, ApNotice, ApServiceConsole } from '../ui'
+import { ApBadge, ApCard, ApEmptyState, ApGmWorkspace, ApNotice, ApRequestLog, ApServiceConsole } from '../ui'
 import type { ApClientLaunchState, ApServiceConsoleState, ApServiceEvent } from '../ui'
+import type { RequestLogEntry } from '../../shared/request-log-contracts'
 
 const emit = defineEmits<{
     components: []
@@ -17,6 +18,37 @@ const feedback = ref('')
 const feedbackOpen = ref(false)
 const isDisposed = ref(false)
 let nextEventId = 5
+const requestBusy = ref(false)
+const requestPaused = ref(false)
+const requestDropped = ref(3)
+const requestUpdatedLabel = ref(new Date().toLocaleTimeString('zh-CN', { hour12: false }))
+let nextRequestId = 107
+
+const requestEntries = ref<RequestLogEntry[]>([
+    { id: 106, at: new Date(Date.now() - 3_000).toISOString(), transport: 'game', command: 4102,
+        name: 'player.summary', status: 'ok', durationMs: 48, resultCode: 0, error: null },
+    { id: 105, at: new Date(Date.now() - 8_000).toISOString(), transport: 'http', command: null,
+        name: 'inventory.snapshot', status: 'ok', durationMs: 126, resultCode: 200, error: null },
+    { id: 104, at: new Date(Date.now() - 15_000).toISOString(), transport: 'battle', command: 7204,
+        name: 'station_updated', status: 'rejected', durationMs: 1_240, resultCode: 409, error: 'revision-conflict' },
+    { id: 103, at: new Date(Date.now() - 23_000).toISOString(), transport: 'game', command: 4102,
+        name: 'player.summary', status: 'ok', durationMs: 61, resultCode: 0, error: null },
+    { id: 102, at: new Date(Date.now() - 31_000).toISOString(), transport: 'http', command: null,
+        name: 'local_chat_room_created', status: 'error', durationMs: 3_820, resultCode: null, error: 'upstream-timeout' },
+    { id: 101, at: new Date(Date.now() - 45_000).toISOString(), transport: 'game', command: 2301,
+        name: 'character.list', status: 'ok', durationMs: 74, resultCode: 0, error: null },
+    ...Array.from({ length: 100 }, (_, index): RequestLogEntry => ({
+        id: index + 1,
+        at: new Date(Date.now() - (60 + index) * 1_000).toISOString(),
+        transport: 'game',
+        command: 4102,
+        name: index === 0 ? 'story_chat' : 'player.summary',
+        status: index === 0 ? 'error' : 'ok',
+        durationMs: index === 0 ? 80 : 45,
+        resultCode: index === 0 ? null : 0,
+        error: index === 0 ? 'upstream-timeout' : null,
+    })),
+])
 
 const states: Array<{ label: string; value: ApServiceConsoleState }> = [
     { label: '已停止', value: 'stopped' },
@@ -254,6 +286,33 @@ function refreshPreview() {
     showFeedback('示例：已刷新预览状态。')
 }
 
+function refreshPreviewRequests() {
+    if (requestBusy.value || isDisposed.value) return
+    requestBusy.value = true
+    window.setTimeout(() => {
+        if (isDisposed.value) return
+        const entry: RequestLogEntry = {
+            id: nextRequestId,
+            at: new Date().toISOString(),
+            transport: 'game',
+            command: 4102,
+            name: 'player.summary',
+            status: 'ok',
+            durationMs: 53,
+            resultCode: 0,
+            error: null,
+        }
+        requestEntries.value = [
+            entry,
+            ...requestEntries.value,
+        ].slice(0, 100)
+        nextRequestId += 1
+        requestUpdatedLabel.value = new Date().toLocaleTimeString('zh-CN', { hour12: false })
+        requestBusy.value = false
+        showFeedback('合成请求流水已刷新。')
+    }, 300)
+}
+
 onUnmounted(() => {
     isDisposed.value = true
 })
@@ -304,7 +363,6 @@ onUnmounted(() => {
             :instance-id="instanceId"
             :manifest-short="'预览清单 · 5.3.1'"
             :uptime-label="uptimeLabel"
-            expires-label="15:07 · 合成预览"
             target-version="5.3.1"
             :save-revision="184"
             :transaction-count="263"
@@ -323,6 +381,30 @@ onUnmounted(() => {
             @components="emit('components')"
             @theme="dark = $event"
         >
+            <template #gm>
+                <ApGmWorkspace
+                    embedded
+                    :ready="state === 'running'"
+                    :busy="busy"
+                    :revision="184"
+                    :items="[{ id: '1', name: '艾因索菲币', category: 'currency', categoryName: '货币' }, { id: '20002', name: '冷却剂', category: 'material', categoryName: '养成材料' }]"
+                    :characters="[{ id: '90001', name: '薇儿丹蒂' }, { id: '90002', name: '托特' }]"
+                    :history="[]"
+                    @submit="showFeedback('组件预览仅展示操作，没有写入本地存档。')"
+                />
+            </template>
+            <template #requests>
+                <ApRequestLog
+                    :entries="requestEntries"
+                    :session-available="true"
+                    :paused="requestPaused"
+                    :busy="requestBusy"
+                    :dropped="requestDropped"
+                    :last-updated-label="requestUpdatedLabel"
+                    @refresh="refreshPreviewRequests"
+                    @update:paused="requestPaused = $event"
+                />
+            </template>
             <template #environment>
                 <ApNotice tone="neutral" title="合成预览材料">
                     此示例不读取本机路径、manifest 或账号材料。

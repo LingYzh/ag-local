@@ -1,0 +1,143 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-20T16:02:11.311235+00:00",
+  "scope": "progression-rewards sampler preparation; no official Capture or business extension executed",
+  "upstream": {
+    "head": "b5cdab1477dca8731ef09864f3f22dd9349fa82e",
+    "tag": "v5.0.1",
+    "tag_commit": "041738120e53eed7228c7500e6be4c94060e8325",
+    "refs_verified_by": "git ls-remote, independently by root and research agent",
+    "pinned_sources": [
+      {
+        "commit": "b5cdab1477dca8731ef09864f3f22dd9349fa82e",
+        "path": "v5_server/operations.py",
+        "url": "https://raw.githubusercontent.com/Mint-ARK/Alpha-Persei-Cluster/b5cdab1477dca8731ef09864f3f22dd9349fa82e/v5_server/operations.py",
+        "sha256": "99643f41b164ac88072d70b8a32b33623a379cdc572a71c76742079f21893394",
+        "bytes": 388103
+      },
+      {
+        "commit": "b5cdab1477dca8731ef09864f3f22dd9349fa82e",
+        "path": "v5_server/mail_service.py",
+        "url": "https://raw.githubusercontent.com/Mint-ARK/Alpha-Persei-Cluster/b5cdab1477dca8731ef09864f3f22dd9349fa82e/v5_server/mail_service.py",
+        "sha256": "66a0741f075b34d006f44f52e8b88423bd059bc8f2b5a8c44b695e6ec9eb1ace",
+        "bytes": 25875
+      },
+      {
+        "commit": "b5cdab1477dca8731ef09864f3f22dd9349fa82e",
+        "path": "v5_server/inventory_service.py",
+        "url": "https://raw.githubusercontent.com/Mint-ARK/Alpha-Persei-Cluster/b5cdab1477dca8731ef09864f3f22dd9349fa82e/v5_server/inventory_service.py",
+        "sha256": "71a5c0275abee44c240b4c737333b64048cfe79e42396c3b9036864ebfdbd283",
+        "bytes": 56348
+      },
+      {
+        "commit": "b5cdab1477dca8731ef09864f3f22dd9349fa82e",
+        "path": "v5_server/hero_service.py",
+        "url": "https://raw.githubusercontent.com/Mint-ARK/Alpha-Persei-Cluster/b5cdab1477dca8731ef09864f3f22dd9349fa82e/v5_server/hero_service.py",
+        "sha256": "4992398fa2afac90e96af2615d5ae0a722094b89614b14c3d52a189dcb772d9a",
+        "bytes": 79490
+      },
+      {
+        "commit": "b5cdab1477dca8731ef09864f3f22dd9349fa82e",
+        "path": "v5_server/account_db.py",
+        "url": "https://raw.githubusercontent.com/Mint-ARK/Alpha-Persei-Cluster/b5cdab1477dca8731ef09864f3f22dd9349fa82e/v5_server/account_db.py",
+        "sha256": "f513bc54de14a7112b1d0e16c2f6dc4c51aa7645fdef76f1bfb7d7759240f67c",
+        "bytes": 316323
+      },
+      {
+        "commit": "b5cdab1477dca8731ef09864f3f22dd9349fa82e",
+        "path": "v5_server/task_listener.py",
+        "url": "https://raw.githubusercontent.com/Mint-ARK/Alpha-Persei-Cluster/b5cdab1477dca8731ef09864f3f22dd9349fa82e/v5_server/task_listener.py",
+        "sha256": "180a71170a6707f6511bd00c21dcfefdffb9330275a2ea98fda20cf3a5b5f901",
+        "bytes": 27810
+      },
+      {
+        "commit": "b5cdab1477dca8731ef09864f3f22dd9349fa82e",
+        "path": "v5_server/operation_notifications.py",
+        "url": "https://raw.githubusercontent.com/Mint-ARK/Alpha-Persei-Cluster/b5cdab1477dca8731ef09864f3f22dd9349fa82e/v5_server/operation_notifications.py",
+        "sha256": "4f347d3474d453c3ad7ce8e037bdde1403e79412b271d82a5df094fd74e4dacb",
+        "bytes": 1844
+      },
+      {
+        "commit": "b5cdab1477dca8731ef09864f3f22dd9349fa82e",
+        "path": "v5_server/battlepass_cfg.json",
+        "url": "https://raw.githubusercontent.com/Mint-ARK/Alpha-Persei-Cluster/b5cdab1477dca8731ef09864f3f22dd9349fa82e/v5_server/battlepass_cfg.json",
+        "sha256": "ef9f35443a946557b15ac535e750a610df460f5363d865c9c21e275a3cbdfc5d",
+        "bytes": 1130709
+      },
+      {
+        "commit": "b5cdab1477dca8731ef09864f3f22dd9349fa82e",
+        "path": "v5_server/generator.py",
+        "url": "https://raw.githubusercontent.com/Mint-ARK/Alpha-Persei-Cluster/b5cdab1477dca8731ef09864f3f22dd9349fa82e/v5_server/generator.py",
+        "sha256": "943f4095a1242e05c5e28d060f04fd77d43bf718a7be414c6785d66f74b30be1",
+        "bytes": 98462
+      },
+      {
+        "commit": "b5cdab1477dca8731ef09864f3f22dd9349fa82e",
+        "path": "v5_server/res_version_manager.py",
+        "url": "https://raw.githubusercontent.com/Mint-ARK/Alpha-Persei-Cluster/b5cdab1477dca8731ef09864f3f22dd9349fa82e/v5_server/res_version_manager.py",
+        "sha256": "cc819f9f16d3cd00dd304bd38a5a88f7edd057a9e01957e9a5670a51e30886e6",
+        "bytes": 48597
+      }
+    ]
+  },
+  "sampling": {
+    "purpose": "progression-rewards",
+    "step_count": 12,
+    "capture_filename": "progression-rewards.pcapng",
+    "account_scope": "same intended own official account; local store not automatically replaced",
+    "optional_material_spend_user_authorized": true,
+    "automatic_packet_capture": false,
+    "automatic_termination": false,
+    "client_started": false
+  },
+  "validation": {
+    "powershell_51_assertions": 106,
+    "powershell_7_assertions": 106,
+    "ascii_source": true,
+    "git_diff_check": true,
+    "actual_preview": {
+      "mode": "Preview",
+      "purpose": "progression-rewards",
+      "variant": "native-hotfix-20261020-307-321",
+      "observed_tuple": {
+        "app": 307,
+        "resource": 321,
+        "version": "5.3.1"
+      },
+      "observed_tuple_kind": "pinned-index-declared-identity",
+      "scope": "official-sampling-only",
+      "business_compatibility_admitted": false,
+      "nav_requested": false,
+      "role_detail_completion_requested": false,
+      "task_rewards_sampling_requested": false,
+      "station_business_sampling_requested": false,
+      "progression_rewards_sampling_requested": true,
+      "manual_password_login_allowed": true,
+      "hall_observation_requested": true,
+      "packet_capture_automatic": false,
+      "client_started": false,
+      "interactive": false,
+      "executable": "D:\\AetherGazerStarter\\AetherGazer\\AetherGazer.exe",
+      "arguments": "-logFile <new private run>/Player.log",
+      "normal_official_profile": true,
+      "network_or_trust_changes": false,
+      "automatic_termination": false
+    },
+    "actual_preview_sha256": "66a7330a46e4145be7773f951fb69351f32a4c77e4cbce4aeaa742888ddac41b"
+  },
+  "unchanged_runtime": {
+    "profile_sha256": "b174fad7ee67a94582ba59ad32781ff8464bc9d45294ebef82fe74f1d3b61363",
+    "store_revision": 127,
+    "store_sha256": "ddcda4d50041b132b6202044f7d8df30493e3f5f43f33db7a3bd486e9f5982ac",
+    "all_34_module_hashes_still_bound": true,
+    "runtime_binding_updated": false,
+    "business_changed": false,
+    "service_or_client_started_by_engineering": false
+  },
+  "source_sha256": {
+    "tools/lab/start-official-sdk-sample.ps1": "f84336afff95d30908aead49f92566eed35887262fcd7aac44d7989fa326a4b6",
+    "tools/validation/test_official_hall_navigation_sample.ps1": "dbb5d26d7f7ad5d484e08358ab2069e00008992870ad8e04fca9632e0b140a8b",
+    "docs/refactor/progression-rewards-sampling.md": "b9005a3d51c1d3f9bafa865ee81ee45e993ba3e37bae8dab80be594c3c181ee0",
+    "docs/refactor/next-business-upstream-research-20261020.md": "d75ecaf122e3feb619e0ef0e39331427132a78920b784e498e9f348056d5033d"
+  }
+}

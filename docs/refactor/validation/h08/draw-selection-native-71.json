@@ -1,0 +1,434 @@
+{
+  "date": "2026-10-27 UTC+8",
+  "created_at_utc": "2026-10-27T13:04:25.058564+00:00",
+  "passed_for_executed_scope": true,
+  "full_game_completion": false,
+  "scope": "deterministic UP selection, one-way new-marker Push, native cold persistence and target video playback",
+  "pools": [
+    5030601,
+    5030301,
+    4080101,
+    3200901,
+    3000801,
+    10002
+  ],
+  "handlers_added": [
+    16016,
+    16020
+  ],
+  "modules": 98,
+  "authentication_handlers": 147,
+  "initialization_providers": 196,
+  "client_template_version": 34,
+  "tests": 846,
+  "exact_formal_copy_integration_passed": true,
+  "launcher_checks": 4,
+  "initial_save_revision": 546,
+  "initial_role_transactions": 457,
+  "final_save_revision": 553,
+  "final_role_transactions": 461,
+  "final_save_sha256": "0ce432d9a227e7fa625ed645c02e1b3204c718d1fa58a89693b9ee6102e7b169",
+  "original457_prefix_preserved": true,
+  "manual_save_edit": false,
+  "service_and_client_stopped_normally": true,
+  "profile_sha256": "bcf85b41ad216d126067ddccabba5b2972d45d4f398a441e4ece279dcfb96baa",
+  "base_manifest_sha256": "6fc2490bdb4621fde470a642d6c38515dff477a81af7f2033561831dfea6c467",
+  "native": {
+    "cu_actor_model": "gpt-6.1-terra",
+    "credentialless_client_launches": 2,
+    "selected_and_restored_pools": [
+      5030601,
+      10002
+    ],
+    "actual_draws": 0,
+    "original_ups_restored_via_normal_ui": true,
+    "cold_save_bytes_identical": true,
+    "selection_wallet_ownership_pity_and_tasks_unchanged": true,
+    "automatic_login_wallet_delta": {
+      "1": 90,
+      "2": 10000,
+      "38": 20
+    },
+    "automatic_login_rewards_not_repeated": true,
+    "target_scene_video_played": true,
+    "target_scene": 6059,
+    "target_skin": 128403,
+    "media_playback_scope": "owned Rainy Night Promise effect preview only; no claim of all57 media playback",
+    "service_runs": [
+      {
+        "service_instance": "341bc381-1b96-4ff5-a432-f5c1d6fe7656",
+        "client_run": "0ac9fac4-20de-40ee-976d-a3f7f93c58b5",
+        "lifecycle": {
+          "start_and_exit_receipts_match_notes_and_controller": true,
+          "client_exit_code": 0,
+          "helper_exit_code": 0,
+          "controller_binding_receipt_verified": true,
+          "client_source_artifacts_matched": 8,
+          "profile_probe_verified": true,
+          "controller_profile_stage": "draw-selection",
+          "controller_owner_client_started_flag": false
+        },
+        "normal_service_stop": true,
+        "safe_code_counts": [
+          {
+            "command": 10038,
+            "code": "gateway_ticket_issued",
+            "count": 1
+          },
+          {
+            "command": 10038,
+            "code": "new_session_ticket_issued",
+            "count": 1
+          },
+          {
+            "command": 10042,
+            "code": "local_auth_accepted",
+            "count": 1
+          },
+          {
+            "command": 10050,
+            "code": "heartbeat_replied",
+            "count": 96
+          },
+          {
+            "command": 10050,
+            "code": "tcp-io-error",
+            "count": 1
+          },
+          {
+            "command": 10200,
+            "code": "boundary_10200",
+            "count": 1
+          },
+          {
+            "command": 10200,
+            "code": "initialization_batch_ready",
+            "count": 1
+          },
+          {
+            "command": 11010,
+            "code": "daily_sign_claimed",
+            "count": 1
+          },
+          {
+            "command": 11010,
+            "code": "seven_day_sign_claimed",
+            "count": 1
+          },
+          {
+            "command": 16012,
+            "code": "draw_history_local_seed_query",
+            "count": 2
+          },
+          {
+            "command": 16016,
+            "code": "draw_up_selection_updated",
+            "count": 2
+          },
+          {
+            "command": 19036,
+            "code": "gm_chat_unknown_ack_ignored",
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "code": "chat_ui_notification_local_accepted",
+            "count": 5
+          },
+          {
+            "command": 27012,
+            "code": "local_chat_room_created",
+            "count": 6
+          },
+          {
+            "command": 32132,
+            "code": "owned_poster_selection_confirmed",
+            "count": 6
+          },
+          {
+            "command": 34024,
+            "code": "monthly_card_claimed",
+            "count": 1
+          },
+          {
+            "command": 38014,
+            "code": "local_telemetry_discarded",
+            "count": 7
+          },
+          {
+            "command": 38016,
+            "code": "local_stay_time_discarded",
+            "count": 4
+          }
+        ],
+        "request_commands": [
+          {
+            "command": 10038,
+            "count": 1
+          },
+          {
+            "command": 10042,
+            "count": 1
+          },
+          {
+            "command": 10050,
+            "count": 96
+          },
+          {
+            "command": 10200,
+            "count": 1
+          },
+          {
+            "command": 11010,
+            "count": 2
+          },
+          {
+            "command": 16012,
+            "count": 2
+          },
+          {
+            "command": 16016,
+            "count": 2
+          },
+          {
+            "command": 19036,
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "count": 11
+          },
+          {
+            "command": 32132,
+            "count": 6
+          },
+          {
+            "command": 34024,
+            "count": 1
+          },
+          {
+            "command": 38014,
+            "count": 7
+          },
+          {
+            "command": 38016,
+            "count": 4
+          }
+        ],
+        "game_business_nonzero": [],
+        "http_rejected": [
+          {
+            "status": 400,
+            "count": 18
+          }
+        ],
+        "safe_request_errors": [
+          {
+            "transport": "http",
+            "error": "http-rejected",
+            "count": 18
+          }
+        ]
+      },
+      {
+        "service_instance": "cf54c706-c7a3-4deb-b904-34d1816b229a",
+        "client_run": "d6f4f3e6-6e0c-4a51-8359-42399d7573b2",
+        "lifecycle": {
+          "start_and_exit_receipts_match_notes_and_controller": true,
+          "client_exit_code": 0,
+          "helper_exit_code": 0,
+          "controller_binding_receipt_verified": true,
+          "client_source_artifacts_matched": 8,
+          "profile_probe_verified": true,
+          "controller_profile_stage": "draw-selection",
+          "controller_owner_client_started_flag": false
+        },
+        "normal_service_stop": true,
+        "safe_code_counts": [
+          {
+            "command": 10038,
+            "code": "gateway_ticket_issued",
+            "count": 1
+          },
+          {
+            "command": 10038,
+            "code": "new_session_ticket_issued",
+            "count": 1
+          },
+          {
+            "command": 10042,
+            "code": "local_auth_accepted",
+            "count": 1
+          },
+          {
+            "command": 10050,
+            "code": "heartbeat_replied",
+            "count": 32
+          },
+          {
+            "command": 10050,
+            "code": "tcp-io-error",
+            "count": 1
+          },
+          {
+            "command": 10200,
+            "code": "boundary_10200",
+            "count": 1
+          },
+          {
+            "command": 10200,
+            "code": "initialization_batch_ready",
+            "count": 1
+          },
+          {
+            "command": 16012,
+            "code": "draw_history_local_seed_query",
+            "count": 2
+          },
+          {
+            "command": 16016,
+            "code": "draw_up_selection_updated",
+            "count": 2
+          },
+          {
+            "command": 19036,
+            "code": "gm_chat_unknown_ack_ignored",
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "code": "chat_ui_notification_local_accepted",
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "code": "local_chat_room_created",
+            "count": 2
+          },
+          {
+            "command": 32132,
+            "code": "owned_poster_selection_confirmed",
+            "count": 2
+          },
+          {
+            "command": 38014,
+            "code": "local_telemetry_discarded",
+            "count": 1
+          }
+        ],
+        "request_commands": [
+          {
+            "command": 10038,
+            "count": 1
+          },
+          {
+            "command": 10042,
+            "count": 1
+          },
+          {
+            "command": 10050,
+            "count": 32
+          },
+          {
+            "command": 10200,
+            "count": 1
+          },
+          {
+            "command": 16012,
+            "count": 2
+          },
+          {
+            "command": 16016,
+            "count": 2
+          },
+          {
+            "command": 19036,
+            "count": 1
+          },
+          {
+            "command": 27012,
+            "count": 3
+          },
+          {
+            "command": 32132,
+            "count": 2
+          },
+          {
+            "command": 38014,
+            "count": 1
+          }
+        ],
+        "game_business_nonzero": [],
+        "http_rejected": [
+          {
+            "status": 400,
+            "count": 18
+          }
+        ],
+        "safe_request_errors": [
+          {
+            "transport": "http",
+            "error": "http-rejected",
+            "count": 18
+          }
+        ]
+      }
+    ]
+  },
+  "fixed_build321_resource_gaps_remaining": 0,
+  "first_start_failure_preserved": {
+    "instance": "bb31ba95-64b8-490f-ac07-3f7fb3699b3d",
+    "code": "manifest-role-count-invalid",
+    "client_started": false,
+    "graceful_service_shutdown": true,
+    "formal_save_unchanged": true,
+    "fixed_by": "exact historical98module/145handler migration with regression"
+  },
+  "boundaries": {
+    "marker_first_write_native": false,
+    "marker_first_write_unit_fixture": true,
+    "probability_details_16018": false,
+    "actual_random_draw_16010": false
+  },
+  "evidence_sha256": {
+    "AGENTS.md": "74112235e322c827825f1bd9f0c8f2b32354748d8f345c7f152389058f0abd6a",
+    "docs/refactor/validation/h08/resource-completion-70.json": "f9eaa957136d889ccc99e97374034b3aa2096f096738c91190ed07997df4373a",
+    "qa/h08-draw-selection-20261027-a/automatic-login-delta.json": "c5270834fb4721b6d8ca93efd98dee08ff2e5f8e9de4c0ce0878f72e18006896",
+    "qa/h08-draw-selection-20261027-a/baseline.json": "4d64785e12fa0f22377f18dfb79f783fc356f99e0e9492903b5431caed665ec4",
+    "qa/h08-draw-selection-20261027-a/binding-migration-amendment.json": "c6a25b0d1499e2f23ae6ac49433d9a62775a101e331ed7026e50cab4a3cd331e",
+    "qa/h08-draw-selection-20261027-a/binding.json": "1a2fc12dda4b15bc68530b7bf43b53d39f7b7c299f6df7fd3490a51729d2292c",
+    "qa/h08-draw-selection-20261027-a/evidence/current-contract.md": "4554d2e66d474ee9760d16e0d7c7b587c6a10a6afbe753e00c338459153da109",
+    "qa/h08-draw-selection-20261027-a/evidence/implementation.md": "6f0fd1707f2d35f8bbeb1ed50ca400cf51e679db33143992f231efdf3e25ed2c",
+    "qa/h08-draw-selection-20261027-a/integration.json": "ad75dcb73a1172687947da78af00c3836cd8644c18b1a0a6839a128239355515",
+    "qa/h08-draw-selection-20261027-a/launcher-validation.json": "cd09672add539d88beeb27e540a825f06a1dfce7d1bd30cf76dea3694166474c",
+    "qa/h08-draw-selection-20261027-a/native-audit.json": "c66604312b2365a422ce45c283631e661f1dd01b8f15d24f8c9c42c16eb6ec9d",
+    "qa/h08-draw-selection-20261027-a/native-audit.py": "bec22e5a17b35ba57d1ebbba2d3eca3ddad4b6192fa772c33a3077f264bf8e03",
+    "qa/h08-draw-selection-20261027-a/native-stages/after-hero-selection-settings.json": "6f0a600f64365bf365093c1dfbe7a12bcebe42b6c375d6b1952d8f50c99d5595",
+    "qa/h08-draw-selection-20261027-a/native-stages/after-hero-selection.json": "3cb7438528d0c68b941a2404174d1b67f75e9fc15ccb104ebdbd0883a7878a3c",
+    "qa/h08-draw-selection-20261027-a/native-stages/before-cold-restart-settings.json": "331ff63fffc097dfb261112edac27bfb8b37aa725a4ba686a6349f6aeac25d83",
+    "qa/h08-draw-selection-20261027-a/native-stages/before-cold-restart.json": "137a7e2b2ae676e1d0535e1b443c86abb333cd7a046a9ba1184887a3ef409b69",
+    "qa/h08-draw-selection-20261027-a/native-stages/cold-login-settings.json": "331ff63fffc097dfb261112edac27bfb8b37aa725a4ba686a6349f6aeac25d83",
+    "qa/h08-draw-selection-20261027-a/native-stages/cold-login.json": "d604b30472489cf5831879c84e4a44d77a4f91e93513078b3e2fe09e454a1cad",
+    "qa/h08-draw-selection-20261027-a/native-stages/final-settings.json": "0ce432d9a227e7fa625ed645c02e1b3204c718d1fa58a89693b9ee6102e7b169",
+    "qa/h08-draw-selection-20261027-a/native-stages/final.json": "4dd0ee24b72e7f7b0b77404a3b86e786a5d1e5619efcd6886ab8d2117fafa61c",
+    "qa/h08-draw-selection-20261027-a/native-stages/first-login-settings.json": "c938b523b7e65c5e2af041a1d70ee75d4154347436b3201cfe565905384ec5c0",
+    "qa/h08-draw-selection-20261027-a/native-stages/first-login.json": "0fb7f6f5a49f01185a9732926b180ba19787c4f2c3f142013cad2791db9a0ee9",
+    "qa/h08-draw-selection-20261027-a/native-stages/pre-login-settings.json": "2752835f8c34d29f46b5867a717dd1c9298e38498130309057b3a6aed02e0ca5",
+    "qa/h08-draw-selection-20261027-a/native-stages/pre-login.json": "c172661b476cfa0453073b5b63b66e8cb1e80c69ac6780cdcb999b0e5be56a8b",
+    "qa/h08-draw-selection-20261027-a/native-terra/native-notes.json": "3eb8b44c95722a295d486059d463de7c3b35429dd102ddec27b7290f3b19edeb",
+    "qa/h08-draw-selection-20261027-a/tests.json": "f444ae932dbf78a162113967f3df9ac3aa8573e578fb77802e0872a217eae229",
+    "tests/lab/test_local_service_binding.py": "563ff376a6fff7916a03635eeede0db65ac3a33038966fe099b28087ef45015c",
+    "tests/lab/test_run_local_service.py": "96caa4d07d22847528937eb2bfe740df26d1af19434c2a522ebd3c05f84766c7",
+    "tests/network/test_h07_local_initialization.py": "80c65bdc10dd40a31f8606cb8cada8d05c4ae0cd858d6019c550dbf839b2e6a0",
+    "tests/network/test_h08_draw_selection.py": "e7761a920a5fd43f81cbce31df44574951ffc5b1ed2aef019effa00d74f9c089",
+    "tools/lab/local_service_binding.py": "b3e17751d0e6cb55268ff71927662b67a4493280f8756d1e561fd80c0d50ef78",
+    "tools/lab/run_sdk_initialization_login.py": "640eb3b1290e6a068a05c1a583628ff080898a50d47bb7941c8d9c0e1312fd9e",
+    "tools/lab/start-client-initialization-login.ps1": "44531f8d430e590c2edca7bf67db23e494e219d25d133fbc01a2bc999409f12d",
+    "tools/validation/test_client_initialization_login.ps1": "3aed4e856f121c5cc98338330a008b0ef21dde3d40c6d5dc6f2ef2815a609613",
+    "v5_server/business/h06_local_login.py": "5fbf1e2f66867d338a3d1461ddec5f2cf732951c19257e052a9fd9643be31b6e",
+    "v5_server/business/h07_account_snapshot.py": "a07e47d295d055b005b83930c111f67a3ed7346b468573c10dc7141917189b7f",
+    "v5_server/business/h07_gear_rpc.py": "b11c06af3e1897cbbef8709d474938b3c0f2a5e9199afef574d8166936caa4d0",
+    "v5_server/business/h07_local_initialization.py": "3d80b3b3f34da70afaf6e496d044d3111872fcdf51f35ab306f177406ae456b5",
+    "v5_server/business/h08_draw_queries.py": "641d6a261ee6787bd747f9ee275e9e5d0a33c4f026536429e89b7e0bff2a6751"
+  }
+}

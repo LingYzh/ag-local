@@ -1,0 +1,231 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-19T16:59:48.436082+00:00",
+  "baseline": "bb8dcbc",
+  "local_validation_passed": true,
+  "native_daily_rpc_acceptance": false,
+  "native_gui_client_exit_acceptance": false,
+  "current_user_profile_isolation_implemented": false,
+  "gm_writes_implemented": false,
+  "service_state": "stopped",
+  "client_started_during_validation": false,
+  "authentication_handler_count": 41,
+  "task_coverage": {
+    "permanent": 667,
+    "weekly": 14,
+    "regular_daily": 14,
+    "daily_boxes": 5,
+    "passport_daily": false,
+    "gameplay_progress_events": false
+  },
+  "checks": {
+    "h07_network": {
+      "run": 339,
+      "passed": 337,
+      "skipped_permissions": 2
+    },
+    "stage_contract_and_queries": 33,
+    "runtime_builder_and_bootstrap": 23,
+    "controller": 28,
+    "binding_and_legacy_upgrade": 9,
+    "desktop_vitest": {
+      "passed": 113,
+      "skipped_permissions": 1,
+      "asar_unchanged": true
+    },
+    "powershell_contract_each_version": 548,
+    "sampler_each_version": 57,
+    "native_inherited_pipe_regression_each_version": true,
+    "packaged_service_control": 30
+  },
+  "source_sha256": {
+    "tests/controlled_service/test_phase_runtime.py": "116a6eb529665615f587de924c763ed78e33858cfb440f0b2a88b6e9cf2e44f9",
+    "tests/lab/test_local_service_binding.py": "f74c98e4b990c3c5b6a25b1887984c54b1bde87f15ca0ad5407c173e19f4b74a",
+    "tests/lab/test_run_local_service.py": "da0bf9d7ad15f490cf7ce6395daab4c8b1e372619639929a339c1e3d663622f7",
+    "tests/network/test_h07_local_initialization.py": "0cbaec8a8ec2686ba323863348082e374baf8b40eb4529783998225ae4768825",
+    "tests/network/test_h07_role_transactions_rpc.py": "9cb89caaffaf41e6ca3168c8758eacf5ddcddd75483c83e482d863ff0bbf2b8d",
+    "tests/network/test_h07_task_reward_rpc.py": "aa374969473a0d5617d8bec5d64688ee7c35ffe609efb46039f0ea2aa38e65d0",
+    "tests/network/test_h07_task_rewards.py": "108ebf13c9ac3ce77b78f625262664ecbc6ed2fde586ab3be8b53c40837933a2",
+    "tools/lab/local_service_binding.py": "a878c462926c2a7f563229a7441294dd2feb28040a6b4f166558c94225b12b02",
+    "tools/lab/run_local_service.py": "68b9ca90e5dcf6e09e35e32cdfe4975813c90def8a59dd00acf54b316457baa3",
+    "tools/lab/run_sdk_initialization_login.py": "bb2a69f23e917814823318d08a4f0aab31089617dc58bc85966f24d4ea8d8483",
+    "tools/lab/start-client-initialization-login.ps1": "9e9dc5dacc5fc1a24b2ed26ce3147d509c4715c6c2212686489537939adb0870",
+    "tools/lab/start-official-sdk-sample.ps1": "67a39745f0bd5ba5a67fcd97025260c1df762718a9360aadd227f643aceaffaa",
+    "tools/runtime/build_phase_manifest.py": "65e8e908973658dbd9a9acef37fe870c73f1abe0eba3c6f7a9a00070f187a3ec",
+    "tools/validation/test_client_desktop_launch.ps1": "27d17e80665aa1dca9c9ad340b8fa16ac848609669560d0ebaf32635b7ea7ee0",
+    "tools/validation/test_client_initialization_login.ps1": "92c6a5a49dcf8e107cd741e3297a284a569301f4ddd91cd569b08855413dd036",
+    "tools/validation/test_official_hall_navigation_sample.ps1": "dd6b01e5e09c3ba632b1a8610381c82389d78e78196c00f57def7144b5629f98",
+    "v5_server/business/h06_local_login.py": "dacd2f9c03bdc54d25dffaadaf5f46e2bd74b40c82554099f5dfc65c0863e653",
+    "v5_server/business/h07_account_snapshot.py": "29ce41855092f3ac40cbd2b5748aa945fdfde2e24b6b2d492fedeb726d045701",
+    "v5_server/business/h07_local_initialization.py": "3c13f452c49aee081680dbb20e87523490de068d8277b0668e75472cd33d6753",
+    "v5_server/business/h07_role_transactions.py": "5c98da28dfd2826a61766c73f3cf0bc1f4b2e07f3bdd6c59b3d68c48935bcf3a",
+    "v5_server/business/h07_settings_store.py": "ce40cd993402a0beb2dda863b5be128e8658602895df4887f753dbf5a4b41147",
+    "v5_server/business/h07_task_rewards.py": "0e427d72d7f21f8b6c15bd0fe8e065eb5fabafefbda3c0d717e532ae7d5ad1e5"
+  },
+  "evidence": {
+    "ps5-contract.log": {
+      "path": "D:\\ag-local\\qa\\h08-client-exit-20261019\\ps5-contract.log",
+      "sha256": "436f3e856768a6280fbd5388a755a5e9ac702a75e76639536fb96a3ed1fdacd7"
+    },
+    "ps7-contract.log": {
+      "path": "D:\\ag-local\\qa\\h08-client-exit-20261019\\ps7-contract.log",
+      "sha256": "436f3e856768a6280fbd5388a755a5e9ac702a75e76639536fb96a3ed1fdacd7"
+    },
+    "ps5-desktop.log": {
+      "path": "D:\\ag-local\\qa\\h08-client-exit-20261019\\ps5-desktop.log",
+      "sha256": "58c639053baf94e046c535459476a9a07cb8abbf243948485b011d44c05c3359"
+    },
+    "ps7-desktop.log": {
+      "path": "D:\\ag-local\\qa\\h08-client-exit-20261019\\ps7-desktop.log",
+      "sha256": "18957a43fe443a028b7d3eea50f243601149457e8fb5aedc2eef9e9a04bd7318"
+    },
+    "sampler-ps5.log": {
+      "path": "D:\\ag-local\\qa\\h08-client-exit-20261019\\sampler-ps5.log",
+      "sha256": "e47de83272d0c00f99888e22432bbeb4c91a8ac78d20aceb3c57806a92b2b2d9"
+    },
+    "sampler-ps7.log": {
+      "path": "D:\\ag-local\\qa\\h08-client-exit-20261019\\sampler-ps7.log",
+      "sha256": "e47de83272d0c00f99888e22432bbeb4c91a8ac78d20aceb3c57806a92b2b2d9"
+    },
+    "python-h07-final.log": {
+      "path": "D:\\ag-local\\qa\\h08-client-exit-20261019\\python-h07-final.log",
+      "sha256": "c67825604b8aac7a62888c36afc14def16cf3dd13d2d3ca1ebaa44515e4c7078"
+    },
+    "python-stage-recheck.log": {
+      "path": "D:\\ag-local\\qa\\h08-client-exit-20261019\\python-stage-recheck.log",
+      "sha256": "a228c2cfbed7e24515339a995bd2ccc8c8f34e326044f6ca140772d4516512bf"
+    },
+    "python-binding.log": {
+      "path": "D:\\ag-local\\qa\\h08-client-exit-20261019\\python-binding.log",
+      "sha256": "39cc5c9ae281d8c3b0b99e896433b5eae5fa5641ec8e30782e5c0b7c53aec6c9"
+    },
+    "python-lab.log": {
+      "path": "D:\\ag-local\\qa\\h08-client-exit-20261019\\python-lab.log",
+      "sha256": "7ed8152a759cfc679e96e3e2f68efb5a885b9c29b71fefea46a474f76dca3e25"
+    },
+    "python-runtime.log": {
+      "path": "D:\\ag-local\\qa\\h08-client-exit-20261019\\python-runtime.log",
+      "sha256": "0ec502a3af3ad010ae88148f6f44b70fbdf3145bd046414a6e20aefb772648df"
+    },
+    "desktop-tests.log": {
+      "path": "D:\\ag-local\\qa\\h08-client-exit-20261019\\desktop-tests.log",
+      "sha256": "7565dbc1131db8374c8f81fadd1c37722c064aa56fc1e15570685f9da7b95b61"
+    },
+    "desktop-package.log": {
+      "path": "D:\\ag-local\\qa\\h08-client-exit-20261019\\desktop-package.log",
+      "sha256": "2237c447d30ab32956e272e002b327dbaf98bb9824b9108365707bc8d8f11015"
+    },
+    "desktop-control-final.log": {
+      "path": "D:\\ag-local\\qa\\h08-client-exit-20261019\\desktop-control-final.log",
+      "sha256": "84716039092dd186f69fa7fe43026ece088dfe2453b88b14dc6c1e6aab3bf7fa"
+    },
+    "task-static.log": {
+      "path": "D:\\ag-local\\qa\\h08-client-exit-20261019\\task-static.log",
+      "sha256": "aa6a14bd4e5522cf1922971b3355952f3baa0fa99200208638af7fbb89677bf0"
+    },
+    "old-wait-control.log": {
+      "path": "D:\\ag-local\\qa\\h08-client-exit-20261019\\old-wait-control.log",
+      "sha256": "e33901dadd8799fe4ffaf3185c876a2cce81756a282a349a76eec0f21f7fd457"
+    }
+  },
+  "package": {
+    "at": "2026-10-19T16:57:00.219Z",
+    "directory": "D:\\ag-local\\desktop\\out\\portable-SXaTAx\\Masurca Regulus-win32-x64",
+    "executable": "D:\\ag-local\\desktop\\out\\portable-SXaTAx\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+    "productName": "Masurca Regulus",
+    "version": "0.1.0",
+    "electron": "44.7.0",
+    "platform": "win32",
+    "architecture": "x64",
+    "asarSha256": "57399ba47194591e269a8d3f35a5b902219c9cbf030dd5b74b18236d59e0e3c2",
+    "executableSha256": "75f5e2fa9a2f14dafbcef55c9066aa8074c02f2f90e84bbb6ba8326a73fa44b0",
+    "localRuntimeSha256": "f917c2a9f928ca6563d63ef852427ec212da04c59d5565a981c34acb5d636a62",
+    "profileSha256": "b521a05f0ab87abe13435d626bfe2ca393075f08a7079c1a7e4904eaceddee79"
+  },
+  "binding": {
+    "profile_sha256": "b521a05f0ab87abe13435d626bfe2ca393075f08a7079c1a7e4904eaceddee79",
+    "approved_manifest_sha256": "e220e017843ff16818a333cb1b5eb516775505c7ed54c9c3242a805a1789ff0c",
+    "role_rules_sha256": "52eab858ae8615cd27cf73a54d75fb484655a912f7dac9fc654b55bfacb83469",
+    "settings_config_sha256": "9ce4024820b8d4df310b33c7c282d36d5b24dfce2f98f6bc461166b96adfe2d2",
+    "changed_modules": [
+      "v5_server.business.h07_task_rewards"
+    ],
+    "authentication_handlers": 41,
+    "store_unchanged": true,
+    "store_sha256": "74bf19b6cafacbadd456ea7262b34c083174532b346260f513b7f92e05e456b7",
+    "revision": 104
+  },
+  "store": {
+    "format_version": 7,
+    "revision": 104,
+    "role_transactions": 39,
+    "sha256": "74bf19b6cafacbadd456ea7262b34c083174532b346260f513b7f92e05e456b7",
+    "byte_unchanged": true
+  },
+  "controlled_service_report": {
+    "path": "D:\\ag-local\\desktop\\qa\\h08-packaged\\run-3Fbk5X\\local-game-smoke.json",
+    "sha256": "b5aaa6e39b3f28c725de4cf5b8d838cd071c471daff7289695319165528cea6b",
+    "instances": [
+      {
+        "instanceId": "3a98be7b-9839-4619-b97a-fa3a9f6f8c1d",
+        "manifestSha256": "90027b651ffbb9c1fe7b7f873e07219fe11e7e4fa592b16a69d0302b49d371be",
+        "outputDirectory": "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\initialization-login-manual-3a98be7b-9839-4619-b97a-fa3a9f6f8c1d",
+        "controller_sha256": "4c0ffcf27021a80d7470f4a3e5e8ff08fbe7cafa5b4dc25b24c6206245d29299",
+        "startup_timings": {
+          "format_version": 1,
+          "durations_ms": {
+            "load_profile": 125,
+            "prepare": 5492,
+            "phase_start": 12103,
+            "health": 5,
+            "binding": 4353,
+            "preview": 6563,
+            "total": 28843
+          },
+          "failed_stage": null
+        }
+      },
+      {
+        "instanceId": "7ac0b4df-0d67-4f25-969b-dd54be4534e6",
+        "manifestSha256": "28a2656de0b8ce576c638d0e35d29652912bf3af73fb8696275b6cd78cb5257d",
+        "outputDirectory": "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\initialization-login-manual-7ac0b4df-0d67-4f25-969b-dd54be4534e6",
+        "controller_sha256": "a86e1cddca40fa78d1b3f9edd425621899ded07ddbf692751291a07651220a33",
+        "startup_timings": {
+          "format_version": 1,
+          "durations_ms": {
+            "load_profile": 110,
+            "prepare": 5194,
+            "phase_start": 11933,
+            "health": 6,
+            "binding": 4577,
+            "preview": 6423,
+            "total": 28452
+          },
+          "failed_stage": null
+        }
+      }
+    ]
+  },
+  "performance": {
+    "prepare_same_inputs_ms": {
+      "default": 26301,
+      "approved": 4331
+    },
+    "firewall_verify_single_run_ms": 11179,
+    "native_client_start_measured": false
+  },
+  "integration_failure_corrected": {
+    "instance": "0ea51780-c836-4d8e-a7d7-002a25bb42b2",
+    "cause": "empty repeated get_id_list is omitted by valid protobuf snapshot",
+    "fix": "normalize missing empty list; preserve required fields and reject unknown keys",
+    "failed_qa_window_closed_after": "owned rejection/exit report, executable and run identity, twice exclusive listener verification",
+    "server_forced_termination": false
+  },
+  "remaining": [
+    "native GUI game exit then stop",
+    "native daily claim and relog",
+    "same-user independent profile proof",
+    "pre-READY failure cleanup UI remains conservative",
+    "daily gameplay event progression and passport tasks remain deferred"
+  ]
+}

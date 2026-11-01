@@ -1,0 +1,189 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-22T18:19:06.028540+00:00",
+  "scope": "user native acceptance plus read-only log and method preservation",
+  "user_confirmed": {
+    "normal_battle": true,
+    "partial_exit": true,
+    "reward_claims": true,
+    "restart_preserved_progress": true,
+    "reward_quantities_manually_reconciled": false
+  },
+  "instances": [
+    {
+      "instance": "aacdb77d-8efc-452e-a287-8b486cc18e96",
+      "events_snapshot_sha256": "db5478c746bc61121656de5f94be0dfa886cb7a1cb0ddca47ec20511c18dba4e",
+      "events_snapshot_bytes": 116238,
+      "event_counts": {
+        "ready": 1,
+        "status": 8,
+        "request_rejected": 18,
+        "connect_received": 24,
+        "tls_established": 24,
+        "extension_response_sent": 13,
+        "sdk_public_query_request_shape": 2,
+        "resource_index_response_sent": 5,
+        "sdk_token_request_shape": 1,
+        "sdk_policy_request_shape": 1,
+        "sdk_mix_login_request_shape": 1,
+        "sdk_server_list_request_shape": 3,
+        "frame_observed": 111,
+        "phase_request": 113,
+        "phase_response_sent": 306,
+        "battle_result_received": 2,
+        "connection_rejected": 1,
+        "stopped": 1
+      },
+      "battle_and_exit_counts": [
+        {
+          "event": "frame_observed",
+          "command": 54030,
+          "code": null,
+          "count": 2
+        },
+        {
+          "event": "phase_request",
+          "command": 54030,
+          "code": "seizure_battle_replied",
+          "count": 2
+        },
+        {
+          "event": "phase_response_sent",
+          "command": 54031,
+          "code": null,
+          "count": 2
+        },
+        {
+          "event": "phase_response_sent",
+          "command": 54003,
+          "code": null,
+          "count": 2
+        },
+        {
+          "event": "phase_response_sent",
+          "command": 54007,
+          "code": null,
+          "count": 2
+        },
+        {
+          "event": "battle_result_received",
+          "command": null,
+          "code": "seizure-report-accepted",
+          "count": 2
+        },
+        {
+          "event": "frame_observed",
+          "command": 54032,
+          "code": null,
+          "count": 2
+        },
+        {
+          "event": "phase_request",
+          "command": 54032,
+          "code": "seizure_battle_replied",
+          "count": 2
+        },
+        {
+          "event": "phase_response_sent",
+          "command": 35013,
+          "code": null,
+          "count": 2
+        },
+        {
+          "event": "phase_response_sent",
+          "command": 54033,
+          "code": null,
+          "count": 2
+        },
+        {
+          "event": "frame_observed",
+          "command": 35014,
+          "code": null,
+          "count": 2
+        },
+        {
+          "event": "phase_request",
+          "command": 35014,
+          "code": "seizure_reward_claimed",
+          "count": 2
+        },
+        {
+          "event": "phase_response_sent",
+          "command": 35015,
+          "code": null,
+          "count": 2
+        },
+        {
+          "event": "connection_rejected",
+          "command": 10050,
+          "code": "tcp-io-error",
+          "count": 1
+        }
+      ],
+      "stop_event_observed": true
+    },
+    {
+      "instance": "fe090e9b-3d84-4c76-bcc4-91ce2c70077d",
+      "events_snapshot_sha256": "831c768b17a8bcd1d1726ba794d3090d2b63606bd3cb02bfd71e5512b252ebdb",
+      "events_snapshot_bytes": 58298,
+      "event_counts": {
+        "ready": 1,
+        "status": 5,
+        "request_rejected": 18,
+        "connect_received": 24,
+        "tls_established": 24,
+        "extension_response_sent": 13,
+        "sdk_public_query_request_shape": 2,
+        "resource_index_response_sent": 5,
+        "sdk_token_request_shape": 1,
+        "sdk_policy_request_shape": 1,
+        "sdk_mix_login_request_shape": 1,
+        "sdk_server_list_request_shape": 3,
+        "frame_observed": 13,
+        "phase_request": 15,
+        "phase_response_sent": 206,
+        "connection_rejected": 1
+      },
+      "battle_and_exit_counts": [
+        {
+          "event": "connection_rejected",
+          "command": 10050,
+          "code": "tcp-io-error",
+          "count": 1
+        }
+      ],
+      "stop_event_observed": false
+    }
+  ],
+  "save_snapshot": {
+    "previous_revision": 273,
+    "observed_revision": 277,
+    "sha256": "19269cef53f16aa2cd4eb4d647b0386ea88a3c286762c7a0244b69f64efbae69",
+    "historical_transactions_preserved": true,
+    "new_transaction_kinds": {
+      "seizure_battle_result": 2,
+      "seizure_reward": 2
+    }
+  },
+  "static_method": {
+    "tool": "tools/research/verify_seizure_stage_flow.py",
+    "tool_sha256": "7fc6a7c328c556507b9ec686d89ed6cf140807740a9f890791c806d8d7420b7c",
+    "unitypy_version": "1.25.2",
+    "lz4_version": "4.4.5",
+    "unity_fallback": "2022.3.62f3c1 (1623fc0bbb97)",
+    "result_matches_prior_evidence_bytes": true,
+    "result_sha256": "3967c2520483817dd5f498db59d9b1dfbda1385ed25f4435b8c9fe322b2d974c",
+    "same_bundle_maps": 26,
+    "referenced_graphs": 5
+  },
+  "limitations": [
+    "reward quantities not manually reconciled by user",
+    "two TCP io-error events recorded on command10050; not reclassified as success",
+    "18 HTTP request_rejected events in each instance remain outside this battle acceptance",
+    "second instance snapshot has no stopped event; not forced to stop for documentation",
+    "method verifier is fixed-build case study, not generic FlowCanvas parser"
+  ],
+  "service_changed": false,
+  "client_started": false,
+  "save_modified_by_recording": false
+}

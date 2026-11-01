@@ -7,7 +7,9 @@ import type { spawn } from 'node:child_process';
 import path from 'node:path';
 import os from 'node:os';
 import { LocalGameSupervisor } from '../src/main/local-game-supervisor';
-import { readLocalClientConfiguration } from '../src/main/local-game-config';
+import { readLocalClientConfiguration, readLocalGameConfiguration } from '../src/main/local-game-config';
+import type { GmControlPayload, GmSendRequest, GmView } from '../src/shared/gm-contracts';
+import type { RequestLogEntry, RequestLogQuery } from '../src/shared/request-log-contracts';
 
 const createdDirectories = new Set<string>();
 
@@ -41,6 +43,21 @@ function sha(bytes: Uint8Array | string): string {
 }
 
 describe('pinned client launch configuration', () => {
+    it('accepts a format-three battle_udp listener from the manifest', async () => {
+        const data = await fixture(3);
+        const configuration = await readLocalGameConfiguration(data.configurationPath);
+        expect(configuration.listeners.map(listener => listener.capability)).toEqual(
+            ['sdk', 'gateway', 'authentication', 'battle_udp']);
+        expect(configuration.listeners[3]?.port).toBe(18186);
+    });
+
+    it('retains format-two three-listener compatibility for legacy configuration', async () => {
+        const data = await fixture(2);
+        const configuration = await readLocalGameConfiguration(data.configurationPath);
+        expect(configuration.listeners.map(listener => listener.capability)).toEqual(
+            ['sdk', 'gateway', 'authentication']);
+    });
+
     it.skipIf(process.platform !== 'win32')('loads only the fixed script from the service profile', async () => {
         const data = await fixture();
         const launcher = await bindClientLauncher(data);
@@ -84,9 +101,10 @@ interface Fixture {
     entryPoint: string;
     profileSha256: string;
     pythonSha256: string;
+    listeners: Array<{ capability: 'sdk' | 'gateway' | 'authentication' | 'battle_udp'; address: '127.0.0.1'; port: number }>;
 }
 
-async function fixture(): Promise<Fixture> {
+async function fixture(formatVersion: 2 | 3 = 3): Promise<Fixture> {
     const root = path.resolve(await mkdtemp(path.join(os.tmpdir(), 'ap-local-game-')));
     createdDirectories.add(root);
     const entryPoint = path.join(root, 'tools', 'lab', 'run_local_service.py');
@@ -134,15 +152,19 @@ async function fixture(): Promise<Fixture> {
     const contentHash = sha(await readFile(contentPath));
     const settingsHash = sha(settingsBytes);
     const approvedPath = path.join(privateRoot, 'approved-manifest.json');
+    const listeners: Fixture['listeners'] = [
+        { capability: 'sdk', address: '127.0.0.1', port: 18443 },
+        { capability: 'gateway', address: '127.0.0.1', port: 18080 },
+        { capability: 'authentication', address: '127.0.0.1', port: 18444 }
+    ];
+    if (formatVersion === 3) {
+        listeners.push({ capability: 'battle_udp', address: '127.0.0.1', port: 18186 });
+    }
     const approved = {
-        format_version: 2,
+        format_version: formatVersion,
         phase: 'initialization',
         entry: 'v5_server.business.h07_local_initialization',
-        listeners: [
-            { capability: 'sdk', address: '127.0.0.1', port: 18443 },
-            { capability: 'gateway', address: '127.0.0.1', port: 18080 },
-            { capability: 'authentication', address: '127.0.0.1', port: 18444 }
-        ],
+        listeners,
         artifacts: {
             settings_store_config: { path: settingsPath, sha256: settingsHash },
             local_session_config: { path: sessionPath, sha256: sessionHash },
@@ -174,10 +196,27 @@ async function fixture(): Promise<Fixture> {
         profileSha256: sha(profileBytes),
         entryPoint
     });
-    return { root, configurationPath, profilePath, entryPoint, profileSha256: sha(profileBytes), pythonSha256 };
+    return { root, configurationPath, profilePath, entryPoint, profileSha256: sha(profileBytes), pythonSha256, listeners };
 }
 
-type FakeRequest = { version: number; ownerId: string; requestId: string; command: 'status' | 'shutdown' };
+type FakeRequest = {
+    version: number;
+    ownerId: string;
+    requestId: string;
+    command: 'status' | 'shutdown';
+} | {
+    version: number;
+    ownerId: string;
+    requestId: string;
+    command: 'gm';
+    payload: GmControlPayload;
+} | {
+    version: number;
+    ownerId: string;
+    requestId: string;
+    command: 'requests';
+    payload: RequestLogQuery;
+};
 type FakeChild = EventEmitter & {
     stdin: PassThrough;
     stdout: PassThrough;
@@ -190,6 +229,8 @@ type FakeChild = EventEmitter & {
     options: { cwd?: string; shell?: boolean; windowsHide?: boolean; stdio?: string[] };
     closed: boolean;
     expire: () => void;
+    setRequestEntries: (entries: RequestLogEntry[]) => void;
+    getRequestEntries: () => RequestLogEntry[];
 };
 
 type FakeMode = 'normal' | 'hold-initial-status' | 'no-first-exit' | 'invalid-owner' | 'ready-extra'
@@ -197,13 +238,15 @@ type FakeMode = 'normal' | 'hold-initial-status' | 'no-first-exit' | 'invalid-ow
     | 'stderr-secret' | 'eof-after-invalid-status' | 'eof-after-invalid-status-wrong-identity'
     | 'eof-before-ready' | 'prestart-checking' | 'prestart-preparing' | 'prestart-starting'
     | 'prestart-no-progress' | 'prestart-exit-zero' | 'prestart-late-starting'
-    | 'prestart-stderr' | 'prestart-invalid-failure';
+    | 'prestart-stderr' | 'prestart-invalid-failure'
+    | 'gm-business-error' | 'gm-malformed-response' | 'gm-large-catalog' | 'hold-gm' | 'hold-requests' | 'requests-malformed-response';
 
 function fakePython(fixtureData: Fixture, mode: FakeMode = 'normal') {
     const children: FakeChild[] = [];
     const commands: string[] = [];
     const spawnFake = ((_exe: string, args: string[], options: FakeChild['options']) => {
         const ownerId = args[args.indexOf('--desktop-control') + 1];
+        let requestEntries: RequestLogEntry[] = [];
         const child = Object.assign(new EventEmitter(), {
             stdin: new PassThrough(),
             stdout: new PassThrough(),
@@ -215,12 +258,16 @@ function fakePython(fixtureData: Fixture, mode: FakeMode = 'normal') {
             args: [...args],
             options: { ...options },
             closed: false,
-            expire: () => undefined
+            expire: () => undefined,
+            setRequestEntries: (entries: RequestLogEntry[]) => { requestEntries = entries.map(entry => ({ ...entry })); },
+            getRequestEntries: () => requestEntries.map(entry => ({ ...entry }))
         }) as FakeChild;
         const index = children.push(child) - 1;
         const startTime = new Date(Date.now() - 1000).toISOString();
-        const endTime = new Date(Date.now() + 60_000).toISOString();
         const manifestSha256 = sha(`manifest-${index}`);
+        let gmRevision = 92;
+        let gmNextHistoryId = 1;
+        let gmHistory: GmView['history'] = [];
         let readySnapshot: Record<string, unknown> | null = null;
         const makeSnapshot = (state: 'READY' | 'STOPPED', adjustments: Record<string, unknown> = {}) => {
             const snapshot = {
@@ -233,19 +280,24 @@ function fakePython(fixtureData: Fixture, mode: FakeMode = 'normal') {
                 manifestSha256,
                 profileSha256: fixtureData.profileSha256,
                 startedAt: startTime,
-                expiresAt: endTime,
+                expiresAt: null,
                 outputDirectory: path.join(fixtureData.root, 'qa', 'h05', 'local-token-login-20261014-a',
                     `initialization-login-manual-${child.instanceId}`),
-                listeners: [
-                    { capability: 'sdk', address: '127.0.0.1', port: 18443, ready: state === 'READY' },
-                    { capability: 'gateway', address: '127.0.0.1', port: 18080, ready: state === 'READY' },
-                    { capability: 'authentication', address: '127.0.0.1', port: 18444, ready: state === 'READY' }
-                ],
-                save: { verified: true, revision: 92, transactionCount: 2, updatedAt: new Date().toISOString() },
+                listeners: fixtureData.listeners.map(listener => ({ ...listener, ready: state === 'READY' })),
+                save: { verified: true, revision: gmRevision, transactionCount: 2, updatedAt: new Date().toISOString() },
                 ...adjustments
             };
             return snapshot;
         };
+        const makeGmView = (): GmView => ({
+            revision: gmRevision,
+            items: mode === 'gm-large-catalog'
+                ? Array.from({ length: 623 }, (_, index) => ({ id: 10000 + index,
+                    name: `完整附件目录物品 ${index}`, category: 'growth_material', category_name: '养成材料' }))
+                : [{ id: 20002, name: '冷却剂', category: 'material', category_name: '养成材料' }, { id: 20003, name: '相位稳定剂', category: 'material', category_name: '养成材料' }],
+            characters: [{ id: 90001, name: '薇儿丹蒂' }],
+            history: gmHistory.slice(0, 20),
+        });
         const send = (value: unknown) => child.stdout.write(`${JSON.stringify(value)}\n`);
         const sendProgress = (stage: string) => send({ kind: 'progress', version: 1, ownerId, stage, at: new Date().toISOString() });
         const close = (code: number | null) => {
@@ -275,12 +327,78 @@ function fakePython(fixtureData: Fixture, mode: FakeMode = 'normal') {
             setImmediate(() => close(0));
         };
         const sendResponse = (request: FakeRequest, requestIndex: number) => {
+            if (request.command === 'requests') {
+                if (mode === 'requests-malformed-response') {
+                    send({ kind: 'requests-response', version: 1, ownerId, requestId: request.requestId,
+                        result: { ok: true, value: { entries: [], nextCursor: 0, dropped: 0, account: 'private' } } });
+                    return;
+                }
+                const query = request.payload as RequestLogQuery;
+                const available = requestEntries.filter(entry => entry.id > query.after);
+                const entries = available.slice(0, query.limit);
+                const oldestId = requestEntries[0]?.id ?? null;
+                const dropped = Math.max(0, (oldestId ?? query.after + 1) - 1 - query.after);
+                const nextCursor = entries.at(-1)?.id ?? Math.max(query.after, (oldestId ?? query.after + 1) - 1);
+                send({ kind: 'requests-response', version: 1, ownerId, requestId: request.requestId,
+                    result: { ok: true, value: { entries, nextCursor, dropped } } });
+                return;
+            }
             if (request.command === 'shutdown') {
                 sendProgress('stopping');
                 sendStopped('command');
                 send({ kind: 'response', version: 1, ownerId, requestId: request.requestId,
                     result: { ok: true, value: makeSnapshot('STOPPED') } });
                 if (!(mode === 'no-first-exit' && index === 0)) setImmediate(() => close(0));
+                return;
+            }
+            if (request.command === 'gm') {
+                const payload = request.payload;
+                if (!payload) throw new Error('GM control payload is missing.');
+                if (mode === 'gm-business-error' && payload.action === 'send') {
+                    send({ kind: 'gm-response', version: 1, ownerId, requestId: request.requestId,
+                        result: { ok: false, error: { code: 'gm-revision-conflict' } } });
+                    return;
+                }
+                if (mode === 'gm-malformed-response') {
+                    send({ kind: 'gm-response', version: 1, ownerId, requestId: request.requestId,
+                        result: { ok: true, value: { ...makeGmView(), unexpected: true } } });
+                    return;
+                }
+                if (payload.action === 'view') {
+                    send({ kind: 'gm-response', version: 1, ownerId, requestId: request.requestId,
+                        result: { ok: true, value: makeGmView() } });
+                    return;
+                }
+                if (payload.expectedRevision !== gmRevision) {
+                    send({ kind: 'gm-response', version: 1, ownerId, requestId: request.requestId,
+                        result: { ok: false, error: { code: 'gm-revision-conflict' } } });
+                    return;
+                }
+                gmRevision += 1;
+                if (readySnapshot?.save && typeof readySnapshot.save === 'object') {
+                    Object.assign(readySnapshot.save, { revision: gmRevision, updatedAt: new Date().toISOString() });
+                }
+                const payloadKind = payload.payload.kind;
+                const title = payloadKind === 'mail'
+                    ? payload.payload.title
+                    : '修正者消息 · 薇儿丹蒂';
+                gmHistory = [{
+                    id: gmNextHistoryId,
+                    kind: payloadKind,
+                    title,
+                    createdAt: Math.floor(Date.now() / 1000),
+                    delivery: 'saved',
+                }, ...gmHistory];
+                send({ kind: 'gm-response', version: 1, ownerId, requestId: request.requestId,
+                    result: { ok: true, value: {
+                        operationId: payload.operationId,
+                        id: gmNextHistoryId,
+                        kind: payloadKind,
+                        revision: gmRevision,
+                        duplicate: false,
+                        delivery: 'online',
+                    } } });
+                gmNextHistoryId += 1;
                 return;
             }
             if (mode === 'manifest-drift') {
@@ -314,6 +432,8 @@ function fakePython(fixtureData: Fixture, mode: FakeMode = 'normal') {
                 const request = JSON.parse(line) as FakeRequest;
                 commands.push(request.command);
                 const requestIndex = child.requests.push(request) - 1;
+                if (mode === 'hold-gm' && request.command === 'gm') continue;
+                if (mode === 'hold-requests' && request.command === 'requests') continue;
                 if (mode === 'hold-initial-status' && request.command === 'status' && requestIndex === 0) continue;
                 sendResponse(request, requestIndex);
             }
@@ -356,7 +476,7 @@ function fakePython(fixtureData: Fixture, mode: FakeMode = 'normal') {
         } else if (mode === 'duplicate-key') {
             child.stdout.write(Buffer.from('{"kind":"progress","kind":"progress"}\n'));
         } else if (mode === 'oversized') {
-            child.stdout.write(Buffer.concat([Buffer.alloc(16 * 1024 + 1, 0x20), Buffer.from('\n')]));
+            child.stdout.write(Buffer.concat([Buffer.alloc(1024 * 1024 + 1, 0x20), Buffer.from('\n')]));
         } else if (mode === 'eof-before-ready') {
             send({ kind: 'failure', version: 1, ownerId, code: 'startup-failed' });
         } else {
@@ -369,10 +489,37 @@ function fakePython(fixtureData: Fixture, mode: FakeMode = 'normal') {
         spawn: spawnFake,
         children,
         commands,
+        setRequestEntries(childIndex: number, entries: RequestLogEntry[]) {
+            const child = children[childIndex];
+            if (!child) throw new Error('Synthetic child is unavailable.');
+            child.setRequestEntries(entries);
+        },
         reply(childIndex: number, requestIndex: number) {
             const child = children[childIndex];
             const request = child?.requests[requestIndex];
             if (!child || !request) throw new Error('Synthetic request is unavailable.');
+            if (request.command === 'gm' && request.payload.action === 'view') {
+                const value: GmView = {
+                    revision: 92,
+                    items: [{ id: 20002, name: '冷却剂', category: 'material', category_name: '养成材料' }, { id: 20003, name: '相位稳定剂', category: 'material', category_name: '养成材料' }],
+                    characters: [{ id: 90001, name: '薇儿丹蒂' }],
+                    history: [],
+                };
+                child.stdout.write(`${JSON.stringify({ kind: 'gm-response', version: 1, ownerId: child.ownerId,
+                    requestId: request.requestId, result: { ok: true, value } })}\n`);
+                return;
+            }
+            if (request.command === 'requests') {
+                const query = request.payload as RequestLogQuery;
+                const available = child.getRequestEntries();
+                const entries = available.filter(entry => entry.id > query.after).slice(0, query.limit);
+                const oldestId = available[0]?.id ?? null;
+                const dropped = Math.max(0, (oldestId ?? query.after + 1) - 1 - query.after);
+                const nextCursor = entries.at(-1)?.id ?? Math.max(query.after, (oldestId ?? query.after + 1) - 1);
+                child.stdout.write(`${JSON.stringify({ kind: 'requests-response', version: 1, ownerId: child.ownerId,
+                    requestId: request.requestId, result: { ok: true, value: { entries, nextCursor, dropped } } })}\n`);
+                return;
+            }
             const snapshot = child.readySnapshot;
             if (!snapshot) throw new Error('Synthetic READY snapshot is unavailable.');
             child.stdout.write(`${JSON.stringify({ kind: 'response', version: 1, ownerId: child.ownerId,
@@ -389,6 +536,21 @@ function fakePython(fixtureData: Fixture, mode: FakeMode = 'normal') {
 function supervisor(data: Fixture, fake: ReturnType<typeof fakePython>, timeouts = {}) {
     return new LocalGameSupervisor({ configurationPath: data.configurationPath, spawn: fake.spawn,
         startupTimeoutMs: 300, requestTimeoutMs: 300, exitTimeoutMs: 300, ...timeouts });
+}
+
+function gmMailRequest(expectedRevision = 92): GmSendRequest {
+    return {
+        expectedRevision,
+        operationId: randomUUID(),
+        payload: {
+            kind: 'mail',
+            title: '合成测试邮件',
+            sender: 'Équipe française',
+            body: '中文 / déjà reçu / 🛰️',
+            expiryDays: 30,
+            attachments: [{ id: 20002, num: 1_000_000 }],
+        },
+    };
 }
 
 describe('private local game supervisor', () => {
@@ -419,12 +581,162 @@ describe('private local game supervisor', () => {
         expect(fake.commands).toEqual(['status', 'status']);
         const stopped = await service.stop();
         expect(stopped).toMatchObject({ state: 'STOPPED', serviceReady: false, snapshot: { state: 'STOPPED' } });
-        expect(fake.commands).toEqual(['status', 'status', 'status', 'shutdown']);
+        expect(fake.commands).toEqual(['status', 'status', 'status', 'requests', 'shutdown']);
 
         const next = await service.start();
         expect(fake.children).toHaveLength(2);
         expect(next.ownerId).not.toBe(ready.ownerId);
         expect(next.snapshot?.instanceId).not.toBe(ready.snapshot?.instanceId);
+        await service.stop();
+    });
+
+    it('reads safe request pages, retains them after stop, and clears them for a new instance', async () => {
+        const data = await fixture();
+        const fake = fakePython(data);
+        const service = supervisor(data, fake);
+        await service.start();
+        const entries: RequestLogEntry[] = [
+            { id: 51, at: new Date().toISOString(), transport: 'game', command: 4102,
+                name: 'station_updated', status: 'ok', durationMs: 32, resultCode: 0, error: null },
+            { id: 52, at: new Date().toISOString(), transport: 'http', command: null,
+                name: 'story_chat', status: 'rejected', durationMs: 1_240, resultCode: 409, error: 'revision-conflict' },
+        ];
+        fake.setRequestEntries(0, entries);
+
+        const first = await service.getRequests({ after: 0, limit: 1 });
+        expect(first).toMatchObject({ entries: [entries[0]], nextCursor: 51, dropped: 50 });
+        expect(fake.children[0]?.requests.at(-1)).toMatchObject({ command: 'requests', payload: { after: 0, limit: 100 } });
+        const second = await service.getRequests({ after: first.nextCursor, limit: 10 });
+        expect(second).toMatchObject({ entries: [entries[1]], nextCursor: 52, dropped: 0 });
+
+        await service.stop();
+        expect(await service.getRequests({ after: 0, limit: 100 })).toMatchObject({
+            entries,
+            nextCursor: 52,
+            dropped: 50,
+        });
+
+        await service.start();
+        expect(await service.getRequests({ after: 0, limit: 100 })).toMatchObject({ entries: [], nextCursor: 0, dropped: 0 });
+        await service.stop();
+    });
+
+    it('continues a verified stop when the best-effort request-log drain times out', async () => {
+        const data = await fixture();
+        const fake = fakePython(data, 'hold-requests');
+        const service = supervisor(data, fake, { requestTimeoutMs: 50 });
+        await service.start();
+
+        await expect(service.stop()).resolves.toMatchObject({ state: 'STOPPED', serviceReady: false });
+        expect(fake.commands).toEqual(['status', 'status', 'requests', 'shutdown']);
+    });
+
+    it('isolates malformed request telemetry from service ownership and shutdown', async () => {
+        const data = await fixture();
+        const fake = fakePython(data, 'requests-malformed-response');
+        const service = supervisor(data, fake);
+        await service.start();
+
+        await expect(service.getRequests({ after: 0, limit: 100 })).rejects.toMatchObject({ code: 'LOCAL_GAME_CONTROL_INVALID' });
+        expect(service.getStatus()).toMatchObject({ state: 'READY', serviceReady: true, canStop: true });
+        await expect(service.stop()).resolves.toMatchObject({ state: 'STOPPED', serviceReady: false });
+        expect(fake.commands.at(-1)).toBe('shutdown');
+    });
+
+    it('retains only the latest 8192 control request identities during a long session', async () => {
+        const data = await fixture();
+        const fake = fakePython(data);
+        const service = supervisor(data, fake);
+        await service.start();
+
+        for (let index = 0; index < 8_200; index += 1) {
+            await service.getRequests({ after: 0, limit: 1 });
+        }
+        const privateState = service as unknown as { child: { usedRequestIds: Set<string> } | null };
+        expect(privateState.child?.usedRequestIds.size).toBe(8_192);
+        expect(service.getStatus()).toMatchObject({ state: 'READY', serviceReady: true });
+        await service.stop();
+    });
+
+    it('reads the GM catalog and serializes send with a verified service status refresh', async () => {
+        const data = await fixture();
+        const fake = fakePython(data);
+        const service = supervisor(data, fake);
+        await service.start();
+
+        const view = await service.gmView();
+        expect(view).toMatchObject({ revision: 92, items: [{ id: 20002, name: '冷却剂', category: 'material', category_name: '养成材料' }, { id: 20003, name: '相位稳定剂', category: 'material', category_name: '养成材料' }],
+            characters: [{ id: 90001, name: '薇儿丹蒂' }], history: [] });
+        const receipt = await service.gmSend(gmMailRequest());
+        expect(receipt).toMatchObject({ kind: 'mail', revision: 93, duplicate: false, delivery: 'online' });
+        expect(receipt.operationId).toMatch(/^[0-9a-f-]{36}$/);
+        expect(service.getStatus()).toMatchObject({ state: 'READY', serviceReady: true, canStop: true,
+            save: { revision: 93 } });
+        expect(fake.commands).toEqual(['status', 'gm', 'gm', 'status']);
+        expect(fake.children[0]?.requests[1]).toMatchObject({ command: 'gm', payload: { action: 'view' } });
+        expect(fake.children[0]?.requests[2]).toMatchObject({ command: 'gm', payload: {
+            action: 'send', expectedRevision: 92, payload: { kind: 'mail', attachments: [{ id: 20002, num: 1_000_000 }] },
+        } });
+        const mailRequest = fake.children[0]?.requests[2];
+        if (!mailRequest || mailRequest.command !== 'gm' || mailRequest.payload.action !== 'send') {
+            throw new Error('Synthetic GM send request was not captured.');
+        }
+        expect(mailRequest.payload.payload).toEqual(gmMailRequest().payload);
+    });
+
+    it('rejects a GM business error without dropping healthy service ownership', async () => {
+        const data = await fixture();
+        const fake = fakePython(data, 'gm-business-error');
+        const service = supervisor(data, fake);
+        await service.start();
+        await service.gmView();
+
+        await expect(service.gmSend(gmMailRequest())).rejects.toMatchObject({
+            code: 'gm-revision-conflict',
+            detail: '存档内容已变化，已刷新目录。请再次检查后重试。',
+        });
+        expect(service.getStatus()).toMatchObject({ state: 'READY', serviceReady: true, canStop: true });
+        expect(fake.children[0]?.closed).toBe(false);
+        expect(await service.gmView()).toMatchObject({ revision: 92 });
+    });
+
+    it('accepts a bounded full catalog larger than the former 64 KiB response budget', async () => {
+        const data = await fixture();
+        const fake = fakePython(data, 'gm-large-catalog');
+        const service = supervisor(data, fake);
+        await service.start();
+        const view = await service.gmView();
+        expect(view.items).toHaveLength(623);
+        expect(Buffer.byteLength(JSON.stringify(view))).toBeGreaterThan(64 * 1024);
+        expect(service.getStatus()).toMatchObject({ state: 'READY', serviceReady: true });
+        await expect(service.stop()).resolves.toMatchObject({ state: 'STOPPED' });
+    });
+
+    it('fails closed on an invalid GM response shape', async () => {
+        const data = await fixture();
+        const fake = fakePython(data, 'gm-malformed-response');
+        const service = supervisor(data, fake);
+        await service.start();
+
+        await expect(service.gmView()).rejects.toMatchObject({ code: 'LOCAL_GAME_CONTROL_INVALID' });
+        expect(service.getStatus()).toMatchObject({ state: 'FAILED', serviceReady: false,
+            lastError: { code: 'LOCAL_GAME_CONTROL_INVALID' } });
+    });
+
+    it('keeps GM pipe work exclusive with refresh and stop until its response arrives', async () => {
+        const data = await fixture();
+        const fake = fakePython(data, 'hold-gm');
+        const service = supervisor(data, fake);
+        await service.start();
+
+        const viewPromise = service.gmView();
+        await waitFor(() => fake.children[0]?.requests.length === 2, 'Synthetic GM view request did not arrive.');
+        expect(service.getStatus()).toMatchObject({ state: 'READY', serviceReady: true, canStop: false });
+        await expect(service.stop()).rejects.toMatchObject({ code: 'SERVICE_BUSY' });
+        await expect(service.refresh()).rejects.toMatchObject({ code: 'SERVICE_BUSY' });
+        fake.reply(0, 1);
+        await expect(viewPromise).resolves.toMatchObject({ revision: 92 });
+        expect(service.getStatus()).toMatchObject({ state: 'READY', serviceReady: true, canStop: true });
         await service.stop();
     });
 
@@ -564,7 +876,7 @@ describe('private local game supervisor', () => {
         await start;
         await quitting;
         expect(service.getStatus()).toMatchObject({ state: 'STOPPED', serviceReady: false });
-        expect(fake.commands).toEqual(['status', 'status', 'shutdown']);
+        expect(fake.commands).toEqual(['status', 'status', 'requests', 'shutdown']);
     });
 
     it('cooperatively closes its pipe after protocol failure and clears ownership only on child close', async () => {

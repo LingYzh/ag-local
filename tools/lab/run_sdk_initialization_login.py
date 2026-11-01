@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from tools.runtime.build_phase_manifest import build
+from tools.lab import local_service_binding as source_admission
 from v5_server.business import h05_tls_mix_login as token_login
 from v5_server.business import h06_local_authentication as auth_login
 from v5_server.business import h07_local_initialization as init_login
@@ -91,7 +92,139 @@ MODULE_PATHS = {
     "v5_server.business.h07_role_collections": "v5_server/business/h07_role_collections.py",
     "v5_server.business.h07_role_archive_rules": "v5_server/business/h07_role_archive_rules.py",
     "v5_server.business.h07_task_rewards": "v5_server/business/h07_task_rewards.py",
+    "v5_server.business.h07_local_resources": "v5_server/business/h07_local_resources.py",
+    "v5_server.business.h07_station_shop": "v5_server/business/h07_station_shop.py",
+    "v5_server.business.h07_character_growth": "v5_server/business/h07_character_growth.py",
+    "v5_server.business.h07_character_growth_rules": "v5_server/business/h07_character_growth_rules.py",
+    "v5_server.business.h07_passport": "v5_server/business/h07_passport.py",
+    "v5_server.business.h07_mail_attachments": "v5_server/business/h07_mail_attachments.py",
+    "v5_server.business.h07_client_guides": "v5_server/business/h07_client_guides.py",
+    "v5_server.business.h07_equipment": "v5_server/business/h07_equipment.py",
+    "v5_server.business.h07_equipment_rules": "v5_server/business/h07_equipment_rules.py",
+    "v5_server.business.h07_servants": "v5_server/business/h07_servants.py",
+    "v5_server.business.h07_servants_rules": "v5_server/business/h07_servants_rules.py",
+    "v5_server.business.h07_gear_rpc": "v5_server/business/h07_gear_rpc.py",
+    "v5_server.business.h07_station": "v5_server/business/h07_station.py",
+    "v5_server.business.h07_station_rules": "v5_server/business/h07_station_rules.py",
+    "v5_server.business.h07_equipment_enchant": "v5_server/business/h07_equipment_enchant.py",
+    "v5_server.business.h07_equipment_enchant_rules": "v5_server/business/h07_equipment_enchant_rules.py",
+    "v5_server.business.h07_chips": "v5_server/business/h07_chips.py",
+    "v5_server.business.h07_chips_rules": "v5_server/business/h07_chips_rules.py",
+    "v5_server.business.h07_astrolabe": "v5_server/business/h07_astrolabe.py",
+    "v5_server.business.h07_astrolabe_rules": "v5_server/business/h07_astrolabe_rules.py",
+    "v5_server.business.h07_mimir_plans": "v5_server/business/h07_mimir_plans.py",
+    "v5_server.business.h07_equipment_plans": "v5_server/business/h07_equipment_plans.py",
+    "v5_server.business.h07_formations": "v5_server/business/h07_formations.py",
+    "v5_server.business.h07_formations_rules": "v5_server/business/h07_formations_rules.py",
+    "v5_server.business.h07_battle_target": "v5_server/business/h07_battle_target.py",
+    "v5_server.business.h08_seizure_rewards": "v5_server/business/h08_seizure_rewards.py",
+    "v5_server.business.h08_seizure_rules": "v5_server/business/h08_seizure_rules.py",
+    "v5_server.network.battle_wire": "v5_server/network/battle_wire.py",
+    "v5_server.network.battle_report": "v5_server/network/battle_report.py",
+    "v5_server.network.battle_channel": "v5_server/network/battle_channel.py",
+    "v5_server.network.battle_endpoint": "v5_server/network/battle_endpoint.py",
+    "v5_server.business.h08_battle_session": "v5_server/business/h08_battle_session.py",
+    "v5_server.business.h08_battle_player": "v5_server/business/h08_battle_player.py",
+    "v5_server.business.h08_seizure_battle": "v5_server/business/h08_seizure_battle.py",
+    "v5_server.business.h08_story_rules": "v5_server/business/h08_story_rules.py",
+    "v5_server.business.h08_story_replay": "v5_server/business/h08_story_replay.py",
+    "v5_server.business.h08_prologue_rules": "v5_server/business/h08_prologue_rules.py",
+    "v5_server.business.h08_expired_materials": "v5_server/business/h08_expired_materials.py",
+    "v5_server.business.h08_chapter_rewards": "v5_server/business/h08_chapter_rewards.py",
+    "v5_server.business.h08_battle_preferences": "v5_server/business/h08_battle_preferences.py",
+    "v5_server.business.h08_resource_battles": "v5_server/business/h08_resource_battles.py",
+    "v5_server.business.h08_resource_battle_rules": "v5_server/business/h08_resource_battle_rules.py",
+    "v5_server.business.h08_resource_battle_rpc": "v5_server/business/h08_resource_battle_rpc.py",
+    "v5_server.business.h08_captured_queries": "v5_server/business/h08_captured_queries.py",
+    "v5_server.business.h08_captured_selections": "v5_server/business/h08_captured_selections.py",
+    "v5_server.business.h08_equip_battle_rules": "v5_server/business/h08_equip_battle_rules.py",
+    "v5_server.business.h08_equip_battles": "v5_server/business/h08_equip_battles.py",
+    "v5_server.business.h08_joint_rotation": "v5_server/business/h08_joint_rotation.py",
+    "v5_server.business.h08_profile": "v5_server/business/h08_profile.py",
+    "v5_server.business.h08_gm": "v5_server/business/h08_gm.py",
+    "v5_server.business.h08_story_chat": "v5_server/business/h08_story_chat.py",
+    "v5_server.business.h08_hall_interaction": "v5_server/business/h08_hall_interaction.py",
+    "v5_server.business.h08_mail_catalog": "v5_server/business/h08_mail_catalog.py",
+    "v5_server.business.h08_item_use": "v5_server/business/h08_item_use.py",
+    "v5_server.business.h08_draw_queries": "v5_server/business/h08_draw_queries.py",
+    "v5_server.business.h08_achievement_rules": "v5_server/business/h08_achievement_rules.py",
+    "v5_server.business.h08_achievement": "v5_server/business/h08_achievement.py",
+    "v5_server.business.h08_weekly_mode_rules": "v5_server/business/h08_weekly_mode_rules.py",
+    "v5_server.business.h08_weekly_modes": "v5_server/business/h08_weekly_modes.py",
+    "v5_server.business.h08_daily_shop_rules": "v5_server/business/h08_daily_shop_rules.py",
+    "v5_server.business.h08_daily_shop": "v5_server/business/h08_daily_shop.py",
+    "v5_server.business.h08_configured_shop_rules": "v5_server/business/h08_configured_shop_rules.py",
+    "v5_server.business.h08_configured_shop": "v5_server/business/h08_configured_shop.py",
+    "v5_server.business.h08_item_grant_rules": "v5_server/business/h08_item_grant_rules.py",
+    "v5_server.business.h08_item_grants": "v5_server/business/h08_item_grants.py",
+    "v5_server.business.h08_polyhedron_redpoint": "v5_server/business/h08_polyhedron_redpoint.py",
+    "v5_server.business.h07_hero_star_rules": "v5_server/business/h07_hero_star_rules.py",
+    "v5_server.business.h08_hero_trial": "v5_server/business/h08_hero_trial.py",
+    "v5_server.business.h07_hero_fragment_exchange": "v5_server/business/h07_hero_fragment_exchange.py",
+    "v5_server.business.h07_trust_exchange": "v5_server/business/h07_trust_exchange.py",
+    "v5_server.business.h07_weapon_modules": "v5_server/business/h07_weapon_modules.py",
+    "v5_server.business.h07_servant_exchange": "v5_server/business/h07_servant_exchange.py",
+    "v5_server.business.h08_shop_read_marks": "v5_server/business/h08_shop_read_marks.py",
+    "v5_server.business.h08_transition": "v5_server/business/h08_transition.py",
+    "v5_server.business.h08_transition_rules": "v5_server/business/h08_transition_rules.py",
+    "v5_server.business.h08_dorm_preferences": "v5_server/business/h08_dorm_preferences.py",
+    "v5_server.business.h08_item_exchange": "v5_server/business/h08_item_exchange.py",
+    "v5_server.business.h08_race_collect": "v5_server/business/h08_race_collect.py",
+    "v5_server.business.h08_race_collect_rules": "v5_server/business/h08_race_collect_rules.py",
+    "v5_server.business.h08_dance_sequences": "v5_server/business/h08_dance_sequences.py",
+    "v5_server.business.h08_rogue_collection": "v5_server/business/h08_rogue_collection.py",
+    "v5_server.business.h08_letter_read_marks": "v5_server/business/h08_letter_read_marks.py",
+    "v5_server.business.h08_accumulate_sign": "v5_server/business/h08_accumulate_sign.py",
+    "v5_server.business.h08_month_card_tip": "v5_server/business/h08_month_card_tip.py",
+    "v5_server.business.h08_equipment_decompose": "v5_server/business/h08_equipment_decompose.py",
+    "v5_server.business.h08_equipment_decompose_rules": "v5_server/business/h08_equipment_decompose_rules.py",
+    "v5_server.business.h08_recharge_rewards": "v5_server/business/h08_recharge_rewards.py",
+    "v5_server.business.h08_recharge_rewards_rules": "v5_server/business/h08_recharge_rewards_rules.py",
+    "v5_server.business.h08_weekly_read_marks": "v5_server/business/h08_weekly_read_marks.py",
+    "v5_server.business.h08_diamond_exchange": "v5_server/business/h08_diamond_exchange.py",
+    "v5_server.business.h08_relation_story_rewards": "v5_server/business/h08_relation_story_rewards.py",
+    "v5_server.business.h08_relation_story_reward_rules": "v5_server/business/h08_relation_story_reward_rules.py",
+    "v5_server.business.h08_loading_preferences": "v5_server/business/h08_loading_preferences.py",
+    "v5_server.business.h08_combo_skill_upgrade": "v5_server/business/h08_combo_skill_upgrade.py",
+    "v5_server.business.h08_combo_skill_upgrade_rules": "v5_server/business/h08_combo_skill_upgrade_rules.py",
+    "v5_server.business.h08_newbie_level_rewards": "v5_server/business/h08_newbie_level_rewards.py",
+    "v5_server.business.h08_newbie_level_reward_rules": "v5_server/business/h08_newbie_level_reward_rules.py",
+    "v5_server.business.h08_activity_point_rewards": "v5_server/business/h08_activity_point_rewards.py",
+    "v5_server.business.h08_activity_point_reward_rules": "v5_server/business/h08_activity_point_reward_rules.py",
+    "v5_server.business.h08_skin_story_rewards": "v5_server/business/h08_skin_story_rewards.py",
+    "v5_server.business.h08_skin_story_reward_rules": "v5_server/business/h08_skin_story_reward_rules.py",
+    "v5_server.business.h08_oath_story_reads": "v5_server/business/h08_oath_story_reads.py",
+    "v5_server.business.h08_oath_story_read_rules": "v5_server/business/h08_oath_story_read_rules.py",
+    "v5_server.business.h08_backhome_details": "v5_server/business/h08_backhome_details.py",
+    "v5_server.business.h08_draw_details_rules": "v5_server/business/h08_draw_details_rules.py",
+    "v5_server.business.h08_hero_choice_rules": "v5_server/business/h08_hero_choice_rules.py",
+    "v5_server.business.h08_hero_choice": "v5_server/business/h08_hero_choice.py",
+    "v5_server.business.h08_unclaimed_tips": "v5_server/business/h08_unclaimed_tips.py",
+    "v5_server.business.h08_dorm_layout": "v5_server/business/h08_dorm_layout.py",
+    "v5_server.business.h08_sdk_images": "v5_server/business/h08_sdk_images.py",
+    "v5_server.business.h08_idol_pve": "v5_server/business/h08_idol_pve.py",
+    "v5_server.business.h08_idol_score": "v5_server/business/h08_idol_score.py",
+    "v5_server.business.h08_canteen_claim": "v5_server/business/h08_canteen_claim.py",
+    "v5_server.business.h08_canteen_claim_rules": "v5_server/business/h08_canteen_claim_rules.py",
+    "v5_server.business.h08_canteen_dispatch_rules": "v5_server/business/h08_canteen_dispatch_rules.py",
+    "v5_server.business.h08_normal_guides": "v5_server/business/h08_normal_guides.py",
+    "v5_server.business.h08_normal_guides_rules": "v5_server/business/h08_normal_guides_rules.py",
+    "v5_server.business.h08_canteen_business": "v5_server/business/h08_canteen_business.py",
+    "v5_server.business.h08_canteen_business_rules": "v5_server/business/h08_canteen_business_rules.py",
 }
+SEIZURE_REWARD_HANDLERS = (35014,)
+BATTLE_AUTHENTICATION_HANDLERS = (54030, 54032, 54300)
+STORY_REPLAY_AUTHENTICATION_HANDLERS = (54034,)
+EXPIRED_MATERIALS_AUTHENTICATION_HANDLERS = (17018,)
+CAPTURED_AUTHENTICATION_HANDLERS = (54038, 15024, 19030, 32042, 56002)
+CAPTURED_SELECTION_AUTHENTICATION_HANDLERS = (44016, 44024)
+BATTLE_UDP_PORT_HANDLERS = (100, 123, 130, 132)
+PROFILE_AUTHENTICATION_HANDLERS = (
+    32012, 32014, 32032, 32034, 32114, 32116, 32120,
+)
+GM_AUTHENTICATION_HANDLERS = (32038, 32056, 19034)
+STORY_CHAT_AUTHENTICATION_HANDLERS = (91002, 91006, 91014, 91016)
+AUTHENTICATION_HANDLERS = tuple(init_login.STAGE_CONTRACT.authentication_handlers)
 
 
 class ControllerError(RuntimeError):
@@ -218,14 +351,272 @@ VOICE_HASHES = (
 def _validate_module_contract() -> None:
     contract = init_login.STAGE_CONTRACT
     if (
-        init_login.ENTRY != "v5_server.business.h07_local_initialization"
+        len(MODULE_PATHS) != 151
+        or len(source_admission.PRE_CONTRACT_EXHAUSTION_MODULE_NAMES) != 118
+        or len(source_admission.CURRENT_CONTRACT_EXHAUSTION_MODULE_NAMES) != 17
+        or source_admission.CURRENT_CONTRACT_EXHAUSTION_MODULE_NAMES != frozenset({
+            "v5_server.business.h08_recharge_rewards",
+            "v5_server.business.h08_recharge_rewards_rules",
+            "v5_server.business.h08_weekly_read_marks",
+            "v5_server.business.h08_diamond_exchange",
+            "v5_server.business.h08_relation_story_rewards",
+            "v5_server.business.h08_relation_story_reward_rules",
+            "v5_server.business.h08_loading_preferences",
+            "v5_server.business.h08_combo_skill_upgrade",
+            "v5_server.business.h08_combo_skill_upgrade_rules",
+            "v5_server.business.h08_newbie_level_rewards",
+            "v5_server.business.h08_newbie_level_reward_rules",
+            "v5_server.business.h08_activity_point_rewards",
+            "v5_server.business.h08_activity_point_reward_rules",
+            "v5_server.business.h08_skin_story_rewards",
+            "v5_server.business.h08_skin_story_reward_rules",
+            "v5_server.business.h08_oath_story_reads",
+            "v5_server.business.h08_oath_story_read_rules",
+        })
+        or set(MODULE_PATHS) != source_admission.CURRENT_MODULE_NAMES
+        or source_admission.PRE_REMAINING_CATALOG_MODULE_NAMES
+        != source_admission.PRE_EVIDENCE_MODULE_NAMES - source_admission.CURRENT_REMAINING_CATALOG_MODULE_NAMES
+        or source_admission.PRE_SAMPLE_COMPLETION_MODULE_NAMES
+        != source_admission.PRE_REMAINING_CATALOG_MODULE_NAMES - source_admission.CURRENT_SAMPLE_COMPLETION_MODULE_NAMES
+        or source_admission.PRE_CONTRACT_COMPLETION_MODULE_NAMES
+        != (source_admission.PRE_TRUST_EXCHANGE_MODULE_NAMES
+            | source_admission.CURRENT_TRUST_EXCHANGE_MODULE_NAMES)
+        or source_admission.PRE_OFFLINE_COMPLETION_MODULE_NAMES
+        != (source_admission.PRE_CONTRACT_COMPLETION_MODULE_NAMES
+            | source_admission.CURRENT_CONTRACT_COMPLETION_MODULE_NAMES)
+        or source_admission.PRE_CONTRACT_EXHAUSTION_MODULE_NAMES
+        != (source_admission.PRE_OFFLINE_COMPLETION_MODULE_NAMES
+            | source_admission.CURRENT_OFFLINE_COMPLETION_MODULE_NAMES)
+        or source_admission.PRE_SAMPLE_INTEGRATION_MODULE_NAMES
+        != (source_admission.PRE_CONTRACT_EXHAUSTION_MODULE_NAMES
+            | source_admission.CURRENT_CONTRACT_EXHAUSTION_MODULE_NAMES)
+        or source_admission.PRE_COLLECTED_INTEGRATION_MODULE_NAMES
+        != (source_admission.PRE_SAMPLE_INTEGRATION_MODULE_NAMES
+            | source_admission.CURRENT_SAMPLE_INTEGRATION_MODULE_NAMES)
+        or source_admission.PRE_SDK_IMAGES_MODULE_NAMES
+        != (source_admission.PRE_COLLECTED_INTEGRATION_MODULE_NAMES
+            | source_admission.CURRENT_COLLECTED_INTEGRATION_MODULE_NAMES)
+        or source_admission.PRE_SDK_PRODUCERS_MODULE_NAMES
+        != (source_admission.PRE_SDK_IMAGES_MODULE_NAMES
+            | source_admission.CURRENT_SDK_IMAGES_MODULE_NAMES)
+        or len(source_admission.PRE_SDK_IMAGES_MODULE_NAMES) != 141
+        or len(source_admission.PRE_SDK_PRODUCERS_MODULE_NAMES) != 142
+        or source_admission.CURRENT_SDK_PRODUCERS_MODULE_NAMES != frozenset({
+            "v5_server.business.h08_idol_pve",
+            "v5_server.business.h08_idol_score",
+            "v5_server.business.h08_canteen_claim",
+            "v5_server.business.h08_canteen_claim_rules",
+        })
+        or source_admission.PRE_CANTEEN_DISPATCH_MODULE_NAMES != (source_admission.PRE_SDK_PRODUCERS_MODULE_NAMES
+            | source_admission.CURRENT_SDK_PRODUCERS_MODULE_NAMES)
+        or len(source_admission.PRE_CANTEEN_DISPATCH_MODULE_NAMES) != 146
+        or len(source_admission.PRE_CANTEEN_DISPATCH_AUTHENTICATION_HANDLERS) != 197
+        or source_admission.PRE_CANTEEN_BUSINESS_MODULE_NAMES != (source_admission.PRE_CANTEEN_DISPATCH_MODULE_NAMES
+            | {"v5_server.business.h08_canteen_dispatch_rules"}
+            | source_admission.CURRENT_NORMAL_GUIDES_MODULE_NAMES)
+        or source_admission.PRE_NORMAL_GUIDES_MODULE_NAMES
+        != (source_admission.PRE_CANTEEN_DISPATCH_MODULE_NAMES
+            | {"v5_server.business.h08_canteen_dispatch_rules"})
+        or len(source_admission.PRE_NORMAL_GUIDES_MODULE_NAMES) != 147
+        or len(source_admission.PRE_NORMAL_GUIDES_AUTHENTICATION_HANDLERS) != 198
+        or len(source_admission.PRE_CANTEEN_BUSINESS_MODULE_NAMES) != 149
+        or len(source_admission.PRE_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS) != 199
+        or source_admission.CURRENT_CANTEEN_BUSINESS_MODULE_NAMES != frozenset({
+            "v5_server.business.h08_canteen_business",
+            "v5_server.business.h08_canteen_business_rules",
+        })
+        or source_admission.CURRENT_MODULE_NAMES != (source_admission.PRE_CANTEEN_BUSINESS_MODULE_NAMES
+            | source_admission.CURRENT_CANTEEN_BUSINESS_MODULE_NAMES)
+        or len(source_admission.CURRENT_MODULE_NAMES) != 151
+        or source_admission.CURRENT_NORMAL_GUIDES_MODULE_NAMES != frozenset({
+            "v5_server.business.h08_normal_guides",
+            "v5_server.business.h08_normal_guides_rules",
+        })
+        or len(source_admission.PRE_SAMPLE_INTEGRATION_MODULE_NAMES) != 135
+        or source_admission.CURRENT_SAMPLE_INTEGRATION_MODULE_NAMES != frozenset({
+            "v5_server.business.h08_backhome_details",
+            "v5_server.business.h08_draw_details_rules",
+        })
+        or source_admission.PRE_BUSINESS_EXPANSION_MODULE_NAMES
+        != source_admission.PRE_SAMPLE_COMPLETION_MODULE_NAMES - source_admission.CURRENT_BUSINESS_EXPANSION_MODULE_NAMES
+        or any(
+            path != (
+                name.replace(".", "/") + "/__init__.py"
+                if name in ("v5_server", "v5_server.business", "v5_server.network")
+                else name.replace(".", "/") + ".py"
+            )
+            for name, path in MODULE_PATHS.items()
+        )
+        or MODULE_PATHS.get("v5_server.business.h08_chapter_rewards")
+        != "v5_server/business/h08_chapter_rewards.py"
+        or MODULE_PATHS.get("v5_server.business.h08_battle_preferences")
+        != "v5_server/business/h08_battle_preferences.py"
+        or MODULE_PATHS.get("v5_server.business.h08_seizure_rewards")
+        != "v5_server/business/h08_seizure_rewards.py"
+        or MODULE_PATHS.get("v5_server.business.h08_seizure_rules")
+        != "v5_server/business/h08_seizure_rules.py"
+        or MODULE_PATHS.get("v5_server.business.h08_story_rules")
+        != "v5_server/business/h08_story_rules.py"
+        or MODULE_PATHS.get("v5_server.business.h08_story_replay")
+        != "v5_server/business/h08_story_replay.py"
+        or MODULE_PATHS.get("v5_server.business.h08_prologue_rules")
+        != "v5_server/business/h08_prologue_rules.py"
+        or MODULE_PATHS.get("v5_server.business.h08_expired_materials")
+        != "v5_server/business/h08_expired_materials.py"
+        or MODULE_PATHS.get("v5_server.business.h08_resource_battles")
+        != "v5_server/business/h08_resource_battles.py"
+        or MODULE_PATHS.get("v5_server.business.h08_resource_battle_rules")
+        != "v5_server/business/h08_resource_battle_rules.py"
+        or MODULE_PATHS.get("v5_server.business.h08_resource_battle_rpc")
+        != "v5_server/business/h08_resource_battle_rpc.py"
+        or MODULE_PATHS.get("v5_server.business.h08_captured_queries")
+        != "v5_server/business/h08_captured_queries.py"
+        or MODULE_PATHS.get("v5_server.business.h08_captured_selections")
+        != "v5_server/business/h08_captured_selections.py"
+        or MODULE_PATHS.get("v5_server.business.h08_equip_battle_rules")
+        != "v5_server/business/h08_equip_battle_rules.py"
+        or MODULE_PATHS.get("v5_server.business.h08_equip_battles")
+        != "v5_server/business/h08_equip_battles.py"
+        or MODULE_PATHS.get("v5_server.business.h08_joint_rotation")
+        != "v5_server/business/h08_joint_rotation.py"
+        or MODULE_PATHS.get("v5_server.business.h08_gm")
+        != "v5_server/business/h08_gm.py"
+        or MODULE_PATHS.get("v5_server.business.h08_story_chat")
+        != "v5_server/business/h08_story_chat.py"
+        or MODULE_PATHS.get("v5_server.business.h08_mail_catalog")
+        != "v5_server/business/h08_mail_catalog.py"
+        or MODULE_PATHS.get("v5_server.business.h08_item_use")
+        != "v5_server/business/h08_item_use.py"
+        or MODULE_PATHS.get("v5_server.business.h08_hall_interaction")
+        != "v5_server/business/h08_hall_interaction.py"
+        or MODULE_PATHS.get("v5_server.business.h07_hero_star_rules")
+        != "v5_server/business/h07_hero_star_rules.py"
+        or MODULE_PATHS.get("v5_server.business.h08_hero_trial")
+        != "v5_server/business/h08_hero_trial.py"
+        or MODULE_PATHS.get("v5_server.business.h07_hero_fragment_exchange")
+        != "v5_server/business/h07_hero_fragment_exchange.py"
+        or MODULE_PATHS.get("v5_server.business.h07_trust_exchange")
+        != "v5_server/business/h07_trust_exchange.py"
+        or MODULE_PATHS.get("v5_server.business.h07_weapon_modules")
+        != "v5_server/business/h07_weapon_modules.py"
+        or MODULE_PATHS.get("v5_server.business.h07_servant_exchange")
+        != "v5_server/business/h07_servant_exchange.py"
+        or MODULE_PATHS.get("v5_server.business.h08_recharge_rewards")
+        != "v5_server/business/h08_recharge_rewards.py"
+        or MODULE_PATHS.get("v5_server.business.h08_recharge_rewards_rules")
+        != "v5_server/business/h08_recharge_rewards_rules.py"
+        or MODULE_PATHS.get("v5_server.business.h08_weekly_read_marks")
+        != "v5_server/business/h08_weekly_read_marks.py"
+        or MODULE_PATHS.get("v5_server.business.h08_diamond_exchange")
+        != "v5_server/business/h08_diamond_exchange.py"
+        or MODULE_PATHS.get("v5_server.business.h08_relation_story_rewards")
+        != "v5_server/business/h08_relation_story_rewards.py"
+        or MODULE_PATHS.get("v5_server.business.h08_relation_story_reward_rules")
+        != "v5_server/business/h08_relation_story_reward_rules.py"
+        or MODULE_PATHS.get("v5_server.business.h08_loading_preferences")
+        != "v5_server/business/h08_loading_preferences.py"
+        or MODULE_PATHS.get("v5_server.business.h08_combo_skill_upgrade")
+        != "v5_server/business/h08_combo_skill_upgrade.py"
+        or MODULE_PATHS.get("v5_server.business.h08_combo_skill_upgrade_rules")
+        != "v5_server/business/h08_combo_skill_upgrade_rules.py"
+        or MODULE_PATHS.get("v5_server.business.h08_newbie_level_rewards")
+        != "v5_server/business/h08_newbie_level_rewards.py"
+        or MODULE_PATHS.get("v5_server.business.h08_newbie_level_reward_rules")
+        != "v5_server/business/h08_newbie_level_reward_rules.py"
+        or MODULE_PATHS.get("v5_server.business.h08_activity_point_rewards")
+        != "v5_server/business/h08_activity_point_rewards.py"
+        or MODULE_PATHS.get("v5_server.business.h08_activity_point_reward_rules")
+        != "v5_server/business/h08_activity_point_reward_rules.py"
+        or MODULE_PATHS.get("v5_server.business.h08_skin_story_rewards")
+        != "v5_server/business/h08_skin_story_rewards.py"
+        or MODULE_PATHS.get("v5_server.business.h08_skin_story_reward_rules")
+        != "v5_server/business/h08_skin_story_reward_rules.py"
+        or MODULE_PATHS.get("v5_server.business.h08_oath_story_reads")
+        != "v5_server/business/h08_oath_story_reads.py"
+        or MODULE_PATHS.get("v5_server.business.h08_oath_story_read_rules")
+        != "v5_server/business/h08_oath_story_read_rules.py"
+        or SEIZURE_REWARD_HANDLERS != (35014,)
+        or BATTLE_AUTHENTICATION_HANDLERS != (54030, 54032, 54300)
+        or STORY_REPLAY_AUTHENTICATION_HANDLERS != (54034,)
+        or EXPIRED_MATERIALS_AUTHENTICATION_HANDLERS != (17018,)
+        or CAPTURED_AUTHENTICATION_HANDLERS != (54038, 15024, 19030, 32042, 56002)
+        or CAPTURED_SELECTION_AUTHENTICATION_HANDLERS != (44016, 44024)
+        or BATTLE_UDP_PORT_HANDLERS != (100, 123, 130, 132)
+        or AUTHENTICATION_HANDLERS.count(32054) != 1
+        or AUTHENTICATION_HANDLERS != tuple(contract.authentication_handlers)
+        or len(AUTHENTICATION_HANDLERS) != 203
+        or len(set(AUTHENTICATION_HANDLERS)) != 203
+        or len(source_admission.PRE_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS) != 172
+        or len(source_admission.CURRENT_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS) != 14
+        or AUTHENTICATION_HANDLERS != source_admission.CURRENT_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS[:145] != source_admission.PRE_DRAW_SELECTION_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS[:145][-47:-29]
+        != (*SEIZURE_REWARD_HANDLERS, *BATTLE_AUTHENTICATION_HANDLERS,
+            *STORY_REPLAY_AUTHENTICATION_HANDLERS,
+            *EXPIRED_MATERIALS_AUTHENTICATION_HANDLERS, 24014, 13054,
+            *CAPTURED_AUTHENTICATION_HANDLERS,
+            *CAPTURED_SELECTION_AUTHENTICATION_HANDLERS, 42004, 42002, 69002)
+        or AUTHENTICATION_HANDLERS[:144][-28:-21] != PROFILE_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS[:144][-21:-18] != GM_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS[:144][-18:-14] != STORY_CHAT_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS[:144][-14:]
+        != (16012, 16018, 53004, 53006, 45202, 45104, 45102, 45112, 20014, 20016, 45204, 45106, 44028, 44030)
+        or AUTHENTICATION_HANDLERS[144:147] != (18034, 16016, 16020)
+        or AUTHENTICATION_HANDLERS[:147] != source_admission.PRE_EVIDENCE_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS[147:152] != (14012, 30006, 50014, 13018, 14032)
+        or AUTHENTICATION_HANDLERS[152:153] != (73010,)
+        or AUTHENTICATION_HANDLERS[153:157] != (14118, 46032, 14116, 46030)
+        or AUTHENTICATION_HANDLERS[157:172] != (20020, 15012, 14112, 14114, 15022, 58218, 52022, 58126, 58200, 88312, 30018, 17028, 17030, 34116, 13024)
+        or AUTHENTICATION_HANDLERS[:157] != source_admission.PRE_OFFLINE_COMPLETION_AUTHENTICATION_HANDLERS
+        or source_admission.CURRENT_OFFLINE_COMPLETION_AUTHENTICATION_HANDLERS != (20020, 15012, 14112, 14114, 15022, 58218, 52022, 58126, 58200, 88312, 30018, 17028, 17030, 34116, 13024)
+        or source_admission.PRE_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS
+        != (source_admission.PRE_OFFLINE_COMPLETION_AUTHENTICATION_HANDLERS
+            + source_admission.CURRENT_OFFLINE_COMPLETION_AUTHENTICATION_HANDLERS)
+        or AUTHENTICATION_HANDLERS[:172]
+        != source_admission.PRE_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS[172:186]
+        != source_admission.CURRENT_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS[:186]
+        != source_admission.PRE_SAMPLE_INTEGRATION_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS[186:189]
+        != source_admission.CURRENT_SAMPLE_INTEGRATION_AUTHENTICATION_HANDLERS
+        or source_admission.CURRENT_SAMPLE_INTEGRATION_AUTHENTICATION_HANDLERS
+        != (58002, 58058, 63000)
+        or AUTHENTICATION_HANDLERS[:189] != source_admission.PRE_ROOM_QUERY_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS[189:194] != (58054, 12024, 58010, 58180, 58216)
+        or AUTHENTICATION_HANDLERS[190:194] != (12024, 58010, 58180, 58216)
+        or AUTHENTICATION_HANDLERS[:194]
+        != source_admission.PRE_SDK_PRODUCERS_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS[194:197]
+        != source_admission.CURRENT_SDK_PRODUCERS_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS[194:197] != (58018, 58164, 58186)
+        or AUTHENTICATION_HANDLERS[:197] != source_admission.PRE_CANTEEN_DISPATCH_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS[197:198] != (58102,)
+        or AUTHENTICATION_HANDLERS[198:199] != (12012,)
+        or AUTHENTICATION_HANDLERS[:199] != source_admission.PRE_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS[199:] != (58104, 58114, 58106, 58100)
+        or source_admission.CURRENT_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS != (58104, 58114, 58106)
+        or source_admission.PRE_NORMAL_GUIDES_AUTHENTICATION_HANDLERS
+        != (*source_admission.PRE_CANTEEN_DISPATCH_AUTHENTICATION_HANDLERS, 58102)
+        or source_admission.CURRENT_NORMAL_GUIDES_AUTHENTICATION_HANDLERS != (12012,)
+        or AUTHENTICATION_HANDLERS[:198]
+        != source_admission.PRE_NORMAL_GUIDES_AUTHENTICATION_HANDLERS
+        or source_admission.CURRENT_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS
+        != (34012, 34118, 71116, 44014, 44032, 15020,
+            73022, 52016, 52018, 73018, 59004, 60054, 68156, 14510)
+        or source_admission.PRE_CONTRACT_COMPLETION_AUTHENTICATION_HANDLERS
+        != source_admission.PRE_TRUST_EXCHANGE_AUTHENTICATION_HANDLERS + (73010,)
+        or AUTHENTICATION_HANDLERS[:153]
+        != source_admission.PRE_CONTRACT_COMPLETION_AUTHENTICATION_HANDLERS
+        or source_admission.CURRENT_CONTRACT_COMPLETION_AUTHENTICATION_HANDLERS != (14118, 46032, 14116, 46030)
+        or init_login.ENTRY != "v5_server.business.h07_local_initialization"
         or init_login.MODE != "tls-local-initialization"
         or tuple(init_login.ARTIFACT_ROLES[:len(voice_login.ARTIFACT_ROLES)]) != tuple(voice_login.ARTIFACT_ROLES)
-        or tuple(init_login.HANDLERS) != (*voice_login.HANDLERS, *init_login.PUBLIC_QUERY_HANDLERS)
+        or tuple(init_login.HANDLERS) != (*voice_login.HANDLERS, *init_login.PUBLIC_QUERY_HANDLERS, *init_login.SDK_IMAGE_HANDLERS)
         or tuple(init_login.ARTIFACT_ROLES)
         != (*region_login.ARTIFACT_ROLES, *VOICE_ROLES, "content_config", "seed", "login_plan", "settings_store_config", "navigation_catalog", "progression_catalog")
         or tuple(init_login.HANDLERS)
-        != (*region_login.HANDLERS, *(("GET /pc/resources/" + name) for name in VOICE_NAMES), *init_login.PUBLIC_QUERY_HANDLERS)
+        != (*region_login.HANDLERS, *(("GET /pc/resources/" + name) for name in VOICE_NAMES), *init_login.PUBLIC_QUERY_HANDLERS, *init_login.SDK_IMAGE_HANDLERS)
         or contract.mode != init_login.MODE
         or contract.entry != init_login.ENTRY
         or tuple(contract.artifact_roles) != tuple(init_login.ARTIFACT_ROLES)
@@ -241,7 +632,17 @@ def _validate_module_contract() -> None:
             30002, 30008, 30020, 30014, 30022, 14106, 14108,
             12002, 14104, 73020, 73016, 11010, 34024, 73012, 73014,
             14100, 52004, 52014, 71106, 71108, 71114,
-            28010,
+            28010, 28014, 28016, 12046, 15016, 17012, 67012, 20012,
+            30004, 14036, 46018, 14030, 14044, 34030, 34032, 34036,
+            12112, 14014, 46016, 34034, 14120,
+            13012, 13014, 13016, 13022, 13058, 46012, 46014, 46020, 46034,
+            67002, 67004, 67006, 67008, 67010, 13028, 13030, 13032, 13034,
+            13044, 13046, 13052, 13060, 50002, 50018, 14026, 14028, 14038, 14040, 50008, 50010, 50012, 13026, 13036, 13038, 13040, 63002, 63010, 43002, 43004, 35014, 54030, 54032, 54300, 54034, 17018, 24014, 13054, 54038, 15024, 19030, 32042, 56002, 44016, 44024, 42004, 42002, 69002, 32012, 32014, 32032, 32034, 32114, 32116, 32120, 32038, 32056, 19034, 91002, 91006, 91014, 91016, 16012, 16018, 53004, 53006, 45202, 45104, 45102, 45112, 20014, 20016, 45204, 45106, 44028, 44030,
+            18034, 16016, 16020, 14012, 30006, 50014, 13018, 14032, 73010, 14118, 46032, 14116, 46030, 20020, 15012, 14112, 14114, 15022, 58218, 52022, 58126, 58200, 88312, 30018, 17028, 17030, 34116, 13024,
+            34012, 34118, 71116, 44014, 44032, 15020,
+            73022, 52016, 52018, 73018, 59004, 60054, 68156, 14510,
+            58002, 58058, 63000, 58054, 12024, 58010, 58180, 58216,
+            58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100,
         )
     ):
         raise ControllerError("local-initialization-module-contract-mismatch")
@@ -250,7 +651,7 @@ def _validate_digest(value: object) -> bool:
     return type(value) is str and re.fullmatch(r"[0-9a-f]{64}", value) is not None
 
 
-def _prepare(args, parser):
+def _prepare(args, parser, *, approved_runtime=None):
     paths = (
         args.python,
         args.output,
@@ -304,7 +705,9 @@ def _prepare(args, parser):
         parser.error("lowercase SHA-256 bindings required")
     if args.mode != init_login.MODE:
         parser.error("local initialization mode is fixed")
-    if (len({args.port,args.gateway_port,args.game_port}) != 3 or any(type(p) is not int or not 1024 <= p <= 65535 for p in (args.gateway_port,args.game_port))):
+    if (len({args.port,args.gateway_port,args.game_port,args.battle_udp_port}) != 4
+            or any(type(p) is not int or not 1024 <= p <= 65535
+                   for p in (args.port,args.gateway_port,args.game_port,args.battle_udp_port))):
         parser.error("distinct unprivileged listener ports required")
 
     for path in paths:
@@ -624,11 +1027,13 @@ def _prepare(args, parser):
         "listeners": [
             {"capability":"sdk","address":"127.0.0.1","port":args.port},
             {"capability":"gateway","address":"127.0.0.1","port":args.gateway_port},
-            {"capability":"authentication","address":"127.0.0.1","port":args.game_port}],
+            {"capability":"authentication","address":"127.0.0.1","port":args.game_port},
+            {"capability":"battle_udp","address":"127.0.0.1","port":args.battle_udp_port}],
         "handlers": {
             "sdk": list(init_login.HANDLERS),
             "gateway": list(init_login.STAGE_CONTRACT.gateway_handlers),
-            "authentication": list(init_login.STAGE_CONTRACT.authentication_handlers),
+            "authentication": list(AUTHENTICATION_HANDLERS),
+            "battle_udp": list(BATTLE_UDP_PORT_HANDLERS),
         },
     }
     binding, _environment = build(
@@ -637,6 +1042,7 @@ def _prepare(args, parser):
         args.python_sha256,
         args.output / "binding",
         args.output,
+        approved_runtime=approved_runtime,
     )
     manifest_raw = _stable_read(Path(binding["path"]), 16 * 1024 * 1024)
     if _sha256(manifest_raw) != binding["sha256"]:
@@ -646,10 +1052,11 @@ def _prepare(args, parser):
         {"capability": "sdk", "address": "127.0.0.1", "port": args.port},
         {"capability": "gateway", "address": "127.0.0.1", "port": args.gateway_port},
         {"capability": "authentication", "address": "127.0.0.1", "port": args.game_port},
+        {"capability": "battle_udp", "address": "127.0.0.1", "port": args.battle_udp_port},
     ]
     if (
         type(manifest.get("format_version")) is not int
-        or manifest.get("format_version") != 2
+        or manifest.get("format_version") != 3
         or manifest.get("phase") != "initialization"
         or manifest.get("enabled_phases") != ["sdk", "gateway", "authentication", "initialization"]
         or manifest.get("entry") != init_login.ENTRY
@@ -660,14 +1067,8 @@ def _prepare(args, parser):
         != {
             "sdk": list(init_login.HANDLERS),
             "gateway": [10038, 10050],
-            "authentication": [
-                10042, 10200, 10050, 32108, 12026, 14034, 32132, 19036, 27012,
-                38014, 38016, 32054, 14042, 14102, 32044, 14046, 32016,
-                30002, 30008, 30020, 30014, 30022, 14106, 14108,
-                12002, 14104, 73020, 73016, 11010, 34024, 73012, 73014,
-                14100, 52004, 52014, 71106, 71108, 71114,
-                28010,
-            ],
+            "authentication": list(AUTHENTICATION_HANDLERS),
+            "battle_udp": list(BATTLE_UDP_PORT_HANDLERS),
         }
         or set(manifest.get("modules", {})) != set(MODULE_PATHS)
         or manifest.get("artifacts", {}).get("local_sdk_cache_seed", {}).get("sha256")
@@ -735,6 +1136,7 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=18183)
     parser.add_argument("--gateway-port", type=int, default=18184)
     parser.add_argument("--game-port", type=int, default=18185)
+    parser.add_argument("--battle-udp-port", type=int, required=True)
     parser.add_argument("--schema",required=True,type=Path)
     parser.add_argument("--session-config",required=True,type=Path)
     parser.add_argument("--session-config-sha256",required=True)
@@ -2197,8 +2599,12 @@ def main() -> int:
         if record_thread.is_alive():
             raise RuntimeError("Private service log pump did not reach EOF")
         report["graceful_shutdown_exit_code"] = code
-        for released_port in (args.port,args.gateway_port,args.game_port):
-            with socket.socket() as released:
+        for capability, released_port in (
+            ("sdk", args.port), ("gateway", args.gateway_port),
+            ("authentication", args.game_port), ("battle_udp", args.battle_udp_port),
+        ):
+            socket_type = socket.SOCK_DGRAM if capability == "battle_udp" else socket.SOCK_STREAM
+            with socket.socket(socket.AF_INET, socket_type) as released:
                 if hasattr(socket,"SO_EXCLUSIVEADDRUSE"):
                     released.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
                 released.bind(("127.0.0.1",released_port))

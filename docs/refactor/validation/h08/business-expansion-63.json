@@ -1,0 +1,563 @@
+{
+  "format_version": 1,
+  "generated_at": "2026-10-25T15:04:15.105786+00:00",
+  "passed": true,
+  "pass_scope": "engineering integration and packaged lifecycle; native scope below",
+  "accepted_instance": "72b1e0b7-3dde-49b4-b7f1-e1e5f4054c45",
+  "actual_revision": 492,
+  "role_transactions": 406,
+  "actual_save_unchanged": false,
+  "actual_save_sha256": "c684ad557ddb143a87a15ea62a011899d509e307b95a6266bddf63174d8114fd",
+  "original397_ledger_prefix_unchanged": true,
+  "actual_changes_scope": "user-authorized computer-use game operations; original baseline never restored",
+  "business": {
+    "soft_result_error_schema_pairs": 837,
+    "authentication_and_protocol_checks_preserved": true,
+    "achievement_rows": 478,
+    "supported_ordinary_or_permanent_frame_reward_rows": 463,
+    "unsupported_asset_reward_rows": 15,
+    "derived_achievement_conditions": [
+      101,
+      102
+    ],
+    "ready_achievement_ids": [
+      10410,
+      15303,
+      14508,
+      14509
+    ],
+    "ready_permanent_frames": [
+      2722,
+      2723
+    ],
+    "draw_history": "local count and empty local history; no draw ledger exists",
+    "additional_fixed_material_packages": [
+      30032,
+      30061,
+      30062,
+      30063
+    ],
+    "station_upgrade_and_unlock": [
+      67002,
+      67010
+    ],
+    "daily_shop_positions": [
+      1,
+      2,
+      7,
+      8,
+      9
+    ],
+    "daily_shop_candidates": 59,
+    "daily_manual_refresh_limit": 20,
+    "daily_first_refresh_cost": {
+      "id": 1,
+      "num": 10
+    },
+    "daily_refresh_costs": [
+      10,
+      10,
+      20,
+      20,
+      30,
+      30,
+      40,
+      40,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "purchase_counter_owner": "client20013 callback; no extra20005 on purchase",
+    "black_zone": "type35/difficulty1/single team/no sampled loot",
+    "dream": "type100/advance102/four fixed bosses/seven difficulties/max2 affixes/config best score",
+    "dream_menu_clock": "local7-day window from persisted explicit selection; no read-time renewal or cycle rewards",
+    "pending": [
+      "draw probability and actual draws",
+      "asset shop goods",
+      "dream cycle rewards and rankings",
+      "higher/multi-team black-zone modes"
+    ]
+  },
+  "correction": "prior AchievementCfg no-reward/no-parameter claim omitted nested constants",
+  "python_validation": {
+    "count": 517,
+    "record_sha256": "3ff45c267dc590e55b46ecea8e9c4d396cd45a3c6c4c387280df1d30f8108a23"
+  },
+  "launcher_validation": {
+    "passed": true,
+    "hosts": [
+      {
+        "host": "winps51",
+        "passed": true,
+        "passed_checks": 799
+      },
+      {
+        "host": "pwsh7",
+        "passed": true,
+        "passed_checks": 799
+      }
+    ],
+    "source_sha256": {
+      "tools\\validation\\test_client_initialization_login.ps1": "ea2941a64e6b698e85a2d4b7155ba99c15045604044bbea9d2d72683313d3239",
+      "tools\\lab\\start-client-initialization-login.ps1": "13fd901bc6ec9b73c24d7df9f6fffc9816f45e0db83b0b29ca5a94ffdde29af9"
+    }
+  },
+  "replay_evidence": {
+    "core-replay": {
+      "path": "qa\\h08-business-expansion-20261025\\core-replay.json",
+      "sha256": "7d4d4f34d823d90c8c29b8d3bdb3df4b36a450e97d6ff0b636ccf051386d2f4a"
+    },
+    "comparison": {
+      "path": "qa\\h08-business-expansion-20261025\\comparison.json",
+      "sha256": "017f27129728852bcd439c94db9b5a4c69bf88d33933932f0003dc85081e4d31"
+    },
+    "modes/weekly-mode-integration": {
+      "path": "qa\\h08-business-expansion-20261025\\modes\\weekly-mode-integration.json",
+      "sha256": "07c94c9b229ff7fc65114ce1b6d747ce62b09fe5806074f0f34630ec12c066dd"
+    },
+    "draw-shop/daily-shop-replay": {
+      "path": "qa\\h08-business-expansion-20261025\\draw-shop\\daily-shop-replay.json",
+      "sha256": "6394ca1380956f2ea94a96b0b5394cc5d6a6cd0066cf0690642a8efb83e9b774"
+    },
+    "native-fix/daily-shop-replay": {
+      "path": "qa\\h08-business-expansion-20261025\\native-fix\\daily-shop-replay.json",
+      "sha256": "51d48b876bfc21bad7c27603764b3d5a34bbeea1ebbde86a0fe255b590929ec3"
+    }
+  },
+  "working_tree_preservation": {
+    "passed": true,
+    "changed_existing_files": [
+      "docs/refactor/business-progress.md",
+      "docs/refactor/h08-general-business-integration.md",
+      "docs/refactor/handoff-20261025-current-state.md",
+      "docs/refactor/upstream-gap-and-next-sampling-20261025.md",
+      "tests/lab/test_local_service_binding.py",
+      "tests/lab/test_run_local_service.py",
+      "tests/network/test_h07_gear_rpc.py",
+      "tests/network/test_h07_local_initialization.py",
+      "tests/network/test_h07_station.py",
+      "tests/network/test_h08_item_use.py",
+      "tools/lab/local_service_binding.py",
+      "tools/lab/run_sdk_initialization_login.py",
+      "tools/lab/start-client-initialization-login.ps1",
+      "tools/validation/test_client_initialization_login.ps1",
+      "v5_server/business/h06_local_login.py",
+      "v5_server/business/h07_account_snapshot.py",
+      "v5_server/business/h07_gear_rpc.py",
+      "v5_server/business/h07_initialization.py",
+      "v5_server/business/h07_local_initialization.py",
+      "v5_server/business/h07_role_transactions.py",
+      "v5_server/business/h07_station.py",
+      "v5_server/business/h07_station_rules.py",
+      "v5_server/business/h08_battle_session.py",
+      "v5_server/business/h08_item_use.py",
+      "v5_server/business/h08_seizure_battle.py",
+      "v5_server/network/battle_endpoint.py"
+    ],
+    "other_existing_worktree_files_unchanged": true,
+    "preexisting_working_files": 341
+  },
+  "binding": {
+    "passed": true,
+    "at_utc": "2026-10-25T14:55:53.468701+00:00",
+    "native_findings_fixed": [
+      "cold selected dream mode receives derived45101 supplement"
+    ],
+    "changed_modules": [
+      "v5_server.business.h07_account_snapshot",
+      "v5_server.business.h07_initialization",
+      "v5_server.business.h08_weekly_mode_rules",
+      "v5_server.business.h08_weekly_modes"
+    ],
+    "new_modules": [],
+    "changed_launch_files": [],
+    "module_count": 93,
+    "handler_count": 140,
+    "client_template_unchanged": true,
+    "other21_artifact_hashes_unchanged": true,
+    "settings_config_canonical_master_updated": true,
+    "actual_save_unchanged": true,
+    "save_revision": 491,
+    "save_sha256": "10329abf88630ff86415f4b1e9756991447a76f57098973ac1b7d34f00df510d",
+    "role_rules_sha256": "6842b2ac504f6e6b46469b7efc60fc0b55dc87bfb73535f2409b012cc57094cd",
+    "settings_store_config_sha256": "d75f60cbeebdf7ece8be3be867110fd9f474443a4a8a7e5bd6dfc1e509e28811",
+    "profile_sha256": "19f70f11bba485d23a5c7f180816a4e020137ea9aeb6a3dc049989d9a0f6a01a",
+    "manifest_sha256": "26582ef9bf797ce52caa4d374e293165d754770ac11974ad1b8e2773a58bcc54",
+    "packaged_external_runtime_updated": true,
+    "package_rebuilt": false,
+    "executable_and_asar_unchanged": true,
+    "package": {
+      "at": "2026-10-25T07:06:39.526Z",
+      "directory": "D:\\ag-local\\desktop\\out\\portable-5jUzTy\\Masurca Regulus-win32-x64",
+      "executable": "D:\\ag-local\\desktop\\out\\portable-5jUzTy\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+      "productName": "Masurca Regulus",
+      "version": "0.1.0",
+      "electron": "44.7.0",
+      "platform": "win32",
+      "architecture": "x64",
+      "asarSha256": "6e3d367876d8ee4912309150ab407d943b62b9dad77594e1bbc72a0444c9c7a1",
+      "executableSha256": "b8267c167e98225f3247f6e83854064dab8fed27d94359eecd13ab5b90e11522",
+      "localRuntimeSha256": "ea2955c81b1abb2647ed3d6a93061f1a6497f3ea78cc48fa5f3704f139834ea7",
+      "profileSha256": "19f70f11bba485d23a5c7f180816a4e020137ea9aeb6a3dc049989d9a0f6a01a"
+    }
+  },
+  "initial_binding": {
+    "passed": true,
+    "at_utc": "2026-10-25T13:44:03.419559+00:00",
+    "changed_modules": [
+      "v5_server.business.h06_local_login",
+      "v5_server.business.h07_account_snapshot",
+      "v5_server.business.h07_gear_rpc",
+      "v5_server.business.h07_local_initialization",
+      "v5_server.business.h07_role_transactions",
+      "v5_server.business.h07_station",
+      "v5_server.business.h07_station_rules",
+      "v5_server.business.h08_battle_session",
+      "v5_server.business.h08_item_use",
+      "v5_server.business.h08_seizure_battle",
+      "v5_server.network.battle_endpoint"
+    ],
+    "new_modules": [
+      "v5_server.business.h08_achievement",
+      "v5_server.business.h08_achievement_rules",
+      "v5_server.business.h08_daily_shop",
+      "v5_server.business.h08_daily_shop_rules",
+      "v5_server.business.h08_draw_queries",
+      "v5_server.business.h08_weekly_mode_rules",
+      "v5_server.business.h08_weekly_modes"
+    ],
+    "changed_launch_files": [
+      "tools/lab/local_service_binding.py",
+      "tools/lab/run_sdk_initialization_login.py",
+      "tools/lab/start-client-initialization-login.ps1"
+    ],
+    "module_count": 93,
+    "handler_count": 140,
+    "client_template_unchanged": true,
+    "other21_artifact_hashes_unchanged": true,
+    "settings_config_canonical_master_updated": true,
+    "actual_save_unchanged": true,
+    "save_revision": 483,
+    "save_sha256": "82ea8ac15b3407e8c8235fc4efddf0e8a3674834d414b8c16cae7ed8423531dc",
+    "role_rules_sha256": "3ebf45946b9068137e0b41fe77d39f5cf64013c0211b575bc5ae82cb7f36e8d9",
+    "settings_store_config_sha256": "0afb1150b0cf048079554518f75791707e65004b7d560e1de2f232f4a526497d",
+    "profile_sha256": "94ca764d2250fc7632a8dcd7d2ee12ad4f093ffc5bed5abac9d3477d43603f48",
+    "manifest_sha256": "904ffce6223d74a8a9b78256cbf02ad43175c917eb90d604ee3980f42464ca7a",
+    "packaged_external_runtime_updated": true,
+    "package_rebuilt": false,
+    "executable_and_asar_unchanged": true,
+    "package": {
+      "at": "2026-10-25T07:06:39.526Z",
+      "directory": "D:\\ag-local\\desktop\\out\\portable-5jUzTy\\Masurca Regulus-win32-x64",
+      "executable": "D:\\ag-local\\desktop\\out\\portable-5jUzTy\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+      "productName": "Masurca Regulus",
+      "version": "0.1.0",
+      "electron": "44.7.0",
+      "platform": "win32",
+      "architecture": "x64",
+      "asarSha256": "6e3d367876d8ee4912309150ab407d943b62b9dad77594e1bbc72a0444c9c7a1",
+      "executableSha256": "b8267c167e98225f3247f6e83854064dab8fed27d94359eecd13ab5b90e11522",
+      "localRuntimeSha256": "763d052397a99c39c4fa9ab242139a76e80633470965897bbc2e67f3e1d200fb",
+      "profileSha256": "94ca764d2250fc7632a8dcd7d2ee12ad4f093ffc5bed5abac9d3477d43603f48"
+    }
+  },
+  "controllers": [
+    {
+      "instance": "a9714fb3-2999-47f5-8b9c-9062298e7ae0",
+      "report_sha256": "90fa1280cd03cc78eef23d06c34713c64c2037612306d42599abc89ced2d5c2e",
+      "exit_code": 0,
+      "listeners_released": true,
+      "stderr_bytes": 0
+    },
+    {
+      "instance": "ad6f40ee-80bf-437a-aa6b-98ec948983c3",
+      "report_sha256": "442f2ae01641329999dd62db97206bfe1b01787fc6de0d31103d41818736cfff",
+      "exit_code": 0,
+      "listeners_released": true,
+      "stderr_bytes": 0
+    }
+  ],
+  "native_first_run": {
+    "passed": true,
+    "instance": "136dd8b8-c91a-41e3-b627-851ee9d8e50a",
+    "game_run": "313c69bd-4788-43c6-9446-ee99ba73af97",
+    "request_count": 187,
+    "card_detail_result2_followed_by_heartbeats_and_achievement_claim_without_relogin": true,
+    "native_observations": [
+      "five daily shop slots display correctly",
+      "single ordinary purchase costs800 gold and grants1 material",
+      "buy counter displayed one extra decrement; repair required",
+      "refresh UI before count0 is10; initial server40 is wrong; no refresh sent",
+      "365-day achievement frame2722 reward popup and claim removed from ready list"
+    ],
+    "actual_revision_after": 485,
+    "transactions_after": 399,
+    "old397_prefix_preserved": true,
+    "game_exit_code": 0,
+    "service_exit_code": 0,
+    "stderr_bytes": 0,
+    "listeners_released": true,
+    "player_log_unhandled_exceptions": false,
+    "source_controller_sha256": "4c98de0b30feb36de36065ab9498cf4bdd6937ef192e611435cef9de05acc659",
+    "source_events_sha256": "da358a049ca37cd1e3a47b4dc2726c66e213376649b742603fe39c3791e2f7d6",
+    "source_client_exit_sha256": "f65a1956415ef1146a9685833ad90f79f661680431f8ee0b98b58c0f946baffa"
+  },
+  "native_second_run": {
+    "passed": true,
+    "pass_scope": "native shop correction and black-zone manual exit; dream gate remains",
+    "instance": "023fe2e7-9f40-45ea-adde-777c02e3f6a2",
+    "game_run": "7116aa04-344d-4deb-b49f-cbe4fe6feb97",
+    "profile_sha256": "454ea5786446d7e0671bf14520099d7fb2dcb22f53f60b658d792c378002af75",
+    "native_observations": [
+      "cold shop2 remaining limit2/3; buy1 for800 gold; remaining1/3",
+      "refresh1 costs10; balance3866->3856; remaining19/20; next cost10",
+      "refresh2 costs10; balance3856->3846; remaining18/20; next cost20",
+      "black-zone Omega tier1 single-team entered actual combat",
+      "pause and manual exit show mission interrupted, then return menu without relogin"
+    ],
+    "dream_observation": "select102 succeeds server-side but expired next_refresh_time forces refresh dialog",
+    "actual_revision_after": 491,
+    "transactions_after": 405,
+    "actual_sha256": "10329abf88630ff86415f4b1e9756991447a76f57098973ac1b7d34f00df510d",
+    "original397_prefix_preserved": true,
+    "black_zone_outcome": 3,
+    "black_zone_reward_or_score_transaction": false,
+    "client_exit_code": 0,
+    "service_exit_code": 0,
+    "stderr_bytes": 0,
+    "listeners_released": true,
+    "player_log_unhandled_exceptions": [],
+    "source_sha256": {
+      "controller-report.json": "34e55e1ff137679e8f62eb7d8ec60bbb734b6e39272751cf041dea2d86c402b0",
+      "service-events.jsonl": "bcc74f57ee836083b55cd953b760480bac46a15bf6c6ed3383215631ff505256",
+      "desktop-client-exited.json": "2001c89d63b4d6bfbfc9f4b3404baf8406e5f72cd28a32b4d6a83420666807c4"
+    }
+  },
+  "native_third_findings": {
+    "passed": false,
+    "scope": "native dream cold menu",
+    "finding": "mode2 restored without45101; BossAdvanceSwitchView nil value; blank view",
+    "service_exit_code": 0,
+    "stderr_bytes": 0,
+    "listeners_released": true,
+    "actual_save_unchanged": true,
+    "controller_sha256": "62b0a45b1ed26d85007909501dfaa91771ee246ff9c7ef159434ca5b4bebe794"
+  },
+  "dream_clock_fix_binding": {
+    "passed": true,
+    "at_utc": "2026-10-25T14:41:33.319305+00:00",
+    "native_findings_fixed": [
+      "expired dream menu deadline rebased for local selected mode"
+    ],
+    "changed_modules": [
+      "v5_server.business.h08_weekly_mode_rules"
+    ],
+    "new_modules": [],
+    "changed_launch_files": [],
+    "module_count": 93,
+    "handler_count": 140,
+    "client_template_unchanged": true,
+    "other21_artifact_hashes_unchanged": true,
+    "settings_config_canonical_master_updated": true,
+    "actual_save_unchanged": true,
+    "save_revision": 491,
+    "save_sha256": "10329abf88630ff86415f4b1e9756991447a76f57098973ac1b7d34f00df510d",
+    "role_rules_sha256": "94b13e3dfea87556765ff13a7384a466aab79833f0ba19ac518c2884a3f08357",
+    "settings_store_config_sha256": "438555ff0bc348667326833322eb33d17e8a002556a55d8895c07e7cc0bd835e",
+    "profile_sha256": "e820f908d7c05a8c58ac852c01a4bb8f1e740451675d93e28a666f8aafc289f5",
+    "manifest_sha256": "9416cba692748b6353a28cca36d4e0e2f6855096e118bf861d0e820f7620f1e4",
+    "packaged_external_runtime_updated": true,
+    "package_rebuilt": false,
+    "executable_and_asar_unchanged": true,
+    "package": {
+      "at": "2026-10-25T07:06:39.526Z",
+      "directory": "D:\\ag-local\\desktop\\out\\portable-5jUzTy\\Masurca Regulus-win32-x64",
+      "executable": "D:\\ag-local\\desktop\\out\\portable-5jUzTy\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+      "productName": "Masurca Regulus",
+      "version": "0.1.0",
+      "electron": "44.7.0",
+      "platform": "win32",
+      "architecture": "x64",
+      "asarSha256": "6e3d367876d8ee4912309150ab407d943b62b9dad77594e1bbc72a0444c9c7a1",
+      "executableSha256": "b8267c167e98225f3247f6e83854064dab8fed27d94359eecd13ab5b90e11522",
+      "localRuntimeSha256": "1685dabeaa1fc84799fafac42f22180c194027ec459d49ea777cc34c2cee9dba",
+      "profileSha256": "e820f908d7c05a8c58ac852c01a4bb8f1e740451675d93e28a666f8aafc289f5"
+    }
+  },
+  "native_shop_fix_binding": {
+    "passed": true,
+    "at_utc": "2026-10-25T14:15:30.773144+00:00",
+    "native_findings_fixed": [
+      "refresh price count table",
+      "no purchase20005 callback double count"
+    ],
+    "changed_modules": [
+      "v5_server.business.h08_daily_shop",
+      "v5_server.business.h08_daily_shop_rules"
+    ],
+    "new_modules": [],
+    "changed_launch_files": [],
+    "module_count": 93,
+    "handler_count": 140,
+    "client_template_unchanged": true,
+    "other21_artifact_hashes_unchanged": true,
+    "settings_config_canonical_master_updated": true,
+    "actual_save_unchanged": true,
+    "save_revision": 485,
+    "save_sha256": "c0da6331518f056ecb7caed4db8dbeb76fbaafc7f629f89b271995dd398d0c9c",
+    "role_rules_sha256": "ad7cbb7cd1b2c7acf93e69fc6827355c0747b9067a806b26d34dc783ba73c86d",
+    "settings_store_config_sha256": "bbc484fa1aed1acdf930641424105e840130fb43203d55e52e342a9fb85362ff",
+    "profile_sha256": "454ea5786446d7e0671bf14520099d7fb2dcb22f53f60b658d792c378002af75",
+    "manifest_sha256": "9b28e660b2e87d2f4cf5aa3d279027e071c0c49c6104ab991d2b32ac491789f1",
+    "packaged_external_runtime_updated": true,
+    "package_rebuilt": false,
+    "executable_and_asar_unchanged": true,
+    "package": {
+      "at": "2026-10-25T07:06:39.526Z",
+      "directory": "D:\\ag-local\\desktop\\out\\portable-5jUzTy\\Masurca Regulus-win32-x64",
+      "executable": "D:\\ag-local\\desktop\\out\\portable-5jUzTy\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+      "productName": "Masurca Regulus",
+      "version": "0.1.0",
+      "electron": "44.7.0",
+      "platform": "win32",
+      "architecture": "x64",
+      "asarSha256": "6e3d367876d8ee4912309150ab407d943b62b9dad77594e1bbc72a0444c9c7a1",
+      "executableSha256": "b8267c167e98225f3247f6e83854064dab8fed27d94359eecd13ab5b90e11522",
+      "localRuntimeSha256": "0d8a1a3a6301e5fa4db918c6c6369a8871dc1c58c3b01ff5b80b1e0cd1e92317",
+      "profileSha256": "454ea5786446d7e0671bf14520099d7fb2dcb22f53f60b658d792c378002af75"
+    }
+  },
+  "dream_clock_evidence": {
+    "passed": true,
+    "bundle_sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+    "trace": "qa/h08-business-expansion-20261025/modes/challenge-stage-assets/BattleBossChallengeData.lua.traces.json",
+    "static_trigger": {
+      "InitData": "prototype3 PC16..35 consumes mode, next_refresh_time, difficulty_list; PC54..64 creates repeating timer",
+      "timer": "prototype2 PC6..14 tests oldTime_ < server time or deadline changed; PC15..32 emits BOSS_CHALLENGE_BACK_ENTRACE then stops"
+    },
+    "native_observation": "select102 returned success but expired deadline forced a refreshed/reselect dialog",
+    "official_cycle_cadence_proven": false,
+    "local_policy": {
+      "window_seconds": 604800,
+      "anchor": "persisted explicit weekly_mode_select.timestamp",
+      "expired_deadline": "anchor + window_seconds",
+      "future_deadline": "preserved",
+      "observation_time_renewal": false,
+      "automatic_best_score_reset": false,
+      "automatic_cycle_rewards": false,
+      "ledger_shape_changed": false
+    }
+  },
+  "initial_controlled_lifecycle": {
+    "exit_code": 0,
+    "ready": true,
+    "events": [
+      {
+        "kind": "progress",
+        "stage": "checking"
+      },
+      {
+        "kind": "progress",
+        "stage": "preparing"
+      },
+      {
+        "kind": "progress",
+        "stage": "starting"
+      },
+      {
+        "kind": "progress",
+        "stage": "binding"
+      },
+      {
+        "kind": "ready"
+      },
+      {
+        "kind": "progress",
+        "stage": "stopping"
+      },
+      {
+        "kind": "stopped",
+        "reason": "command"
+      },
+      {
+        "kind": "response"
+      }
+    ],
+    "stderr_bytes": 0,
+    "actual_save_unchanged": true
+  },
+  "packaged_checks": {
+    "count": 52,
+    "path": "desktop\\qa\\h08-packaged\\run-wk7MYb\\local-game-smoke.json",
+    "sha256": "40f1edcd286f15d867161fbbb62aee683751f4b6a1c21d643f3a1df16754c904",
+    "application_quit_verified": true
+  },
+  "packaged_first_attempt": {
+    "path": "desktop/qa/h08-packaged/run-w91BVc",
+    "passed": false,
+    "reason": "smoke captured READY status before operation completion; stale ready.canStop check",
+    "controller_stopped_normally": true,
+    "final_retry_passed": true,
+    "product_code_changed": false
+  },
+  "native_ui": {
+    "passed": true,
+    "status": "native_tests_completed_for_documented_bounded_scope",
+    "instance": "070fefdd-84ea-4919-b444-b0e864c79cc5",
+    "game_run": "c2f4e92f-bd28-4ac8-849d-fe757cf347f8",
+    "profile_sha256": "19f70f11bba485d23a5c7f180816a4e020137ea9aeb6a3dc049989d9a0f6a01a",
+    "actual_final_revision": 492,
+    "actual_final_transactions": 406,
+    "actual_final_sha256": "c684ad557ddb143a87a15ea62a011899d509e307b95a6266bddf63174d8114fd",
+    "original397_ledger_prefix_unchanged": true,
+    "passed_steps": [
+      "five daily-shop offers; cold remaining2/3; buy1 costs800 gold and leaves1/3",
+      "two daily-shop refreshes cost10 each; remaining18/20; next price20",
+      "365-day achievement14508 grants permanent frame2722 with reward popup",
+      "unsupported draw probability shows business error then pool switching and heartbeats continue",
+      "black-zone Omega tier1 enters actual combat; manual exit and menu return without relogin",
+      "dream twisted-II enters actual combat; manual exit and menu return without relogin",
+      "native client exits normally; manager confirms closure; service exits through owned IPC"
+    ],
+    "dream_native_outcome": 3,
+    "dream_normal_win_native_tested": false,
+    "cold_advance_received_before_boss_selection_without_45202_reselect": true,
+    "dream_exit_wrote_no_score_or_reward": true,
+    "authorized_delta_kinds": [
+      "daily_shop_buy",
+      "achievement_claim",
+      "daily_shop_buy",
+      "daily_shop_refresh",
+      "daily_shop_refresh",
+      "mythic_difficulty",
+      "mythic_final_difficulty",
+      "weekly_mode_select",
+      "weekly_boss_select"
+    ],
+    "normal_win_scope": "authenticated disposable-save integration and UDP tests",
+    "station_success_scope": "synthetic unmaxed state; formal account already maxed",
+    "client_exit_code": 0,
+    "service_exit_code": 0,
+    "stderr_bytes": 0,
+    "listeners_released": true,
+    "player_log_unhandled_exceptions": [],
+    "source_sha256": {
+      "controller-report.json": "97f7441e69be39f183a2d776194ecfb86c9a6d8439513f7e7a46823ee243bfc5",
+      "service-events.jsonl": "6d73948b31d128587fac07886b161f5766637dfd5191a54887b49bd2fa463800",
+      "desktop-client-exited.json": "97241452d93cc6cc6b6e719908ce8ea31286b788df52a2b0faa2df5f0f68fa76"
+    },
+    "earlier_native_evidence": [
+      "native-first-run.json",
+      "native-second-run.json"
+    ]
+  }
+}

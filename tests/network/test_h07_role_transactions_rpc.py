@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from contextlib import ExitStack
 from pathlib import Path
 import sys
 import tempfile
@@ -104,9 +105,9 @@ def _allowed_role_targets(own):
     return role_transactions.allowed_role_targets(own)
 
 
-def _project_role_transactions(values, settings, now, balances, sources):
+def _project_role_transactions(values, settings, now, balances, sources, **kwargs):
     return role_transactions.project_role_transactions(
-        values, settings, now, balances, sources
+        values, settings, now, balances, sources, **kwargs
     )
 
 
@@ -120,6 +121,8 @@ class _RoleTransactionPlan:
         self._codec = codec
         self._now_value = _NOW
         self._values = deepcopy(values)
+        self._seed = {"records": [{"command": command, "values": deepcopy(value)}
+                                  for command, value in values.items()]}
         self._base_balances = {50048: 64, 30013: 645}
         self._base_sources = {50048: 17009, 30013: 17009}
         own = self._values[14009]
@@ -156,10 +159,10 @@ class _RoleTransactionPlan:
             dict(self._base_sources),
         )
 
-    def _role_projection(self, now, settings, balances, sources):
+    def _role_projection(self, now, settings, balances, sources, **kwargs):
         try:
             return _project_role_transactions(
-                self._values, settings, now, balances, sources
+                self._values, settings, now, balances, sources, **kwargs
             )
         except ValueError as error:
             raise InitializationError(str(error)) from None
@@ -237,6 +240,61 @@ class H07RoleTransactionsProjectionTests(unittest.TestCase):
         self.assertEqual(row_rewards, [[], []])
         self.assertEqual(second, first)
         self.assertEqual((values, settings, balances, sources), original)
+
+    def test_permanent_task_transaction_replays_outside_snapshot_week(self):
+        from v5_server.business import h07_task_rewards as task_rules
+
+        values = _values()
+        values[28001] = {"assignment_list": [
+            {"id": 202501, "progress": 1, "complete_flag": 0, "expired_timestamp": 0},
+            {"id": 120002, "progress": 1, "complete_flag": 0, "expired_timestamp": 0},
+        ]}
+        values[10503] = {
+            "timestamp": _FIRST_TIME,
+            "next_weekly_refresh_time": _FIRST_TIME + 100,
+        }
+        transaction = {
+            "kind": "task_reward", "target_id": 202501, "items": [], "timestamp": _NOW,
+        }
+        settings = {"role_transactions": [transaction]}
+        balances = {2: 10}
+        sources = {2: 15009}
+        original = deepcopy((values, settings, balances, sources))
+
+        own, projected, projected_sources, row_rewards = role_transactions.project_role_transactions(
+            values, settings, _NOW, balances, sources,
+        )
+
+        self.assertEqual(own["hero_info_list"][0]["hero_base_info"]["id"], _HERO_ID)
+        self.assertEqual(projected, {1: 150, 2: 30010, 40103: 20})
+        self.assertEqual(projected_sources, {1: 15009, 2: 15009, 40103: 17009})
+        self.assertEqual(row_rewards, [[
+            {"id": 1, "num": 150}, {"id": 40103, "num": 20}, {"id": 2, "num": 30000},
+        ]])
+        tasks = task_rules.projected_task_state(values, settings)
+        self.assertEqual(tasks[202501]["complete_flag"], 1)
+        self.assertEqual(tasks[120002], {
+            "id": 120002, "progress": 1, "complete_flag": 0, "expired_timestamp": 0,
+        })
+        self.assertEqual((values, settings, balances, sources), original)
+
+        weekly_values = deepcopy(values)
+        weekly_values[28001]["assignment_list"] = [
+            {"id": 100014, "progress": 50000, "complete_flag": 0, "expired_timestamp": 0},
+        ]
+        weekly_values[28019] = {"pt_list": [
+            {"activity_pt_id": 3, "active_point": 0, "get_id_list": []},
+        ]}
+        weekly_settings = {"role_transactions": [{
+            "kind": "task_reward", "target_id": 100014, "items": [], "timestamp": _NOW,
+        }]}
+        current = task_rules.project_task_state(weekly_values, {"role_transactions": []}, _NOW)
+        self.assertEqual(current.tasks[100014]["progress"], 0)
+        with self.assertRaisesRegex(ValueError, "task-progress-required"):
+            role_transactions.project_role_transactions(
+                weekly_values, weekly_settings, _NOW, {2: 0, 35: 0, 40202: 0},
+                {2: 15009, 35: 15009, 40202: 17009},
+            )
 
     def test_insufficient_inventory_rejects_without_mutating_inputs(self):
         values = _values()
@@ -322,6 +380,28 @@ class H07RoleTransactionsRpcTests(unittest.TestCase):
 
     def _decode(self, command, frame):
         return self.codec.decode(f"p{command // 1000}_pb.sc_{command}", frame.body)
+
+    def test_favor_gift_updates_affection_achievement_live_and_after_cold_replay(self):
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as cleanup:
+            values = _values()
+            values[14009]["archives"][0]["exp"] = 90
+            values[10503] = {"timestamp": _NOW - 1}
+            values[53001] = {"achievement_list": [
+                {"id": 11801, "progress": 0, "complete_flag": 0, "achieve_time": 0},
+            ]}
+            harness = _RoleRpcHarness(Path(directory) / 'settings.json', self.codec, values)
+            cleanup.callback(harness.plan._settings_store.close)
+            _request, frames = harness.request(14100, 1, 0, {
+                "archive_id": _HERO_ID, "gift_list": [{"id": 50048, "num": 1}],
+            })
+            self.assertEqual([frame.command for frame in frames], [17023, 53003, 14101])
+            update = self._decode(53003, frames[1])["achievement_progress"][0]
+            self.assertEqual((update['id'], update['progress'], update['achieve_time']), (11801, 1, _NOW))
+            overlays = {}
+            harness.plan._role_projection(_NOW + 10, harness.plan._settings_store.snapshot(),
+                                         harness.plan._base_balances, harness.plan._base_sources,
+                                         provider_overlays=overlays, provider_commands={53001})
+            self.assertEqual(overlays[53001]['achievement_list'][0], update)
 
     def test_trust_gifts_commit_in_wire_order_and_replay_after_reopen(self):
         temporary = tempfile.TemporaryDirectory()

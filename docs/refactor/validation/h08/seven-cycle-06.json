@@ -1,0 +1,112 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-20T12:28:25.500898+00:00",
+  "observed_instance": "4348fe5b-0d82-4254-b8fe-9cc9470fe19f",
+  "observed_client_run": "initialization-login-ef493fcb-69b9-4a86-b3c3-e79e89c8726f",
+  "observation": {
+    "service_events_sha256": "686e44ddf0315ef89b650e2f163e68db06c433ec96038d89843749b0784e2062",
+    "player_log_sha256": "67f76d520470a10b2e1164b4a81bd6a00ab6bf7758f58d375cae692d8054d232",
+    "rejected_command": 11010,
+    "rejection_code": "seven-day-sign-reward-unavailable",
+    "response_sent_for_failed_request": false
+  },
+  "cause": "The configured repeating sign activity kept a cumulative count but the server only accepted first-cycle ordinals 1..7.",
+  "current_client_evidence": {
+    "config_asset_sha256": "1a19292437045a29390548201bd811f3ad8a0444ea09cd9fe61fbb4b4df0b313",
+    "page_asset_sha256": "6f787484455ff4a23123552056883a37b753417f0d206d2c430f2991a92808d7",
+    "activity_id": 4400101,
+    "repeated": 1,
+    "period": 7,
+    "page_mapping": "(index-1)%7+1",
+    "lua_executed": false
+  },
+  "fix": "Preserve cumulative uint32 count and claim time; cycle reward lookup and ledger validation; reject a nonrepresentable next count with a response instead of closing the connection.",
+  "validation": {
+    "h07_tests_run": 375,
+    "h07_passed": 373,
+    "permission_skipped": 2,
+    "continuous_reward_tests_passed": 22,
+    "typecheck_build_package_passed": true
+  },
+  "actual_store_clone": {
+    "store_sha256": "c28445c2386130e2cc1ed1d8c57dbbb4b52c402583bf07a1724fb13911f408ed",
+    "revision": 110,
+    "first_response": {
+      "result": 0,
+      "item_list": [
+        {
+          "id": 38,
+          "num": 20
+        }
+      ]
+    },
+    "same_connection_heartbeat_passed": true,
+    "reopened_count": 8,
+    "temporary_revision_delta": 1,
+    "actual_store_byte_unchanged": true,
+    "passed": true
+  },
+  "actual_controller": {
+    "passed": true,
+    "profile_sha256": "6baeee5f859f6ba7f0d833b12fdae0b571ef5d2e64a0299642fa38447915fc67",
+    "store_sha256": "c28445c2386130e2cc1ed1d8c57dbbb4b52c402583bf07a1724fb13911f408ed",
+    "store_unchanged": true,
+    "instance": "8854f80e-f61b-4f02-91a6-9279af9586ed",
+    "output": "D:\\ag-local\\qa\\h05\\local-token-login-20261014-a\\initialization-login-manual-8854f80e-f61b-4f02-91a6-9279af9586ed",
+    "client_started": false,
+    "gui_launched": false,
+    "controller_exit_code": 0
+  },
+  "binding": {
+    "profile_sha256": "6baeee5f859f6ba7f0d833b12fdae0b571ef5d2e64a0299642fa38447915fc67",
+    "approved_manifest_sha256": "d03899b4d80fd439f174c779f57573bbab8cfba1106265957dde9a50b0ceaaf0",
+    "role_rules_sha256": "70144f592404832a6dc7c5973c8aaf67c32cca72ebdeff4e62af929c3ca20c86",
+    "settings_config_sha256": "676a69cd9c91b3cdf6285c16ff477a118a9cf9937f63aef818645b684b8270ec",
+    "changed_modules": [
+      "v5_server.business.h07_account_snapshot",
+      "v5_server.business.h07_continuous_rewards"
+    ],
+    "authentication_handlers": 45,
+    "module_count": 33,
+    "store_unchanged": true,
+    "store_sha256": "c28445c2386130e2cc1ed1d8c57dbbb4b52c402583bf07a1724fb13911f408ed",
+    "revision": 110
+  },
+  "package": {
+    "at": "2026-10-20T12:27:02.600Z",
+    "directory": "D:\\ag-local\\desktop\\out\\portable-MYMfYR\\Masurca Regulus-win32-x64",
+    "executable": "D:\\ag-local\\desktop\\out\\portable-MYMfYR\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+    "productName": "Masurca Regulus",
+    "version": "0.1.0",
+    "electron": "44.7.0",
+    "platform": "win32",
+    "architecture": "x64",
+    "asarSha256": "57399ba47194591e269a8d3f35a5b902219c9cbf030dd5b74b18236d59e0e3c2",
+    "executableSha256": "75f5e2fa9a2f14dafbcef55c9066aa8074c02f2f90e84bbb6ba8326a73fa44b0",
+    "localRuntimeSha256": "9d29760c54431434c91573452b382e7a013c484941105db0eabd5186dcac5137",
+    "profileSha256": "6baeee5f859f6ba7f0d833b12fdae0b571ef5d2e64a0299642fa38447915fc67"
+  },
+  "source_sha256": {
+    "v5_server/business/h07_account_snapshot.py": "3ea6efbd44016c4e3e4317492133fa3c4c48d322144305f94aad2b5f0db8788f",
+    "v5_server/business/h07_continuous_rewards.py": "44c370f754bfcd7493c592603eaf6c083c7a401b01e3fdcba43639c7ff7d67cf",
+    "tests/network/test_h07_continuous_rewards.py": "7fdd87d4b545691800ad9ddcdec4ddb0a2e434b69cbf8d112551e460f9b827f2",
+    "tests/network/test_h07_continuous_rewards_rpc.py": "9959ef970de3bf2d8c6bfe17575e2762f06b5ad02e93adbfbd339458829f9f4b"
+  },
+  "private_validation_sha256": {
+    "replay-seven-day-cycle.py": "05ada84898c07aaf1cbd9fbeee8e0e92fbdcfe46d07898131d3999d692769005",
+    "seven-day-cycle-replay.json": "9ae40251c1b1880759bda261c036341b89b74d8007f4c4fb95f097c748f87918",
+    "controller-seven-cycle-smoke.py": "371f79700a9c5c61107480a811dfeae0b100dc641ef9dccfd7ae0d463e5049c3",
+    "controller-seven-cycle-smoke.json": "19cbd69b774863a20bcef81e09dc34ecd2429a0b3f1281172fc46bc18acf7fc8",
+    "seven-cycle-binding.json": "088c48f6efa632df3d7f676afcadfbabdcd93adfad1d478676c13506d030f1a7"
+  },
+  "actual_store": {
+    "format_version": 7,
+    "revision": 110,
+    "sha256": "c28445c2386130e2cc1ed1d8c57dbbb4b52c402583bf07a1724fb13911f408ed",
+    "byte_unchanged": true
+  },
+  "final_service_running": false,
+  "client_started": false,
+  "native_fix_acceptance_pending": true,
+  "user_test_steps": "docs/refactor/h07-seven-day-cycle-fix.md"
+}

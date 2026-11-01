@@ -290,6 +290,44 @@ class H07ProgressionTests(unittest.TestCase):
                          {"id": 33002, "is_receive": 0, "is_view": 0})
         self.assertEqual(self.seed_records[3]["values"]["archives"][0].get("video_list"), None)
 
+    def test_chapter_cutscene_does_not_reorder_existing_plot_projection(self):
+        own = copy.deepcopy(self.seed_records[3]["values"])
+        archive_id = min(self.catalog._archive_index)
+        # Missing seed rows are appended from the completion set; this set
+        # shape catches order drift when the chapter ID is added.
+        existing_stories = [
+            1_667_886_637, 2_687_478_992, 2_772_315_795, 3_615_028_395,
+        ]
+        for story_id in existing_stories:
+            self.catalog._story_index[story_id] = {
+                "story_id": story_id,
+                "archive_id": archive_id,
+                "minimum_exp": 0,
+                "picture_ids": [],
+            }
+        self.catalog.enable_role_story_rules(own)
+
+        def projected(story_ids):
+            values = {
+                14009: copy.deepcopy(own),
+                12001: {"story_list": []},
+                52001: {"plot_info": [], "inbetweening_info": []},
+            }
+            self.catalog.apply_overlays(values, {
+                "story_completions": story_ids,
+                "trust_unlocks": {},
+                "relation_unlocks": {},
+            })
+            return values
+
+        before = projected(existing_stories)
+        after = projected(sorted([*existing_stories, 103_000_101]))
+
+        self.assertEqual(after[12001]["story_list"], sorted(
+            [*existing_stories, 103_000_101],
+        ))
+        self.assertEqual(after[52001], before[52001])
+
     def test_story_completion_is_allowlisted_idempotent_and_pushes_only_new_projection(self):
         connection = FakeConnection(self.catalog)
         connection.decoded = {"story_id": 720001}

@@ -1,0 +1,122 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-20T13:34:06.756558+00:00",
+  "parameter_error": {
+    "received": "station-business0",
+    "expected": "station-business",
+    "game_started": false
+  },
+  "inventory_sha256": "94b46779d9883291d460550e377e82c7940a738089f90ac6abafc3bb5ec83b28",
+  "inputs": {
+    "official_original": {
+      "AetherGazer.exe": {
+        "sha256": "99a8b1f556afbe881025ba8c771ad6b2680984130232639c137f428918673524",
+        "bytes": 666624
+      },
+      "GameAssembly.dll": {
+        "sha256": "e5ddc9c8e7a2de662935ad4f7ed2541edf2bff326b443fd4d99bc4871c3c7fa1",
+        "bytes": 86534144
+      },
+      "UnityPlayer.dll": {
+        "sha256": "5e539ba2b9ec9832b7a1ab4c25933a1471af698fef15b5aadf7cdffd906d0129",
+        "bytes": 31105360
+      },
+      "AetherGazer_Data/il2cpp_data/Metadata/global-metadata.dat": {
+        "sha256": "55f2c153bdd968d80265b76f6dfc4df55b4602579f0c8862d21545148bb51187",
+        "bytes": 24408692
+      },
+      "AetherGazer_Data/StreamingAssets/Windows/f/9/f9468cd00564c3c98e4f819210760be1.ys": {
+        "sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+        "bytes": 35812429
+      },
+      "AetherGazer_Data/StreamingAssets/Windows/AssetHash_Info.bytes": {
+        "sha256": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda",
+        "bytes": 7341633
+      },
+      "AetherGazer_Data/StreamingAssets/Windows/assethash_307_321_a66c600ea8c72f003e03969fdd352250.bytes": {
+        "sha256": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda",
+        "bytes": 7341633
+      }
+    },
+    "frozen_clone": {
+      "AetherGazer.exe": {
+        "sha256": "99a8b1f556afbe881025ba8c771ad6b2680984130232639c137f428918673524",
+        "bytes": 666624
+      },
+      "GameAssembly.dll": {
+        "sha256": "03000ddd89ead039434ec71058d03434d9b69f79e654f91633ad4eaf7e6446e7",
+        "bytes": 86529536
+      },
+      "UnityPlayer.dll": {
+        "sha256": "5e539ba2b9ec9832b7a1ab4c25933a1471af698fef15b5aadf7cdffd906d0129",
+        "bytes": 31105360
+      },
+      "AetherGazer_Data/il2cpp_data/Metadata/global-metadata.dat": {
+        "sha256": "66167ebe4a1d57df7f4ed1241c51bfe63c128eb8b5bac9a70c6d06c0d92c5c5d",
+        "bytes": 24408128
+      },
+      "AetherGazer_Data/StreamingAssets/Windows/f/9/f9468cd00564c3c98e4f819210760be1.ys": {
+        "sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
+        "bytes": 35812429
+      },
+      "AetherGazer_Data/StreamingAssets/Windows/AssetHash_Info.bytes": {
+        "sha256": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda",
+        "bytes": 7341633
+      },
+      "AetherGazer_Data/StreamingAssets/Windows/assethash_307_321_a66c600ea8c72f003e03969fdd352250.bytes": {
+        "sha256": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda",
+        "bytes": 7341633
+      }
+    }
+  },
+  "official_sampler_preview": {
+    "mode": "Preview",
+    "purpose": "station-business",
+    "variant": "native-hotfix-20261020-307-321",
+    "observed_tuple": {
+      "app": 307,
+      "resource": 321,
+      "version": "5.3.1"
+    },
+    "observed_tuple_kind": "pinned-index-declared-identity",
+    "scope": "official-sampling-only",
+    "business_compatibility_admitted": false,
+    "nav_requested": false,
+    "role_detail_completion_requested": false,
+    "task_rewards_sampling_requested": false,
+    "station_business_sampling_requested": true,
+    "manual_password_login_allowed": true,
+    "hall_observation_requested": true,
+    "packet_capture_automatic": false,
+    "client_started": false,
+    "interactive": false,
+    "executable": "D:\\AetherGazerStarter\\AetherGazer\\AetherGazer.exe",
+    "arguments": "-logFile <new private run>/Player.log",
+    "normal_official_profile": true,
+    "network_or_trust_changes": false,
+    "automatic_termination": false
+  },
+  "validation": {
+    "ps51_synthetic_assertions": 89,
+    "ps7_synthetic_assertions": 89,
+    "real_ps51_preview_passed": true,
+    "capture_or_game_started": false
+  },
+  "preview_sha256": "a020ef9aec0b429839cc24d32cb52eada7524d714e6d94bf84a16ca510497289",
+  "source_sha256": {
+    "tools/lab/start-official-sdk-sample.ps1": "a61715163174c5a1a50431ed5179b27f0cb8eab78ef6f7fb01790e2bfc87117c",
+    "tools/validation/test_official_hall_navigation_sample.ps1": "64aab1c6812b0df0b62a09b8e232614095e067ffaba20e187631eea84bcd4c5b"
+  },
+  "local_profile_sha256": "6baeee5f859f6ba7f0d833b12fdae0b571ef5d2e64a0299642fa38447915fc67",
+  "local_profile_unchanged": true,
+  "local_store": {
+    "revision": 122,
+    "sha256": "2b4d3c5dafb34240197bcace46de9e4e9fe25e8dec60a791b28e49d67339251a",
+    "unchanged": true
+  },
+  "local_game_baseline_updated": false,
+  "local_guard_still_requires_old_original_files": true,
+  "local_startup_preview_can_be_rejected_by_original_native_update": true,
+  "post_sample_recheck_scope": "script-return; no automatic client exit wait",
+  "next": "Official station-business sampling on the separately labeled native update; decouple frozen local launch from the mutable official directory separately."
+}

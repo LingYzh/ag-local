@@ -32,3 +32,73 @@ desktop/THIRD_PARTY_NOTICES.txt whitespace=-blank-at-eol
 
 *.png binary
 *.zip binary
+
+# Preserve exact bytes of the 2026-11-01 admission-bound CRLF sources.
+tests/lab/test_client_launcher_contract.py -text whitespace=cr-at-eol
+tests/lab/test_local_service_binding.py -text whitespace=cr-at-eol
+tests/network/test_h07_equipment_inherit.py -text whitespace=cr-at-eol
+tests/network/test_h07_hero_fragment_exchange.py -text whitespace=cr-at-eol
+tests/network/test_h07_local_initialization.py -text whitespace=cr-at-eol
+tests/network/test_h07_servant_exchange.py -text whitespace=cr-at-eol
+tests/network/test_h07_task_reward_rpc.py -text whitespace=cr-at-eol
+tests/network/test_h07_task_rewards.py -text whitespace=cr-at-eol
+tests/network/test_h08_backhome_details.py -text whitespace=cr-at-eol
+tests/network/test_h08_battle_player.py -text whitespace=cr-at-eol
+tests/network/test_h08_canteen_claim.py -text whitespace=cr-at-eol
+tests/network/test_h08_canteen_dispatch.py -text whitespace=cr-at-eol
+tests/network/test_h08_hero_acquisition_targets.py -text whitespace=cr-at-eol
+tests/network/test_h08_hero_choice.py -text whitespace=cr-at-eol
+tests/network/test_h08_mainline_clear.py -text whitespace=cr-at-eol
+tests/network/test_h08_prologue_rpc.py -text whitespace=cr-at-eol
+tests/network/test_h08_prologue_session.py -text whitespace=cr-at-eol
+tests/network/test_h08_seizure_rewards.py -text whitespace=cr-at-eol
+tests/network/test_h08_story_replay.py -text whitespace=cr-at-eol
+tests/network/test_h08_weekly_modes.py -text whitespace=cr-at-eol
+tools/lab/local_service_binding.py -text whitespace=cr-at-eol
+tools/lab/run_sdk_initialization_login.py -text whitespace=cr-at-eol
+tools/lab/start-client-initialization-login.ps1 -text whitespace=cr-at-eol
+v5_server/business/h06_local_login.py -text whitespace=cr-at-eol
+v5_server/business/h07_astrolabe_rules.py -text whitespace=cr-at-eol
+v5_server/business/h07_chips_rules.py -text whitespace=cr-at-eol
+v5_server/business/h07_equipment_enchant_rules.py -text whitespace=cr-at-eol
+v5_server/business/h07_equipment_plans.py -text whitespace=cr-at-eol
+v5_server/business/h07_equipment_rules.py -text whitespace=cr-at-eol
+v5_server/business/h07_formations_rules.py -text whitespace=cr-at-eol
+v5_server/business/h07_gear_rpc.py -text whitespace=cr-at-eol
+v5_server/business/h07_hero_fragment_exchange.py -text whitespace=cr-at-eol
+v5_server/business/h07_mimir_plans.py -text whitespace=cr-at-eol
+v5_server/business/h07_passport.py -text whitespace=cr-at-eol
+v5_server/business/h07_servant_exchange.py -text whitespace=cr-at-eol
+v5_server/business/h08_backhome_details.py -text whitespace=cr-at-eol
+v5_server/business/h08_canteen_claim.py -text whitespace=cr-at-eol
+v5_server/business/h08_canteen_claim_rules.py -text whitespace=cr-at-eol
+v5_server/business/h08_canteen_dispatch_rules.py -text whitespace=cr-at-eol
+v5_server/business/h08_configured_shop_rules.py -text whitespace=cr-at-eol
+v5_server/business/h08_daily_shop_rules.py -text whitespace=cr-at-eol
+v5_server/business/h08_equip_battle_rules.py -text whitespace=cr-at-eol
+v5_server/business/h08_hero_choice_rules.py -text whitespace=cr-at-eol
+v5_server/business/h08_loading_preferences.py -text whitespace=cr-at-eol
+v5_server/business/h08_prologue_rules.py -text whitespace=cr-at-eol
+v5_server/business/h08_resource_battle_rules.py -text whitespace=cr-at-eol
+v5_server/business/h08_seizure_rewards.py -text whitespace=cr-at-eol
+v5_server/business/h08_seizure_rules.py -text whitespace=cr-at-eol
+v5_server/business/h08_story_chat.py -text whitespace=cr-at-eol
+v5_server/business/h08_story_rules.py -text whitespace=cr-at-eol
+v5_server/business/h08_transition_rules.py -text whitespace=cr-at-eol
+
+# Retain measured EOF bytes instead of rewriting verified sources.
+tests/network/test_battle_endpoint.py whitespace=cr-at-eol,-blank-at-eof
+tests/network/test_h07_mail_delete.py whitespace=cr-at-eol,-blank-at-eof
+tests/network/test_h08_backhome_details.py whitespace=cr-at-eol,-blank-at-eof
+tests/network/test_h08_canteen_claim.py whitespace=cr-at-eol,-blank-at-eof
+tests/network/test_h08_race_collect.py whitespace=cr-at-eol,-blank-at-eof
+tests/network/test_request_telemetry.py whitespace=cr-at-eol,-blank-at-eof
+v5_server/business/h07_station_rules.py whitespace=cr-at-eol,-blank-at-eof
+v5_server/business/h08_polyhedron_redpoint.py whitespace=cr-at-eol,-blank-at-eof
+v5_server/business/h08_race_collect.py whitespace=cr-at-eol,-blank-at-eof
+v5_server/business/h08_race_collect_rules.py whitespace=cr-at-eol,-blank-at-eof
+
+# Preserve the byte-hashed documentation linked from evidence84.
+docs/refactor/h08-raw-consumption-20261101.md -text whitespace=cr-at-eol,-blank-at-eol
+docs/refactor/handoff-20261101-raw-consumption.md -text whitespace=cr-at-eol,-blank-at-eol
+docs/refactor/h08-remaining-business-20261101.md -text whitespace=cr-at-eol,-blank-at-eol

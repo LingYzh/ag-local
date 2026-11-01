@@ -1,0 +1,41 @@
+{
+  "format_version": 1,
+  "recorded_utc": "2026-10-20T12:59:30.424560+00:00",
+  "passed": true,
+  "deleted": false,
+  "authorized_target": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\55583ca6-5a07-4720-917d-105c904d0392\\role-detail-completion.pcapng",
+  "target_sha256": "94971e1304aa2c6541379e223113a777a27ba4c9139cc030406cc1ddd6f22d11",
+  "target_bytes": 4559857076,
+  "retained": [
+    {
+      "path": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\55583ca6-5a07-4720-917d-105c904d0392\\role-detail-analysis-v2\\business-selected.pcapng",
+      "sha256": "a1ffcebe46e67409ec606e6fb775717d1e4dfbf1671616ddd75ada50593de0ac",
+      "bytes": 644560
+    },
+    {
+      "path": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\55583ca6-5a07-4720-917d-105c904d0392\\role-detail-analysis-v2\\decoded-business.json",
+      "sha256": "7658e40ea2852536fc3bb32377bb7c848fcb413b2fa3a7b4258ca16139246671",
+      "bytes": 1632151
+    },
+    {
+      "path": "C:\\Users\\AnnaC\\AppData\\Local\\AGLocal\\official-sdk\\55583ca6-5a07-4720-917d-105c904d0392\\role-detail-analysis-v2\\selection-v2.json",
+      "sha256": "f8e3a83a9b35b5fab565275399631de36d3985a5a580a0a9a2a3a8e68d500c5e",
+      "bytes": 2523
+    }
+  ],
+  "retained_official_tcp_streams": 6,
+  "decoded_business_frames": 445,
+  "protected_frames_retained_in_pcap": 313,
+  "redecoded_semantic_and_wire_hashes_equal": true,
+  "scope": "Full selected official game TCP streams retained; unselected HTTPS and other traffic are not retained. Original PCAPNG is not reconstructible.",
+  "user_decision": "Verify compact capture, then delete the identified 4.25 GiB original.",
+  "removal_attempted": true,
+  "removal_performed": false,
+  "automatic_review_rejected": true,
+  "review_reason": "blocked by policy",
+  "original_still_present": true,
+  "bytes_released": 0,
+  "deletion_scope": "Only the identified original role-detail-completion.pcapng; preserve Run directory and all retained artifacts.",
+  "manual_action": "User can delete that one original in File Explorer; no further programmatic deletion attempted.",
+  "preflight_report_sha256": "0a9284d79d18d5b7d0bbdae4116604553183acfe69874f3a5edb6edb8f629141"
+}

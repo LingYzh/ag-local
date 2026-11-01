@@ -8,9 +8,11 @@ import json
 import math
 import re
 import sys
+import time
 from types import MappingProxyType
 
 from v5_server.business import h05_tls_resources_probe as _resources
+from v5_server.business import h08_sdk_images as _sdk_images
 from v5_server.business import h06_local_login as _login
 from v5_server.business import h06_local_voice_login as _voice
 from v5_server.business import h07_daily_sign_rewards as _daily_sign
@@ -22,10 +24,13 @@ from v5_server.network.framing import (
     IncrementalFrameDecoder,
     encode_server_frame,
 )
+from v5_server.network.codec import CodecError, _read_varint, decode_body
 
 
 MODE = "tls-local-initialization"
 ENTRY = "v5_server.business.h07_local_initialization"
+_SHOP_DIAGNOSTIC_MAX_ROWS = 19
+_SHOP_DIAGNOSTIC_MAX_ROW_COUNT = _SHOP_DIAGNOSTIC_MAX_ROWS + 1
 ARTIFACT_ROLES = _voice.ARTIFACT_ROLES + (
     "content_config",
     "seed",
@@ -43,7 +48,8 @@ PUBLIC_QUERY_HANDLERS = (
     "POST https://open.ys4fun.com/sdk-api/pass/game/notice/getCurrent",
     "GET https://open.ys4fun.com/mix-sdk-api/pass/game/agreementupdate/getLatest",
 )
-HANDLERS = (*_voice.HANDLERS, *PUBLIC_QUERY_HANDLERS)
+SDK_IMAGE_HANDLERS = _sdk_images.HANDLERS
+HANDLERS = (*_voice.HANDLERS, *PUBLIC_QUERY_HANDLERS, *SDK_IMAGE_HANDLERS)
 DISABLED_PHASES = ["hall"]
 STAGE_CONTRACT = _login.StageContract(
     mode=MODE,
@@ -57,7 +63,23 @@ STAGE_CONTRACT = _login.StageContract(
         38014, 38016, 32054, 14042, 14102, 32044, 14046, 32016,
         30002, 30008, 30020, 30014, 30022, 14106, 14108,
         12002, 14104, 73020, 73016, 11010, 34024, 73012, 73014,
-        14100, 52004, 52014, 71106, 71108, 71114, 28010,
+        14100, 52004, 52014, 71106, 71108, 71114, 28010, 28014, 28016,
+        12046, 15016, 17012, 67012, 20012,
+        30004, 14036, 46018, 14030, 14044, 34030, 34032, 34036,
+        12112, 14014, 46016, 34034, 14120,
+        13012, 13014, 13016, 13022, 13058, 46012, 46014, 46020, 46034,
+        67002, 67004, 67006, 67008, 67010, 13028, 13030, 13032, 13034,
+        13044, 13046, 13052, 13060, 50002, 50018, 14026, 14028, 14038, 14040, 50008, 50010, 50012, 13026, 13036, 13038, 13040, 63002, 63010, 43002, 43004, 35014, 54030, 54032, 54300, 54034, 17018, 24014, 13054,
+        54038, 15024, 19030, 32042, 56002, 44016, 44024, 42004, 42002, 69002,
+        32012, 32014, 32032, 32034, 32114, 32116, 32120,
+        32038, 32056, 19034,
+        91002, 91006, 91014, 91016,
+        16012, 16018, 53004, 53006, 45202, 45104, 45102, 45112, 20014, 20016, 45204, 45106, 44028, 44030, 18034, 16016, 16020, 14012, 30006, 50014, 13018, 14032, 73010, 14118, 46032, 14116, 46030, 20020, 15012, 14112, 14114, 15022, 58218, 52022, 58126, 58200, 88312, 30018, 17028, 17030, 34116, 13024,
+        34012, 34118, 71116, 44014, 44032, 15020,
+        73022, 52016, 52018, 73018, 59004, 60054, 68156,
+        14510,
+        58002, 58058, 63000, 58054, 12024, 58010, 58180, 58216,
+        58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100,
     ),
     phase="initialization",
     gateway_handlers=(10038, 10050),
@@ -582,25 +604,113 @@ def prepare(context):
             hashlib.sha256(context["artifacts"]["navigation_catalog"]).hexdigest(),
         )
         initialization_plan.configure_settings(context["artifacts"]["settings_store_config"])
+        if "battle_udp" in rows:
+            from v5_server.business.h08_battle_session import BattleSessions
+            def owner_valid(owner):
+                state = initialization_plan._resume_state(broker)
+                return (owner.state == "initialized" and state.active_connection is owner
+                        and state.active_generation == owner._resume_generation
+                        and state.generation == owner._resume_generation)
+            initialization_plan._battle_sessions = BattleSessions(owner_valid)
+            initialization_plan._battle_udp_port = rows["battle_udp"]["port"]
     except Exception:
         if initialization_plan is not None and hasattr(initialization_plan, "close"):
             initialization_plan.close()
         raise
     if initialization_plan is None:
         raise _login.ProbeError("h07-initialization-plan-required")
+    fixed_resources = prepared.fixed_resources
+    if not isinstance(fixed_resources, MappingProxyType):
+        raise _login.ProbeError("h07-resource-map-required")
+    try:
+        asset_resolver = _resources._IndexedAssetResolver(
+            prepared.resource_index,
+            voice_indexes={
+                _voice.VOICE_HASH_JA_PATH: fixed_resources[_voice.VOICE_HASH_JA_PATH],
+                _voice.VOICE_HASH_ZH_PATH: fixed_resources[_voice.VOICE_HASH_ZH_PATH],
+            },
+            cache_root=_resources.ASSET_CACHE_ROOT,
+        )
+    except (_resources._AssetIndexError, KeyError, TypeError):
+        initialization_plan.close()
+        raise _login.ProbeError("h07-resource-index-invalid") from None
+    try:
+        settings_path = _resources._base._decode_json(
+            context["artifacts"]["settings_store_config"])["path"]
+        from pathlib import Path
+        settings_path = Path(settings_path)
+        image_store = _sdk_images.LocalImageStore(
+            settings_path.with_name(settings_path.name + ".sdk-images-v1"))
+        initialization_plan._sdk_images = image_store
+        extension = _sdk_images.SdkImageExtension(
+            _PublicSdkQueriesExtension(prepared.extension), image_store,
+            broker._config.app_id, broker._config.channel_id,
+        )
+    except (KeyError, TypeError, ValueError, OSError):
+        initialization_plan.close()
+        raise _login.ProbeError("h08-sdk-images-invalid") from None
     prepared = replace(
         prepared,
-        extension=_PublicSdkQueriesExtension(prepared.extension),
+        extension=extension,
+        asset_resolver=asset_resolver,
     )
     return broker, local, prepared, rows, initialization_plan
 
 
-def _record_values(record):
-    return {
+def _is_shop_diagnostic_event(record):
+    try:
+        from v5_server.business.h07_station_shop import ShopDiagnosticEvent
+    except Exception:
+        return False
+    return type(record) is ShopDiagnosticEvent
+
+
+def _safe_shop_diagnostic_uint32(value):
+    return value if type(value) is int and 0 <= value <= 0xFFFFFFFF else None
+
+
+def _record_values(record, *, include_shop_diagnostic=False):
+    values = {
         "phase": record.phase,
         "command": record.command,
         "code": record.code,
     }
+    if not include_shop_diagnostic:
+        return values
+    try:
+        from v5_server.business.h07_station_shop import _SAFE_SHOP_DIAGNOSTIC_REASONS
+        if not _is_shop_diagnostic_event(record):
+            return values
+        rows = []
+        if type(record.buy_rows) is tuple:
+            for row in record.buy_rows[:_SHOP_DIAGNOSTIC_MAX_ROWS]:
+                if type(row) is tuple and len(row) == 3:
+                    rows.append({
+                        "buy_id": _safe_shop_diagnostic_uint32(row[0]),
+                        "buy_num": _safe_shop_diagnostic_uint32(row[1]),
+                        "buy_type": _safe_shop_diagnostic_uint32(row[2]),
+                    })
+        reason = (
+            record.reason if type(record.reason) is str
+            and record.reason in _SAFE_SHOP_DIAGNOSTIC_REASONS
+            else "projection-rejected"
+        )
+        row_count = record.row_count
+        if type(row_count) is not int or row_count < 0:
+            row_count = None
+        elif row_count > _SHOP_DIAGNOSTIC_MAX_ROW_COUNT:
+            row_count = _SHOP_DIAGNOSTIC_MAX_ROW_COUNT
+        values.update({
+            "shop_id": _safe_shop_diagnostic_uint32(record.shop_id),
+            "buy_source": _safe_shop_diagnostic_uint32(record.buy_source),
+            "buy_rows": rows,
+            "row_count": row_count,
+            "reason": reason,
+        })
+    except Exception:
+        # Observability must not change request handling or response delivery.
+        pass
+    return values
 
 
 def _transport_phase(kind: str, state: object) -> str:
@@ -625,6 +735,62 @@ def _transport_state(state: object) -> str:
     return "other"
 
 
+def _request_result(plan, frame, responses):
+    """Read only a matched reply's result scalar, never initialization pushes."""
+    try:
+        codec = plan._codec
+        for response in responses:
+            if response.command != frame.command + 1:
+                continue
+            if response.index != frame.index and not (
+                frame.command in (10038, 10042, 10050) and response.index == 0
+            ):
+                continue
+            name = f"p{response.command // 1000}_pb.sc_{response.command}"
+            field = next((item for item in codec.messages.get(name, ())
+                          if item.name == "result" and item.type in
+                          {"int32", "uint32", "int64", "uint64", "sint32", "sint64"}), None)
+            if field is None:
+                continue
+            body = decode_body(response.compress, response.body)
+            offset = 0
+            while offset < len(body):
+                tag, offset = _read_varint(body, offset)
+                number, wire = tag >> 3, tag & 7
+                if number == field.number and wire == 0:
+                    value, _ = codec._decode_scalar(field, body, offset, [0], 0)
+                    return value if type(value) is int and value >= 0 else None
+                if wire == 0:
+                    _, offset = _read_varint(body, offset)
+                elif wire == 1:
+                    offset += 8
+                elif wire == 2:
+                    size, offset = _read_varint(body, offset)
+                    offset += size
+                elif wire == 5:
+                    offset += 4
+                else:
+                    return None
+    except Exception:
+        # Telemetry never rejects a valid business response.
+        pass
+    return None
+
+
+def _request_name(handler, command, previous_event_count):
+    """SessionEvent codes are code-defined metadata, never request payloads."""
+    try:
+        if previous_event_count is None:
+            return "game-command"
+        for record in reversed(handler.events[previous_event_count:]):
+            if (record.command == command and type(record.code) is str
+                    and re.fullmatch(r"[A-Za-z][A-Za-z0-9._-]{0,79}", record.code)):
+                return record.code
+    except Exception:
+        pass
+    return "game-command"
+
+
 async def _serve_tcp_connection(
     reader,
     writer,
@@ -634,8 +800,25 @@ async def _serve_tcp_connection(
     capability: str,
     connection_id: int,
     event,
+    gm_control=None,
 ) -> None:
+    emit = event
+
+    def event(event_name, **values):
+        try:
+            emit(event_name, **values)
+        except Exception:
+            pass
+
     handler = initialization_plan.new_connection(broker, kind)
+    if gm_control is not None:
+        user_id = broker._config.user_id
+        if getattr(initialization_plan, "_gm_user_id", user_id) != user_id:
+            raise SessionError("gm-session-identity-mismatch")
+        initialization_plan._gm_user_id = user_id
+    operation_lock = gm_control.lock if gm_control is not None else asyncio.Lock()
+    if gm_control is not None:
+        gm_control.connections[handler] = writer
     decoder = IncrementalFrameDecoder(FrameDirection.CLIENT)
     last_command = None
     operation = "read"
@@ -656,6 +839,11 @@ async def _serve_tcp_connection(
                 decoder.buffered_bytes if buffered_bytes is None else buffered_bytes
             ),
         )
+        if code in {"tcp-frame-invalid", "tcp-eof-incomplete"}:
+            _resources._request_completed(
+                event, time.perf_counter(), "game", None, "game-frame",
+                "rejected", None, code,
+            )
 
     try:
         while True:
@@ -692,38 +880,70 @@ async def _serve_tcp_connection(
                     server_index=frame.server_index,
                     body_bytes=len(frame.body),
                 )
-                previous_event_count = len(handler.events)
-                responses = handler.handle(frame)
-                for record in handler.events[previous_event_count:]:
-                    event(
-                        "phase_request",
-                        capability=capability,
-                        connection_id=connection_id,
-                        **_record_values(record),
-                    )
-                encoded_responses = tuple(
-                    encode_server_frame(response) for response in responses
-                )
-                for response, encoded in zip(responses, encoded_responses, strict=True):
-                    operation = "write"
-                    writer.write(encoded)
-                    operation = "drain"
+                started = time.perf_counter()
+                async with operation_lock:
+                    status, result_code, error = "error", None, "game-handler-failed"
+                    previous_event_count = None
                     try:
-                        await asyncio.wait_for(writer.drain(), timeout=5)
-                    except asyncio.TimeoutError:
-                        reject("tcp-write-timeout", "drain")
-                        return
-                    commit_sent = getattr(handler, "response_sent", None)
-                    if callable(commit_sent):
-                        commit_sent(response, responses)
-                    event(
-                        "phase_response_sent",
-                        capability=capability,
-                        connection_id=connection_id,
-                        command=response.command,
-                        index=response.index,
-                        server_index=response.server_index,
-                    )
+                        previous_event_count = len(handler.events)
+                        responses = handler.handle(frame)
+                        result_code = _request_result(initialization_plan, frame, responses)
+                        for record in handler.events[previous_event_count:]:
+                            event(
+                                "phase_request",
+                                capability=capability,
+                                connection_id=connection_id,
+                                **_record_values(record, include_shop_diagnostic=True),
+                            )
+                        encoded_responses = tuple(
+                            encode_server_frame(response) for response in responses
+                        )
+                        for response, encoded in zip(responses, encoded_responses, strict=True):
+                            operation = "write"
+                            writer.write(encoded)
+                            operation = "drain"
+                            try:
+                                await asyncio.wait_for(writer.drain(), timeout=5)
+                            except asyncio.TimeoutError:
+                                error = "tcp-write-timeout"
+                                reject("tcp-write-timeout", "drain")
+                                return
+                            commit_sent = getattr(handler, "response_sent", None)
+                            if callable(commit_sent):
+                                commit_sent(response, responses)
+                            event(
+                                "phase_response_sent",
+                                capability=capability,
+                                connection_id=connection_id,
+                                command=response.command,
+                                index=response.index,
+                                server_index=response.server_index,
+                            )
+                        status = "ok" if result_code in (None, 0) else "rejected"
+                        error = None if status == "ok" else "game-result-rejected"
+                    except SessionError:
+                        status, error = "rejected", "game-session-rejected"
+                        for record in handler.events[previous_event_count or 0:]:
+                            if _is_shop_diagnostic_event(record):
+                                event(
+                                    "phase_request",
+                                    capability=capability,
+                                    connection_id=connection_id,
+                                    **_record_values(record, include_shop_diagnostic=True),
+                                )
+                        raise
+                    except OSError:
+                        error = "tcp-io-error"
+                        raise
+                    except asyncio.CancelledError:
+                        error = "request-cancelled"
+                        raise
+                    finally:
+                        _resources._request_completed(
+                            event, started, "game", frame.command,
+                            _request_name(handler, frame.command, previous_event_count),
+                            status, result_code, error,
+                        )
     except SessionError:
         if handler.events:
             values = _record_values(handler.events[-1])
@@ -742,6 +962,8 @@ async def _serve_tcp_connection(
     except OSError:
         reject("tcp-io-error", operation)
     finally:
+        if gm_control is not None:
+            gm_control.connections.pop(handler, None)
         close_handler = getattr(handler, "close", None)
         if callable(close_handler):
             try:
@@ -751,11 +973,77 @@ async def _serve_tcp_connection(
                 pass
 
 
+class _OwnedGmControl:
+    """Use the service's existing store owner and serialized game transport."""
+
+    def __init__(self, plan, event):
+        self.plan = plan
+        self.event = event
+        self.lock = asyncio.Lock()
+        self.connections = {}
+
+    async def execute(self, request):
+        from v5_server.business import h08_gm as gm
+        async with self.lock:
+            try:
+                if type(request) is not dict:
+                    raise gm.GmError("gm-request-invalid")
+                if request == {"action": "view"}:
+                    return {"ok": True, "value": gm.view(self.plan)}
+                if set(request) != {"action", "expectedRevision", "operationId", "payload"} or request["action"] != "send":
+                    raise gm.GmError("gm-request-invalid")
+                prepared = gm.prepare_send(self.plan, {key: value for key, value in request.items() if key != "action"})
+                pushes = prepared["notifications"]
+                # All bodies and frames are encodable before any mutation is committed.
+                for command, message, values in pushes:
+                    try:
+                        body = self.plan._codec.encode(message, values)
+                        from v5_server.network.framing import ServerFrame
+                        encode_server_frame(ServerFrame(command=command, index=0, server_index=1, body=body, compress=0))
+                    except (CodecError, FramingError):
+                        raise gm.GmError("gm-notification-invalid") from None
+                live = None
+                frames = ()
+                for connection, writer in tuple(self.connections.items()):
+                    if connection.kind != "game" or connection.state != "initialized" or writer.is_closing():
+                        continue
+                    if not pushes:
+                        break
+                    try:
+                        candidate = connection.prepare_notifications(pushes)
+                    except SessionError:
+                        continue
+                    frames = candidate
+                    live = connection, writer
+                    break
+                receipt = gm.commit_send(self.plan, prepared)
+                receipt = dict(receipt, delivery="next-login")
+                if live is not None and frames and not receipt["duplicate"]:
+                    connection, writer = live
+                    try:
+                        connection.publish_notifications(frames)
+                        for response in frames:
+                            writer.write(encode_server_frame(response))
+                            await asyncio.wait_for(writer.drain(), timeout=5)
+                            connection.response_sent(response, frames)
+                        receipt["delivery"] = "online"
+                    except (OSError, asyncio.TimeoutError, SessionError):
+                        # Durable data remains queued; a broken socket cannot undo it.
+                        self.connections.pop(connection, None)
+                        connection.close()
+                        writer.close()
+                self.event("gm_committed", kind=receipt["kind"], duplicate=receipt["duplicate"], delivery=receipt["delivery"])
+                return {"ok": True, "value": receipt}
+            except gm.GmError as error:
+                return {"ok": False, "error": {"code": error.code}}
+
+
 def run(context):
     """Run H07 over the shared SDK listener and two bounded TCP listeners."""
     initialization_plan = None
     try:
         broker, _local, prepared, rows, initialization_plan = prepare(context)
+        initialization_plan._gm_user_id = broker._config.user_id
         instance, _digest = _resources._runtime_identity(context)
     except _login.ProbeError as error:
         code = error.code
@@ -764,16 +1052,11 @@ def run(context):
     except (KeyError, TypeError, ValueError, OSError):
         code = "h07-context-invalid"
     else:
-        def event(name, **values):
-            print(
-                json.dumps(
-                    {"event": name, "instance": instance, **values},
-                    separators=(",", ":"),
-                ),
-                flush=True,
-            )
+        def event(event_name, **values):
+            _resources._emit_event(instance, event_name, **values)
 
         next_connection = 0
+        gm_control = _OwnedGmControl(initialization_plan, event)
 
         def tcp_handler(kind, capability):
             async def handle(reader, writer):
@@ -789,6 +1072,7 @@ def run(context):
                     capability,
                     connection_id,
                     event,
+                    gm_control,
                 )
 
             return handle
@@ -805,15 +1089,25 @@ def run(context):
                 tcp_handler("game", "authentication"),
             ),
         )
+        datagram_listener = None
+        if "battle_udp" in rows:
+            from v5_server.network.battle_endpoint import BattleEndpoint
+            datagram_listener = _resources.DatagramListener(
+                rows["battle_udp"], lambda: BattleEndpoint(initialization_plan._battle_sessions, event=event),
+            )
         try:
             return asyncio.run(
                 _resources.serve(
                     context,
                     prepared,
                     additional_listeners=listeners,
+                    datagram_listener=datagram_listener,
+                    owned_control_handler=gm_control.execute,
                 )
             )
         finally:
+            if hasattr(initialization_plan, "_battle_sessions"):
+                initialization_plan._battle_sessions.close()
             initialization_plan.close()
 
     if initialization_plan is not None:

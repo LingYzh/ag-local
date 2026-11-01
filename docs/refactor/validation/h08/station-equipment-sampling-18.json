@@ -1,0 +1,63 @@
+{
+  "format_version": 1,
+  "date": "2026-10-21",
+  "recorded_utc": "2026-10-21T12:39:42.831818+00:00",
+  "scope": "native-one-key-feedback-and-official-station-equipment-capture-preparation",
+  "native_feedback": {
+    "instance": "a53918b6-3601-4bbc-b69c-5776305ed116",
+    "profile_sha256": "7b4bf5f4917cd6e6a3783cc8f527a68d385a905d215d1f080a7d37681f0d7709",
+    "manifest_sha256": "b0192b177ba2358cdc5983cff012fc495195066cd9579d90fb0eced3313d1b42",
+    "service_events_sha256": "07cbdfc7ff5cfafba5fb55b1820cc8a2331ee02d4d80e11f87a843565c81b7aa",
+    "client_observation_sha256": "582b5baa7d54cfaff7d3976fdfeaca19accc6041d29b33e2e25179b5881ddc0f",
+    "one_key_user_reported_passed": true,
+    "one_key_server_success_count": 1,
+    "persisted_one_key": {
+      "target_id": 1170,
+      "level": 54,
+      "break_list": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "batch_server_success_count": 2,
+    "daily_batch_ui_acceptance": "deferred-by-user-until-naturally-claimable",
+    "graceful_exit_code": 0,
+    "stderr_bytes": 0
+  },
+  "sampling": {
+    "purpose": "station-equipment",
+    "steps": 23,
+    "capture_name": "station-equipment.pcapng",
+    "user_selected_combined_scope": true,
+    "ordinary_existing_materials_only": true,
+    "servant_refining_included": false,
+    "station_single_and_batch_finish_separate": true,
+    "automatic_client_or_capture_start": false,
+    "capture_performed": false,
+    "powershell51_synthetic_assertions": 130,
+    "powershell7_synthetic_assertions": 130,
+    "actual_previews": {
+      "ps51": {
+        "passed": true,
+        "sha256": "16adc4bdfd5d2759c01a8f9cc943e44ebab30e6a613cbeca121a9f56482e53b8",
+        "variant": "native-hotfix-20261020-307-321"
+      },
+      "ps7": {
+        "passed": true,
+        "sha256": "8a7547344c85d6a4be3d338fe5b60916ee7ea2dcfdfe6338cc1d8ba07c07d399",
+        "variant": "native-hotfix-20261020-307-321"
+      }
+    },
+    "source_sha256": {
+      "tools/lab/start-official-sdk-sample.ps1": "4796ba044fc70cf7babd42f32bb016147a136fdac90fc144173a1ff1d60ad0ab",
+      "tools/validation/test_official_hall_navigation_sample.ps1": "d2eae04786c1a5ad11ad51ba0b2889184dfa6e835637d6f67bfcfe99390bfd45"
+    }
+  },
+  "source_modules_match_native_manifest": true,
+  "profile_unchanged": true,
+  "actual_store_unchanged": true,
+  "actual_revision": 161,
+  "actual_store_sha256": "81ec3f192e7db083d274f0fd44378febba4fb3d049e34ca44c18f992593fd914"
+}
