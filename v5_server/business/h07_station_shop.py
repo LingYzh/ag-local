@@ -1091,9 +1091,18 @@ def handle_shop_rpc(connection, frame):
             notifications.extend(_shop_inventory_notifications(
                 kind, changed, after_balances, after_sources, seed_values,
             ))
+        from v5_server.business.h07_gear_rpc import (
+            ReplayCheckpoint, _seed_values as task_seed_values,
+        )
+        task_values = task_seed_values(plan)
+        task_checkpoint = getattr(plan, "_task_replay_checkpoint", None)
+        if task_checkpoint is None:
+            task_checkpoint = ReplayCheckpoint()
+            plan._task_replay_checkpoint = task_checkpoint
         from v5_server.business.h07_task_rewards import task_progress_notifications
         progress_notification = task_progress_notifications(
-            seed_values, settings, candidate, now,
+            task_values, settings, candidate, now,
+            checkpoint=task_checkpoint,
         )
         if progress_notification is not None:
             notifications.append(progress_notification)

@@ -544,8 +544,8 @@ def _validate_module_contract() -> None:
         or BATTLE_UDP_PORT_HANDLERS != (100, 123, 130, 132)
         or AUTHENTICATION_HANDLERS.count(32054) != 1
         or AUTHENTICATION_HANDLERS != tuple(contract.authentication_handlers)
-        or len(AUTHENTICATION_HANDLERS) != 203
-        or len(set(AUTHENTICATION_HANDLERS)) != 203
+        or len(AUTHENTICATION_HANDLERS) != 205
+        or len(set(AUTHENTICATION_HANDLERS)) != 205
         or len(source_admission.PRE_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS) != 172
         or len(source_admission.CURRENT_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS) != 14
         or AUTHENTICATION_HANDLERS != source_admission.CURRENT_AUTHENTICATION_HANDLERS
@@ -594,8 +594,11 @@ def _validate_module_contract() -> None:
         or AUTHENTICATION_HANDLERS[197:198] != (58102,)
         or AUTHENTICATION_HANDLERS[198:199] != (12012,)
         or AUTHENTICATION_HANDLERS[:199] != source_admission.PRE_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS
-        or AUTHENTICATION_HANDLERS[199:] != (58104, 58114, 58106, 58100)
+        or AUTHENTICATION_HANDLERS[199:] != (58104, 58114, 58106, 58100, 58012, 58138)
         or source_admission.CURRENT_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS != (58104, 58114, 58106)
+        or AUTHENTICATION_HANDLERS[:203] != source_admission.PRE_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS[203:] != source_admission.CURRENT_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS
+        or source_admission.CURRENT_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS != (58012, 58138)
         or source_admission.PRE_NORMAL_GUIDES_AUTHENTICATION_HANDLERS
         != (*source_admission.PRE_CANTEEN_DISPATCH_AUTHENTICATION_HANDLERS, 58102)
         or source_admission.CURRENT_NORMAL_GUIDES_AUTHENTICATION_HANDLERS != (12012,)
@@ -642,7 +645,7 @@ def _validate_module_contract() -> None:
             34012, 34118, 71116, 44014, 44032, 15020,
             73022, 52016, 52018, 73018, 59004, 60054, 68156, 14510,
             58002, 58058, 63000, 58054, 12024, 58010, 58180, 58216,
-            58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100,
+            58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100, 58012, 58138,
         )
     ):
         raise ControllerError("local-initialization-module-contract-mismatch")
@@ -651,7 +654,8 @@ def _validate_digest(value: object) -> bool:
     return type(value) is str and re.fullmatch(r"[0-9a-f]{64}", value) is not None
 
 
-def _prepare(args, parser, *, approved_runtime=None):
+def _prepare(args, parser, *, approved_runtime=None, output_root=None):
+    output_root = OUTPUT_ROOT if output_root is None else output_root
     paths = (
         args.python,
         args.output,
@@ -676,7 +680,7 @@ def _prepare(args, parser, *, approved_runtime=None):
         args.settings_store_config,
         args.navigation_catalog,
         args.progression_catalog,
-        OUTPUT_ROOT,
+        output_root,
         *(ROOT / value for value in MODULE_PATHS.values()),
     )
     if any(not path.is_absolute() or ".." in path.parts for path in paths):
@@ -713,16 +717,16 @@ def _prepare(args, parser, *, approved_runtime=None):
     for path in paths:
         _reject_reparse_path(path)
     try:
-        root_resolved = OUTPUT_ROOT.resolve(strict=True)
+        root_resolved = output_root.resolve(strict=True)
         output_parent = args.output.parent.resolve(strict=True)
     except OSError:
         parser.error("reviewed output root must already exist")
-    if (not OUTPUT_ROOT.is_dir() or output_parent != root_resolved or _lexists(args.output)
+    if (not output_root.is_dir() or output_root != root_resolved or output_parent != root_resolved or _lexists(args.output)
             or not args.output.name.startswith("initialization-login-")):
         parser.error("output must be a new initialization-login child of the reviewed private root")
 
     for path in paths:
-        if path in (args.output, OUTPUT_ROOT):
+        if path in (args.output, output_root):
             continue
         try:
             resolved = path.resolve(strict=True)
@@ -861,19 +865,24 @@ def _prepare(args, parser, *, approved_runtime=None):
         ):
             raise ValueError("settings store config shape or binding mismatch")
         if settings_format in (6, 7):
-            policy_keys = {"format_version", "capture_sha256", "decoded_sha256", "seed_sha256", "archives"}
+            seed_value = _strict_json(initialization_bytes["seed"])
+            generated = type(seed_value) is dict and seed_value.get("format_version") == 6
+            source_fields = ({"initialization_policy_sha256", "preset_sha256"} if generated
+                             else {"capture_sha256", "decoded_sha256"})
+            policy_keys = {"format_version", "seed_sha256", "archives"} | source_fields
             policy_archives = settings_policy.get("archives") if type(settings_policy) is dict else None
             if (
                 type(settings_policy) is not dict
                 or set(settings_policy) != policy_keys
                 or type(settings_policy.get("format_version")) is not int
-                or settings_policy["format_version"] != 1
-                or not _validate_digest(settings_policy.get("capture_sha256"))
-                or not _validate_digest(settings_policy.get("decoded_sha256"))
+                or settings_policy["format_version"] != (2 if generated else 1)
+                or any(not _validate_digest(settings_policy.get(field)) for field in source_fields)
+                or (generated and (seed_value.get("origin") != "generated-local-new-account"
+                    or any(settings_policy.get(field) != seed_value.get(field) for field in source_fields)))
                 or not _validate_digest(settings_policy.get("seed_sha256"))
                 or settings_policy.get("seed_sha256") != initialization_digests["seed"]
                 or type(policy_archives) is not dict
-                or not policy_archives
+                or (not generated and not policy_archives)
                 or len(policy_archives) > 4096
                 or any(
                     type(archive_id) is not str

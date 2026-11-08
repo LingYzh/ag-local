@@ -1,9 +1,17 @@
-param([ValidateSet('Preview', 'Verify', 'Apply', 'Remove')][string]$Mode = 'Preview')
+param([ValidateSet('Preview', 'Verify', 'Apply', 'Remove')][string]$Mode = 'Preview',
+    [string]$DeploymentPath, [string]$DeploymentSha256)
 
 # ASCII source; run elevated only for Apply/Remove. Never starts a client.
 $ErrorActionPreference = 'Stop'
 $taskRoot = 'D:\ag-local-lab\clients\5.3.1-307-321'
 $taskReport = 'D:\ag-local-lab\network-guard.json'
+if ($DeploymentPath -or $DeploymentSha256) {
+    if ($Mode -ne 'Verify') { throw 'Deployment mode currently permits read-only network verification only.' }
+    . (Join-Path $PSScriptRoot 'deployment-instance.ps1')
+    $taskDeployment = Read-AGDeploymentInstance $DeploymentPath $DeploymentSha256
+    $taskRoot = $taskDeployment.client_root
+    $taskReport = $taskDeployment.network_guard_path
+}
 $taskGroup = 'AG-Local-531-Isolated-Client'
 $taskRanges = @('0.0.0.0-126.255.255.255', '128.0.0.0-255.255.255.255', '::/128', '::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff')
 $taskPrograms = @(

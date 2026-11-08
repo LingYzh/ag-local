@@ -178,7 +178,7 @@ class H06SessionTests(unittest.TestCase):
 
         invalid_version = self.broker.new_connection("game", "gateway")
         with self.assertRaises(SessionError) as caught:
-            invalid_version.handle(self.game_frame(ticket["gstoken"], client_vs="308"))
+            invalid_version.handle(self.game_frame(ticket["gstoken"], client_vs="309"))
         self.assertEqual(caught.exception.code, "auth-client-version-mismatch")
 
         invalid_header = self.broker.new_connection("game", "gateway")
@@ -196,6 +196,26 @@ class H06SessionTests(unittest.TestCase):
 
         response = self.authenticate(ticket["gstoken"])
         self.assertEqual(response.command, 10043)
+
+    def test_native_hotfix_308_is_observed_then_authenticated_once(self):
+        _, ticket = self.issue_ticket()
+
+        observer = self.broker.new_connection("game", "gateway")
+        self.assertIsNone(
+            observer.handle(self.game_frame(ticket["gstoken"], client_vs="308"))
+        )
+        self.assertEqual(observer.events[-1].code, "observed_10042")
+        self.assertEqual(observer.events[-1].phase, "game_observation")
+
+        response = self.broker.new_connection("game", "authentication").handle(
+            self.game_frame(ticket["gstoken"], client_vs="308")
+        )
+        self.assertEqual(response.command, 10043)
+
+        replay = self.broker.new_connection("game", "authentication")
+        with self.assertRaises(SessionError) as caught:
+            replay.handle(self.game_frame(ticket["gstoken"], client_vs="308"))
+        self.assertEqual(caught.exception.code, "ticket-unavailable")
 
     def test_gateway_stage_needs_no_future_authentication_identity_fields(self):
         config = self.make_config(register_timestamp=None, uid_sign=None)
@@ -215,21 +235,36 @@ class H06SessionTests(unittest.TestCase):
             ("timestamp", {"timestamp": self.now[0] + 1}, "ticket-timestamp-mismatch"),
             ("unknown-ticket", {"gstoken": "not-issued-locally"}, "ticket-unavailable"),
             ("type", {"type": 1}, "unsupported-auth-type"),
-            ("client-version", {"client_vs": "308"}, "auth-client-version-mismatch"),
+            ("client-version", {"client_vs": "309"}, "auth-client-version-mismatch"),
             ("resource-version", {"resource_vs": "322"}, "auth-resource-version-mismatch"),
+            ("platform", {"platform_type": self.config.platform_type + 1}, "ticket-platform-mismatch"),
             ("optional-app", {"app_id": "foreign-app"}, "ticket-app-mismatch"),
         )
-        for label, changes, code in cases:
-            with self.subTest(case=label):
-                _, ticket = self.issue_ticket()
-                bad = self.broker.new_connection("game", "authentication")
-                overrides = dict(changes)
-                presented_token = overrides.pop("gstoken", ticket["gstoken"])
-                with self.assertRaises(SessionError) as caught:
-                    bad.handle(self.game_frame(presented_token, **overrides))
-                self.assertEqual(caught.exception.code, code)
-                good_response = self.authenticate(ticket["gstoken"])
-                self.assertEqual(good_response.command, 10043)
+        for client_version in ("307", "308"):
+            for label, changes, code in cases:
+                with self.subTest(client_version=client_version, case=label):
+                    _, ticket = self.issue_ticket()
+                    bad = self.broker.new_connection("game", "authentication")
+                    overrides = dict(changes)
+                    presented_token = overrides.pop("gstoken", ticket["gstoken"])
+                    request_versions = {"client_vs": client_version}
+                    request_versions.update(overrides)
+                    with self.assertRaises(SessionError) as caught:
+                        bad.handle(
+                            self.game_frame(
+                                presented_token,
+                                **request_versions,
+                            )
+                        )
+                    self.assertEqual(caught.exception.code, code)
+                    good_response = self.broker.new_connection(
+                        "game", "authentication"
+                    ).handle(
+                        self.game_frame(
+                            ticket["gstoken"], client_vs=client_version
+                        )
+                    )
+                    self.assertEqual(good_response.command, 10043)
 
     def test_ticket_expires_at_sixty_seconds(self):
         _, ticket = self.issue_ticket()
@@ -317,29 +352,40 @@ class H06SessionTests(unittest.TestCase):
         self.assertEqual(auth.events[-1].command, 10042)
 
     def test_optional_versions_must_be_present_without_defaulting(self):
-        for missing in ("client_vs", "resource_vs"):
-            with self.subTest(missing=missing):
-                _, ticket = self.issue_ticket()
-                good = {
-                    "channel_id": self.config.channel_id,
-                    "server_id": self.config.server_id,
-                    "account": self.config.account,
-                    "user_id": self.config.user_id,
-                    "timestamp": ticket["timestamp"],
-                    "gstoken": ticket["gstoken"],
-                    "type": 0,
-                }
-                values = dict(good)
-                values["client_vs"] = "307"
-                values["resource_vs"] = "321"
-                values.pop(missing)
-                body = self.codec.encode("p10_pb.cs_10042", values)
-                frame = ClientFrame(10042, 0, 0, body, 8)
-                connection = self.broker.new_connection("game", "authentication")
-                with self.assertRaises(SessionError) as caught:
-                    connection.handle(frame)
-                self.assertEqual(caught.exception.code, "auth-%s-version-mismatch" % missing.replace("_vs", ""))
-                self.assertEqual(self.authenticate(ticket["gstoken"]).command, 10043)
+        for client_version in ("307", "308"):
+            for missing in ("client_vs", "resource_vs"):
+                with self.subTest(client_version=client_version, missing=missing):
+                    _, ticket = self.issue_ticket()
+                    good = {
+                        "channel_id": self.config.channel_id,
+                        "server_id": self.config.server_id,
+                        "account": self.config.account,
+                        "user_id": self.config.user_id,
+                        "timestamp": ticket["timestamp"],
+                        "gstoken": ticket["gstoken"],
+                        "type": 0,
+                        "client_vs": client_version,
+                        "resource_vs": "321",
+                    }
+                    values = dict(good)
+                    values.pop(missing)
+                    body = self.codec.encode("p10_pb.cs_10042", values)
+                    frame = ClientFrame(10042, 0, 0, body, 8)
+                    connection = self.broker.new_connection("game", "authentication")
+                    with self.assertRaises(SessionError) as caught:
+                        connection.handle(frame)
+                    self.assertEqual(
+                        caught.exception.code,
+                        "auth-%s-version-mismatch" % missing.replace("_vs", ""),
+                    )
+                    self.assertEqual(
+                        self.broker.new_connection("game", "authentication").handle(
+                            self.game_frame(
+                                ticket["gstoken"], client_vs=client_version
+                            )
+                        ).command,
+                        10043,
+                    )
 
     def test_bound_resume_ticket_matches_cursor_echo_and_10200_ack(self):
         _, first = self.issue_ticket()

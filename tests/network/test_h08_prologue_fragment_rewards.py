@@ -60,6 +60,11 @@ class PrologueFragmentRewardRpcTests(unittest.TestCase):
                 hero["hero_base_info"]["star"] = 600
                 hero["unlock"] = 1
                 override = (hero_overrides or {}).get(hero_id, {})
+                if override.get("missing"):
+                    continue
+                if override.get("locked"):
+                    from v5_server.business.h08_item_grants import _locked_hero_row
+                    hero = _locked_hero_row(hero_id)
                 if "star" in override:
                     hero["hero_base_info"]["star"] = override["star"]
                 if "unlock" in override:
@@ -205,6 +210,86 @@ class PrologueFragmentRewardRpcTests(unittest.TestCase):
             self.assertEqual(_piece_counts(cold_values[14009]), {1039: 22, 1148: 12})
             self.assertEqual(cold.plan._settings_store.snapshot(), state_after_repeat)
             self.assertEqual(path.read_bytes(), repeat_bytes)
+
+    def test_first_clear_new_heroes_persist_and_gain_capabilities(self):
+        for overrides, expected_fragments in (
+                ({1039: {"missing": True}, 1148: {"locked": True}}, {}),
+                ({1039: {"missing": True}}, {1148: 12})):
+            with self.subTest(overrides=overrides), self.sandbox(hero_overrides=overrides) as (path, harness, harnesses):
+                before = harness.plan._settings_store.snapshot()
+                before_bytes = path.read_bytes()
+                session = self.start_stage_seven(harness)
+                self.assertEqual(harness.plan._settings_store.snapshot(), before)
+                self.assertEqual(path.read_bytes(), before_bytes)
+                frames = harness.settle(session.battle_id)
+                self.assertEqual(self.decode(harness, frames[-1])["result"], 0)
+                decoded = [self.decode(harness, frame) for frame in frames]
+                updates = [item for frame, body in zip(frames, decoded) if frame.command == 17023
+                           for item in body.get("normal_items", []) if item["id"] in _FRAGMENT_IDS]
+                self.assertEqual({item["id"]: item["num"] for item in updates},
+                                 {MAINLINE_HERO_FRAGMENT_REWARDS[k][0]: v for k, v in expected_fragments.items()})
+                pushes = [body["hero"] for frame, body in zip(frames, decoded) if frame.command == 14007]
+                expected_new = {hero for hero, spec in overrides.items() if spec.get("missing") or spec.get("locked")}
+                self.assertEqual({hero["hero_base_info"]["id"] for hero in pushes}, expected_new)
+                for hero in pushes:
+                    self.assertEqual((hero["unlock"], hero["hero_base_info"]["level"],
+                                      hero["hero_base_info"]["exp"]), (1, 1, 0))
+                    self.assertLess(hero["hero_base_info"]["star"], 600)
+                own = _provider_values(harness)[14009]
+                self.assertTrue({1039, 1048}.issubset({a["archive_id"] for a in own["archives"]}))
+                self.assertEqual(_piece_counts(own), expected_fragments)
+                self.assertEqual([(frame.command, frame.body) for frame in harness.settle(session.battle_id)],
+                                 [(frame.command, frame.body) for frame in frames])
+                saved = harness.plan._settings_store.snapshot()
+                self.assertEqual(len(saved["role_transactions"]), 1)
+                harness.plan._settings_store.close()
+                cold = self.new_harness(path, harnesses, hero_overrides=overrides)
+                cold.clock[0] = _NOW + 100
+                cold.story._next_battle_id = session.battle_id
+                self.assertEqual(_provider_values(cold)[14009], own)
+                capabilities, _ = cold.plan._settings_store.selection_capabilities()
+                for hero_id in expected_new:
+                    self.assertIn(hero_id, capabilities[hero_id])
+                    cold.plan._settings_store.commit_poster(hero_id)
+                cold.plan._settings_store.commit_skin(1039, 1039)
+                targets = {}
+                from v5_server.business.h07_settings_store import _extend_granted_role_targets
+                _extend_granted_role_targets(targets, saved["role_transactions"][0])
+                self.assertIn(1039, targets["hero_exp"])
+                self.assertIn(1148, targets["hero_exp"])
+                from v5_server.business import h07_formations, h07_character_growth, h07_settings_store
+                for hero_id in expected_new:
+                    request = {"cont_team": {"teams": [{"hero_list": [{"hero_id": hero_id}],
+                                                        "mimir_info": {"mimir_id": 0, "chip_list": []}}]}}
+                    h07_formations._validate_ownership(request, own, {})
+                    growth = h07_character_growth._request_transaction(
+                        14014, {"id": hero_id, "item_list": [{"id": 40102, "num": 1}]},
+                        "hero_exp", _NOW + 101)
+                    h07_settings_store._validate_role_transactions(
+                        [saved["role_transactions"][0], growth],
+                        allowed_role_targets=cold.plan._settings_store._allowed_role_targets,
+                        allowed_role_item_ids=(cold.plan._settings_store._allowed_role_item_ids |
+                                               set(h07_character_growth.allowed_growth_item_ids())))
+                _session, again = self.settle_stage_seven(cold)
+                self.assertEqual(self.decode(cold, again[-1])["result"], 0)
+                self.assertEqual(_piece_counts(_provider_values(cold)[14009]), expected_fragments)
+
+    def test_duplicate_hero_rows_are_rejected_by_preflight(self):
+        from v5_server.business.h08_story_replay import _hero_reward_routes
+        from v5_server.business.h08_item_grants import _locked_hero_row
+        row = _locked_hero_row(1039)
+        with self.assertRaises(ValueError):
+            _hero_reward_routes({"hero_info_list": [row, deepcopy(row)]})
+
+    def test_archive_push_contracts_encode(self):
+        from v5_server.business.h07_role_transactions import archive_unlock_notifications
+        before = {"archives": [{"archive_id": 1039, "hero_story_list": [], "super_heart_link_list": []}]}
+        after = {"archives": [{"archive_id": 1039, "hero_story_list": [{"hero_id": 1039}],
+                               "super_heart_link_list": [{"index": 1}]}]}
+        rows = archive_unlock_notifications(before, after)
+        self.assertEqual([r[0] for r in rows], [71113, 71111])
+        for _command, message, body in rows:
+            self.assertEqual(self.codec.decode(message, self.codec.encode(message, body)), body)
 
     def test_piece_overflow_rejects_without_store_wallet_or_owned_changes(self):
         initial = [

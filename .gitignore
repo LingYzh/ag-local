@@ -68,6 +68,7 @@ Thumbs.db
 desktop/qa/
 desktop/out/
 desktop/runtime.local.json
+/MasurcaRegulus.exe
 
 # Local migration audit and preserved generated evidence
 qa/

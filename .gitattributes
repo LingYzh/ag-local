@@ -102,3 +102,15 @@ v5_server/business/h08_race_collect_rules.py whitespace=cr-at-eol,-blank-at-eof
 docs/refactor/h08-raw-consumption-20261101.md -text whitespace=cr-at-eol,-blank-at-eol
 docs/refactor/handoff-20261101-raw-consumption.md -text whitespace=cr-at-eol,-blank-at-eol
 docs/refactor/h08-remaining-business-20261101.md -text whitespace=cr-at-eol,-blank-at-eol
+
+# Preserve verified Windows source bytes at the 2026-11-08 checkpoint.
+desktop/tests/deployment-progress.test.ts -text whitespace=cr-at-eol
+tests/deploy/test_fresh_save.py -text whitespace=cr-at-eol
+tools/lab/deployment_instance.py -text whitespace=cr-at-eol
+tools/lab/login-adapter-probe/adapter.cpp -text whitespace=cr-at-eol
+tools/lab/login-adapter-probe/launcher.cpp -text whitespace=cr-at-eol
+tools/lab/login-adapter-probe/probe.cpp -text whitespace=cr-at-eol,-blank-at-eof
+tools/lab/login-adapter-probe/run.ps1 -text whitespace=cr-at-eol
+tools/lab/login-adapter/current-user-trust.ps1 -text whitespace=cr-at-eol
+v5_server/business/h07_account_snapshot.py -text whitespace=cr-at-eol
+tools/deploy/import_current_user_instance.py -text whitespace=cr-at-eol,-blank-at-eof

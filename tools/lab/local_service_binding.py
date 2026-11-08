@@ -431,6 +431,10 @@ CURRENT_MODULE_NAMES = PRE_CANTEEN_BUSINESS_MODULE_NAMES | CURRENT_CANTEEN_BUSIN
 CURRENT_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS = (58104, 58114, 58106)
 CURRENT_AUTHENTICATION_HANDLERS = (*PRE_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS,
                                    *CURRENT_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS, 58100)
+PRE_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLERS
+CURRENT_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS = (58012, 58138)
+CURRENT_AUTHENTICATION_HANDLERS = (*PRE_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS,
+                                   *CURRENT_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS)
 CURRENT_BATTLE_UDP_HANDLERS = (100, 123, 130, 132)
 PRE_LOADOUT_MODULE_NAMES = PRE_SEIZURE_MODULE_NAMES - {
     "v5_server.business.h07_astrolabe",
@@ -846,8 +850,9 @@ def _manifest_shape(manifest: object, *, previous_binding: bool = False) -> None
             and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
                  or set(modules) != CURRENT_MODULE_NAMES
                  or type(manifest.get("handlers")) is not dict
-                 or manifest["handlers"].get("authentication")
-                    != list(CURRENT_AUTHENTICATION_HANDLERS)))
+                 or manifest["handlers"].get("authentication") not in
+                    (list(PRE_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS),
+                     list(CURRENT_AUTHENTICATION_HANDLERS))))
         or (previous_binding and len(modules) == len(PRE_NORMAL_GUIDES_MODULE_NAMES)
             and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
                  or set(modules) != PRE_NORMAL_GUIDES_MODULE_NAMES
@@ -1091,6 +1096,7 @@ def _manifest_shape(manifest: object, *, previous_binding: bool = False) -> None
              len(PRE_CANTEEN_DISPATCH_AUTHENTICATION_HANDLERS),
              len(PRE_NORMAL_GUIDES_AUTHENTICATION_HANDLERS),
              len(PRE_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS),
+             len(PRE_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS),
              len(CURRENT_AUTHENTICATION_HANDLERS))
             if previous_binding else (len(CURRENT_AUTHENTICATION_HANDLERS),)
         )
@@ -1139,6 +1145,11 @@ def _manifest_shape(manifest: object, *, previous_binding: bool = False) -> None
             and len(handlers["authentication"]) == len(PRE_CONTRACT_COMPLETION_AUTHENTICATION_HANDLERS)
             and (tuple(handlers["authentication"]) != PRE_CONTRACT_COMPLETION_AUTHENTICATION_HANDLERS
                  or set(modules) != PRE_CONTRACT_COMPLETION_MODULE_NAMES
+                 or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
+            and len(handlers["authentication"]) == len(PRE_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS)
+            and (tuple(handlers["authentication"]) != PRE_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS
+                 or set(modules) != CURRENT_MODULE_NAMES
                  or tuple(handlers.get("battle_udp", ())) != CURRENT_BATTLE_UDP_HANDLERS))
         or (previous_binding and format_version == CURRENT_MANIFEST_FORMAT_VERSION
             and len(handlers["authentication"]) == len(CURRENT_AUTHENTICATION_HANDLERS)
@@ -1432,16 +1443,28 @@ def _validate_settings_config(config: object, expected_path: Path, manifest: dic
         if not _is_sha(config.get(field)):
             _fail(code)
     policy = config.get("archive_text_policy")
+    generated = type(policy) is dict and policy.get("format_version") == 2
+    source_fields = ({"initialization_policy_sha256", "preset_sha256"} if generated
+                     else {"capture_sha256", "decoded_sha256"})
+    if generated:
+        seed_spec = artifacts["seed"]
+        seed_raw = _stable_read(_check_path_text(seed_spec["path"], must_exist="file"), MAX_GUARD_BYTES)
+        if _sha256(seed_raw) != seed_spec["sha256"]:
+            _fail(code)
+        seed = _strict_json(seed_raw, MAX_GUARD_BYTES, code)
+        if (type(seed) is not dict or seed.get("format_version") != 6
+                or seed.get("origin") != "generated-local-new-account"
+                or any(policy.get(field) != seed.get(field) for field in source_fields)):
+            _fail(code)
     if (
         type(policy) is not dict
-        or set(policy) != {"format_version", "capture_sha256", "decoded_sha256", "seed_sha256", "archives"}
+        or set(policy) != {"format_version", "seed_sha256", "archives"} | source_fields
         or type(policy.get("format_version")) is not int
-        or policy.get("format_version") != 1
-        or not _is_sha(policy.get("capture_sha256"))
-        or not _is_sha(policy.get("decoded_sha256"))
+        or policy.get("format_version") != (2 if generated else 1)
+        or any(not _is_sha(policy.get(field)) for field in source_fields)
         or policy.get("seed_sha256") != expected_binding["seed_sha256"]
         or type(policy.get("archives")) is not dict
-        or not policy["archives"]
+        or (not generated and not policy["archives"])
         or len(policy["archives"]) > 4096
     ):
         _fail(code)

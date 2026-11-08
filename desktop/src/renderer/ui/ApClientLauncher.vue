@@ -73,7 +73,7 @@ const stateTone = computed<ApBadgeTone>(() => {
 const stateDescription = computed(() => {
     if (props.state === 'checking') return '正在检查客户端启动条件。'
     if (props.state === 'credentials') return '请只在 Windows 系统凭据窗口内完成验证。'
-    if (props.state === 'launching') return '正在启动隔离客户端，请稍候。'
+    if (props.state === 'launching') return '正在启动本地客户端，请稍候。'
     if (props.state === 'running') return '客户端已启动，可在游戏窗口继续登录。'
     if (props.state === 'closed') {
         return props.serviceReady
@@ -88,7 +88,7 @@ const stateDescription = computed(() => {
     if (props.state === 'failed') return '客户端启动未完成。修复问题后可重新尝试。'
     if (props.state === 'unknown') return '为避免重复启动，请先检查客户端窗口并确认游戏状态。'
     return props.serviceReady
-        ? '服务已就绪，可以单独启动隔离客户端。'
+        ? '服务已就绪，可以单独启动本地客户端。'
         : '服务尚未就绪，请先启动服务，再启动客户端。'
 })
 
@@ -115,7 +115,7 @@ function requestLaunch() {
                 </div>
                 <p class="ap-client-launcher__description">{{ stateDescription }}</p>
                 <p class="ap-client-launcher__local-note">
-                    使用 AGLocalLab 隔离用户；Windows 凭据仅在系统窗口输入，桌面页面不接收或保存密码。
+                    按当前实例的配置启动客户端；本界面不接收或保存 Windows 口令。
                 </p>
                 <p v-if="props.state === 'running' && props.startedAtLabel" class="ap-client-launcher__started-at">
                     <ApIcon name="clock" :size="15" />

@@ -534,9 +534,9 @@ def accept_provider_updates(module, projector, projectors):
                    for command, provider in updates.items())):
         raise ValueError("gear-secondary-provider-invalid")
     for command, provider in updates.items():
-        # Updates are private preview results and future domain mutations
-        # replace their source provider. Public renders remain detached.
-        projectors[command] = _GrantedProvider(command, provider, shared=True)
+        # The producing projector still owns its preview graph. Keep the
+        # accepted grant detached before a later preview can change that graph.
+        projectors[command] = _GrantedProvider(command, provider)
 
 
 def _decode_request(connection, frame, message, fields, repeated):

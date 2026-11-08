@@ -1,0 +1,119 @@
+{
+  "format_version": 1,
+  "date": "2026-11-05",
+  "scope": "canteen-refresh-and-group-meal",
+  "passed": true,
+  "modules": 151,
+  "authentication_handlers": 205,
+  "sdk_handlers": 24,
+  "template_version": 38,
+  "commands": [
+    58012,
+    58138
+  ],
+  "supported_meal_request": {
+    "type": 1,
+    "hero_id": 0
+  },
+  "tests": {
+    "run": 2225,
+    "failures": 0,
+    "errors": 0,
+    "skipped_symlink_permissions": 4,
+    "powershell_synthetic_cases": 1069
+  },
+  "parity": {
+    "provider_count": 196,
+    "wire_count": 198,
+    "provider_differences": 0,
+    "wire_differences": 0
+  },
+  "native": {
+    "model": "gpt-6.1-terra",
+    "reasoning_effort": "max",
+    "warm_and_cold_passed": true,
+    "warm_instance": "981cba1a-d9fc-4ce8-9d7a-fd4b1cb56202",
+    "cold_instance": "214ded2e-c86f-45ed-866a-579489fdbaf8",
+    "client_runs": [
+      "39835ff3-9b0f-456b-ace4-4a3c75483bdb",
+      "b8414139-5eb9-4124-8730-d4dde94fe47d"
+    ],
+    "task_before_id": 30014,
+    "task_after_id": 14,
+    "task_refresh_times": 1,
+    "jinwu_fatigue_before": 100,
+    "jinwu_fatigue_after": 120,
+    "fed_archives": 29,
+    "requests": [
+      {
+        "instance": "981cba1a-d9fc-4ce8-9d7a-fd4b1cb56202",
+        "at": "2026-11-05T15:07:52.439049+00:00",
+        "command": 58012,
+        "name": "dorm_hero_lock_updated",
+        "status": "ok",
+        "duration_ms": 317.5336000003881,
+        "result_code": 0
+      },
+      {
+        "instance": "981cba1a-d9fc-4ce8-9d7a-fd4b1cb56202",
+        "at": "2026-11-05T15:09:41.095440+00:00",
+        "command": 58138,
+        "name": "dorm_hero_lock_updated",
+        "status": "ok",
+        "duration_ms": 329.08599999973376,
+        "result_code": 0
+      }
+    ],
+    "client_helper_exit_codes": [
+      0,
+      0
+    ],
+    "service_graceful_exit_codes": [
+      0,
+      0
+    ],
+    "service_stderr_bytes": [
+      0,
+      0
+    ],
+    "forced_termination": false,
+    "game_and_service_stopped": true,
+    "mail_readonly_short_check_passed": true,
+    "daily_login_claim_not_retested": true
+  },
+  "formal": {
+    "revision": 655,
+    "transactions": 542,
+    "sha256": "753d5e52b628ce41f4f043d547e2753ad3a1bd1d048c7a0159b4f8d99834752c",
+    "original_540_prefix_preserved": true,
+    "cold_raw_equal_to_warm": true,
+    "new_transaction_kinds": [
+      "canteen_task_refresh",
+      "canteen_group_meal"
+    ]
+  },
+  "binding": {
+    "profile_sha256": "aaf06b9aa310b17d7aac44c4250fbc1ddffaaeddd7ba62f1afc8bae59dd9ecfb",
+    "approved_manifest_sha256": "d5b57f07639970c69d2aabbed043b5758ebbf32e1563fe41afa14290fc924829",
+    "launch_files": 7,
+    "runtime_files": 3964,
+    "runtime_file_set_and_hashes_equal": true,
+    "exe_asar_sdk_images_preserved": true
+  },
+  "local_policy": {
+    "refresh_policy_version": 1,
+    "pool_size": 48,
+    "exclude_current_task_id": true,
+    "official_refresh_weights_known": false,
+    "counter_reset_hkt": "05:00"
+  },
+  "not_implemented": [
+    "single-character-meal",
+    "passive-fatigue-recovery",
+    "already-listed-positive-quota-edit"
+  ],
+  "battle_checks_unchanged": true,
+  "evidence_scope": "Raw captures, private decoded data, saves, screenshots and runtime bindings remain local.",
+  "report": "../../h08-canteen-refresh-meal-20261105.md",
+  "remaining": "../../h08-remaining-business-20261105.md"
+}

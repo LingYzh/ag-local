@@ -4,8 +4,10 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -38,6 +40,43 @@ def _line(value):
 
 
 class DesktopServiceControlTests(unittest.TestCase):
+    def test_prestart_failure_waits_for_parent_pipe_eof(self):
+        source = f"""
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location('local_service', {str(REPOSITORY_ROOT / 'tools/lab/run_local_service.py')!r})
+service = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(service)
+def fail(profile, check, desktop):
+    desktop.progress('checking')
+    raise service.ServiceError('synthetic-prestart')
+service.run = fail
+sys.argv = ['run_local_service.py', '--profile', 'unused', '--desktop-control', {OWNER!r}]
+raise SystemExit(service.main())
+"""
+        process = subprocess.Popen(
+            [sys.executable, '-B', '-I', '-X', 'utf8', '-c', source],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        )
+        try:
+            progress = json.loads(process.stdout.readline())
+            failure = json.loads(process.stdout.readline())
+            self.assertEqual(progress['stage'], 'checking')
+            self.assertEqual(failure['code'], 'synthetic-prestart')
+            time.sleep(0.1)  # Parent receives failure before closing its pipe.
+            process.stdin.close()
+            process.stdin = None
+            stdout, stderr = process.communicate(timeout=5)
+            self.assertEqual(process.returncode, 1)
+            self.assertEqual(stdout, b'')
+            self.assertEqual(stderr, b'')
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+            for stream in (process.stdin, process.stdout, process.stderr):
+                if stream is not None:
+                    stream.close()
+
     def test_valid_status_and_shutdown_requests_queue_before_eof(self):
         control = service.DesktopControl(
             OWNER,

@@ -415,12 +415,14 @@ def _settle_prologue(connection, frame, session, sessions):
                        if before.get(item_id, 0) != after.get(item_id, 0)}
             if changed:
                 rows.append(inventory_notification(changed, after, sources, after_values))
-            rows.extend(chapters.mainline_fragment_notifications(transaction, after_values[14009]))
+            rows.extend(chapters.mainline_fragment_notifications(transaction, after_values[14009], before_values[14009]))
             previous_heroes = {hero["hero_base_info"]["id"]: hero
                                for hero in before_values[14009]["hero_info_list"]}
             for hero in after_values[14009]["hero_info_list"]:
                 if hero != previous_heroes.get(hero["hero_base_info"]["id"]):
                     rows.append((14007, "p14_pb.sc_14007", {"hero": hero}))
+            from v5_server.business.h07_role_transactions import archive_unlock_notifications
+            rows.extend(archive_unlock_notifications(before_values[14009], after_values[14009]))
             if transaction["kind"] == "chapter_mainline_clear":
                 result["all_drop_list"][0]["gain_list"] = chapters.mainline_rewards(transaction)
             revision = settings["revision"]

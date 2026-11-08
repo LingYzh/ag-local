@@ -419,7 +419,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         changed = {field for field in first_plan if first_plan[field] != second_plan[field]}
         self.assertEqual(changed, {"instance_id", "manifest_sha256"})
         self.assertEqual(result["module_count"], 151)
-        self.assertEqual(result["authentication_handler_count"], 203)
+        self.assertEqual(result["authentication_handler_count"], 205)
         self.assertTrue(result["save_unchanged"])
         self.assertNotIn("save", result)
         self.assertEqual(self.store_path.read_bytes(), save_before)
@@ -434,7 +434,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         self._seed_data_files()
         current, raw = self.make_run("daily-upgrade")
         result = self.call_install(current, raw)
-        self.assertEqual(result["authentication_handler_count"], 203)
+        self.assertEqual(result["authentication_handler_count"], 205)
         self.assertEqual(result["module_count"], 151)
         self.assertEqual(self.store_path.read_bytes(), save_before)
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME
@@ -449,7 +449,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         self._seed_data_files()
         current, raw = self.make_run("shop-upgrade")
         result = self.call_install(current, raw)
-        self.assertEqual(result["authentication_handler_count"], 203)
+        self.assertEqual(result["authentication_handler_count"], 205)
         self.assertEqual(result["module_count"], 151)
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME
         self.assertEqual(backup.read_bytes(), self.previous_manifest_raw)
@@ -620,7 +620,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         self.assertEqual(len(binding.CURRENT_PROLOGUE_MODULE_NAMES), 1)
         self.assertEqual(len(binding.PRE_WEEKLY_RESET_AUTHENTICATION_HANDLERS), 140)
         self.assertEqual(len(binding.PRE_WEEKLY_REWARD_AUTHENTICATION_HANDLERS), 142)
-        self.assertEqual(len(binding.CURRENT_AUTHENTICATION_HANDLERS), 203)
+        self.assertEqual(len(binding.CURRENT_AUTHENTICATION_HANDLERS), 205)
         self.assertEqual(len(binding.PRE_EVIDENCE_MODULE_NAMES), 98)
         self.assertEqual(
             binding.CURRENT_MODULE_NAMES - binding.PRE_EVIDENCE_MODULE_NAMES,
@@ -656,7 +656,7 @@ class LocalServiceBindingTests(unittest.TestCase):
              *binding.CURRENT_SAMPLE_INTEGRATION_AUTHENTICATION_HANDLERS, 58054, 12024, 58010, 58180, 58216,
              *binding.CURRENT_SDK_PRODUCERS_AUTHENTICATION_HANDLERS, 58102,
              *binding.CURRENT_NORMAL_GUIDES_AUTHENTICATION_HANDLERS,
-             *binding.CURRENT_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS, 58100),
+             *binding.CURRENT_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS, 58100, 58012, 58138),
         )
         self.assertEqual(binding.CURRENT_AUTHENTICATION_HANDLERS[151], 14032)
         self.assertEqual(binding.PRE_TRUST_EXCHANGE_AUTHENTICATION_HANDLERS,
@@ -675,7 +675,7 @@ class LocalServiceBindingTests(unittest.TestCase):
                           *binding.CURRENT_SAMPLE_INTEGRATION_AUTHENTICATION_HANDLERS, 58054, 12024, 58010, 58180, 58216,
                            *binding.CURRENT_SDK_PRODUCERS_AUTHENTICATION_HANDLERS, 58102,
                        *binding.CURRENT_NORMAL_GUIDES_AUTHENTICATION_HANDLERS,
-                       *binding.CURRENT_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS, 58100))
+                       *binding.CURRENT_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS, 58100, 58012, 58138))
         self.assertEqual(binding.PRE_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS,
                          binding.PRE_OFFLINE_COMPLETION_AUTHENTICATION_HANDLERS
                          + binding.CURRENT_OFFLINE_COMPLETION_AUTHENTICATION_HANDLERS)
@@ -701,7 +701,7 @@ class LocalServiceBindingTests(unittest.TestCase):
              *binding.CURRENT_SAMPLE_INTEGRATION_AUTHENTICATION_HANDLERS, 58054, 12024, 58010, 58180, 58216,
              *binding.CURRENT_SDK_PRODUCERS_AUTHENTICATION_HANDLERS, 58102,
              *binding.CURRENT_NORMAL_GUIDES_AUTHENTICATION_HANDLERS,
-             *binding.CURRENT_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS, 58100),
+             *binding.CURRENT_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS, 58100, 58012, 58138),
         )
         self.assertEqual(
             binding.CURRENT_AUTHENTICATION_HANDLERS[:130],
@@ -904,7 +904,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         save_before = self.store_path.read_bytes()
         current, raw = self.make_run("item-use-upgrade-from-85-130")
         result = self.call_install(current, raw)
-        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 203))
+        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 205))
         self.assertEqual(self.store_path.read_bytes(), save_before)
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME
         self.assertEqual(backup.read_bytes(), self.previous_manifest_raw)
@@ -984,7 +984,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         self._seed_data_files()
         current, raw = self.make_run("business-expansion-upgrade-from-86-130")
         result = self.call_install(current, raw)
-        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 203))
+        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 205))
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME
         self.assertEqual(backup.read_bytes(), self.previous_manifest_raw)
 
@@ -1020,7 +1020,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         save_before = self.store_path.read_bytes()
         current, raw = self.make_run("mail-catalog-upgrade-from-84-130")
         result = self.call_install(current, raw)
-        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 203))
+        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 205))
         self.assertEqual(self.store_path.read_bytes(), save_before)
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME
         self.assertEqual(backup.read_bytes(), self.previous_manifest_raw)
@@ -1050,7 +1050,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         before = self.store_path.read_bytes()
         current, raw = self.make_run("mainline-upgrade")
         result = self.call_install(current, raw)
-        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 203))
+        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 205))
         self.assertEqual(self.store_path.read_bytes(), before)
 
     def test_pre_captured_binding_migrates_only_the_exact_72_module_106_handler_pair(self) -> None:
@@ -1157,7 +1157,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         before = self.store_path.read_bytes()
         current, raw = self.make_run("profile-upgrade-from-116")
         result = self.call_install(current, raw)
-        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 203))
+        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 205))
         self.assertEqual(self.store_path.read_bytes(), before)
 
     def test_pre_rank_binding_migrates_only_exact_80_module_115_handler_contract(self) -> None:
@@ -1186,7 +1186,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         self._seed_data_files()
         before = self.store_path.read_bytes()
         current, raw = self.make_run("rank-query-upgrade")
-        self.assertEqual(self.call_install(current, raw)["authentication_handler_count"], 203)
+        self.assertEqual(self.call_install(current, raw)["authentication_handler_count"], 205)
         self.assertEqual(self.store_path.read_bytes(), before)
 
     def test_pre_gm_binding_migrates_only_the_exact_81_module_123_handler_pair(self) -> None:
@@ -1248,7 +1248,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         save_before = self.store_path.read_bytes()
         current, raw = self.make_run("gm-upgrade-from-81-123")
         result = self.call_install(current, raw)
-        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 203))
+        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 205))
         self.assertEqual(self.store_path.read_bytes(), save_before)
 
     def test_pre_story_chat_binding_migrates_only_the_exact_82_module_126_handler_pair(self) -> None:
@@ -1290,7 +1290,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         result = self.call_install(current, raw)
         self.assertEqual(
             (result["module_count"], result["authentication_handler_count"]),
-            (151, 203),
+            (151, 205),
         )
         self.assertEqual(self.store_path.read_bytes(), save_before)
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME
@@ -1349,7 +1349,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         result = self.call_install(current, raw)
         self.assertEqual(
             (result["module_count"], result["authentication_handler_count"]),
-            (151, 203),
+            (151, 205),
         )
         self.assertEqual(self.store_path.read_bytes(), save_before)
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME
@@ -1384,7 +1384,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         save_before = self.store_path.read_bytes()
         current, raw = self.make_run("random-compat-upgrade")
         result = self.call_install(current, raw)
-        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 203))
+        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 205))
         self.assertEqual(self.store_path.read_bytes(), save_before)
 
     def test_pre_install_binding_can_upgrade_without_changing_save(self) -> None:
@@ -1396,7 +1396,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         self._seed_data_files()
         before = self.store_path.read_bytes()
         current, raw = self.make_run("chip-install-upgrade")
-        self.assertEqual(self.call_install(current, raw)["authentication_handler_count"], 203)
+        self.assertEqual(self.call_install(current, raw)["authentication_handler_count"], 205)
         self.assertEqual(self.store_path.read_bytes(), before)
         invalid = copy.deepcopy(self.previous_manifest)
         invalid["handlers"]["authentication"][-1] = 50003
@@ -1445,7 +1445,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         current, raw = self.make_run("pre-seizure-upgrade")
         result = self.call_install(current, raw)
         self.assertEqual(result["module_count"], 151)
-        self.assertEqual(result["authentication_handler_count"], 203)
+        self.assertEqual(result["authentication_handler_count"], 205)
         self.assertEqual(self.store_path.read_bytes(), save_before)
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME
         self.assertEqual(backup.read_bytes(), self.previous_manifest_raw)
@@ -1475,7 +1475,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         current, raw = self.make_run("pre-story-upgrade")
         result = self.call_install(current, raw)
         self.assertEqual(result["module_count"], 151)
-        self.assertEqual(result["authentication_handler_count"], 203)
+        self.assertEqual(result["authentication_handler_count"], 205)
         self.assertEqual(self.store_path.read_bytes(), save_before)
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME
         self.assertEqual(backup.read_bytes(), self.previous_manifest_raw)
@@ -1510,7 +1510,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         current, raw = self.make_run("pre-expired-materials-upgrade")
         result = self.call_install(current, raw)
         self.assertEqual(result["module_count"], 151)
-        self.assertEqual(result["authentication_handler_count"], 203)
+        self.assertEqual(result["authentication_handler_count"], 205)
         self.assertEqual(self.store_path.read_bytes(), save_before)
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME
         self.assertEqual(backup.read_bytes(), self.previous_manifest_raw)
@@ -1545,7 +1545,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         current, raw = self.make_run("pre-prologue-upgrade")
         result = self.call_install(current, raw)
         self.assertEqual(result["module_count"], 151)
-        self.assertEqual(result["authentication_handler_count"], 203)
+        self.assertEqual(result["authentication_handler_count"], 205)
         self.assertEqual(self.store_path.read_bytes(), save_before)
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME
         self.assertEqual(backup.read_bytes(), self.previous_manifest_raw)
@@ -1577,7 +1577,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         self._seed_data_files()
         save_before = self.store_path.read_bytes()
         result = self.call_install(current, current_raw)
-        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 203))
+        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 205))
         self.assertEqual(self.store_path.read_bytes(), save_before)
 
     def test_offline_completion_requires_each_new_module_and_exact_handler_tail(self) -> None:
@@ -1642,7 +1642,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         self._seed_data_files()
         current, current_raw = self.make_run("draw-selection-upgrade")
         result = self.call_install(current, current_raw)
-        self.assertEqual(result["authentication_handler_count"], 203)
+        self.assertEqual(result["authentication_handler_count"], 205)
         self.assertEqual(result["module_count"], 151)
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME
         self.assertEqual(backup.read_bytes(), self.previous_manifest_raw)
@@ -1685,7 +1685,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         self._seed_data_files()
         save_before = self.store_path.read_bytes()
         result = self.call_install(current, current_raw)
-        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 203))
+        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 205))
         self.assertEqual(self.store_path.read_bytes(), save_before)
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME
         self.assertEqual(backup.read_bytes(), self.previous_manifest_raw)
@@ -1693,7 +1693,7 @@ class LocalServiceBindingTests(unittest.TestCase):
     def test_fragment_exchange_current_module_and_handler_are_required(self) -> None:
         current, _ = self.make_run("fragment-exchange-current-contract")
         self.assertEqual(len(current["modules"]), 151)
-        self.assertEqual(len(current["handlers"]["authentication"]), 203)
+        self.assertEqual(len(current["handlers"]["authentication"]), 205)
         self.assertEqual(current["handlers"]["authentication"][151], 14032)
         binding._manifest_shape(current)
 
@@ -1715,7 +1715,7 @@ class LocalServiceBindingTests(unittest.TestCase):
     def test_trust_exchange_current_module_and_handler_are_required(self) -> None:
         current, _ = self.make_run("trust-exchange-current-contract")
         self.assertEqual(len(current["modules"]), 151)
-        self.assertEqual(len(current["handlers"]["authentication"]), 203)
+        self.assertEqual(len(current["handlers"]["authentication"]), 205)
         self.assertIn("v5_server.business.h07_trust_exchange", current["modules"])
         self.assertEqual(current["handlers"]["authentication"][152], 73010)
         binding._manifest_shape(current)
@@ -1751,7 +1751,7 @@ class LocalServiceBindingTests(unittest.TestCase):
     def test_contract_completion_current_modules_and_handlers_are_required(self) -> None:
         current, _ = self.make_run("contract-completion-current-contract")
         self.assertEqual(len(current["modules"]), 151)
-        self.assertEqual(len(current["handlers"]["authentication"]), 203)
+        self.assertEqual(len(current["handlers"]["authentication"]), 205)
         self.assertEqual(
             tuple(current["handlers"]["authentication"][153:157]),
             (14118, 46032, 14116, 46030),
@@ -1810,9 +1810,27 @@ class LocalServiceBindingTests(unittest.TestCase):
             with self.subTest(contract_exhaustion_wrong_handler_index=handler_index), self.assertRaises(binding.BindingError):
                 binding._manifest_shape(wrong_handler)
 
+    def test_canteen_refresh_meal_previous_binding_is_exact(self) -> None:
+        current, _ = self.make_run("canteen-refresh-meal-contract")
+        self.assertEqual(binding.CURRENT_AUTHENTICATION_HANDLERS[-2:], (58012, 58138))
+        previous = copy.deepcopy(current)
+        previous["handlers"]["authentication"] = list(binding.PRE_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS)
+        self.assertEqual(len(previous["handlers"]["authentication"]), 203)
+        binding._manifest_shape(previous, previous_binding=True)
+        with self.assertRaises(binding.BindingError):
+            binding._manifest_shape(previous)
+        wrong = copy.deepcopy(previous)
+        wrong["handlers"]["authentication"][-1] += 1
+        with self.assertRaises(binding.BindingError):
+            binding._manifest_shape(wrong, previous_binding=True)
+        missing = copy.deepcopy(previous)
+        missing["modules"].pop("v5_server.business.h08_canteen_claim")
+        with self.assertRaises(binding.BindingError):
+            binding._manifest_shape(missing, previous_binding=True)
+
     def test_sdk_producer_current_and_previous_pairs_are_exact(self) -> None:
         current, _ = self.make_run("sdk-producers-current-contract")
-        self.assertEqual((len(current["modules"]), len(current["handlers"]["authentication"])), (151, 203))
+        self.assertEqual((len(current["modules"]), len(current["handlers"]["authentication"])), (151, 205))
         binding._manifest_shape(current)
         binding._manifest_shape(current, previous_binding=True)
         unpublished = copy.deepcopy(current)
@@ -1938,7 +1956,7 @@ class LocalServiceBindingTests(unittest.TestCase):
 
     def test_collected_integration_previous_pairs_are_exact(self) -> None:
         current, _ = self.make_run("collected-integration-contract")
-        self.assertEqual((len(current["modules"]), len(current["handlers"]["authentication"])), (151, 203))
+        self.assertEqual((len(current["modules"]), len(current["handlers"]["authentication"])), (151, 205))
         self.assertEqual(binding.PRE_COLLECTED_INTEGRATION_AUTHENTICATION_HANDLERS,
                          binding.CURRENT_AUTHENTICATION_HANDLERS[:190])
         self.assertEqual(binding.CURRENT_AUTHENTICATION_HANDLERS[190:194],
@@ -1947,7 +1965,7 @@ class LocalServiceBindingTests(unittest.TestCase):
                          (58018, 58164, 58186))
         self.assertEqual(binding.CURRENT_AUTHENTICATION_HANDLERS[197:198], (58102,))
         self.assertEqual(binding.CURRENT_AUTHENTICATION_HANDLERS[198:199], (12012,))
-        self.assertEqual(binding.CURRENT_AUTHENTICATION_HANDLERS[199:], (58104, 58114, 58106, 58100))
+        self.assertEqual(binding.CURRENT_AUTHENTICATION_HANDLERS[199:], (58104, 58114, 58106, 58100, 58012, 58138))
         prior_images = copy.deepcopy(current)
         prior_images['modules'] = {name: row for name, row in current['modules'].items()
                                    if name in binding.PRE_SDK_IMAGES_MODULE_NAMES}
@@ -2082,7 +2100,7 @@ class LocalServiceBindingTests(unittest.TestCase):
     def test_remaining_catalog_migration_pairs_exact_module_and_handler_graphs(self):
         current, current_raw = self.make_run("remaining-catalog-current-contract")
         self.assertEqual(len(current["modules"]), 151)
-        self.assertEqual(len(current["handlers"]["authentication"]), 203)
+        self.assertEqual(len(current["handlers"]["authentication"]), 205)
         binding._manifest_shape(current)
 
         previous = copy.deepcopy(current)
@@ -2150,7 +2168,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         self._seed_data_files()
         save_before = self.store_path.read_bytes()
         result = self.call_install(current, current_raw)
-        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 203))
+        self.assertEqual((result["module_count"], result["authentication_handler_count"]), (151, 205))
         self.assertEqual(self.store_path.read_bytes(), save_before)
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME
         self.assertEqual(backup.read_bytes(), self.previous_manifest_raw)
@@ -2194,7 +2212,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         result = self.call_install(current, current_raw)
         self.assertEqual(
             (result["module_count"], result["authentication_handler_count"]),
-            (151, 203),
+            (151, 205),
         )
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME
         self.assertEqual(backup.read_bytes(), self.previous_manifest_raw)
@@ -2265,7 +2283,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         result = self.call_install(current, current_raw)
         self.assertEqual(
             (result["module_count"], result["authentication_handler_count"]),
-            (151, 203),
+            (151, 205),
         )
         self.assertEqual(self.store_path.read_bytes(), save_before)
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME
@@ -2382,7 +2400,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         result = self.call_install(current, current_raw)
         self.assertEqual(
             (result["module_count"], result["authentication_handler_count"]),
-            (151, 203),
+            (151, 205),
         )
         self.assertEqual(self.store_path.read_bytes(), save_before)
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME
@@ -2391,7 +2409,7 @@ class LocalServiceBindingTests(unittest.TestCase):
     def test_weekly_reward_manifest_accepts_only_exact_historical_module_handler_tuples(self) -> None:
         current, _ = self.make_run("weekly-reward-current-contract")
         self.assertEqual(len(current["modules"]), 151)
-        self.assertEqual(len(current["handlers"]["authentication"]), 203)
+        self.assertEqual(len(current["handlers"]["authentication"]), 205)
         binding._manifest_shape(current)
         binding._manifest_shape(current, previous_binding=True)
 
@@ -2563,7 +2581,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         self._seed_data_files()
         current, raw = self.make_run("authentication-handler-upgrade")
         result = self.call_install(current, raw)
-        self.assertEqual(result["authentication_handler_count"], 203)
+        self.assertEqual(result["authentication_handler_count"], 205)
         self.assertEqual(result["module_count"], 151)
         self.assertEqual(self.store_path.read_bytes(), save_before)
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME
@@ -2575,7 +2593,7 @@ class LocalServiceBindingTests(unittest.TestCase):
         self._seed_data_files()
         current, raw = self.make_run("one-key-upgrade")
         result = self.call_install(current, raw)
-        self.assertEqual(result["authentication_handler_count"], 203)
+        self.assertEqual(result["authentication_handler_count"], 205)
         self.assertEqual(result["module_count"], 151)
         self.assertEqual(self.store_path.read_bytes(), save_before)
         backup = Path(current["cwd"]) / "previous-client-binding" / binding.MANIFEST_NAME

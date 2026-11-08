@@ -531,6 +531,15 @@ def project_role_transactions(values, settings, now, balances, sources, *, navig
             # joint operation. Old resource intents retain their old semantics.
             from v5_server.business import h08_joint_rotation
             gear_projectors[42001] = h08_joint_rotation.Projector(values)
+        from v5_server.business import h08_canteen_claim
+        canteen_key = gear_rules.projector_key(h08_canteen_claim)
+        if (canteen_key not in gear_projectors and type(values.get(58001)) is dict
+                and h08_canteen_claim._clock(values) is not None
+                and h08_canteen_claim._daily_provider_valid(values[58001])):
+            gear_projectors[canteen_key] = h08_canteen_claim.Projector(values)
+        elif canteen_key in gear_projectors:
+            # Observation-time resets must not mutate the ledger checkpoint.
+            gear_projectors[canteen_key] = deepcopy(gear_projectors[canteen_key])
         if 35011 in values and 35011 not in gear_projectors:
             # Weekly expiry also applies before the first local reward claim.
             from v5_server.business import h08_seizure_rewards

@@ -155,19 +155,21 @@ def _validate_allowed_ids(value: object, code: str) -> list[int]:
 
 
 def _validate_content(content: dict) -> dict:
+    version = content.get("format_version")
+    source_key = "initialization_policy_sha256" if version == 6 else "source_capture_sha256"
     _exact(
         content,
         {"format_version", "tuple", "bundle_sha256", "clock", "starter",
-         "allowed_hero_skins", "allowed_scenes", "allowed_bgm", "source_capture_sha256"},
+         "allowed_hero_skins", "allowed_scenes", "allowed_bgm", source_key},
         "own-account-content-shape-invalid",
     )
-    if type(content["format_version"]) is not int or content["format_version"] != 5:
+    if type(content["format_version"]) is not int or content["format_version"] not in (5, 6):
         raise _initialization.InitializationError("own-account-content-format-invalid")
     _check_tuple(content["tuple"], "own-account-content-tuple-invalid")
     if (type(content["bundle_sha256"]) is not str or
             content["bundle_sha256"] != CURRENT_BUNDLE_SHA256):
         raise _initialization.InitializationError("own-account-content-bundle-mismatch")
-    if not _valid_hash(content["source_capture_sha256"]):
+    if not _valid_hash(content[source_key]):
         raise _initialization.InitializationError("own-account-content-capture-hash-invalid")
     content["clock"] = _validate_clock(content["clock"])
     starter = _exact(
@@ -329,25 +331,28 @@ def _record_id_sets(
     return heroes, equips, servants, unlocked_by_hero, poster_hero, poster_skin, poster_background
 
 
-def _validate_seed(seed: dict, content: dict, session_config_sha256: object, codec: Codec) -> dict:
+def _validate_seed(seed: dict, content: dict, session_config_sha256: object, codec: Codec, schema_raw: bytes) -> tuple[dict, dict | None]:
+    version = seed.get("format_version")
+    provenance = ({"initialization_policy_sha256", "preset_sha256"} if version == 6
+                  else {"capture_sha256", "snapshot_sha256"})
     _exact(
         seed,
-        {"format_version", "tuple", "origin", "session_config_sha256", "capture_sha256",
-         "snapshot_sha256", "records"},
+        {"format_version", "tuple", "origin", "session_config_sha256", "records"} | provenance,
         "own-account-seed-shape-invalid",
     )
-    if type(seed["format_version"]) is not int or seed["format_version"] != 5:
+    if type(seed["format_version"]) is not int or seed["format_version"] not in (5, 6) or seed["format_version"] != content["format_version"]:
         raise _initialization.InitializationError("own-account-seed-format-invalid")
     _check_tuple(seed["tuple"], "own-account-seed-tuple-invalid")
-    if seed["origin"] != ORIGIN:
+    if seed["origin"] != ("generated-local-new-account" if version == 6 else ORIGIN):
         raise _initialization.InitializationError("own-account-seed-origin-invalid")
     if not _valid_hash(session_config_sha256):
         raise _initialization.InitializationError("own-account-session-hash-invalid")
     if seed["session_config_sha256"] != session_config_sha256:
         raise _initialization.InitializationError("own-account-seed-session-binding-invalid")
-    if not _valid_hash(seed["capture_sha256"]) or not _valid_hash(seed["snapshot_sha256"]):
+    if any(not _valid_hash(seed[key]) for key in provenance):
         raise _initialization.InitializationError("own-account-seed-source-hash-invalid")
-    if seed["capture_sha256"] != content["source_capture_sha256"]:
+    if (seed["initialization_policy_sha256"] != content["initialization_policy_sha256"] if version == 6
+            else seed["capture_sha256"] != content["source_capture_sha256"]):
         raise _initialization.InitializationError("own-account-seed-capture-binding-invalid")
     records = seed["records"]
     if type(records) is not list or not records or len(records) > MAX_RECORDS:
@@ -365,6 +370,51 @@ def _validate_seed(seed: dict, content: dict, session_config_sha256: object, cod
             raise _initialization.InitializationError("own-account-seed-record-codec-invalid") from None
         if len(encoded) > MAX_RECORD_CODEC_BYTES:
             raise _initialization.InitializationError("own-account-seed-record-codec-too-large")
+    generated_expected = None
+    if version == 6:
+        # The policy digest selects one immutable baseline; v1 remains readable
+        # while v2 marks every pinned normal guide in its non-beginner branch.
+        from datetime import timezone
+        policy_hash = seed["initialization_policy_sha256"]
+        policies = {fresh_digest(FRESH_POLICY_V1): FRESH_POLICY_V1,
+                    fresh_digest(FRESH_POLICY_V2): FRESH_POLICY_V2,
+                    fresh_digest(FRESH_POLICY_V3): FRESH_POLICY_V3,
+                    fresh_digest(FRESH_POLICY_V4): FRESH_POLICY_V4,
+                    fresh_digest(FRESH_POLICY_V5): FRESH_POLICY_V5,
+                    fresh_digest(FRESH_POLICY_V6): FRESH_POLICY_V6,
+                    fresh_digest(FRESH_POLICY_V7): FRESH_POLICY_V7,
+                    fresh_digest(FRESH_POLICY_V8): FRESH_POLICY_V8,
+                    fresh_digest(FRESH_POLICY): FRESH_POLICY}
+        policy = policies.get(policy_hash)
+        preset = (FRESH_PRESET if policy is FRESH_POLICY else
+                  FRESH_PRESET_V6 if policy is FRESH_POLICY_V8 else
+                  FRESH_PRESET_V5 if policy is FRESH_POLICY_V7 else
+                  FRESH_PRESET_V4 if policy is FRESH_POLICY_V6 else
+                  FRESH_PRESET_V3 if policy is FRESH_POLICY_V5 else
+                  FRESH_PRESET_V2 if policy is FRESH_POLICY_V4 else FRESH_PRESET_V1)
+        if policy is None or seed["preset_sha256"] != fresh_digest(preset):
+            raise _initialization.InitializationError("new-account-source-invalid")
+        by_command = {row["command"]: row["values"] for row in records}
+        try:
+            instant = datetime.fromtimestamp(by_command[15009]["last_fatigue_recover_time"], tz=timezone.utc)
+            guides = by_command[12011]["mod_guide_list"]
+            if type(guides) is not list or any(type(item) is not int for item in guides):
+                raise ValueError("invalid generated guides")
+            if policy is FRESH_POLICY_V1:
+                skipped_guides = [501]
+            else:
+                from v5_server.business.h08_normal_guides_rules import NORMAL_GUIDE_IDS
+                skipped_guides = sorted(NORMAL_GUIDE_IDS)
+            if guides not in ([], skipped_guides):
+                raise ValueError("invalid generated guides")
+            generated_expected = _build_fresh_save(
+                preset, session_config_sha256, by_command[23009]["nick"],
+                guides == skipped_guides, schema_raw, policy=policy, now=instant)
+        except (KeyError, TypeError, ValueError, AttributeError, OverflowError, OSError):
+            raise _initialization.InitializationError("new-account-seed-baseline-invalid") from None
+        if (fresh_encode(records) != fresh_encode(generated_expected["seed"]["records"]) or
+                fresh_encode(content) != fresh_encode(generated_expected["content"])):
+            raise _initialization.InitializationError("new-account-seed-baseline-invalid")
     commands = [record["command"] for record in records]
     if not _REQUIRED_COMMANDS.issubset(commands):
         raise _initialization.InitializationError("own-account-seed-required-record-missing")
@@ -393,7 +443,7 @@ def _validate_seed(seed: dict, content: dict, session_config_sha256: object, cod
     for hero_id, skin_ids in unlocked_by_hero.items():
         if set(allowed[str(hero_id)]) != skin_ids:
             raise _initialization.InitializationError("own-account-content-hero-skins-mismatch")
-    return seed
+    return seed, generated_expected
 
 
 def _validate_plan(plan: dict, seed: dict) -> tuple[tuple[int, str, str], ...]:
@@ -401,10 +451,10 @@ def _validate_plan(plan: dict, seed: dict) -> tuple[tuple[int, str, str], ...]:
         plan, {"format_version", "tuple", "plan_id", "trigger", "items"},
         "own-account-plan-shape-invalid",
     )
-    if type(plan["format_version"]) is not int or plan["format_version"] != 5:
+    if type(plan["format_version"]) is not int or plan["format_version"] != seed["format_version"]:
         raise _initialization.InitializationError("own-account-plan-format-invalid")
     _check_tuple(plan["tuple"], "own-account-plan-tuple-invalid")
-    if plan["plan_id"] != PLAN_ID:
+    if plan["plan_id"] != ("531-new-account-hall-v1" if seed["format_version"] == 6 else PLAN_ID):
         raise _initialization.InitializationError("own-account-plan-id-invalid")
     trigger = _exact(
         plan["trigger"], {"phase", "command", "message"},
@@ -449,11 +499,13 @@ class OwnAccountPlan(_initialization.InitializationPlan):
             raise _initialization.InitializationError("own-account-session-hash-invalid")
         content = _validate_content(_load_artifact(content_raw, "content"))
         codec = _initialization._load_current_codec(schema_raw)
-        seed = _validate_seed(
-            _load_artifact(seed_raw, "seed"), content, session_config_sha256, codec
+        seed, generated_expected = _validate_seed(
+            _load_artifact(seed_raw, "seed"), content, session_config_sha256, codec, schema_raw
         )
         plan = _load_artifact(plan_raw, "plan")
         items = _validate_plan(plan, seed)
+        if generated_expected is not None and fresh_encode(plan) != fresh_encode(generated_expected["plan"]):
+            raise _initialization.InitializationError("new-account-plan-baseline-invalid")
         if clock is not None and not callable(clock):
             raise _initialization.InitializationError("initialization-clock-invalid")
         self._clock = _initialization._DEFAULT_CLOCK if clock is None else clock
@@ -461,6 +513,11 @@ class OwnAccountPlan(_initialization.InitializationPlan):
         self._content = content
         self._seed = seed
         self._plan = plan
+        self._generated_expected = generated_expected
+        if generated_expected is not None:
+            seed_sha = hashlib.sha256(seed_raw).hexdigest()
+            generated_expected["navigation"]["seed_sha256"] = seed_sha
+            generated_expected["progression"]["seed_sha256"] = seed_sha
         self._items = items
         self._initialize_resume_state()
         self._settings_store = None
@@ -508,6 +565,17 @@ class OwnAccountPlan(_initialization.InitializationPlan):
         from v5_server.business.h07_navigation import NavigationCatalog
         if self._navigation_catalog is not None or self._settings_store is not None:
             raise InitializationError("navigation-catalog-already-configured")
+        navigation_value = _load_artifact(catalog_raw, "navigation")
+        if (self._generated_expected is not None and
+                fresh_encode(navigation_value) != fresh_encode(self._generated_expected["navigation"])):
+            raise InitializationError("navigation-catalog-generated-baseline-invalid")
+        if self._seed["format_version"] == 6:
+            if (navigation_value.get("format_version") != 4 or
+                    any(navigation_value.get(k) != self._seed[k] for k in
+                        ("initialization_policy_sha256", "preset_sha256"))):
+                raise InitializationError("navigation-catalog-generated-binding-invalid")
+        elif navigation_value.get("format_version") == 4:
+            raise InitializationError("navigation-catalog-generated-binding-invalid")
         self._navigation_catalog = NavigationCatalog(
             catalog_raw, expected_sha256=expected_sha256, codec=self._codec,
             seed_records=self._seed["records"],
@@ -521,6 +589,16 @@ class OwnAccountPlan(_initialization.InitializationPlan):
         from v5_server.business.h07_progression import ProgressionCatalog
         if self._progression_catalog is not None or self._settings_store is not None:
             raise InitializationError("progression-catalog-already-configured")
+        progression_value = _load_artifact(catalog_raw, "progression")
+        if (self._generated_expected is not None and
+                fresh_encode(progression_value) != fresh_encode(self._generated_expected["progression"])):
+            raise InitializationError("progression-catalog-generated-baseline-invalid")
+        if progression_value.get("format_version") != (2 if self._seed["format_version"] == 6 else 1):
+            raise InitializationError("progression-catalog-generated-binding-invalid")
+        if (self._seed["format_version"] == 6 and progression_value.get("source_sha256") !=
+                {"local-policy": self._seed["initialization_policy_sha256"],
+                 "public-preset": self._seed["preset_sha256"]}):
+            raise InitializationError("progression-catalog-generated-binding-invalid")
         self._progression_catalog = ProgressionCatalog(
             catalog_raw, expected_sha256=expected_sha256, codec=self._codec,
             seed_records=self._seed["records"],
@@ -612,14 +690,19 @@ class OwnAccountPlan(_initialization.InitializationPlan):
             self._validate_continuous_reward_seed()
             continuous_reward_ids = continuous_supported_reward_ids()
         if version in (2, 3, 4, 5, 6, 7):
+            generated = self._seed["format_version"] == 6
+            policy_keys = ({"format_version", "initialization_policy_sha256", "preset_sha256", "seed_sha256", "archives"}
+                           if generated else {"format_version", "capture_sha256", "decoded_sha256", "seed_sha256", "archives"})
             policy = _exact(
                 config["archive_text_policy"],
-                {"format_version", "capture_sha256", "decoded_sha256", "seed_sha256", "archives"},
+                policy_keys,
                 "settings-archive-text-policy-invalid",
             )
-            if (type(policy["format_version"]) is not int or policy["format_version"] != 1 or
-                    not _valid_hash(policy["capture_sha256"]) or
-                    not _valid_hash(policy["decoded_sha256"]) or
+            if (type(policy["format_version"]) is not int or policy["format_version"] != (2 if generated else 1) or
+                    (generated and (policy["initialization_policy_sha256"] != self._seed["initialization_policy_sha256"] or
+                                    policy["preset_sha256"] != self._seed["preset_sha256"])) or
+                    (not generated and (not _valid_hash(policy["capture_sha256"]) or
+                                        not _valid_hash(policy["decoded_sha256"]))) or
                     policy["seed_sha256"] != self._settings_binding["seed_sha256"] or
                     type(policy["archives"]) is not dict or len(policy["archives"]) > 4096):
                 raise InitializationError("settings-archive-text-policy-invalid")
@@ -806,7 +889,7 @@ class OwnAccountPlan(_initialization.InitializationPlan):
         awarded: list[tuple[int, int]] = []
         for claim in settings["seven_day_sign_claims"]:
             claimed_day = date.fromisoformat(claim["day"])
-            if (claimed_day <= self._daily_sign_seed_day or claimed_day > logical_day or
+            if (self._claim_before_seed(claimed_day) or claimed_day > logical_day or
                     (last_day is not None and claimed_day <= last_day) or
                     claim["activity_id"] != SEVEN_DAY_ACTIVITY_ID):
                 raise InitializationError("seven-day-sign-claim-day-invalid")
@@ -839,6 +922,28 @@ class OwnAccountPlan(_initialization.InitializationPlan):
     def _logical_daily_sign_day(self, now: int) -> date:
         local = datetime.fromtimestamp(now, self._local_zone())
         return (local - timedelta(hours=self._content["clock"]["daily_refresh_hour"])).date()
+
+    def _claim_before_seed(self, claimed_day: date) -> bool:
+        return (claimed_day < self._daily_sign_seed_day if self._seed["format_version"] == 6
+                else claimed_day <= self._daily_sign_seed_day)
+
+    def _sign_reward_balance(self, balances, sources, item_id, amount, error):
+        """Validate a reward against its inventory namespace before mutation or commit."""
+        if self._seed["format_version"] == 6:
+            from v5_server.business.h08_item_grants import wallet_provider
+            provider = wallet_provider(item_id)
+            if (provider not in (15009, 17009) or
+                    (item_id in sources and sources[item_id] != provider) or
+                    ((item_id in balances) != (item_id in sources))):
+                raise InitializationError(error)
+            limit = (1 << 31) - 1 if provider == 15009 else _UINT32_MAX
+            current = balances.get(item_id, 0)
+            if current < 0 or current > limit - amount:
+                raise InitializationError(error)
+            return provider, current + amount
+        if item_id not in sources or item_id not in balances or balances[item_id] > _UINT32_MAX - amount:
+            raise InitializationError(error)
+        return sources[item_id], balances[item_id] + amount
 
     def _daily_sign_snapshot(self, now: int, settings: dict, *, include_role_transactions: bool = True) -> tuple[date, list[int], dict[int, int], dict[int, int]]:
         """Derive sign days and absolute inventory from the immutable seed and claims."""
@@ -886,7 +991,7 @@ class OwnAccountPlan(_initialization.InitializationPlan):
         monthly_counts: dict[tuple[int, int], int] = {seed_month: len(self._daily_sign_seed_days)}
         for claim in settings["daily_sign_claims"]:
             claimed_day = date.fromisoformat(claim["day"])
-            if claimed_day <= self._daily_sign_seed_day or claimed_day > logical_day:
+            if self._claim_before_seed(claimed_day) or claimed_day > logical_day:
                 raise InitializationError("daily-sign-claim-day-invalid")
             month = (claimed_day.year, claimed_day.month)
             ordinal = monthly_counts.get(month, 0) + 1
@@ -898,9 +1003,8 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                 raise InitializationError("daily-sign-claim-reward-invalid")
             monthly_counts[month] = ordinal
             item_id, amount = reward
-            if item_id not in balances or balances[item_id] > _UINT32_MAX - amount:
-                raise InitializationError("daily-sign-inventory-unavailable")
-            balances[item_id] += amount
+            provider, balance = self._sign_reward_balance(balances, sources, item_id, amount, "daily-sign-inventory-unavailable")
+            balances[item_id], sources[item_id] = balance, provider
             if month == current_month:
                 days.add(claimed_day.day)
         if self._continuous_rewards_enabled:
@@ -908,9 +1012,8 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                 logical_day, settings,
             )
             for item_id, amount in awarded:
-                if item_id not in balances or balances[item_id] > _UINT32_MAX - amount:
-                    raise InitializationError("continuous-rewards-inventory-unavailable")
-                balances[item_id] += amount
+                provider, balance = self._sign_reward_balance(balances, sources, item_id, amount, "continuous-rewards-inventory-unavailable")
+                balances[item_id], sources[item_id] = balance, provider
         if include_role_transactions and self._role_transactions_enabled:
             _own, balances, sources, _rewards = self._role_projection(now, settings, balances, sources)
         return logical_day, sorted(days), balances, sources
@@ -994,19 +1097,41 @@ class OwnAccountPlan(_initialization.InitializationPlan):
         from v5_server.business.h07_gear_rpc import ReplayCheckpoint, with_chapter_progress
         if not hasattr(self, "_role_replay_checkpoint"):
             self._role_replay_checkpoint = ReplayCheckpoint()
-        if values is None:
-            values = OwnAccountPlan._role_replay_values(self, settings, now)
+        apply_skin_selection = values is None
+        replay_settings = settings
+        if apply_skin_selection:
+            # Selection is a live UI overlay, not historical economic input.
+            # Keep the seed skin fields in the replay context so different
+            # seed accounts still have distinct checkpoints.
+            replay_settings = {key: value for key, value in settings.items()
+                               if key not in ("skins", "battle_skins")}
+            values = OwnAccountPlan._role_replay_values(self, replay_settings, now)
         values = with_chapter_progress(values, self._seed["records"])
         try:
             navigation_catalog = getattr(self, "_navigation_catalog", None)
             if getattr(self, "_role_transactions_enabled", False) and navigation_catalog is not None:
                 navigation_catalog = navigation_catalog.with_gm(settings)
-            return project_role_transactions(values, settings, now, balances, sources,
-                                             navigation_catalog=navigation_catalog,
-                                             provider_overlays=provider_overlays,
-                                             checkpoint=self._role_replay_checkpoint,
-                                             provider_commands=provider_commands,
-                                             private_projectors=private_projectors)
+            result = project_role_transactions(values, replay_settings, now, balances, sources,
+                                               navigation_catalog=navigation_catalog,
+                                               provider_overlays=provider_overlays,
+                                               checkpoint=self._role_replay_checkpoint,
+                                               provider_commands=provider_commands,
+                                               private_projectors=private_projectors)
+            if apply_skin_selection:
+                own = result[0]
+                seed_ids = {row.get("hero_base_info", {}).get("id")
+                            for row in values[14009].get("hero_info_list", [])}
+                for hero in own.get("hero_info_list", []):
+                    base = hero.get("hero_base_info", {})
+                    hero_id = base.get("id")
+                    if hero_id not in seed_ids:
+                        continue
+                    for field, key in (("using_skin", "skins"),
+                                       ("battle_using_skin", "battle_skins")):
+                        selected = settings.get(key, {}).get(str(hero_id))
+                        if selected is not None:
+                            base[field] = selected
+            return result
         except ValueError as error:
             raise InitializationError(str(error)) from None
 
@@ -1738,10 +1863,11 @@ class OwnAccountConnection(_initialization.InitializationConnection):
                 reward_id, reward_num = reward_for(logical_day.month, len(signed_days) + 1)
             except ValueError:
                 self._reject(frame.command, "daily-sign-reward-unavailable")
-            if (reward_id not in sources or
-                    balances[reward_id] > _UINT32_MAX - reward_num):
+            try:
+                _provider, new_balance = self._plan._sign_reward_balance(
+                    balances, sources, reward_id, reward_num, "daily-sign-inventory-unavailable")
+            except InitializationError:
                 self._reject(frame.command, "daily-sign-inventory-unavailable")
-            new_balance = balances[reward_id] + reward_num
 
         server_index = self._next_server_index
         if server_index + (0 if already_signed else 1) > MAX_SERVER_INDEX:
@@ -1828,9 +1954,11 @@ class OwnAccountConnection(_initialization.InitializationConnection):
                         11011, body, self._next_server_index, index=frame.index,
                     ),), "seven_day_sign_unavailable",
                 )
-            if reward_id not in sources or balances[reward_id] > _UINT32_MAX - reward_num:
+            try:
+                _provider, new_balance = self._plan._sign_reward_balance(
+                    balances, sources, reward_id, reward_num, "seven-day-sign-inventory-unavailable")
+            except InitializationError:
                 self._reject(frame.command, "seven-day-sign-inventory-unavailable")
-            new_balance = balances[reward_id] + reward_num
         server_index = self._next_server_index
         if server_index + (0 if already_signed else 1) > MAX_SERVER_INDEX:
             self._reject(frame.command, "server-index-exhausted")
@@ -2181,3 +2309,257 @@ class OwnAccountConnection(_initialization.InitializationConnection):
 InitializationError = _initialization.InitializationError
 
 __all__ = ["InitializationError", "OwnAccountPlan", "OwnAccountConnection"]
+
+
+# Shared generated-new-account policy and canonical construction.
+def fresh_encode(value):
+    return (json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(',', ':'), allow_nan=False) + '\n').encode('ascii')
+
+
+def fresh_digest(value):
+    return hashlib.sha256(fresh_encode(value)).hexdigest()
+
+
+# Frozen client GameSetting / HeroCfg defaults; no account data.
+FRESH_PRESET_V1 = {
+    'format_version': 1, 'bundle_sha256': CURRENT_BUNDLE_SHA256,
+    'hero_id': 1084, 'star': 100, 'scene_ids': [6000, 6100], 'bgm_ids': [4],
+    'profile': {'icon': 2110841, 'icon_frame': 2001, 'sticker_background': 4002,
+                'information_background_id': 8001, 'chat_bubble': 9001,
+                'table_setting': {'pattern_id': 0, 'pattern_scope': 1, 'switch_frequency': 1, 'entry_time': 1}},
+    'resident_tasks': [50101001, 50101002, 50101003, 50101004],
+}
+FRESH_PRESET_V2 = {**FRESH_PRESET_V1, 'format_version': 2, 'bgm_ids': [4, 201],
+                'scene_default_bgm': {'6000': 4, '6100': 201},
+                'source_sha256': {'HomeSceneSettingCfg.lua': 'bf7a7a876b75624a499e735b85f5ad336d9705383f8a0cf6b7dbf18372017780',
+                                  'MusicRecordCfg.lua': 'bc9793b2c63339895e1b5b2a0a6a3fd6178885a3948303e9e60d423dd55ecd27'}}
+FRESH_PRESET_V3 = {**FRESH_PRESET_V2, 'format_version': 3,
+                'scene_entitlements': [{'id': 6000, 'lasted_time': 0}, {'id': 6100, 'lasted_time': 0}]}
+# Public server-available system IDs, extracted from the pinned 10600 capture.
+FRESH_PRESET_V4 = {**FRESH_PRESET_V3, 'format_version': 4,
+    'open_system': [20, 101, 201, 203, 204, 205, 206, 207, 208, 209, 210, 211,
+                    221, 231, 235, 301, 302, 303, 304, 305, 306, 307, 308, 309,
+                    311, 312, 313, 314, 316, 330, 331, 332, 333, 334, 335, 336,
+                    337, 341, 342, 343, 344, 345, 346, 401, 501, 510, 511, 512,
+                    513, 601, 701, 702, 703, 801, 802, 803, 804, 901, 902, 904,
+                    905, 1001, 1101, 1201, 1301, 1401, 1501, 1601, 1701, 1702,
+                    1802, 1803, 1901, 1903, 2001, 2101, 2201, 2301, 2302, 2401,
+                    2402, 2404, 2405, 2501, 2510, 2511, 2512, 2513, 2514, 2515,
+                    2601, 2801, 2901, 3001, 3101, 3110, 3120, 9901, 9902, 9903,
+                    9904, 9905, 9907, 9908, 9909, 9910, 9911, 9912, 10101, 10102,
+                    10301, 10401, 10501, 10601, 10701, 10702, 10703, 10704, 11102,
+                    20001, 20002],
+    'system_capture_sha256': 'b7c9aef770d30634352d2fd40ef7f139377b90fdbeca36c48da1ce6cee8ef3da',
+    'system_seed_sha256': '2c5a3c0c576e33160ec2acb10c257f195d7a46db6b1f3671f7ad52ddf15c2cfc'}
+FRESH_PRESET_V5 = {**FRESH_PRESET_V4, 'format_version': 5,
+    'month_card_display_template_id': 1,
+    'month_card_source_sha256': {
+        'BigMonthCardAction.lua': 'a6e2676b3a5141eff8e8a5b652c5fd0c829c8bc573c918c1a652651260339d41',
+        'BigMonthCardData.lua': 'f784850b520606591790a44faf29fe6c2fbfccf4e0afea14d39c732371e69428',
+        'BigMonthCardPage.lua': 'a9fe35e48baaabe97f20a810700ba2cf20bc14de14ac9074d80eca07b9ff23ba',
+        'BigMonthCardAccumulationCfg.lua': '11c84ece745eeb49fc51ffd0cf25eba57593daa858681d9ce51abb717e4025bd'}}
+FRESH_PRESET_V6 = {**FRESH_PRESET_V5, 'format_version': 6,
+    'activity_point_ids': [1, 3]}
+FRESH_PRESET = {**FRESH_PRESET_V6, 'format_version': 7,
+    'resident_sign_activities': [
+        {'activity_id': 3, 'start_time': 0, 'stop_time': 0, 'state': 1, 'theme': 0, 'template': 2, 'sub_activity_id_list': []},
+        {'activity_id': 4400101, 'start_time': 0, 'stop_time': 0, 'state': 1, 'theme': 44, 'template': 1, 'sub_activity_id_list': []}],
+    'activity_data_template_sha256': '794c63e6e7764eba16bb442e718f77e7434749e7aafec6c86afab366ff8fe02c'}
+FRESH_POLICY_V1 = {'format_version': 1, 'name': 'local-new-account', 'starter': 1084,
+          'branches': ['tutorial', 'skip-prologue'], 'starting_fatigue': 100,
+          'skip_stages': list(range(1030001, 1030008)), 'starter_account_exp': 0}
+FRESH_POLICY_V2 = {**FRESH_POLICY_V1, 'format_version': 2,
+                'skip_guide_policy': 'non-beginner-all-normal-guides',
+                'normal_guide_rules_sha256': '3fe3e709f600884939adc725556369d72d7b3317c1051549176cdfb42c190155'}
+FRESH_POLICY_V3 = {**FRESH_POLICY_V2, 'format_version': 3,
+                   'bgm_provider_command': 12029, 'default_bgm_id': 4}
+FRESH_POLICY_V4 = {**FRESH_POLICY_V3, 'format_version': 4,
+                   'scene_bgm_policy': 'owned-scene-default-music'}
+FRESH_POLICY_V5 = {**FRESH_POLICY_V4, 'format_version': 5,
+                'scene_ownership_policy': 'project-default-scene-entitlements'}
+FRESH_POLICY_V6 = {**FRESH_POLICY_V5, 'format_version': 6,
+                'system_open_policy': 'pinned-server-available-systems'}
+FRESH_POLICY_V7 = {**FRESH_POLICY_V6, 'format_version': 7,
+                'month_card_policy': 'empty-entitlement-valid-display-template'}
+FRESH_POLICY_V8 = {**FRESH_POLICY_V7, 'format_version': 8,
+                'basic_provider_policy': 'empty-local-new-account'}
+FRESH_POLICY = {**FRESH_POLICY_V8, 'format_version': 9,
+                'sign_activity_policy': 'local-permanent-sign-directory'}
+
+
+def _fresh_minimum(codec, name, depth=0):
+    if depth > 32:
+        raise ValueError('recursive schema')
+    result = {}
+    for f in codec.messages[name]:
+        if f.label == 'repeated':
+            result[f.name] = []
+        elif f.label == 'required':
+            if f.ref:
+                result[f.name] = _fresh_minimum(codec, f.ref, depth + 1)
+            elif f.type == 'string':
+                result[f.name] = ''
+            elif f.type == 'bytes':
+                raise ValueError('bytes fields are not JSON defaults')
+            elif f.type == 'bool':
+                result[f.name] = False
+            elif f.type in ('float', 'double'):
+                result[f.name] = 0.0
+            else:
+                result[f.name] = 0
+    return result
+
+
+def build_fresh_save(preset, session_sha256, nickname, skip_prologue, schema_raw, *, now=None):
+    return _build_fresh_save(preset, session_sha256, nickname, skip_prologue, schema_raw,
+                             policy=FRESH_POLICY, now=now)
+
+
+def _build_fresh_save(preset, session_sha256, nickname, skip_prologue, schema_raw, *, policy, now=None):
+    from datetime import timezone
+    from v5_server.business.h07_favor_gifts import ensure_owned_archives
+    from v5_server.business.h08_item_grants import _locked_hero_row
+    from v5_server.business.h07_continuous_rewards import SEVEN_DAY_ACTIVITY_ID
+    if fresh_digest(policy) not in (fresh_digest(FRESH_POLICY_V1), fresh_digest(FRESH_POLICY_V2),
+                                     fresh_digest(FRESH_POLICY_V3), fresh_digest(FRESH_POLICY_V4),
+                                     fresh_digest(FRESH_POLICY_V5), fresh_digest(FRESH_POLICY_V6),
+                                     fresh_digest(FRESH_POLICY_V7), fresh_digest(FRESH_POLICY_V8), fresh_digest(FRESH_POLICY)):
+        raise ValueError('unsupported initialization policy')
+    if policy['format_version'] >= 2:
+        from v5_server.business.h08_normal_guides_rules import NORMAL_GUIDE_IDS, RULES_SHA256
+        if RULES_SHA256 != policy['normal_guide_rules_sha256']:
+            raise ValueError('normal guide rules mismatch')
+    expected_preset = (FRESH_PRESET if policy['format_version'] == 9 else
+                       FRESH_PRESET_V6 if policy['format_version'] == 8 else
+                       FRESH_PRESET_V5 if policy['format_version'] == 7 else
+                       FRESH_PRESET_V4 if policy['format_version'] == 6 else
+                       FRESH_PRESET_V3 if policy['format_version'] == 5 else
+                       FRESH_PRESET_V2 if policy['format_version'] == 4 else FRESH_PRESET_V1)
+    if fresh_encode(preset) != fresh_encode(expected_preset):
+        raise ValueError('unsupported preset')
+    if not isinstance(session_sha256, str) or not re.fullmatch(r'[0-9a-f]{64}', session_sha256):
+        raise ValueError('invalid session fresh_digest')
+    if type(skip_prologue) is not bool:
+        raise ValueError('invalid skip policy')
+    if not isinstance(nickname, str):
+        raise ValueError('invalid nickname')
+    # Keep a bounded UTF-8 string without splitting a code point.
+    nickname = ''.join(c for c in nickname if c.isprintable()).strip()
+    while len(nickname.encode('utf-8')) > 30:
+        nickname = nickname[:-1]
+    if not nickname:
+        nickname = 'Player'
+    codec = _initialization._load_current_codec(schema_raw)
+    instant = datetime.now(timezone.utc) if now is None else now
+    day = (instant.astimezone(timezone(timedelta(hours=8))) - timedelta(hours=5)).date()
+    policy_sha, preset_sha = fresh_digest(policy), fresh_digest(preset)
+    commands = [10503, 23009, 12009, 12001, 12011, 12111, 15009, 14009, 13009,
+                17009, 32009, 46011, 59001, 11013, 11015, 34023, 30001, 28001, 28837, 24009, 10201]
+    if policy['format_version'] >= 6:
+        commands.insert(commands.index(12009), 10600)
+    if policy['format_version'] >= 7:
+        commands.insert(commands.index(34023) + 1, 34101)
+    if policy['format_version'] >= 8:
+        for after, added in ((13009, [13057]), (17009, [17007]),
+                             (24009, [24017, 24043, 24045]), (30001, [30017]),
+                             (28001, [28019]), (34101, [52001, 52021, 63005])):
+            index = commands.index(after) + 1
+            commands[index:index] = added
+    if policy['format_version'] >= 3:
+        commands.insert(-1, policy['bgm_provider_command'])
+    if policy['format_version'] >= 8:
+        order = [10503, 23009, 10600, 12009, 12001, 12011, 12111, 12029, 28837,
+                 17009, 17007, 15009, 13009, 13057, 14009, 24009, 24017, 24043,
+                 24045, 30001, 30017, 32009, 28001, 28019, 46011, 34023, 34101,
+                 52001, 52021, 11013, 11015, 59001, 63005, 10201]
+        if len(commands) != len(order) or set(commands) != set(order):
+            raise ValueError('unexpected fresh provider order')
+        commands = order
+    if policy['format_version'] >= 9:
+        commands.insert(commands.index(11013), 11001)
+    records = []
+    for command in commands:
+        message = 'p%d_pb.sc_%d' % (command // 1000, command)
+        records.append({'command': command, 'message': message, 'values': _fresh_minimum(codec, message)})
+    values = {r['command']: r['values'] for r in records}
+    values[23009].update(nick=nickname, hero_num=1)
+    values[12009]['user_level'] = 1
+    if policy['format_version'] >= 6:
+        values[10600]['open_system'] = list(preset['open_system'])
+    if policy['format_version'] >= 7:
+        values[34101]['template_id'] = preset['month_card_display_template_id']
+    if policy['format_version'] >= 8:
+        values[28019]['pt_list'] = [{'activity_pt_id': ident, 'active_point': 0, 'get_id_list': []}
+                                   for ident in preset['activity_point_ids']]
+    if policy['format_version'] >= 9:
+        values[11001]['activity_list'] = deepcopy(preset['resident_sign_activities'])
+    if policy['format_version'] >= 3:
+        values[12029]['id'] = policy['default_bgm_id']
+    hero = _locked_hero_row(1084)
+    if hero['hero_base_info']['star'] != 100:
+        raise ValueError('starter template mismatch')
+    hero['unlock'] = 1
+    values[14009]['hero_info_list'] = [hero]
+    fatigue = 100
+    if skip_prologue:
+        from v5_server.business.h08_prologue_rules import STAGES
+        from v5_server.business.h08_story_rules import MAINLINE_STAGES
+        from v5_server.business.h07_task_rewards import level_for_total_exp, FATIGUE_UPGRADE_REWARD
+        stages = [STAGES[i] for i in range(1030001, 1030008)]
+        exp = sum(stage['user_exp'] for stage in stages)
+        level = level_for_total_exp(exp)
+        fatigue += sum(FATIGUE_UPGRADE_REWARD[i - 1] for i in range(2, level + 1))
+        fatigue -= sum(stage['cost'] for stage in stages)
+        values[23009].update(total_exp=exp, hero_num=3)
+        values[12011]['mod_guide_list'] = (sorted(NORMAL_GUIDE_IDS) if policy['format_version'] >= 2 else [501])
+        values[24009]['user_chapter_list'] = [
+            {'id': i, 'clear_times': 1, 'star_list': [1, 1, 1]} for i in range(1030001, 1030008)]
+        rewards = dict(MAINLINE_STAGES[1030007]['rewards'])
+        for hero_id in (1039, 1148):
+            if rewards.pop(hero_id) != 1:
+                raise ValueError('first-clear hero rule mismatch')
+            new_hero = _locked_hero_row(hero_id)
+            new_hero['unlock'] = 1
+            values[14009]['hero_info_list'].append(new_hero)
+        values[15009]['currency_list'] = [{'id': i, 'num': rewards.pop(i)} for i in (1, 2)]
+        values[17009]['material_list'] = [{'id': i, 'num': rewards.pop(i)} for i in (40102, 40301)]
+        if rewards:
+            raise ValueError('unexpected first-clear reward')
+    values[15009]['currency_list'].append({'id': 4, 'num': fatigue})
+    values[15009]['last_fatigue_recover_time'] = int(instant.timestamp())
+    ensure_owned_archives(values[14009])
+    values[32009].update(preset['profile'], heroes=[1084], poster_girl=1084, poster_background_id=6000)
+    if policy['format_version'] >= 5:
+        values[32009]['poster_background_list'] = deepcopy(preset['scene_entitlements'])
+    values[11013].update(year=day.year, month=day.month, day=day.day)
+    values[11015]['activity_id'] = SEVEN_DAY_ACTIVITY_ID
+    values[28001]['assignment_list'] = [dict(id=i, progress=0, complete_flag=0, expired_timestamp=0) for i in preset['resident_tasks']]
+    content = {'format_version': 6, 'tuple': dict(CURRENT_TUPLE), 'bundle_sha256': CURRENT_BUNDLE_SHA256,
+               'clock': {'timezone_offset_minutes': 480, 'daily_refresh_hour': 5},
+               'starter': {'hero_id': 1084, 'skin_id': 1084, 'scene_id': 6000},
+               'allowed_hero_skins': {str(row['hero_base_info']['id']): [row['hero_base_info']['id']] for row in values[14009]['hero_info_list']}, 'allowed_scenes': preset['scene_ids'],
+               'allowed_bgm': preset['bgm_ids'], 'initialization_policy_sha256': policy_sha}
+    seed = {'format_version': 6, 'tuple': dict(CURRENT_TUPLE), 'origin': 'generated-local-new-account',
+            'session_config_sha256': session_sha256, 'initialization_policy_sha256': policy_sha,
+            'preset_sha256': preset_sha, 'records': records}
+    plan = {'format_version': 6, 'tuple': dict(CURRENT_TUPLE), 'plan_id': '531-new-account-hall-v1',
+            'trigger': {'phase': 'initialization', 'command': 10200, 'message': 'p10_pb.cs_10200'},
+            'items': [{'command': r['command'], 'message': r['message'],
+                       'provider': 'clock' if r['command'] in (10503, 10201) else 'snapshot'} for r in records]}
+    seed_sha = fresh_digest(seed)
+    common = {'tuple': dict(CURRENT_TUPLE), 'schema_sha256': SCHEMA_SHA256,
+              'session_config_sha256': session_sha256, 'seed_sha256': seed_sha}
+    nav = {**common, 'format_version': 4, 'initialization_policy_sha256': policy_sha, 'preset_sha256': preset_sha,
+           'inbox': {'mail_list': [], 'total_num': 0}, 'details': [], 'collect_details': [],
+           'initial_collection': {'collect_mail_list': [], 'collect_total_num': 0}}
+    archives = values[14009]['archives']
+    from v5_server.business.h07_archive_texts import ARCHIVE_HERO_IDS
+    owned = {row['hero_base_info']['id'] for row in values[14009]['hero_info_list']}
+    trust_rows = sorted([{'hero_id': hero_id, 'archive_id': archive['archive_id'], 'minimum_exp': 0}
+                         for archive in archives for hero_id in ARCHIVE_HERO_IDS[archive['archive_id']]
+                         if hero_id in owned], key=lambda row: row['hero_id'])
+    progression = {**common, 'format_version': 2, 'bundle_sha256': CURRENT_BUNDLE_SHA256,
+                   'source_sha256': {'local-policy': policy_sha, 'public-preset': preset_sha},
+                   'normal_stories': [], 'trust_heroes': trust_rows,
+                   'moods': [1, 2, 3], 'relations': []}
+    return {'content': content, 'seed': seed, 'plan': plan, 'navigation': nav, 'progression': progression}

@@ -82,6 +82,9 @@ interface OwnedChild {
     handshakeSeen: boolean;
     readyVerified: boolean;
     prestartFailureConfirmed: boolean;
+    startupCleanup: boolean;
+    startupFailureRecord: boolean;
+    startupProgressSeen: boolean;
     failed: boolean;
     failure: LocalGameSupervisorError | null;
     exited: boolean;
@@ -495,6 +498,9 @@ export class LocalGameSupervisor {
                 handshakeSeen: false,
                 readyVerified: false,
                 prestartFailureConfirmed: false,
+                startupCleanup: false,
+                startupFailureRecord: false,
+                startupProgressSeen: false,
                 failed: false,
                 failure: null,
                 exited: false,
@@ -520,6 +526,7 @@ export class LocalGameSupervisor {
             childProcess.stderr.on('data', (chunk: Buffer | Uint8Array | string) => {
                 if (this.child === ownedChild && !ownedChild.exited && bytesFromChunk(chunk).length > 0) {
                     ownedChild.prestartFailureConfirmed = false;
+                    ownedChild.startupCleanup = false;
                     this.fail(ownedChild, problem('LOCAL_GAME_STDERR_UNEXPECTED', '本地服务输出了未预期的诊断信息，请检查配置后重试。'));
                 }
             });
@@ -787,6 +794,7 @@ export class LocalGameSupervisor {
 
     private consumeFailedCleanup(child: OwnedChild, chunk: Buffer): void {
         if (this.child !== child || child.exited || child.stoppedSnapshot) return;
+        if (child.startupCleanup && chunk.length > 0) child.startupCleanup = false;
         if (child.prestartFailureConfirmed && chunk.length > 0) {
             child.prestartFailureConfirmed = false;
             return;
@@ -838,7 +846,14 @@ export class LocalGameSupervisor {
             || typeof value.kind !== 'string') {
             throw controlInvalid();
         }
+        if (child.startupCleanup && value.kind !== 'failure') {
+            child.startupCleanup = false;
+            throw controlInvalid();
+        }
         switch (value.kind) {
+            case 'startup-cleaned':
+                this.acceptStartupCleanup(child, value);
+                return;
             case 'progress':
                 this.acceptProgress(child, value);
                 return;
@@ -862,6 +877,7 @@ export class LocalGameSupervisor {
                     || typeof value.code !== 'string' || !FAILURE_CODE_PATTERN.test(value.code)) {
                     throw controlInvalid();
                 }
+                child.startupFailureRecord = child.startupCleanup;
                 child.prestartFailureConfirmed = !child.handshakeSeen
                     && child.lastProgressIndex >= 0
                     && child.lastProgressIndex < PROGRESS_ORDER.indexOf('starting');
@@ -879,11 +895,12 @@ export class LocalGameSupervisor {
         }
         const stage = value.stage as LocalGameProgressStage;
         const index = PROGRESS_ORDER.indexOf(stage);
-        if (index < child.lastProgressIndex || (child.lastProgressIndex >= 0 && index > child.lastProgressIndex + 1)
+        if (index < child.lastProgressIndex || (child.lastProgressIndex >= 0 && index > child.lastProgressIndex + 1 && stage !== 'stopping')
             || (child.handshakeSeen && stage !== 'stopping')) {
             throw controlInvalid();
         }
         child.lastProgressIndex = index;
+        if (stage === 'starting') child.startupProgressSeen = true;
         this.phase = stage;
         if (stage === 'stopping') {
             this.state = 'DRAINING';
@@ -898,6 +915,28 @@ export class LocalGameSupervisor {
             };
             this.addEvent('info', codes[stage]);
         }
+    }
+
+    private acceptStartupCleanup(child: OwnedChild, value: Record<string, unknown>): void {
+        if (!exact(value, ['kind', 'version', 'ownerId', 'profileSha256', 'instanceId', 'manifestSha256',
+                'listeners', 'cleanupKind', 'phaseExitCode']) || child.handshakeSeen || child.startupCleanup
+            || !child.startupProgressSeen || child.lastProgressIndex !== PROGRESS_ORDER.indexOf('stopping')
+            || value.profileSha256 !== child.config.profileSha256 || !isInstanceId(value.instanceId)
+            || typeof value.manifestSha256 !== 'string' || !SHA256_PATTERN.test(value.manifestSha256)
+            || !((value.cleanupKind === 'verified-phase-shutdown' && value.phaseExitCode === 0)
+                || (value.cleanupKind === 'admission-rejected-no-listener' && value.phaseExitCode === 1))
+            || !Array.isArray(value.listeners) || value.listeners.length !== 4
+            || value.listeners.length !== child.config.listeners.length) throw controlInvalid();
+        const seen = new Set<string>();
+        for (const row of value.listeners) {
+            if (!isRecord(row) || !exact(row, ['capability', 'address', 'port'])
+                || typeof row.capability !== 'string' || row.address !== '127.0.0.1'
+                || !Number.isInteger(row.port) || seen.has(row.capability)
+                || !child.config.listeners.some(expected => expected.capability === row.capability
+                    && expected.address === row.address && expected.port === row.port)) throw controlInvalid();
+            seen.add(row.capability);
+        }
+        child.startupCleanup = true;
     }
 
     private acceptReady(child: OwnedChild, value: Record<string, unknown>): void {
@@ -1066,8 +1105,9 @@ export class LocalGameSupervisor {
             || value.listeners.length !== child.config.listeners.length || !isRecord(value.save)) {
             throw controlInvalid();
         }
-        const expectedOutput = path.resolve(child.config.repositoryRoot, 'qa', 'h05',
-            'local-token-login-20261014-a', `initialization-login-manual-${value.instanceId}`);
+        const controlRoot = child.config.controlRoot ?? path.resolve(child.config.repositoryRoot, 'qa', 'h05',
+            'local-token-login-20261014-a');
+        const expectedOutput = path.resolve(controlRoot, `initialization-login-manual-${value.instanceId}`);
         if (!samePath(value.outputDirectory, expectedOutput)) throw controlInvalid();
 
         const listenerMap = new Map<string, LocalGameListener>();
@@ -1149,7 +1189,7 @@ export class LocalGameSupervisor {
         const normalStop = !child.failed && code === 0 && child.stoppedSnapshot !== null
             && ((child.stoppedReason === 'command' && child.shutdownAcknowledged && child.shutdownResponse)
                 || child.stoppedReason === 'ttl' || child.stoppedReason === 'eof');
-        const failedCleanup = this.hasFailedCleanupEvidence(child, code);
+        const failedCleanup = this.hasFailedCleanupEvidence(child, code) || this.hasStartupCleanupEvidence(child, code);
         const prestartFailure = this.hasConfirmedPrestartFailure(child, code);
         if (this.child === child) {
             this.child = null;
@@ -1189,6 +1229,11 @@ export class LocalGameSupervisor {
                 || (child.stoppedReason === 'command' && child.shutdownRequestSent));
     }
 
+    private hasStartupCleanupEvidence(child: OwnedChild, code: number | null): boolean {
+        return child.failed && child.exited && code === 1 && !child.handshakeSeen
+            && child.startupCleanup && child.startupFailureRecord && child.buffer.length === 0;
+    }
+
     private hasConfirmedPrestartFailure(child: OwnedChild, code: number | null): boolean {
         return child.failed && child.exited && code === 1 && child.prestartFailureConfirmed
             && !child.handshakeSeen && child.stoppedSnapshot === null
@@ -1198,6 +1243,7 @@ export class LocalGameSupervisor {
 
     private fail(child: OwnedChild, error: LocalGameSupervisorError): void {
         if (this.child !== child || child.exited || child.failed) return;
+        if (!child.startupFailureRecord) child.startupCleanup = false;
         child.failed = true;
         child.failure = error;
         child.readyVerified = false;

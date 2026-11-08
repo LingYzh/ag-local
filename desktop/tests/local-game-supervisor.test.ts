@@ -19,10 +19,154 @@ async function bindClientLauncher(data: Fixture): Promise<string> {
     const profile = JSON.parse(await readFile(data.profilePath, 'utf8'));
     profile.launch_files['tools/lab/start-client-initialization-login.ps1'] = sha(await readFile(launcher));
     const profileBytes = await writeJson(data.profilePath, profile);
+    data.profileSha256 = sha(profileBytes);
     const config = JSON.parse(await readFile(data.configurationPath, 'utf8'));
     config.profileSha256 = sha(profileBytes);
     await writeJson(data.configurationPath, config);
     return launcher;
+}
+
+async function bindDeployment(data: Fixture): Promise<{ deploymentPath: string; value: Record<string, unknown> }> {
+    const control = path.dirname(data.profilePath);
+    const files: Record<string, string> = {};
+    for (const name of ['account_ownership_path', 'network_guard_path', 'prior_summary_path']) {
+        files[name] = path.join(control, `${name}.json`);
+        await writeFile(files[name], '{}');
+    }
+    const value: Record<string, unknown> = {
+        format_version: 1, installation_id: '123e4567-e89b-42d3-a456-426614174000',
+        strategy: 'legacy-account', account_name: 'AGLocalLab', application_root: data.root,
+        data_root: data.root, control_root: control, client_root: data.root, client_logs_root: data.root,
+        reference_root: data.root, lab_root: data.root, runtime_root: control, account_profile: data.root,
+        base_certificate_directory: data.root, open_certificate_directory: data.root,
+        prior_run_directory: data.root, ...files,
+    };
+    const deploymentPath = path.join(control, 'deployment.json');
+    const bytes = await writeJson(deploymentPath, value);
+    const profile = JSON.parse(await readFile(data.profilePath, 'utf8'));
+    profile.format_version = 2;
+    profile.deployment_instance = { path: deploymentPath, sha256: sha(bytes) };
+    for (const relative of ['tools/lab/deployment_instance.py', 'tools/lab/deployment-instance.ps1',
+        'tools/lab/deployment-client-verification.ps1', 'tools/lab/client-network-guard.ps1']) {
+        const source = path.join(data.root, ...relative.split('/'));
+        await writeFile(source, `fixture ${relative}`);
+        profile.launch_files[relative] = sha(await readFile(source));
+    }
+    const profileBytes = await writeJson(data.profilePath, profile);
+    data.profileSha256 = sha(profileBytes);
+    const config = JSON.parse(await readFile(data.configurationPath, 'utf8'));
+    config.profileSha256 = sha(profileBytes);
+    await writeJson(data.configurationPath, config);
+    return { deploymentPath, value };
+}
+
+async function bindCurrentUserDeployment(data: Fixture): Promise<{
+    deploymentPath: string;
+    adapterManifestPath: string;
+    value: Record<string, unknown>;
+}> {
+    const control = path.dirname(data.profilePath);
+    const installationId = '123e4567-e89b-42d3-a456-426614174000';
+    const stateRoot = path.join(data.root, 'client-state', installationId);
+    await mkdir(stateRoot, { recursive: true });
+    const networkGuardPath = path.join(control, 'network-guard.json');
+    const priorSummaryPath = path.join(control, 'prior-summary.json');
+    const adapterManifestPath = path.join(data.root, 'tools', 'lab', 'adapter-manifest.json');
+    await writeFile(networkGuardPath, '{}');
+    await writeFile(priorSummaryPath, '{}');
+    const brokerPath = path.join(data.root, 'tools', 'lab', 'native', 'broker.bin');
+    const adapterPath = path.join(data.root, 'tools', 'lab', 'native', 'adapter.bin');
+    const policyPath = path.join(data.root, 'tools', 'lab', 'login_state_policy.py');
+    await mkdir(path.dirname(brokerPath), { recursive: true });
+    await writeFile(brokerPath, 'synthetic broker bytes');
+    await writeFile(adapterPath, 'synthetic adapter bytes');
+    await writeFile(policyPath, 'synthetic policy bytes');
+    const value: Record<string, unknown> = {
+        format_version: 2,
+        installation_id: installationId,
+        strategy: 'current-user-lightweight',
+        application_root: data.root,
+        data_root: data.root,
+        control_root: control,
+        client_root: data.root,
+        client_logs_root: data.root,
+        reference_root: data.root,
+        runtime_root: control,
+        network_guard_path: networkGuardPath,
+        base_certificate_directory: data.root,
+        open_certificate_directory: data.root,
+        prior_summary_path: priorSummaryPath,
+        prior_run_directory: data.root,
+        state_root: stateRoot,
+        registry_key: `Software\\AGLocal\\Instances\\${installationId}\\PlayerPrefs`,
+        adapter_manifest_path: adapterManifestPath,
+        current_user_sid: 'S-1-5-21-123456789-234567890-345678901-1001',
+    };
+    for (const relative of ['tools/lab/deployment_instance.py', 'tools/lab/deployment-instance.ps1',
+        'tools/lab/deployment-client-verification.ps1', 'tools/lab/client-network-guard.ps1',
+        'tools/lab/current_user_client.py', 'tools/lab/current_user_runtime.py',
+        'tools/lab/start-current-user-client.ps1', 'tools/lab/login_state_policy.py']) {
+        const source = path.join(data.root, ...relative.split('/'));
+        if (source !== policyPath) await writeFile(source, `fixture ${relative}`);
+    }
+    const adapterManifest = {
+        format_version: 1,
+        tuple: '5.3.1-307-321',
+        abi_version: 1,
+        broker: { path: 'tools/lab/native/broker.bin', sha256: sha(await readFile(brokerPath)) },
+        adapter: { path: 'tools/lab/native/adapter.bin', sha256: sha(await readFile(adapterPath)) },
+        policy: { path: 'tools/lab/login_state_policy.py', sha256: sha(await readFile(policyPath)) },
+        client_sha256: sha('synthetic client'),
+        qualification_sha256: sha('synthetic qualification')
+    };
+    const adapterManifestBytes = await writeJson(adapterManifestPath, adapterManifest);
+    const deploymentPath = path.join(control, 'deployment.json');
+    const bytes = await writeJson(deploymentPath, value);
+    const profile = JSON.parse(await readFile(data.profilePath, 'utf8'));
+    profile.format_version = 3;
+    profile.deployment_instance = { path: deploymentPath, sha256: sha(bytes) };
+    profile.client_adapter_manifest = { path: adapterManifestPath, sha256: sha(adapterManifestBytes) };
+    for (const relative of ['tools/lab/deployment_instance.py', 'tools/lab/deployment-instance.ps1',
+        'tools/lab/deployment-client-verification.ps1', 'tools/lab/client-network-guard.ps1',
+        'tools/lab/current_user_client.py', 'tools/lab/current_user_runtime.py',
+        'tools/lab/start-current-user-client.ps1', 'tools/lab/login_state_policy.py']) {
+        const source = path.join(data.root, ...relative.split('/'));
+        profile.launch_files[relative] = sha(await readFile(source));
+    }
+    const profileBytes = await writeJson(data.profilePath, profile);
+    data.profileSha256 = sha(profileBytes);
+    const config = JSON.parse(await readFile(data.configurationPath, 'utf8'));
+    config.profileSha256 = sha(profileBytes);
+    await writeJson(data.configurationPath, config);
+    return { deploymentPath, adapterManifestPath, value };
+}
+
+async function updateProfile(data: Fixture, change: (profile: Record<string, unknown>) => void): Promise<void> {
+    const profile = JSON.parse(await readFile(data.profilePath, 'utf8')) as Record<string, unknown>;
+    change(profile);
+    const profileBytes = await writeJson(data.profilePath, profile);
+    data.profileSha256 = sha(profileBytes);
+    const config = JSON.parse(await readFile(data.configurationPath, 'utf8')) as Record<string, unknown>;
+    config.profileSha256 = sha(profileBytes);
+    await writeJson(data.configurationPath, config);
+}
+
+async function repinDeployment(data: Fixture, deploymentPath: string, bytes: Buffer): Promise<void> {
+    await writeFile(deploymentPath, bytes);
+    const profile = JSON.parse(await readFile(data.profilePath, 'utf8'));
+    profile.deployment_instance.sha256 = sha(bytes);
+    const profileBytes = await writeJson(data.profilePath, profile);
+    const config = JSON.parse(await readFile(data.configurationPath, 'utf8'));
+    config.profileSha256 = sha(profileBytes);
+    await writeJson(data.configurationPath, config);
+}
+
+async function repinAdapterManifest(data: Fixture, adapterManifestPath: string, bytes: Buffer): Promise<void> {
+    await writeFile(adapterManifestPath, bytes);
+    await updateProfile(data, profile => {
+        Object.assign(profile.client_adapter_manifest as Record<string, unknown>,
+            { path: adapterManifestPath, sha256: sha(bytes) });
+    });
 }
 
 afterEach(async () => {
@@ -43,6 +187,172 @@ function sha(bytes: Uint8Array | string): string {
 }
 
 describe('pinned client launch configuration', () => {
+    it('accepts a pinned v2 instance and forwards its binding to the client', async () => {
+        const data = await fixture();
+        await bindClientLauncher(data);
+        const { deploymentPath } = await bindDeployment(data);
+        expect(Object.keys(JSON.parse(await readFile(deploymentPath, 'utf8')))).toHaveLength(19);
+        const game = await readLocalGameConfiguration(data.configurationPath);
+        expect(game.repositoryRoot).toBe(data.root);
+        if (process.platform === 'win32') {
+            const client = await readLocalClientConfiguration(data.configurationPath);
+            expect(client.deploymentPath).toBe(deploymentPath);
+            expect(client.deploymentSha256).toBe(sha(await readFile(deploymentPath)));
+            expect(client.deploymentStrategy).toBe('legacy-account');
+        }
+    });
+
+    it('accepts current-user-lightweight with profile v3 and returns its strategy', async () => {
+        const data = await fixture(3);
+        await bindClientLauncher(data);
+        const { deploymentPath, adapterManifestPath, value } = await bindCurrentUserDeployment(data);
+        expect(Object.keys(value)).toHaveLength(19);
+        const game = await readLocalGameConfiguration(data.configurationPath);
+        expect(game.repositoryRoot).toBe(data.root);
+        if (process.platform === 'win32') {
+            const client = await readLocalClientConfiguration(data.configurationPath);
+            expect(client.deploymentPath).toBe(deploymentPath);
+            expect(client.deploymentSha256).toBe(sha(await readFile(deploymentPath)));
+            expect(client.deploymentStrategy).toBe('current-user-lightweight');
+        }
+
+        const otherStateRoot = path.join(data.root, 'client-state', 'other-instance');
+        await mkdir(otherStateRoot, { recursive: true });
+        const outsideAdapterRoot = path.resolve(await mkdtemp(path.join(os.tmpdir(), 'ap-outside-adapter-')));
+        createdDirectories.add(outsideAdapterRoot);
+        const outsideAdapterPath = path.join(outsideAdapterRoot, 'adapter-manifest.json');
+        await writeFile(outsideAdapterPath, '{}');
+
+        for (const change of [
+            { registry_key: 'Software\\AGLocal\\Instances\\wrong\\PlayerPrefs' },
+            { state_root: otherStateRoot },
+            { adapter_manifest_path: outsideAdapterPath },
+            { strategy: 'unknown-strategy' },
+            { format_version: 3 },
+        ]) {
+            await repinDeployment(data, deploymentPath, Buffer.from(JSON.stringify({ ...value, ...change })));
+            await expect(readLocalGameConfiguration(data.configurationPath)).rejects.toMatchObject({ code: 'LOCAL_GAME_DEPLOYMENT_INVALID' });
+        }
+        await repinDeployment(data, deploymentPath, Buffer.from(JSON.stringify(value)));
+
+        const originalAdapterManifest = await readFile(adapterManifestPath);
+        await updateProfile(data, profile => {
+            (profile.client_adapter_manifest as Record<string, unknown>).path = path.join(data.root, 'other-manifest.json');
+        });
+        await expect(readLocalGameConfiguration(data.configurationPath)).rejects.toMatchObject({ code: 'LOCAL_GAME_DEPLOYMENT_INVALID' });
+        await repinAdapterManifest(data, adapterManifestPath, originalAdapterManifest);
+
+        await updateProfile(data, profile => {
+            (profile.launch_files as Record<string, string>)['tools/lab/login_state_policy.py'] = '0'.repeat(64);
+        });
+        await expect(readLocalGameConfiguration(data.configurationPath)).rejects.toMatchObject({ code: 'LOCAL_GAME_DEPLOYMENT_INVALID' });
+        await updateProfile(data, profile => {
+            (profile.launch_files as Record<string, string>)['tools/lab/login_state_policy.py'] = sha('synthetic policy bytes');
+        });
+
+        const badAdapterPathManifest = JSON.parse(originalAdapterManifest.toString('utf8'));
+        badAdapterPathManifest.broker.path = '../outside.bin';
+        await repinAdapterManifest(data, adapterManifestPath, Buffer.from(JSON.stringify(badAdapterPathManifest)));
+        await expect(readLocalGameConfiguration(data.configurationPath)).rejects.toMatchObject({ code: 'LOCAL_GAME_DEPLOYMENT_INVALID' });
+
+        const badAdapterHashManifest = JSON.parse(originalAdapterManifest.toString('utf8'));
+        badAdapterHashManifest.adapter.sha256 = '0'.repeat(64);
+        await repinAdapterManifest(data, adapterManifestPath, Buffer.from(JSON.stringify(badAdapterHashManifest)));
+        await expect(readLocalGameConfiguration(data.configurationPath)).rejects.toMatchObject({ code: 'LOCAL_GAME_DEPLOYMENT_INVALID' });
+        await repinAdapterManifest(data, adapterManifestPath, originalAdapterManifest);
+
+        await updateProfile(data, profile => {
+            (profile.client_adapter_manifest as Record<string, unknown>).sha256 = '0'.repeat(64);
+        });
+        await expect(readLocalGameConfiguration(data.configurationPath)).rejects.toMatchObject({ code: 'LOCAL_GAME_DEPLOYMENT_INVALID' });
+        await repinAdapterManifest(data, adapterManifestPath, originalAdapterManifest);
+
+        await updateProfile(data, profile => {
+            profile.format_version = 2;
+            delete profile.client_adapter_manifest;
+        });
+        await expect(readLocalGameConfiguration(data.configurationPath)).rejects.toMatchObject({ code: 'LOCAL_GAME_DEPLOYMENT_INVALID' });
+    });
+
+    it('accepts process-loopback adapter manifests only with a bound receipt and unchanged images', async () => {
+        const data = await fixture(3);
+        await bindClientLauncher(data);
+        const { adapterManifestPath, value } = await bindCurrentUserDeployment(data);
+        const imagePaths = [
+            'AetherGazer.exe',
+            'UnityPlayer.dll',
+            'GameAssembly.dll',
+            'AetherGazer_Data/il2cpp_data/Metadata/global-metadata.dat',
+            'AetherGazer_Data/StreamingAssets/Windows/AssetHash_Info.bytes',
+            'AetherGazer_Data/StreamingAssets/Windows/assethash_307_321_a66c600ea8c72f003e03969fdd352250.bytes',
+            'AetherGazer_Data/StreamingAssets/Windows/f/9/f9468cd00564c3c98e4f819210760be1.ys',
+            'UnityCrashHandler64.exe',
+            'AetherGazer_Data/Plugins/ZFGameBrowser.exe',
+            'AetherGazer_Data/Plugins/ZFProxyWeb.dll',
+            'AetherGazer_Data/Plugins/zf_cef.dll',
+        ];
+        const images: Record<string, string> = {};
+        for (const relative of imagePaths) {
+            const imagePath = path.join(data.root, ...relative.split('/'));
+            await mkdir(path.dirname(imagePath), { recursive: true });
+            await writeFile(imagePath, `synthetic client image:${relative}`);
+            images[relative] = sha(await readFile(imagePath));
+        }
+        const manifest = JSON.parse(await readFile(adapterManifestPath, 'utf8')) as Record<string, any>;
+        manifest.client_sha256 = images['AetherGazer.exe'];
+        const receipt = {
+            format_version: 2,
+            policy: 'process-loopback-v1',
+            client_root: data.root,
+            client_build: 'baseline-307-321',
+            client_images: images,
+            adapter_sha256: manifest.adapter.sha256,
+            broker_sha256: manifest.broker.sha256,
+            configuration_lifetime: 'owned-client-process',
+        };
+        const receiptBytes = Buffer.from(JSON.stringify(receipt));
+        await writeFile(value.network_guard_path as string, receiptBytes);
+        manifest.format_version = 2;
+        manifest.network_policy = { mode: 'process-loopback-v1', receipt_sha256: sha(receiptBytes) };
+        const manifestBytes = Buffer.from(JSON.stringify(manifest));
+        await writeFile(adapterManifestPath, manifestBytes);
+        await updateProfile(data, profile => {
+            Object.assign(profile.client_adapter_manifest as Record<string, unknown>, {
+                path: adapterManifestPath,
+                sha256: sha(manifestBytes),
+            });
+        });
+
+        const game = await readLocalGameConfiguration(data.configurationPath);
+        expect(game.repositoryRoot).toBe(data.root);
+
+        await writeFile(path.join(data.root, 'AetherGazer.exe'), 'changed executable');
+        await expect(readLocalGameConfiguration(data.configurationPath))
+            .rejects.toMatchObject({ code: 'LOCAL_GAME_DEPLOYMENT_INVALID' });
+    });
+
+    it('rejects modified deployment files, invalid strategy, paths and source hashes', async () => {
+        const data = await fixture();
+        const { deploymentPath, value } = await bindDeployment(data);
+        await writeFile(deploymentPath, '{}');
+        await expect(readLocalGameConfiguration(data.configurationPath)).rejects.toMatchObject({ code: 'LOCAL_GAME_DEPLOYMENT_INVALID' });
+        for (const change of [
+            { strategy: 'current-user-profile' },
+            { runtime_root: path.join(data.root, 'tools') },
+            { application_root: path.dirname(data.root) },
+            { data_root: `${data.root}${path.sep}..${path.sep}${path.basename(data.root)}` },
+        ]) {
+            await repinDeployment(data, deploymentPath, Buffer.from(JSON.stringify({ ...value, ...change })));
+            await expect(readLocalGameConfiguration(data.configurationPath)).rejects.toMatchObject({ code: 'LOCAL_GAME_DEPLOYMENT_INVALID' });
+        }
+        await repinDeployment(data, deploymentPath, Buffer.from('{"format_version":1,"format_version":1}'));
+        await expect(readLocalGameConfiguration(data.configurationPath)).rejects.toMatchObject({ code: 'LOCAL_GAME_DEPLOYMENT_INVALID' });
+        await repinDeployment(data, deploymentPath, Buffer.alloc(32769, 32));
+        await expect(readLocalGameConfiguration(data.configurationPath)).rejects.toMatchObject({ code: 'LOCAL_GAME_DEPLOYMENT_INVALID' });
+        await repinDeployment(data, deploymentPath, Buffer.from(JSON.stringify(value)));
+        await writeFile(path.join(data.root, 'tools', 'lab', 'deployment-instance.ps1'), 'changed');
+        await expect(readLocalGameConfiguration(data.configurationPath)).rejects.toMatchObject({ code: 'LOCAL_GAME_DEPLOYMENT_INVALID' });
+    });
     it('accepts a format-three battle_udp listener from the manifest', async () => {
         const data = await fixture(3);
         const configuration = await readLocalGameConfiguration(data.configurationPath);
@@ -101,6 +411,7 @@ interface Fixture {
     entryPoint: string;
     profileSha256: string;
     pythonSha256: string;
+    controlRoot?: string;
     listeners: Array<{ capability: 'sdk' | 'gateway' | 'authentication' | 'battle_udp'; address: '127.0.0.1'; port: number }>;
 }
 
@@ -239,6 +550,9 @@ type FakeMode = 'normal' | 'hold-initial-status' | 'no-first-exit' | 'invalid-ow
     | 'eof-before-ready' | 'prestart-checking' | 'prestart-preparing' | 'prestart-starting'
     | 'prestart-no-progress' | 'prestart-exit-zero' | 'prestart-late-starting'
     | 'prestart-stderr' | 'prestart-invalid-failure'
+    | 'cleanup-a' | 'cleanup-b' | 'cleanup-owner' | 'cleanup-profile' | 'cleanup-listener'
+    | 'cleanup-extra' | 'cleanup-kind' | 'cleanup-code' | 'cleanup-no-close' | 'cleanup-stderr'
+    | 'cleanup-controller-exit0' | 'cleanup-trailing'
     | 'gm-business-error' | 'gm-malformed-response' | 'gm-large-catalog' | 'hold-gm' | 'hold-requests' | 'requests-malformed-response';
 
 function fakePython(fixtureData: Fixture, mode: FakeMode = 'normal') {
@@ -281,7 +595,7 @@ function fakePython(fixtureData: Fixture, mode: FakeMode = 'normal') {
                 profileSha256: fixtureData.profileSha256,
                 startedAt: startTime,
                 expiresAt: null,
-                outputDirectory: path.join(fixtureData.root, 'qa', 'h05', 'local-token-login-20261014-a',
+                outputDirectory: path.join(fixtureData.controlRoot ?? path.join(fixtureData.root, 'qa', 'h05', 'local-token-login-20261014-a'),
                     `initialization-login-manual-${child.instanceId}`),
                 listeners: fixtureData.listeners.map(listener => ({ ...listener, ready: state === 'READY' })),
                 save: { verified: true, revision: gmRevision, transactionCount: 2, updatedAt: new Date().toISOString() },
@@ -462,7 +776,28 @@ function fakePython(fixtureData: Fixture, mode: FakeMode = 'normal') {
             'prestart-stderr': ['checking'],
             'prestart-invalid-failure': ['checking']
         };
-        if (prestartStages[mode] !== undefined) {
+        if (mode.startsWith('cleanup-')) {
+            sendProgress('checking'); sendProgress('preparing'); sendProgress('starting');
+            if (mode === 'cleanup-b') sendProgress('binding');
+            sendProgress('stopping');
+            const receipt: Record<string, unknown> = { kind: 'startup-cleaned', version: 1, ownerId,
+                profileSha256: fixtureData.profileSha256, instanceId: child.instanceId, manifestSha256,
+                listeners: fixtureData.listeners.map(row => ({ ...row })),
+                cleanupKind: mode === 'cleanup-b' ? 'verified-phase-shutdown' : 'admission-rejected-no-listener',
+                phaseExitCode: mode === 'cleanup-b' ? 0 : 1 };
+            if (mode === 'cleanup-owner') receipt.ownerId = randomUUID();
+            if (mode === 'cleanup-profile') receipt.profileSha256 = sha('wrong-profile');
+            if (mode === 'cleanup-listener') receipt.listeners = fixtureData.listeners.map((row, i) => i ? row : { ...row, port: row.port + 1 });
+            if (mode === 'cleanup-extra') receipt.extra = true;
+            if (mode === 'cleanup-kind') receipt.cleanupKind = 'unknown';
+            if (mode === 'cleanup-code') receipt.phaseExitCode = 0;
+            send(receipt); send({ kind: 'failure', version: 1, ownerId, code: 'startup-failed' });
+            setImmediate(() => {
+                if (mode === 'cleanup-stderr') child.stderr.write('unexpected\n');
+                if (mode === 'cleanup-trailing') child.stdout.write('unexpected');
+                if (mode !== 'cleanup-no-close') setImmediate(() => close(mode === 'cleanup-controller-exit0' ? 0 : 1));
+            });
+        } else if (prestartStages[mode] !== undefined) {
             for (const stage of prestartStages[mode]!) sendProgress(stage);
             send({ kind: 'failure', version: 1, ownerId,
                 code: mode === 'prestart-invalid-failure' ? 'Service-Port-In-Use' : 'service-port-in-use' });
@@ -554,6 +889,27 @@ function gmMailRequest(expectedRevision = 92): GmSendRequest {
 }
 
 describe('private local game supervisor', () => {
+    it('accepts only the v2 instance control root for the service output', async () => {
+        const data = await fixture();
+        await bindDeployment(data);
+        data.controlRoot = path.dirname(data.profilePath);
+        const fake = fakePython(data);
+        const service = supervisor(data, fake);
+        const ready = await service.start();
+        expect(service.getOwnedLogDirectory()).toBe(path.join(data.controlRoot,
+            `initialization-login-manual-${ready.snapshot?.instanceId}`));
+        await service.stop();
+    });
+
+    it('rejects a v2 service snapshot reporting another output root', async () => {
+        const data = await fixture();
+        await bindDeployment(data);
+        data.controlRoot = data.root;
+        const fake = fakePython(data);
+        const service = supervisor(data, fake, { startupTimeoutMs: 120, requestTimeoutMs: 120 });
+        await expect(service.start()).rejects.toMatchObject({ code: 'LOCAL_GAME_CONTROL_INVALID' });
+        expect(service.getOwnedLogDirectory()).toBeNull();
+    });
     it('loads bound save metadata, verifies READY independently, stops normally, and uses fresh identities on restart', async () => {
         const data = await fixture();
         const fake = fakePython(data);
@@ -925,6 +1281,30 @@ describe('private local game supervisor', () => {
         await expect(service.shutdownForQuit()).rejects.toMatchObject({ code: 'LOCAL_GAME_EXIT_UNCONFIRMED' });
         expect(service.getStatus()).toMatchObject({ state: 'FAILED', serviceReady: false,
             lastError: { code: 'startup-failed' } });
+    });
+
+    it.each(['cleanup-a', 'cleanup-b'] as const)('allows quit only after verified pre-READY cleanup %s', async mode => {
+        const data = await fixture(); const fake = fakePython(data, mode); const service = supervisor(data, fake);
+        await expect(service.start()).rejects.toMatchObject({ code: 'startup-failed' });
+        await waitFor(() => fake.children[0]?.closed === true, 'Synthetic startup cleanup did not close.');
+        await expect(service.shutdownForQuit()).resolves.toBeUndefined();
+        expect(service.getStatus()).toMatchObject({ state: 'FAILED', serviceReady: false, lastError: { code: 'startup-failed' } });
+        expect(fake.children[0]?.readySnapshot).toBeNull(); expect(fake.commands).not.toContain('shutdown');
+    });
+    it.each(['cleanup-owner', 'cleanup-profile', 'cleanup-listener', 'cleanup-extra', 'cleanup-kind', 'cleanup-code', 'cleanup-stderr', 'cleanup-controller-exit0', 'cleanup-trailing'] as const)(
+        'rejects tampered startup cleanup %s', async mode => {
+            const data = await fixture(); const fake = fakePython(data, mode); const service = supervisor(data, fake);
+            await expect(service.start()).rejects.toBeDefined();
+            await waitFor(() => fake.children[0]?.closed === true, 'Synthetic bad cleanup did not close.');
+            await expect(service.shutdownForQuit()).rejects.toMatchObject({ code: 'LOCAL_GAME_EXIT_UNCONFIRMED' });
+        }
+    );
+    it('does not accept the receipt until the owned controller actually closes', async () => {
+        const data = await fixture(); const fake = fakePython(data, 'cleanup-no-close');
+        const service = supervisor(data, fake, { exitTimeoutMs: 30 });
+        await expect(service.start()).rejects.toBeDefined();
+        await expect(service.shutdownForQuit()).rejects.toBeDefined();
+        expect(fake.children[0]?.closed).toBe(false);
     });
 
     it.each(['prestart-checking', 'prestart-preparing'] as const)(

@@ -1,5 +1,9 @@
 # Masurca Regulus 桌面应用
 
+2026-11-08：首次配置只选环境并添加或新建一个存档，“完成配置”后回总览，服务与游戏均需手动启动。日常客户端目录在“材料检查”修改，添加/新建/切换存档在“环境与存档”操作；列表显示实际等级、昵称和文件更新时间。版本按所选客户端识别，当前官服目录为308/资源321。[实现与验收](../docs/refactor/setup-separation-20261108.md)。
+
+2026-11-07：根目录原生 `MasurcaRegulus.exe` 已绑定 profile v3 / deployment v2 当前用户实例，复用官服原目录，正式按钮暖/冷大厅及运行/退出按钮状态通过，启动免凭据。进程内重定向随退出结束；应用、Python、固定资料与可写数据分离。旧当前用户克隆及旧账户模式保留回退。[实施与验收](../docs/refactor/official-directory-launch-20261107.md)。新设备首配、SDK 网页及新策略真实战斗待验；下方带日期的旧记录保留历史范围。
+
 2026-10-19：G1 已按当前大厅范围收口。桌面新增独立“启动客户端”入口，开服不会自动启动游戏；Windows 凭据由系统窗口处理，游戏运行时先正常退出再关闭管理器。最终包 19 项基础／30 项真实服务控制、113 项单元测试及双 PowerShell 验证通过；新按钮的原生凭据／游戏启动试跑待用户完成。[本轮交付](../docs/refactor/h08-client-launch.md)与[操作步骤](../docs/refactor/h08-desktop-operation.md)。
 
 本工程位于独立 `ag-local` 仓库，产品名为 **Masurca Regulus**，采用 Vue 3 + Electron + TypeScript 与 `@lingyzh/ui@0.6.4`。保留法式配色、专用左侧列表和左右独立滚动；组件参考复用库内文档与 demo。服务总览管理经过准入校验的隔离 Python 服务，材料页保留独立只读检查。
@@ -18,13 +22,13 @@ npm run runtime:install
 npm run dev
 ```
 
-在仓库根目录运行 `Start-Masurca-Regulus.bat` 可启动已校验的最新 Windows 包。它会校验可执行文件、ASAR 和外置运行时配置的摘要，然后打开桌面界面；默认不开启本地游戏服务。桌面应用仍需要本机 `D:\ag-local` 工作区、绑定的 profile、Python 解释器及准入制品，因此这个包不是可脱离该本机环境运行的完整游戏发行包。`Start-Local-Service.bat` 保留为命令行服务入口；桌面和 CLI 共用独占锁，同一时刻只有一个入口能持有服务。
+双击仓库根目录的 `MasurcaRegulus.exe` 可启动最新 Windows 包。它校验可执行文件、ASAR 和外置运行时配置的摘要，然后打开桌面界面；默认不开启本地游戏服务。构建机运行 `npm run launcher:build` 可单独生成此入口，`npm run package` 也会自动生成；运行入口本身不需要 Node、PowerShell 或编译器。服务 profile v2（旧账户）/v3（当前用户）绑定独立实例内的应用、Python 和准入制品，不要求源码或 QA 目录作为运行输入。当前用户策略不读取旧账户凭据；干净设备的首次证书与网络配置尚待独立验收。旧 `Start-Masurca-Regulus.bat` 和 `Start-Local-Service.bat` 保留兼容；桌面和 CLI 共用独占锁。
 
 `runtime:install` 显式下载锁定的 Electron；不能依赖本机 npm 的生命周期脚本许可配置。`dev` 先执行类型检查并构建，再打开实际 Electron 窗口；界面修改后重新运行此命令。单独调整组件时使用 `npm run dev:ui`，浏览器预览默认显示组件 demo。
 
 界面采用暖纸色、深墨色和酒红操作色的法式编辑风格，浅色／深色语义 tokens 通过 `@lingyzh/ui` 的主题配置提供。左侧使用 `UList` / `UListItem`；导航和右侧内容分别滚动。组件参考直接装载包内 `@lingyzh/ui/preview`，无需维护第二份通用文档。公共组件及样式先在 `src/renderer/ui` 与服务台预览修改和验收，再供功能界面使用；见 [换库与视觉验收](../docs/refactor/h08-lingyzh-ui-migration.md)。
 
-本机忽略文件 `desktop/runtime.local.json` 仅包含 `version`、`profilePath`、`profileSha256`、`entryPoint` 四个字段。主进程在启动服务前校验该配置、profile、Python 解释器、固定入口、完整准入制品、绑定清单和存档摘要。打包时 `resources/local-runtime.json` 位于 ASAR 外，仍只适用于准备好的本机工作区，不携带账号令牌、私钥或存档正文。
+本机忽略文件 `desktop/runtime.local.json` 仅包含 `version`、`profilePath`、`profileSha256`、`entryPoint` 四个字段。主进程在启动服务前校验该配置、profile、Python 解释器、固定入口、完整准入制品、绑定清单和存档摘要。打包时 `resources/local-runtime.json` 位于 ASAR 外，指向已准备好的安装实例，不携带账号令牌、私钥或存档正文。v1 旧工作区 profile 继续兼容，v2 实例规则见[部署文档](../docs/refactor/deployment-instance-20261107.md)。
 
 ## 验证与打包
 
@@ -45,7 +49,8 @@ npm run smoke:package
 - `smoke:console`：检查服务总览组件和控制交互。
 - `smoke`：隐藏 Electron 窗口中的端到端基础验证，使用独立 QA profile、离屏渲染、只读 fixture 与测试服务实例。崩溃注入仅在两次私有响应验证实例身份后执行。
 - `smoke:local-service`：执行桌面本地游戏服务的真实按钮／IPC检查；第二次开服后直接退出应用，父启动器再核对两个controller正常退出和存档字节。底层入口为 `node scripts/launch.mjs --local-game-smoke`，可加 `--packaged` 检查便携包路径。该检查不替代大厅或原生重登验收。
-- `package`：创建 Windows x64 便携目录、ASAR 和许可证副本；不制作安装器、不签名、不发布。每次使用新的 `out/portable-*`，实际路径和 ASAR SHA-256 写入 `out/latest-package.json`。
+- `package`：创建 Windows x64 便携目录、ASAR 和许可证副本，并生成根目录原生 EXE 入口；不制作安装器、不签名、不发布。每次使用新的 `out/portable-*`，实际路径和 ASAR SHA-256 写入 `out/latest-package.json`。
+- `launcher:build`：用 Windows .NET Framework 编译器构建原生 WinExe，保留来源摘要与替换备份；覆盖现有根入口前验证其构建归属。只更新入口，不重新打包 Electron 或变更运行绑定。
 - `smoke:package`：启动最新便携包，从仓库根目录工作目录验证，确认不依赖 npm 开发环境或当前目录寻找制品。
 - `inventory:client`：只读识别指定客户端目录。完整报告只写入明确指定、位于客户端目录之外且尚不存在的绝对路径。
 - `preflight:python`：历史独立兼容进程探针，核对 Python 可执行文件 SHA-256 和完整准入制品包，再启动受控进程检查私有身份、状态、关闭确认和正常退出；报告写到制品目录之外的新文件。它不控制桌面服务总览中的真实本地游戏服务。

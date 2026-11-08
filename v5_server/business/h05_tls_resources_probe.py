@@ -82,7 +82,9 @@ MAX_BASE_RESPONSE_BYTES = 16 * 1024
 MAX_UPDATE_RESPONSE_BYTES = 16 * 1024
 MAX_RESOURCE_INDEX_BYTES = 16 * 1024 * 1024
 MAX_INDEXED_ASSET_BYTES = 576 * 1024 * 1024
-ASSET_CACHE_ROOT = Path(r"D:\ag-local-lab\resources\5.3.1-307-321")
+# Historical standalone probes own their working directory. Production H07
+# supplies its save-bound instance cache explicitly.
+ASSET_CACHE_ROOT = Path("resource-cache")
 ASSET_DOWNLOAD_TIMEOUT_SECONDS = 30.0
 ASSET_DOWNLOAD_DEADLINE_SECONDS = 180.0
 ASSET_DOWNLOAD_CONCURRENCY = 2

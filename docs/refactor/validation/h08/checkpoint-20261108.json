@@ -1,0 +1,53 @@
+{
+    "schemaVersion": 1,
+    "date": "2026-11-08",
+    "kind": "source-checkpoint-with-documented-regression",
+    "branch": "main",
+    "baseCommit": "b7d5f61b52fbcfc2097faa20a6124cf3a01f6e0b",
+    "scope": "Preserve accumulated business integration, lightweight launch, first-run deployment and separated settings; no product changes during checkpoint creation",
+    "desktop": {
+        "passed": 177,
+        "skipped": 1,
+        "failed": 0
+    },
+    "pythonInitialBatch": {
+        "run": 2341,
+        "skipped": 4,
+        "failures": 2,
+        "errors": 8,
+        "invocation": "Run unittest discovery separately in each tests subdirectory using the clean base runtime",
+        "note": "The environment-contract suite requires the qualified isolated venv; eight errors occurred while removing nonempty temporary fixture directories"
+    },
+    "qualifiedEnvironmentRecheck": {
+        "run": 7,
+        "passed": 7,
+        "failures": 0,
+        "isolatedVenv": true
+    },
+    "qualifiedFocusedRecheck": {
+        "run": 9,
+        "passed": 8,
+        "failures": 1,
+        "errors": 0,
+        "note": "The eight temporary-directory cleanup errors did not recur in the focused isolated-venv run; this does not establish that the full-suite cleanup issue is resolved"
+    },
+    "unresolvedAssertion": {
+        "file": "tests/network/test_h08_mainline_clear.py",
+        "line": 275,
+        "test": "MainlineClearTests.test_stage7_captured_max_transcended_branch_and_unknown_branches_are_atomic",
+        "observation": "The projected character state gains archives and related fields while the assertion permits only piece_list changes",
+        "classification": "Implementation versus outdated test expectation remains to be determined; preserved without modification in this checkpoint"
+    },
+    "sourcePreservation": {
+        "stagedCodeAndEvidenceFilesByteCompared": 159,
+        "mismatches": 0,
+        "attributesUpdatedToRetainMeasuredSourceBytes": true,
+        "privateCapturesCredentialsSavesAndBuildOutputsExcluded": true
+    },
+    "currentNativeAcceptance": "setup-separation-20261108.json",
+    "formalSave": {
+        "revision": 670,
+        "transactions": 545,
+        "sha256": "e91fe63226678ee39be52bec2d65bf82943256c2d1a5d6c4e5d867bdad8f10d0"
+    }
+}

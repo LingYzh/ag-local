@@ -8,13 +8,14 @@ from copy import deepcopy
 from hashlib import sha256
 import json
 import secrets
+import random
 
 
 PROVIDER_COMMAND = 58001
 DEPENDENCY_PROVIDER_COMMANDS = (58169,)
 EXTRA_PROVIDER_COMMANDS = ()
 REPLAY_KEY = (58001, "canteen_task_claim")
-TRANSACTION_KINDS = frozenset({"canteen_task_claim", "canteen_task_dispatch", "canteen_task_cancel", "canteen_task_batch_dispatch"})
+TRANSACTION_KINDS = frozenset({"canteen_task_claim", "canteen_task_dispatch", "canteen_task_cancel", "canteen_task_batch_dispatch", "canteen_task_refresh", "canteen_group_meal"})
 NO_TASK_EFFECT = True
 RESULT_ONLY_RESPONSE = False
 NOTIFY_PROVIDER = False
@@ -29,6 +30,8 @@ _UINT32_MAX = 0xFFFFFFFF
 _EXPECTED_RULES_SHA256 = "ecb6987709ef031198c9c7bd403f02381640b42423607c85cd344ee157cf0021"
 
 RPC_SPECS = {
+    58012: ("canteen_task_refresh", "p58_pb.cs_58012", "p58_pb.sc_58013", {"architecture_id", "pos"}, set()),
+    58138: ("canteen_group_meal", "p58_pb.cs_58138", "p58_pb.sc_58139", {"type", "hero_id"}, set()),
     58100: ("canteen_task_batch_dispatch", "p58_pb.cs_58100", "p58_pb.sc_58101",
             {"architecture_id", "entrust_list"}, {"entrust_list"}),
     58102: ("canteen_task_dispatch", "p58_pb.cs_58102", "p58_pb.sc_58103",
@@ -730,6 +733,98 @@ _claim_factory_from_seed = make_transaction_from_seed
 _claim_factory = make_transaction
 _claim_allowed_targets = allowed_targets
 
+# Explicit local compatibility policies; neither is an asserted official RNG
+# or reset producer. The seed and policy version are persisted with refreshes.
+_REFRESH_POLICY = 1
+_DAY_OFFSET = 3 * 60 * 60
+
+def _clock(values):
+    clock = values.get(10503) if type(values) is dict else None
+    timestamp = clock.get("timestamp") if type(clock) is dict else None
+    return timestamp if _uint(timestamp, positive=True) else None
+
+def _daily_provider_valid(provider):
+    if (type(provider) is not dict or type(provider.get("canteens")) is not list
+            or type(provider.get("backhome_hero")) is not list):
+        return False
+    arches, heroes, archives = set(), set(), set()
+    for canteen in provider["canteens"]:
+        if type(canteen) is not dict or not _uint(canteen.get("id"), positive=True) or canteen["id"] in arches or type(canteen.get("entrust")) is not list:
+            return False
+        arches.add(canteen["id"])
+        positions = set()
+        for row in canteen["entrust"]:
+            if (type(row) is not dict or not _uint(row.get("pos"), positive=True)
+                    or row["pos"] in positions or not _uint(row.get("refresh_times", 0))):
+                return False
+            positions.add(row["pos"])
+    for row in provider["backhome_hero"]:
+        if type(row) is not dict:
+            return False
+        hid, aid = row.get("hero_id"), row.get("archives_id")
+        if (not _uint(hid, positive=True) or not _uint(aid, positive=True)
+                or hid in heroes or aid in archives or not _uint(row.get("fatigue"))
+                or not _uint(row.get("feed_times", 0)) or not _uint(row.get("total_feed_times", 0))):
+            return False
+        heroes.add(hid)
+        archives.add(aid)
+    return True
+
+def _new_transaction(command, request, now, seed=None):
+    if not _uint(now, positive=True) or type(request) is not dict:
+        return None
+    if command == 58012:
+        if (set(request) != {"architecture_id", "pos"}
+                or not _uint(request.get("architecture_id"), positive=True)
+                or not _uint(request.get("pos"), positive=True)):
+            return None
+        seed = secrets.randbits(32) if seed is None else seed
+        if not _uint(seed):
+            return None
+        return {"kind": "canteen_task_refresh", "target_id": request["architecture_id"],
+                "items": [], "timestamp": now, "request": {**request, "seed": seed,
+                                                            "policy": _REFRESH_POLICY}}
+    if command == 58138 and request == {"type": 1, "hero_id": 0} and type(request.get("type")) is int and type(request.get("hero_id")) is int:
+        return {"kind": "canteen_group_meal", "target_id": 1, "items": [],
+                "timestamp": now, "request": deepcopy(request)}
+    return None
+
+def _validate_new(txn):
+    if (type(txn) is not dict or set(txn) != {"kind", "target_id", "items", "timestamp", "request"}
+            or not _uint(txn.get("target_id"), positive=True) or type(txn.get("items")) is not list):
+        _fail("canteen-intent-invalid")
+    request = txn.get("request")
+    if txn.get("kind") == "canteen_task_refresh" and type(request) is dict and set(request) == {"architecture_id", "pos", "seed", "policy"}:
+        if type(request["policy"]) is not int or request["policy"] != _REFRESH_POLICY or not _uint(request["seed"]):
+            _fail("canteen-intent-invalid")
+        wire = {key: request[key] for key in ("architecture_id", "pos")}
+        expected = _new_transaction(58012, wire, txn.get("timestamp"), request["seed"])
+    elif txn.get("kind") == "canteen_group_meal":
+        expected = _new_transaction(58138, request, txn.get("timestamp"))
+    else:
+        expected = None
+    if expected != txn:
+        _fail("canteen-intent-invalid")
+
+def _refreshed_task(row, arch, seed):
+    task_ids = sorted(int(key) for key in RULES_DOCUMENT["tasks"] if int(key) != row["id"])
+    token = f"canteen-refresh-v{_REFRESH_POLICY}:{seed}:{arch}:{row['pos']}".encode("ascii")
+    rng = random.Random(int.from_bytes(sha256(token).digest(), "big"))
+    config = _task_config(rng.choice(task_ids))
+    tags = []
+    for group, limits in zip(config["tag_list"], config["tag_max"], strict=True):
+        choices = [pair for pair in group if pair not in tags]
+        count = rng.randint(limits[0], limits[1])
+        if count > len(choices):
+            _fail("canteen-refresh-rules-invalid")
+        tags.extend(rng.sample(choices, count))
+    result = {"pos": row["pos"], "id": config["id"],
+              "tags": [{"type": pair[0], "tag": pair[1]} for pair in tags],
+              "num_max": config["need"][1], "refresh_times": row["refresh_times"] + 1,
+              "start_time": 0, "duration": 0, "hero_list": []}
+    _validate_tags(config, result["tags"])
+    return result
+
 def transaction(request, now):
     """Build server-owned intent. Omitted hero_list/duration means cancellation."""
     if type(request) is not dict or not _claim._uint(now, positive=True):
@@ -797,10 +892,37 @@ class Projector(_claim.Projector):
         super().__init__(values)
         self._reserves = {}
         self._fatigue = {}
+        self._feed = {}
+        seed_time = _clock(values)
+        self._cycle_day = ((seed_time + _DAY_OFFSET) // 86400
+                           if seed_time and _daily_provider_valid(self._provider) else None)
+
+    def advance(self, now):
+        if self._cycle_day is None or not _uint(now, positive=True):
+            return
+        day = (now + _DAY_OFFSET) // 86400
+        if day <= self._cycle_day:
+            return
+        provider = self.render_into({58001: deepcopy(self._provider)})[58001]
+        if type(provider.get("canteens")) is list:
+            for canteen in provider["canteens"]:
+                if type(canteen) is not dict or not _uint(canteen.get("id"), positive=True):
+                    continue
+                for row in canteen.get("entrust", []):
+                    if type(row) is dict and _uint(row.get("pos"), positive=True) and _uint(row.get("refresh_times")):
+                        updated = deepcopy(row)
+                        updated["refresh_times"] = 0
+                        self._reset_by_room_pos[(canteen["id"], row["pos"])] = updated
+        if type(provider.get("backhome_hero")) is list:
+            for row in provider["backhome_hero"]:
+                if type(row) is dict and _uint(row.get("archives_id"), positive=True) and _uint(row.get("feed_times")):
+                    archive = row["archives_id"]
+                    self._feed[archive] = {**self._feed.get(archive, {}), "feed_times": 0}
+        self._cycle_day = day
 
     def _merge(self, values, *, detached):
         result = super()._merge(values, detached=detached)
-        if self._fatigue:
+        if self._fatigue or self._feed:
             provider = deepcopy(result[58001])
             seen = set()
             for hero in provider["backhome_hero"]:
@@ -808,6 +930,9 @@ class Projector(_claim.Projector):
                 if hid in self._fatigue:
                     hero["fatigue"] = self._fatigue[hid]
                     seen.add(hid)
+                archive = hero.get("archives_id")
+                if archive in self._feed:
+                    hero.update(self._feed[archive])
             if seen != set(self._fatigue):
                 raise ValueError("canteen-render-hero-disappeared")
             result[58001] = provider
@@ -815,7 +940,64 @@ class Projector(_claim.Projector):
 
     def _mutate(self, txn, own, values, balances, sources):
         kind = txn.get("kind") if type(txn) is dict else None
+        if kind in ("canteen_task_refresh", "canteen_group_meal"):
+            _validate_new(txn)
+            if self._cycle_day is None:
+                _fail("canteen-clock-unavailable")
+        self.advance(txn.get("timestamp") if type(txn) is dict else None)
         current = self.render_into(deepcopy(values))
+        if kind == "canteen_task_refresh":
+            request = txn["request"]
+            _, _, tasks, _ = _canteen_rows(current[58001], txn["target_id"])
+            row = tasks.get(request["pos"])
+            if (row is None or not _uint(row.get("refresh_times")) or row["refresh_times"] >= 1
+                    or row.get("start_time") != 0
+                    or row.get("hero_list", []) != [] or (txn["target_id"], request["pos"]) in self._reserves):
+                _fail("canteen-refresh-unavailable")
+            _task_config(row.get("id"))
+            updated = _refreshed_task(row, txn["target_id"], request["seed"])
+            self._reset_by_room_pos[(txn["target_id"], request["pos"])] = updated
+            self._response = {"result": 0, "entrust": deepcopy(updated)}
+            self._notifications = []
+            return []
+        if kind == "canteen_group_meal":
+            provider = current.get(58001)
+            if type(provider) is not dict or type(provider.get("backhome_hero")) is not list:
+                _fail("canteen-hero-state-invalid")
+            archives = own.get("archives") if type(own) is dict else None
+            if type(archives) is not list:
+                _fail("canteen-owned-archives-invalid")
+            owned = set()
+            for archive in archives:
+                aid = archive.get("archive_id") if type(archive) is dict else None
+                if not _uint(aid, positive=True) or aid in owned:
+                    _fail("canteen-owned-archives-invalid")
+                owned.add(aid)
+            seen_heroes, seen_archives, changed = set(), set(), 0
+            fatigue_list = []
+            for row in provider["backhome_hero"]:
+                if type(row) is not dict:
+                    _fail("canteen-hero-state-invalid")
+                hid, aid, fatigue = row.get("hero_id"), row.get("archives_id"), row.get("fatigue")
+                feed, total = row.get("feed_times", 0), row.get("total_feed_times", 0)
+                if (not _uint(hid, positive=True) or not _uint(aid, positive=True) or aid not in owned
+                        or hid in seen_heroes or aid in seen_archives or not _uint(fatigue)
+                        or not _uint(feed) or not _uint(total)):
+                    _fail("canteen-hero-state-invalid")
+                seen_heroes.add(hid); seen_archives.add(aid)
+                if feed < 1 and fatigue <= 120:
+                    if fatigue > _UINT32_MAX - 20 or feed == _UINT32_MAX or total == _UINT32_MAX:
+                        _fail("canteen-meal-overflow")
+                    fatigue += 20
+                    self._fatigue[hid] = fatigue
+                    self._feed[aid] = {"feed_times": feed + 1, "total_feed_times": total + 1}
+                    changed += 1
+                fatigue_list.append({"archives_id": aid, "fatigue": fatigue})
+            if not changed:
+                _fail("canteen-meal-unavailable")
+            self._response = {"result": 0, "fatigue_list": fatigue_list}
+            self._notifications = []
+            return []
         if kind == "canteen_task_claim":
             current = preview_values_with_balances(current, balances, sources)
             rewards = super().apply(txn, own, current, balances, sources)
@@ -921,6 +1103,8 @@ class Projector(_claim.Projector):
 
 
 def validate_intent(txn):
+    if type(txn) is dict and txn.get("kind") in ("canteen_task_refresh", "canteen_group_meal"):
+        return _validate_new(txn)
     if type(txn) is dict and txn.get("kind") == "canteen_task_claim":
         return _claim_validate_intent(txn)
     if type(txn) is dict and txn.get("kind") == "canteen_task_batch_dispatch":
@@ -959,6 +1143,14 @@ def _dispatch_with_provider(command, request, now, provider):
 
 
 def make_transaction_for_plan(command, request, now, plan, settings):
+    if command in (58012, 58138):
+        try:
+            values = _values_from_plan(plan)
+            if _clock(values) is None:
+                return None
+            return _new_transaction(command, request, now)
+        except (ValueError, TypeError, KeyError, AttributeError):
+            return None
     if command in (58100, 58102):
         factory = batch_transaction if command == 58100 else transaction
         raw = factory(request, now)
@@ -983,12 +1175,16 @@ def make_transaction_for_plan(command, request, now, plan, settings):
     return _claim_factory_for_plan(command, request, now, plan, settings)
 
 def make_transaction_from_seed(command, request, now, values):
+    if command in (58012, 58138):
+        return _new_transaction(command, request, now) if _clock(values) is not None else None
     if command in (58100, 58102):
         provider = values.get(PROVIDER_COMMAND) if type(values) is dict else None
         return _dispatch_with_provider(command, request, now, provider)
     return _claim_factory_from_seed(command, request, now, values)
 
 def make_transaction(command, request, now):
+    if command in (58012, 58138):
+        return _new_transaction(command, request, now)
     if command == 58100:
         return batch_transaction(request, now)
     if command == 58102:
@@ -1000,9 +1196,26 @@ def allowed_targets(values):
     result["canteen_task_dispatch"] = set(result["canteen_task_claim"])
     result["canteen_task_cancel"] = set(result["canteen_task_claim"])
     result["canteen_task_batch_dispatch"] = set(result["canteen_task_claim"])
+    provider = values.get(58001) if type(values) is dict else None
+    valid_clock = _clock(values) is not None and _daily_provider_valid(provider)
+    result["canteen_task_refresh"] = set(result["canteen_task_claim"]) if valid_clock else set()
+    heroes = provider.get("backhome_hero") if type(provider) is dict else None
+    result["canteen_group_meal"] = ({1} if valid_clock and type(heroes) is list and any(
+        type(row) is dict and _uint(row.get("archives_id"), positive=True) for row in heroes) else set())
     return result
 
 def validate_response(command, request, response):
+    if command == 58012:
+        return (type(response) is dict and set(response) == {"result", "entrust"}
+                and response["result"] == 0 and type(response["entrust"]) is dict
+                and response["entrust"].get("pos") == request.get("pos"))
+    if command == 58138:
+        if type(response) is not dict or set(response) != {"result", "fatigue_list"} or response["result"] != 0 or type(response["fatigue_list"]) is not list:
+            return False
+        rows = response["fatigue_list"]
+        return (all(type(row) is dict and set(row) == {"archives_id", "fatigue"}
+                    and _uint(row["archives_id"], positive=True) and _uint(row["fatigue"]) for row in rows)
+                and len({row["archives_id"] for row in rows}) == len(rows))
     if command in (58100, 58102):
         return type(response) is dict and response == {"result": 0}
     return _claim_validate_response(command, request, response)

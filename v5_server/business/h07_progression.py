@@ -114,7 +114,7 @@ class ProgressionCatalog:
         if type(value) is not dict or set(value) != _ROOT_KEYS:
             raise InitializationError("progression-catalog-schema-invalid")
         tuple_value = value["tuple"]
-        if (type(value["format_version"]) is not int or value["format_version"] != 1 or
+        if (type(value["format_version"]) is not int or value["format_version"] not in (1, 2) or
                 type(tuple_value) is not dict or set(tuple_value) != set(_TUPLE) or
                 type(tuple_value.get("version")) is not str or
                 type(tuple_value.get("app")) is not int or
@@ -148,7 +148,7 @@ class ProgressionCatalog:
             archive_index[archive_id] = archive
 
         stories = value["normal_stories"]
-        if type(stories) is not list or not 0 < len(stories) <= 4096:
+        if type(stories) is not list or len(stories) > 4096 or (value["format_version"] == 1 and not stories):
             raise InitializationError("progression-stories-invalid")
         story_index = {}
         prior_id = 0

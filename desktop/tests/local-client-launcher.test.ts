@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import type { spawn } from 'node:child_process';
 import type { LocalGameStatus } from '../src/shared/local-game-contracts';
 import { LocalClientLauncher } from '../src/main/local-client-launcher';
+import type { LocalClientConfiguration } from '../src/main/local-game-config';
 
 const instanceId = randomUUID();
 const manifest = 'a'.repeat(64);
@@ -21,17 +22,18 @@ class FakeChild extends EventEmitter {
     }
 }
 
-function fixture() {
+function fixture(strategy?: 'current-user-lightweight') {
     let service = {
         state: 'READY', serviceReady: true, canStop: true,
         snapshot: { instanceId, manifestSha256: manifest, profileSha256: profile },
     } as LocalGameStatus;
     const children: FakeChild[] = [];
     const calls: Array<{ executable: string; args: string[]; options: unknown }> = [];
-    const configuration = vi.fn(async () => ({
+    const configuration = vi.fn(async (): Promise<LocalClientConfiguration> => ({
         launcherPath: 'D:\\ag-local\\tools\\lab\\start-client-initialization-login.ps1',
         powershellPath: 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe',
         repositoryRoot: 'D:\\ag-local', profileSha256: profile,
+        ...(strategy ? { deploymentStrategy: strategy } : {}),
     }));
     const launcher = new LocalClientLauncher({
         configurationPath: 'D:\\ag-local\\desktop\\runtime.local.json',
@@ -65,6 +67,29 @@ function fixture() {
 }
 
 describe('local client launch ownership', () => {
+    it('starts current-user launches without a credential stage and retains owned exit checks', async () => {
+        const f = fixture('current-user-lightweight');
+        await f.launcher.launch();
+        expect(f.calls[0].args).toContain('-ExpectedProfileSha256');
+        f.send('progress', { stage: 'checking' });
+        f.send('progress', { stage: 'launching' });
+        expect(f.launcher.getStatus().state).toBe('launching');
+        const runId = randomUUID();
+        f.send('started', { runId, startedAt });
+        expect(f.launcher.getStatus()).toMatchObject({ state: 'running', blocksServiceShutdown: true });
+        f.send('closed', { runId, startedAt, exitedAt, exitCode: 0 });
+        f.children[0].close();
+        expect(f.launcher.getStatus()).toMatchObject({ state: 'closed', blocksServiceShutdown: false });
+    });
+
+    it('rejects a credential prompt from a current-user helper', async () => {
+        const f = fixture('current-user-lightweight');
+        await f.launcher.launch();
+        f.send('progress', { stage: 'checking' });
+        f.send('progress', { stage: 'credentials' });
+        expect(f.launcher.getStatus()).toMatchObject({ state: 'unknown', blocksServiceShutdown: true });
+    });
+
     it('requires an independently refreshed owned ready service before spawning', async () => {
         const f = fixture();
         f.setService({ state: 'STOPPED', serviceReady: false, canStop: false });
@@ -82,8 +107,19 @@ describe('local client launch ownership', () => {
         expect(f.calls[0].args).toContain(instanceId);
         expect(f.calls[0].args).toContain(manifest);
         expect(f.calls[0].args).toContain(status.operationId);
+        expect(f.calls[0].args).not.toContain('-DeploymentPath');
         expect(f.calls[0].options).toMatchObject({ shell: false, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
         expect(JSON.stringify(f.calls[0])).not.toMatch(/password|token|encodedcommand/i);
+    });
+
+    it('passes the v2 deployment binding as separate arguments', async () => {
+        const f = fixture();
+        const base = await f.configuration();
+        f.configuration.mockResolvedValue({ ...base, deploymentPath: 'D:\\fixture\\deployment.json',
+            deploymentSha256: 'c'.repeat(64) } as typeof base);
+        await f.launcher.launch();
+        expect(f.calls[0].args.slice(-4)).toEqual(['-DeploymentPath', 'D:\\fixture\\deployment.json',
+            '-DeploymentSha256', 'c'.repeat(64)]);
     });
 
     it('blocks a second launch and service changes during preflight and credential entry', async () => {

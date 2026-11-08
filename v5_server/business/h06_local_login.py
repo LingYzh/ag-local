@@ -300,6 +300,21 @@ class _LocalLoginExtension:
         target = _mix_login._token._token_probe._request_target(raw)
         if target is not None:
             path = target.partition(b"?")[0]
+            # The pinned native hotfix requests app 308 while retaining the
+            # frozen 307/321 scripts and index. Only its fixed startup gateway
+            # query aliases the existing local response; identity is unchanged.
+            hotfix_base = _resources.BASE_PATH_QUERY.replace("version=307", "version=308").encode("ascii")
+            if role == "base" and target == hotfix_base:
+                first, separator, remainder = raw.partition(b"\r\n")
+                canonical = first.replace(hotfix_base, _resources.BASE_PATH_QUERY.encode("ascii"), 1) + separator + remainder
+                _resources._parse_tls_header(canonical, role)
+                result = await self._mix_extension.handle_request(reader, canonical, role)
+                return _resources.ExtensionResult(
+                    result.response, result.request_kind,
+                    result.events + (("sdk_gateway_version_compatibility", MappingProxyType({
+                        "requested_app": 308, "local_app": 307, "local_resource": 321,
+                    })),), result.status,
+                )
             if (
                 role == "base"
                 and target == _resources.BASE_PATH_QUERY.encode("ascii")
@@ -359,7 +374,7 @@ class _LocalLoginExtension:
             return _resources.ExtensionResult(
                 _server_response_status(400), "server-list", status=400
             )
-        if values["action"] != "server" or values["version"] != "307":
+        if values["action"] != "server" or values["version"] not in ("307", "308"):
             return _resources.ExtensionResult(
                 _server_response_status(404), "server-list", status=404
             )
@@ -370,10 +385,15 @@ class _LocalLoginExtension:
         metadata = MappingProxyType(
             {"request_contract_matched": True, "response_kind": "local-server-list"}
         )
+        events = (("sdk_server_list_request_shape", metadata),)
+        if values["version"] == "308":
+            events += (("sdk_gateway_version_compatibility", MappingProxyType({
+                "requested_app": 308, "local_app": 307, "local_resource": 321,
+            })),)
         return _resources.ExtensionResult(
             _resources._json_response(self.server_response),
             "server-list",
-            (("sdk_server_list_request_shape", metadata),),
+            events,
             status=200,
         )
 
@@ -435,7 +455,7 @@ def _validated_manifest_binding(context, contract: StageContract = DEFAULT_CONTR
             73022, 52016, 52018, 73018, 59004, 60054, 68156,
             14510,
             58002, 58058, 63000, 58054, 12024, 58010, 58180, 58216,
-            58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100,
+            58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100, 58012, 58138,
         )
     if (
         contract.gateway_handlers != expected_gateway_handlers

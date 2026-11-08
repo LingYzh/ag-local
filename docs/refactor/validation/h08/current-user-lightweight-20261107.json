@@ -1,0 +1,276 @@
+{
+  "format_version": 1,
+  "date": "2026-11-07",
+  "strategy": "current-user-lightweight",
+  "profileSha256": "daa700639eca26009b2cb6c4d69ddffefaeafaf0913fae0900674d623604996d",
+  "installationId": "7a78bb27-e07b-4ea6-90f8-8d2354279d17",
+  "adapterSha256": "a51ffc62b37244e2b4e7bce426142e6590177c743e3b591b2094333794edf493",
+  "brokerSha256": "5f7b2630af75ed916581cfc0dd6ce0b9432949200c2bb2cd1370bbce0360ace1",
+  "managerWarmPassed": true,
+  "managerColdPassed": true,
+  "credentialsRequested": false,
+  "actualCurrentUserSidVerified": true,
+  "sourceSdkUnchanged": true,
+  "sourcePrivatePrefsUnchanged": true,
+  "formalSave": {
+    "revision": 666,
+    "sha256": "eb6f36685b6ee86da355849c46fb0cd5e22d85f1ec17a0b309e95118002246e0",
+    "transactions": 544
+  },
+  "ownedShutdownVerified": true,
+  "productionManagerReady": true,
+  "computerUse": "gpt-6.1-terra / max",
+  "rootHallImagesReviewed": true,
+  "clientRuns": [
+    {
+      "runId": "0f4799c6-c9b9-4b43-ac80-385b0bd7b649",
+      "instanceId": "005d2658-f3ae-4769-8402-0be6ade72138",
+      "manifestSha256": "8d6193de89d411d538278f7e84d36b2fd3faf99af38a2431ae211298c2f067bc",
+      "pid": 1540,
+      "ownedNormalExit": true,
+      "sourceDirectOpenSucceeded": 0,
+      "shellRefusals": 0
+    },
+    {
+      "runId": "248d4f39-1853-4c93-bf83-47f8207034e0",
+      "instanceId": "005d2658-f3ae-4769-8402-0be6ade72138",
+      "manifestSha256": "8d6193de89d411d538278f7e84d36b2fd3faf99af38a2431ae211298c2f067bc",
+      "pid": 22516,
+      "ownedNormalExit": true,
+      "sourceDirectOpenSucceeded": 0,
+      "shellRefusals": 1
+    },
+    {
+      "runId": "32abdfb6-a6bf-4ef7-9a84-7b0edacff877",
+      "instanceId": "34a20bf0-822b-4f5b-a3df-e92d8179e37d",
+      "manifestSha256": "8f6f089e413d38d79635cf3e79240d67a03609e41614fd6aa211086fde32f5e3",
+      "pid": 6080,
+      "ownedNormalExit": true,
+      "sourceDirectOpenSucceeded": 0,
+      "shellRefusals": 0
+    }
+  ],
+  "interruptedFirstRun": "First intro/QTE was mistaken for loading. Exited normally before hall; excluded from warm/cold hall acceptance.",
+  "limitations": [
+    "SDK embedded browser and external shell/child paths are explicitly refused.",
+    "Original official installation reuse and clean-device first setup remain separate acceptance."
+  ],
+  "inputs": [
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\control\\profile.json",
+      "sha256": "daa700639eca26009b2cb6c4d69ddffefaeafaf0913fae0900674d623604996d"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\control\\deployment.json",
+      "sha256": "79be786a655a817907921ecb9987565ab38984fd4292c43984e19e0ccd073b6e"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\tools\\lab\\run_local_service.py",
+      "sha256": "c0ecc9ff7b5b3dcba01b71371bfdb3ddfe0ad2c61ebf81110b5a3e4eb83a3f6d"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\tools\\lab\\local_service_binding.py",
+      "sha256": "e52c231ed8cb37e2b75110949919f157ea5a219d5c1e4fca69b275ee83147803"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\tools\\lab\\run_sdk_initialization_login.py",
+      "sha256": "65f8c2f998e76db88916db87bbf066bd119b0c02349f8416507e027186a1f633"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\tools\\runtime\\build_phase_manifest.py",
+      "sha256": "b363ce0abb3ffe2e2cb15ace7a1d91156f48f3b4ecad48bc6e4b2ee045d2d77d"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\tools\\lab\\start-local-service.ps1",
+      "sha256": "95e7235f560e2bf6a84b62de26401df7a97d29b2c0abe83a9041be06dc414083"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\tools\\lab\\start-client-initialization-login.ps1",
+      "sha256": "68c75eeed3434eae3527f04da90fda1e595b7917c2c567f4ebe373d75cd932a3"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\Start-Local-Service.bat",
+      "sha256": "1151b561896a267cec1818e3ff0ed07aa83b6922647a260922cadbd6e87b9271"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\tools\\lab\\deployment_instance.py",
+      "sha256": "6e5d61f9724f58ccea97915beeb90c9d2c71dcb299f40d26c9269e3d636f5f28"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\tools\\lab\\deployment-instance.ps1",
+      "sha256": "780e4026c1cc8cfafa5be1d3fcd333833e8ea7ebbb2fb861243f0d9bc73d555d"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\tools\\lab\\deployment-client-verification.ps1",
+      "sha256": "e0399c49a4aeb4a6b0565df259bb16eba27930ea6a27904090c4f399485c6956"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\tools\\lab\\client-network-guard.ps1",
+      "sha256": "4450492974c304762a79175976ed3fc9b44907003b7e36dea2e962a0345f1fee"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\tools\\lab\\current_user_client.py",
+      "sha256": "529e24519bc7ff9315baa60dad93d094cebb65b25c4f8da32b0a52eedece4f33"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\tools\\lab\\current_user_runtime.py",
+      "sha256": "11690f922b85322d1e5d0583c72af6643696a6a4d51f8b543235620692ba7257"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\tools\\lab\\start-current-user-client.ps1",
+      "sha256": "9008aaed3dfc2f2e79a4cdc57f26531495b826a639762d4cf29e92eabcb4f7ed"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\tools\\lab\\login_state_policy.py",
+      "sha256": "f4562bac048289790858949abcf080dbb1b2b2004dc1bd6099041eb866037e1d"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\tools\\launcher\\native\\adapter-manifest.json",
+      "sha256": "d089a584c2308360f3dc9709e1fa9696a60a91e3e4ad40a490669e31868c95f7"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\tools\\launcher\\native\\broker.exe",
+      "sha256": "5f7b2630af75ed916581cfc0dd6ce0b9432949200c2bb2cd1370bbce0360ace1"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\tools\\launcher\\native\\adapter.dll",
+      "sha256": "a51ffc62b37244e2b4e7bce426142e6590177c743e3b591b2094333794edf493"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\application\\tools\\lab\\login_state_policy.py",
+      "sha256": "f4562bac048289790858949abcf080dbb1b2b2004dc1bd6099041eb866037e1d"
+    },
+    {
+      "path": "D:\\ag-local\\desktop\\runtime.local.json",
+      "sha256": "54ee62ceab65b729b2723c707367792bf97195f6d006d579a78e495e914f0fe4"
+    },
+    {
+      "path": "D:\\ag-local\\desktop\\out\\latest-package.json",
+      "sha256": "10c5a2f964692d59a026f5d23ef30e155badffb7b963bdc388a19e494a447e06"
+    },
+    {
+      "path": "D:\\ag-local\\desktop\\out\\portable-0Qxxop\\Masurca Regulus-win32-x64\\resources\\app.asar",
+      "sha256": "88fb9ad22a582abfe7341774253eff2d7141fce52a7de07cbabdb510522aee73"
+    },
+    {
+      "path": "D:\\ag-local\\desktop\\out\\portable-0Qxxop\\Masurca Regulus-win32-x64\\resources\\local-runtime.json",
+      "sha256": "54ee62ceab65b729b2723c707367792bf97195f6d006d579a78e495e914f0fe4"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\client-logs\\0f4799c6-c9b9-4b43-ac80-385b0bd7b649\\broker-started.json",
+      "sha256": "7c924b1fd6b792752f5934ad5b387b4285bc5f26cc643903f3b5e8e398bd4cf2"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\client-logs\\0f4799c6-c9b9-4b43-ac80-385b0bd7b649\\broker-exited.json",
+      "sha256": "e8f569efefcc0cea33e167a20218c76cd604f336fe23874355f0e73ebe1f9ecc"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\client-logs\\0f4799c6-c9b9-4b43-ac80-385b0bd7b649\\client-exit.json",
+      "sha256": "493dac2f34417af5c7ff06fe9ce1aaaa7779f0c7a5baec8af7065205fa66aa82"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\client-logs\\0f4799c6-c9b9-4b43-ac80-385b0bd7b649\\adapter-events.jsonl",
+      "sha256": "ff52d2a76c34eb1eda6342020cd87ded48e014370c668721a536a521258ac225"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\client-logs\\248d4f39-1853-4c93-bf83-47f8207034e0\\broker-started.json",
+      "sha256": "a1bb6d73f16a811b0e7c593429b8b3973faa45301caede865cd13a914614ce29"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\client-logs\\248d4f39-1853-4c93-bf83-47f8207034e0\\broker-exited.json",
+      "sha256": "b3dedfde5cf4ac8a2bb120a0c9084fe7d503a8dc2036f3c3aaafc7e53fe2f7e2"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\client-logs\\248d4f39-1853-4c93-bf83-47f8207034e0\\client-exit.json",
+      "sha256": "98b7c7188d5efe9436edca9503e0c1ef4e5bcc4cfc5c17f436c5a6e71879544b"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\client-logs\\248d4f39-1853-4c93-bf83-47f8207034e0\\adapter-events.jsonl",
+      "sha256": "96ecee0a992157d534ec3aed7f38d2318b0c1e7ade8ee9559699ab1357ce7108"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\client-logs\\32abdfb6-a6bf-4ef7-9a84-7b0edacff877\\broker-started.json",
+      "sha256": "730aa406d169cd2c600b3714fdb162bfbffafe7ef7f403ed528ed95642134c4a"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\client-logs\\32abdfb6-a6bf-4ef7-9a84-7b0edacff877\\broker-exited.json",
+      "sha256": "fdc762be7275ee70addce693edb959823e012cf20ff717c7e64b14b1fb3211f7"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\client-logs\\32abdfb6-a6bf-4ef7-9a84-7b0edacff877\\client-exit.json",
+      "sha256": "5dee80caf0beb1dd08e2efd531c7beaa33d7119f85d551d7cc1cc37d0b8d5b28"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\client-logs\\32abdfb6-a6bf-4ef7-9a84-7b0edacff877\\adapter-events.jsonl",
+      "sha256": "08facfc6873e271b123c4b72fc5fcb2a8d303a1efb6a1bd7d1862f386afc9b8f"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\production-review\\current-token-cold.json",
+      "sha256": "72b50128a50678b0923c865ce11d7d2cce3bb44b45e98f6b63dad432a637c88b"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\control\\initialization-login-manual-34a20bf0-822b-4f5b-a3df-e92d8179e37d\\controller-report.json",
+      "sha256": "0529313cc1a3ff290ffb99cf971d77fe1c366c77eff2c142f073e26a33654629"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\control\\initialization-login-manual-005d2658-f3ae-4769-8402-0be6ade72138\\controller-report.json",
+      "sha256": "36675c528a89cbb77deef920e90a0d113aed140e064b3f3783813c0b16f2c119"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\本地直启 20261107-r2\\control\\manual-service-current.json",
+      "sha256": "a25e1818c7311c3899522478e86b9ce99f11f2587128046f998048108ff9f13b"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\production-review\\initialized-review.json",
+      "sha256": "9d075e276a52b4f39d7400517a077b88c6842491986fd2193eca92652ea52048"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\production-review\\warm-mid-review.json",
+      "sha256": "9d075e276a52b4f39d7400517a077b88c6842491986fd2193eca92652ea52048"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\production-review\\warm-hall-review.json",
+      "sha256": "9d075e276a52b4f39d7400517a077b88c6842491986fd2193eca92652ea52048"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\production-review\\warm-exit-review.json",
+      "sha256": "9d075e276a52b4f39d7400517a077b88c6842491986fd2193eca92652ea52048"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\production-review\\warm-final-exit-review.json",
+      "sha256": "9d075e276a52b4f39d7400517a077b88c6842491986fd2193eca92652ea52048"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\production-review\\cold-hall-review.json",
+      "sha256": "9d075e276a52b4f39d7400517a077b88c6842491986fd2193eca92652ea52048"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\production-review\\cold-exit-review.json",
+      "sha256": "9d075e276a52b4f39d7400517a077b88c6842491986fd2193eca92652ea52048"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\production-review\\final-review.json",
+      "sha256": "9d075e276a52b4f39d7400517a077b88c6842491986fd2193eca92652ea52048"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\native\\production-warm-hall.png",
+      "sha256": "a372928f314ddacf286a959da231203ae6a2f02fe7b1cb7108103a758dbb72a8"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\native\\production-warm-agreement.png",
+      "sha256": "0e5fbf308c6b83df9efba92c5461c8f3b645749c61c3d29b14025820d3e91947"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\native\\production-cold-hall.png",
+      "sha256": "f8709e0ab77f9f626933c4b01514655e695731ceef16c47ae47ae42ab3df9670"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\native\\production-cold-manager.png",
+      "sha256": "fdad998059ec999f8f73b7ae88b94ce23fe08efbe252c37435be9ece23a2319a"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\production-review\\before.json",
+      "sha256": "1f1f9c87dbc5a68e75368f61435643f21686464cc7696aa32579a0a73d86b3a7"
+    }
+  ]
+}

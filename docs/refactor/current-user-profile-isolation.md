@@ -1,5 +1,11 @@
 # 当前 Windows 用户运行：独立 profile 准入
 
+> 2026-11-07 路线替代：用户已选择[当前用户轻量直启](current-user-lightweight-launch-plan-20261107.md)。本文完整 profile 隔离门槛保留为历史机制研究，不再约束新路线；新路线只要求本地身份/会话及必要路由有明确归属，普通偏好可以共享。
+
+> 2026-11-07 实验更新：同 SID AppContainer 合成样机已经运行，Known Folder、私有文件/专用注册表 API、受保护哨兵与父子进程隔离通过；普通 HKCU 创建在本探针中仍返回 Access Denied 5，因此透明私有 profile 准入为 false。宿主能读自己的容器文件不作为失败。尚未运行同用户游戏、SDK/TLS/回环或浏览器兼容测试。独立部署旧账户模式已通过暖/冷实机，详见[最新交接](handoff-20261107-deployment-instance.md)与[部署记录](deployment-instance-20261107.md)。下方保留历史调查。
+
+> 2026-11-07：用户要求规划取消隔离账户依赖、降低跨设备自部署成本。新的实施顺序见[当前用户运行与跨设备自部署方案](current-user-deployment-plan-20261107.md)。本文件保留历史调查；目前实际游戏仍使用已验收的 AGLocalLab 链路，同 SID 私有 profile 尚未实现。
+
 > 2026-10-26 决定更新：用户已选择保留 `AGLocalLab`，采用 [Windows 凭据管理器免输入启动](credential-manager-login.md)，已通过两次实际启动及正常退出验证。其余同用户 profile 隔离研究继续保留；不要清空账户口令，也不要把仅改环境变量当作已经完成 profile 隔离。
 
 2026-10-19。用户已选择：保留官方登录和本地设置，先验证独立 profile 隔离，再取消 AGLocalLab 账户。当前版本继续使用原隔离流程；本文件不是已实现的直启能力，也没有授权改写 AnnaC 的 SDK 配置或证书。

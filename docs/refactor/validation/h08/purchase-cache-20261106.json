@@ -1,0 +1,113 @@
+{
+  "format_version": 1,
+  "date": "2026-11-06",
+  "scope": "purchase-cache-after-skin-selection",
+  "passed": true,
+  "modules": 151,
+  "authentication_handlers": 205,
+  "sdk_handlers": 24,
+  "template_version": 38,
+  "tests": {
+    "run": 2235,
+    "failures": 0,
+    "errors": 0,
+    "skipped_symlink_permissions": 4
+  },
+  "parity": {
+    "provider_count": 196,
+    "wire_count": 198,
+    "provider_differences": 0,
+    "wire_differences": 0
+  },
+  "formal_copy": {
+    "source_formal_written": false,
+    "old_ledger_prefix_preserved": true,
+    "cold_dto_and_wire_equal": true,
+    "observation_time_roundtrip_equal": true,
+    "before_after_rpc_store_provider_wire_equal": true
+  },
+  "native": {
+    "model": "gpt-6.1-terra",
+    "reasoning_effort": "xhigh",
+    "warm_and_cold_passed": true,
+    "requests": [
+      {
+        "instance": "fbe263aa-29c3-4643-8a35-dfce17242e1c",
+        "at": "2026-11-05T16:38:13.862558+00:00",
+        "command": 14046,
+        "status": "ok",
+        "duration_ms": 27.789499999926193,
+        "result_code": 0
+      },
+      {
+        "instance": "fbe263aa-29c3-4643-8a35-dfce17242e1c",
+        "at": "2026-11-05T16:38:20.219643+00:00",
+        "command": 14034,
+        "status": "ok",
+        "duration_ms": 28.009199999360135,
+        "result_code": 0
+      },
+      {
+        "instance": "fbe263aa-29c3-4643-8a35-dfce17242e1c",
+        "at": "2026-11-05T16:38:38.368677+00:00",
+        "command": 20012,
+        "status": "ok",
+        "duration_ms": 286.44730000087293,
+        "result_code": 0
+      },
+      {
+        "instance": "fbe263aa-29c3-4643-8a35-dfce17242e1c",
+        "at": "2026-11-05T16:39:19.675669+00:00",
+        "command": 14034,
+        "status": "ok",
+        "duration_ms": 31.69559999878402,
+        "result_code": 0
+      },
+      {
+        "instance": "fbe263aa-29c3-4643-8a35-dfce17242e1c",
+        "at": "2026-11-05T16:40:10.418618+00:00",
+        "command": 20012,
+        "status": "ok",
+        "duration_ms": 295.89819999819156,
+        "result_code": 0
+      }
+    ],
+    "timing_scope": "server-request-not-ui-end-to-end",
+    "cold_raw_equal_to_warm": true,
+    "skin_104103_owned_equipped_and_battle_equipped": true,
+    "all_loaded_modules_handlers_match_published": true,
+    "service_stopped": true,
+    "forced_termination": false
+  },
+  "formal_after": {
+    "revision": 660,
+    "transactions": 544,
+    "sha256": "53e751e83d72fc1179c25e1b792630f8c63b51d80deda477bec3295c6ce9019c",
+    "original_542_prefix_preserved": true,
+    "wallet_delta": {
+      "36": -5,
+      "40301": 10,
+      "40412": 1,
+      "53014": -16
+    }
+  },
+  "binding": {
+    "profile_sha256": "f5bc2b2d8cac28588d8df646b298a90241b8f05bec76ffceeb57e9ef4e646df0",
+    "approved_manifest_sha256": "9d602b045e2bb492a5a5cb62fac530ccde078bd14d808b060faa611b8e0ce751",
+    "source_pins": 455,
+    "runtime_files": 3964
+  },
+  "limits": [
+    "Only the two stated purchase paths were timed in the native client.",
+    "New daily-login reward performance was not revalidated.",
+    "Official capture evidence is separate; no official account was imported.",
+    "The task-only intermediate gates are superseded."
+  ],
+  "source_reports": {
+    "full-suite-20261105T162716Z.json": "227be4097a297f9d796796da006ccde0122e7e1b77c9ccc005469d9fd78a102a",
+    "parity-20261105T163148Z.json": "c7e05e6544addf5482ebca106fea59d110eea3d387c82e82f60513800981227e",
+    "root-formal-rpc.json": "03ae38fe953b0d27ddaa181e0c7d840e41614a098ed1c8bf3e4e728f81f71b6a",
+    "root-native-review.json": "03b006517fc15b8f86a85b494a68451344520b2bbbb757e970f4c7444d66add7",
+    "publish-result.json": "985bb9e41b9c2ca5d50f064e820da4637809b62a455fb17cc287e1db94543ae0"
+  }
+}

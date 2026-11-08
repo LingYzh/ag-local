@@ -106,7 +106,7 @@ class RunLocalServiceTests(unittest.TestCase):
             self.assertEqual(controller.MODULE_PATHS[f"v5_server.business.{name}"],
                              f"v5_server/business/{name}.py")
         self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[197:],
-                         (58102, 12012, 58104, 58114, 58106, 58100))
+                         (58102, 12012, 58104, 58114, 58106, 58100, 58012, 58138))
         self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[:147],
                          local_service_binding.PRE_EVIDENCE_AUTHENTICATION_HANDLERS)
         self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[147:172],
@@ -173,7 +173,7 @@ class RunLocalServiceTests(unittest.TestCase):
                          (44028, 44030, 18034, 16016, 16020))
         self.assertEqual(len(local_service_binding.PRE_WEEKLY_RESET_AUTHENTICATION_HANDLERS), 140)
         self.assertEqual(len(local_service_binding.PRE_WEEKLY_REWARD_AUTHENTICATION_HANDLERS), 142)
-        self.assertEqual(len(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS), 203)
+        self.assertEqual(len(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS), 205)
         self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[172:186],
                          (34012, 34118, 71116, 44014, 44032, 15020, 73022, 52016,
                           52018, 73018, 59004, 60054, 68156, 14510))
@@ -308,6 +308,19 @@ class RunLocalServiceTests(unittest.TestCase):
         self.assertNotIn(token, raw)
         self.assertNotIn("timing-private-path-", raw)
 
+    def test_launcher_preview_uses_winps_environment_without_changing_parent(self):
+        preview = {"mode": "Preview", "plan_valid": True, "static_bindings_verified": True,
+                   "listeners_available": True, "service_health_verified": True,
+                   "client_started": False, "helper_started": False, "credentials_requested": False}
+        with patch.dict(service.os.environ, {"PSModulePath": "powershell-7-only", "KEEP_ME": "unchanged"}), \
+                patch.object(service.subprocess, "run", return_value=SimpleNamespace(
+                    returncode=0, stdout=json.dumps(preview))) as invoke:
+            service._preview_launcher()
+            child_environment = invoke.call_args.kwargs["env"]
+            self.assertFalse(any(name.casefold() == "psmodulepath" for name in child_environment))
+            self.assertEqual(child_environment["KEEP_ME"], "unchanged")
+            self.assertEqual(service.os.environ["PSModulePath"], "powershell-7-only")
+
     def test_run_forwards_runtime_from_verified_approval_to_prepare(self):
         from tools.lab import local_service_binding as binding_helper
         from tools.lab import run_sdk_initialization_login as controller
@@ -386,6 +399,59 @@ class RunLocalServiceTests(unittest.TestCase):
         self.assertEqual(observed_status, [True])
         self.assertTrue(all(row["expires_utc"] is None for row in records))
         self.assertTrue(all(row["ttl_seconds"] is None for row in records))
+
+    def test_startup_cleanup_receipt_precedes_failure_without_ready(self):
+        from tools.lab import local_service_binding as binding_helper
+        from tools.lab import run_sdk_initialization_login as controller
+        listeners = [{"capability": name, "address": "127.0.0.1", "port": 20000 + i}
+                     for i, name in enumerate(("sdk", "gateway", "authentication", "battle_udp"))]
+        for kind, exit_code in (("admission-rejected-no-listener", 1), ("verified-phase-shutdown", 0)):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
+                records = []
+                class Desktop:
+                    owner = INSTANCE
+                    def progress(self, stage): records.append(("progress", stage))
+                    def check_parent(self): pass
+                    def send(self, event, **kwargs): records.append((event, kwargs)); return True
+                class Phase:
+                    def __init__(self, *_args):
+                        self.process = SimpleNamespace(returncode=exit_code)
+                        self.verified = kind == "verified-phase-shutdown"
+                        self.stopped = self.verified
+                    def start(self):
+                        if not self.verified: raise service.ServiceError("owned-process-exited-before-signal")
+                    def health(self, _seed): pass
+                    def close(self): return kind
+                approved_runtime = {"marker": "runtime"}
+                profile = {"ttl_seconds": 30, "guard_hashes": {}, "store_path": "unused"}
+                approved = {"runtime": approved_runtime, "listeners": listeners}
+                prepared = {"manifest": {"listeners": listeners}, "binding": {"sha256": MANIFEST_HASH, "path": "unused"},
+                            "seed": SimpleNamespace(seed_id="seed"), "initialization_plan": SimpleNamespace(close=lambda: None)}
+                def prepare(args, _parser, *, approved_runtime=None):
+                    args.output.mkdir(); (args.output / "service-stderr.txt").write_bytes(
+                        b'{"event":"admission_failed","code":"MODULE_PATH_MISMATCH"}\n' if exit_code else b'')
+                    return prepared
+                with (patch.object(service, "PRIVATE_ROOT", Path(directory)),
+                      patch.object(service, "load_profile", return_value=(profile, approved, b"{}", "b" * 64)),
+                      patch.object(service, "assert_ports_free"),
+                      patch.object(service, "owner_lock", return_value=contextlib.nullcontext()),
+                      patch.object(service, "build_arguments", side_effect=lambda _p, _a, _t, out: SimpleNamespace(output=out)),
+                      patch.object(service, "_write_record"), patch.object(service, "_read", return_value=b"manifest"), patch.object(service, "_verified", return_value=b"guard"),
+                      patch.object(service, "_preview_launcher", side_effect=service.ServiceError("preview-failed")),
+                      patch.object(service, "_record_startup_timings", return_value=True),
+                      patch.object(service, "OwnedPhase", Phase), patch.object(controller, "_validate_module_contract"),
+                      patch.object(controller, "_prepare", side_effect=prepare),
+                      patch.object(binding_helper, "validate_prepared_manifest"),
+                      patch.object(binding_helper, "install_client_binding", return_value={})):
+                    with self.assertRaises(service.ServiceError): service.run(Path("unused"), desktop=Desktop())
+                self.assertNotIn("ready", [event for event, _ in records])
+                receipts = [row for event, row in records if event == "startup-cleaned"]
+                self.assertEqual(len(receipts), 1)
+                self.assertEqual(receipts[0]["cleanupKind"], kind)
+                self.assertEqual(receipts[0]["phaseExitCode"], exit_code)
+                self.assertEqual(receipts[0]["profileSha256"], "b" * 64)
+                self.assertEqual(receipts[0]["manifestSha256"], MANIFEST_HASH)
+                self.assertEqual(receipts[0]["listeners"], listeners)
 
     def test_busy_port_is_rejected_without_closing_external_socket(self):
         listener = socket.socket()
@@ -480,6 +546,52 @@ class RunLocalServiceTests(unittest.TestCase):
             self.assertTrue(process.stdin.closed)
             self.assertEqual((output / "service-stderr.txt").stat().st_size, 0)
             bind_check.assert_called_once_with([])
+
+    def test_admission_rejection_only_accepts_exact_drained_exited_evidence(self):
+        payload = b'{"event":"admission_failed","code":"MODULE_PATH_MISMATCH"}\n'
+        for label, stderr, stdout_count, exit_code, blocked in (
+                ("valid", payload, 0, 1, False),
+                ("unknown", b'{"event":"admission_failed","code":"OTHER"}\n', 0, 1, False),
+                ("extra-stderr", payload + b'extra\n', 0, 1, False),
+                ("stdout", payload, 1, 1, False),
+                ("wrong-exit", payload, 0, 2, False),
+                ("occupied-port", payload, 0, 1, True)):
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as directory:
+                output = Path(directory)
+                (output / "service-stderr.txt").write_bytes(stderr)
+                phase = service.OwnedPhase({"listeners": []}, {"sha256": MANIFEST_HASH}, output, INSTANCE)
+                phase.process = FakeProcess(); phase.process.returncode = exit_code
+                phase.stdout_line_count = stdout_count
+                phase.thread = threading.Thread(target=lambda: None)
+                phase.thread.start(); phase.thread.join()
+                with patch.object(service, "assert_ports_free", side_effect=(service.ServiceError("port") if blocked else None)) as bind:
+                    if label == "valid":
+                        self.assertEqual(phase.close(), "admission-rejected-no-listener")
+                        self.assertEqual(bind.call_count, 2)
+                    else:
+                        with self.assertRaises(service.ServiceError):
+                            phase.close()
+
+    def test_unfinished_stdout_reader_never_proves_admission_rejection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            (output / "service-stderr.txt").write_bytes(b'{"event":"admission_failed","code":"MODULE_PATH_MISMATCH"}\n')
+            phase = service.OwnedPhase({"listeners": []}, {"sha256": MANIFEST_HASH}, output, INSTANCE)
+            phase.process = FakeProcess(); phase.process.returncode = 1
+            phase.thread = SimpleNamespace(join=lambda **_kwargs: None, is_alive=lambda: True)
+            with patch.object(service, "assert_ports_free") as bind:
+                with self.assertRaisesRegex(service.ServiceError, "private-journal-not-finished"):
+                    phase.close()
+                bind.assert_not_called()
+
+    def test_live_unverified_phase_never_proves_admission_rejection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory); (output / "service-stderr.txt").write_bytes(b"")
+            phase = service.OwnedPhase({"listeners": []}, {"sha256": MANIFEST_HASH}, output, INSTANCE)
+            phase.process = FakeProcess()
+            phase.thread = threading.Thread(target=lambda: None); phase.thread.start(); phase.thread.join()
+            with patch.object(service, "assert_ports_free"):
+                self.assertIsNone(phase.close())
 
     def test_main_generic_failure_hides_exception_text(self):
         token = "dummy-private-token-value"

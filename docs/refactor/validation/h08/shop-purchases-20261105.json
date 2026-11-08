@@ -1,0 +1,278 @@
+{
+  "format_version": 1,
+  "date": "2026-11-05",
+  "status": "passed_with_explicit_limits",
+  "scope": "ordinary-costume-and-material-purchases-existing-routes-and-task-replay-performance",
+  "contracts": {
+    "modules": 151,
+    "business_handlers": 203,
+    "sdk_handlers": 24,
+    "template": 38
+  },
+  "engineering": {
+    "run": 2185,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 4,
+    "new_regressions": 3,
+    "provider_groups_equal": 196,
+    "initialization_frames_equal": 198,
+    "source_hash_count": 442,
+    "disposable_purchase_and_negative_cold_parity": true
+  },
+  "native": {
+    "operator": "gpt-6.1-terra/max",
+    "warm_instance": "7048838b-cb76-45cb-99e6-70d837ce9bf7",
+    "warm_run": "a8546396-0e89-4b64-b180-16c715fa482e",
+    "final_instance": "3afab4ea-31bd-48e3-8432-3abdfb084e54",
+    "final_run": "06e7660a-5fa5-4db1-9b78-d652997a45c6",
+    "skin": {
+      "sku": 15000070,
+      "skin": 104103,
+      "name": "\u7ea2\u4e0e\u9ed1",
+      "cost_item": 24,
+      "gross_cost": 98,
+      "refund": 10,
+      "permanent_and_cold_equipped": true,
+      "assistant_unchanged": true
+    },
+    "material_purchases": [
+      {
+        "shop": 10,
+        "sku": 10000005,
+        "quantities": [
+          1,
+          2,
+          1
+        ],
+        "total_currency_36": 20,
+        "inventory_before": 428,
+        "inventory_after": 432,
+        "monthly_remaining_before": 10,
+        "monthly_remaining_after": 6
+      },
+      {
+        "shop": 11,
+        "sku": 11000001,
+        "quantity": 1,
+        "reward_item": 40301,
+        "reward_amount": 10,
+        "cost_item": 53014,
+        "cost_amount": 16
+      }
+    ],
+    "new_sku_batch_in_one_request": "disposable codec/RPC verified; native quantity=2 is one SKU",
+    "requests": [
+      {
+        "instance": "7048838b-cb76-45cb-99e6-70d837ce9bf7",
+        "at": "2026-11-05T12:24:41.847734+00:00",
+        "command": 20012,
+        "name": "configured_shop_updated",
+        "status": "ok",
+        "duration_ms": 1857.808799999475,
+        "result_code": 0
+      },
+      {
+        "instance": "7048838b-cb76-45cb-99e6-70d837ce9bf7",
+        "at": "2026-11-05T12:25:02.587073+00:00",
+        "command": 20012,
+        "name": "configured_shop_updated",
+        "status": "ok",
+        "duration_ms": 1834.220799999457,
+        "result_code": 0
+      },
+      {
+        "instance": "7048838b-cb76-45cb-99e6-70d837ce9bf7",
+        "at": "2026-11-05T12:27:34.338223+00:00",
+        "command": 20012,
+        "name": "configured_shop_updated",
+        "status": "ok",
+        "duration_ms": 2081.694299999981,
+        "result_code": 0
+      },
+      {
+        "instance": "3afab4ea-31bd-48e3-8432-3abdfb084e54",
+        "at": "2026-11-05T13:12:02.453142+00:00",
+        "command": 20012,
+        "name": "configured_shop_updated",
+        "status": "ok",
+        "duration_ms": 1265.9481000000596,
+        "result_code": 0
+      },
+      {
+        "instance": "3afab4ea-31bd-48e3-8432-3abdfb084e54",
+        "at": "2026-11-05T13:13:03.485523+00:00",
+        "command": 20012,
+        "name": "configured_shop_updated",
+        "status": "ok",
+        "duration_ms": 487.8679000003103,
+        "result_code": 0
+      }
+    ],
+    "startup_failure": {
+      "instance": "34d17d0d-5f60-4997-811d-ae9690a7a45d",
+      "code": "RUNTIME_FILE_SET",
+      "client_started": false,
+      "ready_or_listeners": false,
+      "extra_file_quarantined": true,
+      "declared_runtime_files_restored": 3964,
+      "strict_guard_unchanged": true
+    }
+  },
+  "performance": {
+    "disposable_comparison": [
+      {
+        "shop": 10,
+        "result": 2,
+        "before_ms": 47.39589999917371,
+        "after_ms": 62.61650000033114
+      },
+      {
+        "shop": 17,
+        "result": 0,
+        "before_ms": 1650.5843999993886,
+        "after_ms": 330.176799999208
+      },
+      {
+        "shop": 15,
+        "result": 0,
+        "before_ms": 1673.7536999999065,
+        "after_ms": 497.9224999997314
+      },
+      {
+        "shop": 10,
+        "result": 0,
+        "before_ms": 1768.483500000002,
+        "after_ms": 319.0595000005487
+      },
+      {
+        "shop": 11,
+        "result": 0,
+        "before_ms": 1699.2718999999852,
+        "after_ms": 385.053599999992
+      }
+    ],
+    "native_after_equip_ms": 1265.9481000000596,
+    "native_following_purchase_ms": 487.8679000003103,
+    "remaining": "skins/battle_skins metadata still invalidates the task checkpoint; do not claim every native purchase is under 0.5s",
+    "ui_sampling_is_not_rpc_duration": true
+  },
+  "formal": {
+    "revision": 653,
+    "transactions": 540,
+    "sha256": "e60c0bd9a322c13b893db13b01f00d7c5e28950f17c0ff067ab44d51fac164aa",
+    "original_535_prefix_preserved": true,
+    "warm_538_prefix_preserved": true,
+    "warm_to_final_wallet_delta": {
+      "36": -5,
+      "40412": 1,
+      "53014": -16,
+      "40301": 10
+    },
+    "no_rollback_or_test_grants": true
+  },
+  "binding": {
+    "profile_sha256": "2f6686e5e142ac8007cdb90b9746897faa720020324c6634893e42c154c93ea6",
+    "approved_manifest_sha256": "a34b3d6d37fc0c5800eaccf1a0ff25b330fac0b2aad3f6e5d9e01e0901eb136b",
+    "native_loaded_current_modules": true,
+    "save_images_exe_asar_unchanged_by_publication": true
+  },
+  "lifecycle": {
+    "client_and_helper_exit_codes": [
+      0,
+      0
+    ],
+    "verified_exit_receipts": 2,
+    "service_graceful_exit": 0,
+    "service_stderr_bytes": 0,
+    "ports_released": true,
+    "forced_termination": false,
+    "game_and_service_stopped": true,
+    "manager_retained": true
+  },
+  "remaining_shop_contracts": [
+    {
+      "shop": 15,
+      "sku": 15000047,
+      "skin": 104903,
+      "name": "\u521d\u96ea\u5343\u534e",
+      "blocked_by": "timed gift 41721 time_valid and expiry queue contract"
+    },
+    {
+      "shop": 15,
+      "sku": 15000052,
+      "skin": 109503,
+      "name": "\u6249\u9875\u4e4b\u543b",
+      "blocked_by": "timed gift 41721 time_valid and expiry queue contract"
+    }
+  ],
+  "capture": {
+    "new_official_capture": false,
+    "raw_deleted": false
+  },
+  "data_boundary": "raw captures, formal saves, screenshots, credentials, qa and runtime binding artifacts remain local",
+  "pins": [
+    {
+      "path": "v5_server/business/h08_configured_shop.py",
+      "sha256": "d948bff4d9bd2e9b7eff488cab051891b61bedda63f33eb27371806e37aae297"
+    },
+    {
+      "path": "v5_server/business/h07_station_shop.py",
+      "sha256": "468799a58085819248817d8f0ff9675274a45c2f9f701ad7f0d7baee039645ec"
+    },
+    {
+      "path": "tests/network/test_h08_shop_task_cache.py",
+      "sha256": "9206b480eb11d4b37cc007aac42f9b6966e922bfa33a63c7d343b9c1d0f08c26"
+    },
+    {
+      "path": "docs/refactor/h08-shop-purchases-20261105.md",
+      "sha256": "29a4fc30cb3998d1fb79977d7f9428bb17fb464cdf851a6678de3e7197e27111"
+    },
+    {
+      "path": "docs/refactor/handoff-20261105-shop-purchases.md",
+      "sha256": "fd83e94ad1f5420f4fc2c41be812e723edbe3703ee9c124a45b4bacbb1840ed9"
+    }
+  ],
+  "local_evidence": [
+    {
+      "path": "qa/h08-shop-purchases-20261105/gates.json",
+      "sha256": "6525896f719c9150d7e1ea264675dcb38c3a0be023c6512af85c2aa993757d3a",
+      "git_ignored": true
+    },
+    {
+      "path": "qa/h08-shop-purchases-20261105/binding.json",
+      "sha256": "deb03ca55966ebffc5a7c9790fd190e0dfcba967dc1a0782716de2881f2f1c09",
+      "git_ignored": true
+    },
+    {
+      "path": "qa/h08-shop-purchases-20261105/root-final-review.json",
+      "sha256": "2dd50072a150caca84c89b34cdfb4b71abf4ad540b275e5cc1ba6fd64e05b999",
+      "git_ignored": true
+    },
+    {
+      "path": "qa/h08-shop-purchases-20261105/native/report.md",
+      "sha256": "607771a5ada3939acbf6f25fc694c5f5a50d0d49fae2c45cf7be74152c50ed92",
+      "git_ignored": true
+    },
+    {
+      "path": "qa/h08-shop-purchases-20261105/parity.json",
+      "sha256": "ab933575a71d39608119f22e7738a6dd319cbc2df5abf2d4f2f6ff96dd8caf9b",
+      "git_ignored": true
+    },
+    {
+      "path": "qa/h08-shop-purchases-20261105/runtime-extra-audit.json",
+      "sha256": "c753b23c7e15d08303b2c23fea864cb5c5555822094c5f4620e05bf4e8eb3501",
+      "git_ignored": true
+    },
+    {
+      "path": "qa/h08-shop-purchases-20261105/exit-a8546396-0e89-4b64-b180-16c715fa482e.json",
+      "sha256": "01387e573c1f40330ea90d2af5454d7c7f84cdeab1a5c5fbb9da60ef13a4e9d8",
+      "git_ignored": true
+    },
+    {
+      "path": "qa/h08-shop-purchases-20261105/exit-06e7660a-5fa5-4db1-9b78-d652997a45c6.json",
+      "sha256": "a0581ca27ead37fcef734b84f9b8c2e709a33075c7d597820949102fb73491c1",
+      "git_ignored": true
+    }
+  ]
+}

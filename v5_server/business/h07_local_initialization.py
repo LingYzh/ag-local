@@ -79,7 +79,7 @@ STAGE_CONTRACT = _login.StageContract(
         73022, 52016, 52018, 73018, 59004, 60054, 68156,
         14510,
         58002, 58058, 63000, 58054, 12024, 58010, 58180, 58216,
-        58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100,
+        58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100, 58012, 58138,
     ),
     phase="initialization",
     gateway_handlers=(10038, 10050),
@@ -623,22 +623,21 @@ def prepare(context):
     if not isinstance(fixed_resources, MappingProxyType):
         raise _login.ProbeError("h07-resource-map-required")
     try:
+        from pathlib import Path
+        settings_path = Path(_resources._base._decode_json(
+            context["artifacts"]["settings_store_config"])["path"])
         asset_resolver = _resources._IndexedAssetResolver(
             prepared.resource_index,
             voice_indexes={
                 _voice.VOICE_HASH_JA_PATH: fixed_resources[_voice.VOICE_HASH_JA_PATH],
                 _voice.VOICE_HASH_ZH_PATH: fixed_resources[_voice.VOICE_HASH_ZH_PATH],
             },
-            cache_root=_resources.ASSET_CACHE_ROOT,
+            cache_root=settings_path.with_name(settings_path.name + ".resources-v1"),
         )
     except (_resources._AssetIndexError, KeyError, TypeError):
         initialization_plan.close()
         raise _login.ProbeError("h07-resource-index-invalid") from None
     try:
-        settings_path = _resources._base._decode_json(
-            context["artifacts"]["settings_store_config"])["path"]
-        from pathlib import Path
-        settings_path = Path(settings_path)
         image_store = _sdk_images.LocalImageStore(
             settings_path.with_name(settings_path.name + ".sdk-images-v1"))
         initialization_plan._sdk_images = image_store

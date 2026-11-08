@@ -1,0 +1,85 @@
+{
+  "format_version": 1,
+  "date": "2026-11-07",
+  "stage": "Regular token startup inventory and first synthetic adapter implementation",
+  "selectedMechanism": "Process-local game data directory and game PlayerPrefs view; explicit ordinary preferences shared, unknown values private",
+  "privatePlayerPrefs": [
+    "UserID",
+    "UserPwd",
+    "AccountID",
+    "SelectServer",
+    "RegionServerId",
+    "SERVER_DEFAULT_SELECT_INDEX"
+  ],
+  "privateSdkFiles": [
+    "ys_prefs.json",
+    "ys_mix_prefs.json"
+  ],
+  "privateGameConfigFiles": [
+    "sys_config.ini"
+  ],
+  "currentUserGameAdmitted": false,
+  "nativeAdapterLoadedIntoGame": false,
+  "syntheticMechanismPassed": true,
+  "syntheticProbeRun": "a741f627-8771-4cd7-bbe3-cd845f401609",
+  "dynamicCapture": {
+    "completed": true,
+    "totalRows": 135587,
+    "gameRows": 135587,
+    "browserRows": 0,
+    "csvSha256": "382cc2660c381cd2f382924a016f723e171dee98c6cbe8b6657d5cd10eeb7247",
+    "pmlSha256": "0a282916e6fe1da3afbd11dbe35f3e8e0d22a50e4d62fb97b227d813f4fcc254",
+    "captureIntervalLocal": "15:49:04-15:53:04",
+    "gameEventIntervalLocal": "15:52:19.3599832-15:53:03.9953582",
+    "exitCovered": false,
+    "callerModuleKnown": false,
+    "detailExported": false,
+    "registryValuesExported": false,
+    "summarizerSha256": "b1b888dd9a8edb960198c6d8d691e03b14c7fbb8b8d26653e8d71fe46c3c1e79",
+    "policySha256": "f4562bac048289790858949abcf080dbb1b2b2004dc1bd6099041eb866037e1d"
+  },
+  "automatedTests": {
+    "targeted": 11,
+    "lab": 185,
+    "passed": true,
+    "sourcesUnchanged": true
+  },
+  "legacyNativeAcceptance": {
+    "passed": true,
+    "timestamp": "2026-11-07T15:56:40.723625+08:00",
+    "instance": "f95f6a09-bf21-4e73-9d15-1beab287513f",
+    "runId": "650c1dbb-a76a-4388-80c2-4bc628d9fef6",
+    "manifestSha256": "289daaf9649371b1a4b4b04d954982b9f553624102b7cbe6a3594624c71f2a86",
+    "mode": "legacy-account observation",
+    "nativeAdapterLoaded": false,
+    "moduleCount": 151,
+    "revisionBefore": 663,
+    "revisionAfter": 666,
+    "transactionsBefore": 544,
+    "transactionsAfter": 544,
+    "oldTransactionsPreserved": true,
+    "saveSha256": "eb6f36685b6ee86da355849c46fb0cd5e22d85f1ec17a0b309e95118002246e0",
+    "changedTopLevelKeys": [
+      "daily_sign_claims",
+      "monthly_card_claims",
+      "revision",
+      "seven_day_sign_claims"
+    ],
+    "requests": 100,
+    "failedBusinessRequests": [],
+    "existingHttp400Rejections": 17,
+    "normalExitAndPortRelease": true,
+    "formalSaveWrittenByReview": false
+  },
+  "officialBeforeDuringAfterEqual": true,
+  "runtimeBindingChanged": false,
+  "gameManagerServiceAndOwnedProcmonClosed": true,
+  "remaining": [
+    "Production handle recognition and directory requests verified in legacy game",
+    "Registry enumeration/key cleanup and unsupported paths",
+    "SDK browser profile and required child propagation",
+    "SDK failure/logout and abnormal lifecycle tests",
+    "Production readiness identity binding, current-user trust/routing and deployment strategy",
+    "Current-user real client and official-install reuse acceptance"
+  ]
+}

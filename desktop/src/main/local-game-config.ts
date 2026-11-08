@@ -9,6 +9,23 @@ import { parseJsonBytes } from '../service/compatibility/json';
 
 const MAX_CONFIG_BYTES = 4 * 1024;
 const MAX_PROFILE_BYTES = 128 * 1024;
+const MAX_DEPLOYMENT_BYTES = 32 * 1024;
+const MAX_ADAPTER_MANIFEST_BYTES = 128 * 1024;
+const MAX_ADAPTER_ASSET_BYTES = 512 * 1024 * 1024;
+const PROCESS_NETWORK_POLICY = 'process-loopback-v1';
+const PROCESS_NETWORK_IMAGE_PATHS = [
+    'AetherGazer.exe',
+    'UnityPlayer.dll',
+    'GameAssembly.dll',
+    'AetherGazer_Data/il2cpp_data/Metadata/global-metadata.dat',
+    'AetherGazer_Data/StreamingAssets/Windows/AssetHash_Info.bytes',
+    'AetherGazer_Data/StreamingAssets/Windows/assethash_307_321_a66c600ea8c72f003e03969fdd352250.bytes',
+    'AetherGazer_Data/StreamingAssets/Windows/f/9/f9468cd00564c3c98e4f819210760be1.ys',
+    'UnityCrashHandler64.exe',
+    'AetherGazer_Data/Plugins/ZFGameBrowser.exe',
+    'AetherGazer_Data/Plugins/ZFProxyWeb.dll',
+    'AetherGazer_Data/Plugins/zf_cef.dll',
+];
 const MAX_MANIFEST_BYTES = 16 * 1024 * 1024;
 const MAX_SETTINGS_CONFIG_BYTES = 256 * 1024;
 const MAX_SAVE_BYTES = 256 * 1024;
@@ -24,6 +41,7 @@ export interface LocalGameConfigurationInput {
     pythonPath: string;
     pythonSha256: string;
     repositoryRoot: string;
+    controlRoot?: string;
     listeners: Array<Pick<LocalGameListener, 'capability' | 'address' | 'port'>>;
     save: LocalGameSaveSummary;
 }
@@ -33,6 +51,9 @@ export interface LocalClientConfiguration {
     powershellPath: string;
     repositoryRoot: string;
     profileSha256: string;
+    deploymentPath?: string;
+    deploymentSha256?: string;
+    deploymentStrategy?: 'legacy-account' | 'current-user-lightweight';
 }
 
 export class LocalGameConfigurationError extends Error implements FoundationFault {
@@ -151,12 +172,12 @@ async function readStableFile(filename: string, maxBytes: number, code: string):
     }
 }
 
-async function hashStableFile(filename: string, code: string): Promise<string> {
+async function hashStableFile(filename: string, code: string, maxBytes = MAX_HASH_FILE_BYTES): Promise<string> {
     const canonical = await assertCanonicalPath(filename, false, code);
     let handle: FileHandle | undefined;
     try {
         const before = await lstat(canonical);
-        if (before.size < 0 || before.size > MAX_HASH_FILE_BYTES) reject(code, '本地服务文件大小无效。');
+        if (before.size < 0 || before.size > maxBytes) reject(code, '本地服务文件大小无效。');
         handle = await open(canonical, 'r');
         const opened = await handle.stat();
         if (statIdentity(before) !== statIdentity(opened)) reject(code, '本地服务文件读取期间发生变化。');
@@ -198,6 +219,218 @@ function requireFileSpec(value: unknown, code: string): { path: string; sha256: 
     return { path: validatePathText(value.path, code), sha256: value.sha256 };
 }
 
+const DEPLOYMENT_COMMON_DIRECTORIES = ['application_root', 'data_root', 'control_root', 'client_root',
+    'client_logs_root', 'reference_root', 'runtime_root', 'base_certificate_directory',
+    'open_certificate_directory', 'prior_run_directory'];
+const DEPLOYMENT_COMMON_FILES = ['network_guard_path', 'prior_summary_path'];
+const DEPLOYMENT_LEGACY_DIRECTORIES = [...DEPLOYMENT_COMMON_DIRECTORIES, 'lab_root', 'account_profile'];
+const DEPLOYMENT_LEGACY_FILES = [...DEPLOYMENT_COMMON_FILES, 'account_ownership_path'];
+const DEPLOYMENT_CURRENT_USER_DIRECTORIES = [...DEPLOYMENT_COMMON_DIRECTORIES, 'state_root'];
+const DEPLOYMENT_CURRENT_USER_FILES = [...DEPLOYMENT_COMMON_FILES, 'adapter_manifest_path'];
+const DEPLOYMENT_SOURCES = ['tools/lab/deployment_instance.py', 'tools/lab/deployment-instance.ps1',
+    'tools/lab/deployment-client-verification.ps1', 'tools/lab/client-network-guard.ps1'];
+const CURRENT_USER_DEPLOYMENT_SOURCES = ['tools/lab/current_user_client.py', 'tools/lab/current_user_runtime.py',
+    'tools/lab/start-current-user-client.ps1', 'tools/lab/login_state_policy.py'];
+type DeploymentStrategy = 'legacy-account' | 'current-user-lightweight';
+type VerifiedDeployment = { path: string; sha256: string; controlRoot: string; strategy: DeploymentStrategy };
+
+function inside(child: string, parent: string): boolean {
+    const relative = path.relative(parent, child);
+    return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
+}
+
+function isStandardSid(value: unknown): value is string {
+    if (typeof value !== 'string' || !value || value.length > 183 || !/^[\x00-\x7f]+$/.test(value)) return false;
+    const parts = value.split('-');
+    if (parts.length < 4 || parts.length > 18 || parts[0] !== 'S' || parts[1] !== '1') return false;
+    if (!parts.slice(2).every(part => /^(?:0|[1-9][0-9]*)$/.test(part))) return false;
+    const numbers = parts.slice(2).map(Number);
+    return Number.isSafeInteger(numbers[0]) && numbers[0] <= 0xffffffffffff
+        && numbers.slice(1).every(part => Number.isSafeInteger(part) && part <= 0xffffffff);
+}
+
+async function verifyDeployment(profile: Record<string, unknown>, entryRoot: string, profilePath: string,
+    pythonPath: string, approvedPath: string): Promise<VerifiedDeployment | undefined> {
+    if (profile.format_version === 1) return undefined;
+    const code = 'LOCAL_GAME_DEPLOYMENT_INVALID';
+    if (profile.format_version !== 2 && profile.format_version !== 3) {
+        reject(code, '部署实例 profile 版本无效。');
+    }
+    const spec = requireFileSpec(profile.deployment_instance, code);
+    const input = await readStableFile(spec.path, MAX_DEPLOYMENT_BYTES, code);
+    if (createHash('sha256').update(input.bytes).digest('hex') !== spec.sha256) {
+        reject(code, '部署实例摘要不匹配。');
+    }
+    const value = parseJson(input.bytes, code);
+    if (!isRecord(value) || typeof value.installation_id !== 'string'
+        || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value.installation_id)) {
+        reject(code, '部署实例格式或策略无效。');
+    }
+    let strategy: DeploymentStrategy;
+    let directoryFields: string[];
+    let fileFields: string[];
+    if (value.format_version === 1 && value.strategy === 'legacy-account' && value.account_name === 'AGLocalLab') {
+        strategy = 'legacy-account';
+        directoryFields = DEPLOYMENT_LEGACY_DIRECTORIES;
+        fileFields = DEPLOYMENT_LEGACY_FILES;
+        if (!exact(value, ['format_version', 'installation_id', 'strategy', 'account_name',
+            ...directoryFields, ...fileFields])) reject(code, '旧版部署实例字段无效。');
+        if (profile.format_version !== 2) reject(code, '旧版部署实例与 profile 版本不匹配。');
+    } else if (value.format_version === 2 && value.strategy === 'current-user-lightweight') {
+        strategy = 'current-user-lightweight';
+        directoryFields = DEPLOYMENT_CURRENT_USER_DIRECTORIES;
+        fileFields = DEPLOYMENT_CURRENT_USER_FILES;
+        if (!exact(value, ['format_version', 'installation_id', 'strategy', 'registry_key', 'current_user_sid',
+            ...directoryFields, ...fileFields])) reject(code, '当前用户部署实例字段无效。');
+        const expectedRegistryKey = `Software\\AGLocal\\Instances\\${value.installation_id}\\PlayerPrefs`;
+        if (value.registry_key !== expectedRegistryKey || !isStandardSid(value.current_user_sid)) {
+            reject(code, '当前用户部署实例身份无效。');
+        }
+        if (profile.format_version !== 3) reject(code, '当前用户部署实例要求 profile v3。');
+    } else {
+        reject(code, '部署实例策略或版本无效。');
+    }
+    for (const key of directoryFields) await assertCanonicalPath(value[key], true, code);
+    for (const key of fileFields) await assertCanonicalPath(value[key], false, code);
+    const applicationRoot = value.application_root as string;
+    const dataRoot = value.data_root as string;
+    const controlRoot = value.control_root as string;
+    const runtimeRoot = value.runtime_root as string;
+    if (!sameCanonicalPath(applicationRoot, entryRoot) || profile.data_root !== dataRoot
+        || !inside(pythonPath, runtimeRoot) || !inside(profilePath, controlRoot)
+        || !inside(approvedPath, controlRoot) || !inside(spec.path, controlRoot)) {
+        reject(code, '部署实例路径绑定不匹配。');
+    }
+    if (strategy === 'current-user-lightweight') {
+        const expectedStateRoot = path.join(dataRoot, 'client-state', value.installation_id);
+        if (!sameCanonicalPath(value.state_root as string, expectedStateRoot)
+            || !inside(value.adapter_manifest_path as string, applicationRoot)) {
+            reject(code, '当前用户部署实例路径越界。');
+        }
+        await verifyCurrentUserAdapterManifest(profile, value, applicationRoot, code);
+    }
+    if (!isRecord(profile.launch_files)) reject(code, '部署实例启动文件绑定无效。');
+    const deploymentSources = profile.format_version === 3
+        ? [...DEPLOYMENT_SOURCES, ...CURRENT_USER_DEPLOYMENT_SOURCES]
+        : DEPLOYMENT_SOURCES;
+    for (const relative of deploymentSources) {
+        const expected = profile.launch_files[relative];
+        if (!isSha256(expected) || await hashStableFile(path.join(entryRoot, ...relative.split('/')), code) !== expected) {
+            reject(code, '部署实例启动文件摘要不匹配。');
+        }
+    }
+    return { ...spec, controlRoot, strategy };
+}
+
+async function verifyCurrentUserAdapterManifest(profile: Record<string, unknown>, deployment: Record<string, unknown>,
+    applicationRoot: string, code: string): Promise<void> {
+    if (profile.format_version !== 3) reject(code, '当前用户部署实例要求 profile v3。');
+    const spec = requireFileSpec(profile.client_adapter_manifest, code);
+    if (spec.path !== deployment.adapter_manifest_path) {
+        reject(code, '客户端 adapter manifest 路径绑定不匹配。');
+    }
+    const input = await readStableFile(spec.path, MAX_ADAPTER_MANIFEST_BYTES, code);
+    if (createHash('sha256').update(input.bytes).digest('hex') !== spec.sha256) {
+        reject(code, '客户端 adapter manifest 摘要不匹配。');
+    }
+    const manifest = parseJson(input.bytes, code);
+    const manifestKeys = ['format_version', 'tuple', 'abi_version', 'broker', 'adapter',
+        'policy', 'client_sha256', 'qualification_sha256'];
+    if (!isRecord(manifest)
+        || (manifest.format_version !== 1 && manifest.format_version !== 2)
+        || !exact(manifest, manifest.format_version === 1 ? manifestKeys : [...manifestKeys, 'network_policy'])
+        || manifest.tuple !== '5.3.1-307-321' || manifest.abi_version !== 1
+        || !isSha256(manifest.client_sha256) || !isSha256(manifest.qualification_sha256)) {
+        reject(code, '客户端 adapter manifest 格式无效。');
+    }
+    for (const name of ['broker', 'adapter', 'policy'] as const) {
+        const asset = manifest[name];
+        if (!isRecord(asset) || !exact(asset, ['path', 'sha256']) || !isSha256(asset.sha256)) {
+            reject(code, '客户端 adapter manifest 文件绑定无效。');
+        }
+        const relativePath = asset.path;
+        if (typeof relativePath !== 'string' || !relativePath || relativePath.includes('\\')
+            || relativePath.includes(':') || relativePath.includes('\0') || relativePath.startsWith('/')) {
+            reject(code, '客户端 adapter manifest 路径无效。');
+        }
+        const components = relativePath.split('/');
+        if (components.some(component => !component || component === '.' || component === '..')) {
+            reject(code, '客户端 adapter manifest 路径无效。');
+        }
+        const assetPath = await assertCanonicalPath(path.join(applicationRoot, ...components), false, code);
+        if (!inside(assetPath, applicationRoot)
+            || await hashStableFile(assetPath, code, MAX_ADAPTER_ASSET_BYTES) !== asset.sha256) {
+            reject(code, '客户端 adapter manifest 文件摘要不匹配。');
+        }
+        if (name === 'policy') {
+            const policyRelativePath = 'tools/lab/login_state_policy.py';
+            const policyPin = isRecord(profile.launch_files) ? profile.launch_files[policyRelativePath] : undefined;
+            if (relativePath !== policyRelativePath || policyPin !== asset.sha256) {
+                reject(code, '客户端 adapter policy 源绑定不匹配。');
+            }
+        }
+    }
+    if (manifest.format_version === 2) {
+        const policy = manifest.network_policy;
+        if (!isRecord(policy) || !exact(policy, ['mode', 'receipt_sha256'])
+            || policy.mode !== PROCESS_NETWORK_POLICY || !isSha256(policy.receipt_sha256)) {
+            reject(code, '客户端进程网络策略绑定无效。');
+        }
+        await verifyProcessNetworkReceipt(
+            deployment.network_guard_path,
+            policy.receipt_sha256,
+            deployment.client_root,
+            manifest.client_sha256,
+            manifest.adapter,
+            manifest.broker,
+            code,
+        );
+    }
+}
+
+async function verifyProcessNetworkReceipt(receiptPathValue: unknown, receiptSha256: string,
+    clientRootValue: unknown, clientSha256: string, adapterValue: unknown, brokerValue: unknown,
+    code: string): Promise<void> {
+    if (typeof receiptPathValue !== 'string' || typeof clientRootValue !== 'string'
+        || !isRecord(adapterValue) || !isRecord(brokerValue)
+        || !isSha256(adapterValue.sha256) || !isSha256(brokerValue.sha256)) {
+        reject(code, '客户端进程网络回执绑定无效。');
+    }
+    const input = await readStableFile(receiptPathValue, MAX_ADAPTER_MANIFEST_BYTES, code);
+    if (createHash('sha256').update(input.bytes).digest('hex') !== receiptSha256) {
+        reject(code, '客户端进程网络回执摘要不匹配。');
+    }
+    const receipt = parseJson(input.bytes, code);
+    if (!isRecord(receipt) || !exact(receipt, ['format_version', 'policy', 'client_root', 'client_build',
+        'client_images', 'adapter_sha256', 'broker_sha256', 'configuration_lifetime'])
+        || receipt.format_version !== 2 || receipt.policy !== PROCESS_NETWORK_POLICY
+        || typeof receipt.client_root !== 'string' || !sameCanonicalPath(receipt.client_root, clientRootValue)
+        || (receipt.client_build !== 'baseline-307-321'
+            && receipt.client_build !== 'native-hotfix-20261020-307-321')
+        || receipt.adapter_sha256 !== adapterValue.sha256 || receipt.broker_sha256 !== brokerValue.sha256
+        || receipt.configuration_lifetime !== 'owned-client-process'
+        || !isRecord(receipt.client_images) || !exact(receipt.client_images, PROCESS_NETWORK_IMAGE_PATHS)
+        || receipt.client_images['AetherGazer.exe'] !== clientSha256) {
+        reject(code, '客户端进程网络回执格式无效。');
+    }
+    const clientRoot = await assertCanonicalPath(clientRootValue, true, code);
+    for (const relativePath of PROCESS_NETWORK_IMAGE_PATHS) {
+        const expected = receipt.client_images[relativePath];
+        if (!isSha256(expected) || relativePath.includes('\\') || relativePath.includes(':')
+            || relativePath.includes('\0') || relativePath.startsWith('/')) {
+            reject(code, '客户端进程网络映像路径无效。');
+        }
+        const components = relativePath.split('/');
+        if (components.some(component => !component || component === '.' || component === '..')) {
+            reject(code, '客户端进程网络映像路径无效。');
+        }
+        const imagePath = await assertCanonicalPath(path.join(clientRoot, ...components), false, code);
+        if (!inside(imagePath, clientRoot) || await hashStableFile(imagePath, code, MAX_ADAPTER_ASSET_BYTES) !== expected) {
+            reject(code, '客户端进程网络映像摘要不匹配。');
+        }
+    }
+}
+
 export async function readLocalGameConfiguration(configurationPath: string): Promise<LocalGameConfigurationInput> {
     try {
         const configPath = await assertCanonicalPath(configurationPath, false, 'LOCAL_GAME_CONFIGURATION_INVALID');
@@ -224,7 +457,11 @@ export async function readLocalGameConfiguration(configurationPath: string): Pro
         const profile = parseJson(profileInput.bytes, 'LOCAL_GAME_PROFILE_INVALID');
         const profileKeys = ['format_version', 'python', 'approved_manifest', 'client_plan_template',
             'launch_files', 'guard_hashes', 'data_root', 'store_path', 'ttl_seconds'];
-        if (!isRecord(profile) || !exact(profile, profileKeys) || profile.format_version !== 1
+        const versionKeys = isRecord(profile) && profile.format_version === 1 ? profileKeys
+            : isRecord(profile) && profile.format_version === 2 ? [...profileKeys, 'deployment_instance']
+                : [...profileKeys, 'deployment_instance', 'client_adapter_manifest'];
+        if (!isRecord(profile) || (profile.format_version !== 1 && profile.format_version !== 2 && profile.format_version !== 3)
+            || !exact(profile, versionKeys)
             || !isRecord(profile.launch_files) || !isRecord(profile.guard_hashes)
             || (profile.ttl_seconds !== null && (typeof profile.ttl_seconds !== 'number'
                 || !Number.isInteger(profile.ttl_seconds)
@@ -247,6 +484,7 @@ export async function readLocalGameConfiguration(configurationPath: string): Pro
 
         const approvedSpec = requireFileSpec(profile.approved_manifest, 'LOCAL_GAME_MANIFEST_INVALID');
         const approvedPath = await assertCanonicalPath(approvedSpec.path, false, 'LOCAL_GAME_MANIFEST_INVALID');
+        const deployment = await verifyDeployment(profile, entryRoot, profilePath, pythonPath, approvedPath);
         const approvedInput = await readStableFile(approvedPath, MAX_MANIFEST_BYTES, 'LOCAL_GAME_MANIFEST_INVALID');
         if (createHash('sha256').update(approvedInput.bytes).digest('hex') !== approvedSpec.sha256) {
             reject('LOCAL_GAME_MANIFEST_HASH_MISMATCH', '已批准 manifest 摘要不匹配。');
@@ -334,6 +572,7 @@ export async function readLocalGameConfiguration(configurationPath: string): Pro
             pythonPath,
             pythonSha256,
             repositoryRoot: entryRoot,
+            ...(deployment ? { controlRoot: deployment.controlRoot } : {}),
             listeners,
             save
         };
@@ -361,5 +600,11 @@ export async function readLocalClientConfiguration(configurationPath: string): P
     }
     const powershellPath = await assertCanonicalPath(path.join(process.env.SystemRoot ?? 'C:\\Windows',
         'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'), false, 'CLIENT_LAUNCHER_INVALID');
-    return { launcherPath, powershellPath, repositoryRoot: configuration.repositoryRoot, profileSha256: configuration.profileSha256 };
+    const approvedSpec = requireFileSpec(profile.approved_manifest, 'LOCAL_GAME_MANIFEST_INVALID');
+    const deployment = await verifyDeployment(profile, configuration.repositoryRoot, configuration.profilePath,
+        configuration.pythonPath, approvedSpec.path);
+    return { launcherPath, powershellPath, repositoryRoot: configuration.repositoryRoot,
+        profileSha256: configuration.profileSha256,
+        ...(deployment ? { deploymentPath: deployment.path, deploymentSha256: deployment.sha256,
+            deploymentStrategy: deployment.strategy } : {}) };
 }

@@ -22,6 +22,7 @@ interface OwnedLaunch {
     instanceId: string;
     manifestSha256: string;
     stage: number;
+    stages: readonly LocalClientState[];
     buffer: Buffer;
     bytes: number;
     invalid: boolean;
@@ -129,10 +130,16 @@ export class LocalClientLauncher {
                 '-Mode', 'InitializationLogin', '-Desktop', '-OperationId', this.operationId!,
                 '-ExpectedInstanceId', snapshot.instanceId, '-ExpectedManifestSha256', snapshot.manifestSha256,
                 '-OwnerWindowHandle', ownerHandle,
+                ...(configuration.deploymentStrategy === 'current-user-lightweight'
+                    ? ['-ExpectedProfileSha256', configuration.profileSha256] : []),
+                ...(configuration.deploymentPath && configuration.deploymentSha256
+                    ? ['-DeploymentPath', configuration.deploymentPath, '-DeploymentSha256', configuration.deploymentSha256] : []),
             ], { cwd: configuration.repositoryRoot, shell: false, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
             const owned: OwnedLaunch = {
                 child, operationId: this.operationId!, instanceId: snapshot.instanceId, manifestSha256: snapshot.manifestSha256,
-                stage: 0, buffer: Buffer.alloc(0), bytes: 0, invalid: false, started: false,
+                stage: 0, stages: configuration.deploymentStrategy === 'current-user-lightweight'
+                    ? ['checking', 'launching'] : ['checking', 'credentials', 'launching'],
+                buffer: Buffer.alloc(0), bytes: 0, invalid: false, started: false,
                 terminal: null, mayHaveStarted: false, failure: null,
             };
             this.child = owned;
@@ -194,13 +201,12 @@ export class LocalClientLauncher {
             || message.instanceId !== owned.instanceId || message.manifestSha256 !== owned.manifestSha256
             || owned.terminal !== null || owned.invalid) throw new Error('CLIENT_PROTOCOL_INVALID');
         if (message.kind === 'progress' && exact(message, ['stage'])) {
-            const stages = ['checking', 'credentials', 'launching'] as const;
-            if (message.stage !== stages[owned.stage]) throw new Error('CLIENT_PROTOCOL_ORDER');
-            this.state = stages[owned.stage];
+            if (message.stage !== owned.stages[owned.stage]) throw new Error('CLIENT_PROTOCOL_ORDER');
+            this.state = owned.stages[owned.stage];
             owned.stage += 1;
             return;
         }
-        if (message.kind === 'started' && exact(message, ['runId', 'startedAt']) && owned.stage === 3
+        if (message.kind === 'started' && exact(message, ['runId', 'startedAt']) && owned.stage === owned.stages.length
             && !owned.started && isInstanceId(message.runId) && utc(message.startedAt)) {
             owned.started = true;
             owned.mayHaveStarted = true;
@@ -209,7 +215,7 @@ export class LocalClientLauncher {
             this.state = 'running';
             return;
         }
-        if (message.kind === 'cancelled' && exact(message, []) && owned.stage === 2 && !owned.started) {
+        if (message.kind === 'cancelled' && exact(message, []) && owned.stages.includes('credentials') && owned.stage === 2 && !owned.started) {
             owned.terminal = 'cancelled';
             return;
         }

@@ -32,6 +32,8 @@ export interface ApServiceEndpoint {
     ready: boolean
 }
 
+export type ApServiceConsoleSection = 'overview' | 'gm' | 'events' | 'environment' | 'materials'
+
 interface Props {
     state: ApServiceConsoleState
     canStart: boolean
@@ -56,6 +58,8 @@ interface Props {
     clientErrorText?: string | null
     clientStartedAtLabel?: string | null
     serviceReady?: boolean
+    canConfigure?: boolean
+    previewSection?: ApServiceConsoleSection
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -77,6 +81,8 @@ const props = withDefaults(defineProps<Props>(), {
     clientErrorText: null,
     clientStartedAtLabel: null,
     serviceReady: false,
+    canConfigure: false,
+    previewSection: undefined,
 })
 
 const emit = defineEmits<{
@@ -87,7 +93,9 @@ const emit = defineEmits<{
     components: []
     theme: [dark: boolean]
     'launch-client': []
+    configure: []
     'requests-visible': [visible: boolean]
+    'section-change': [section: ApServiceConsoleSection]
 }>()
 
 defineSlots<{
@@ -97,9 +105,7 @@ defineSlots<{
     requests?: () => unknown
 }>()
 
-type ConsoleSection = 'overview' | 'gm' | 'events' | 'environment' | 'materials'
-
-const sections: Array<{ id: ConsoleSection; label: string; icon: ApIconName }> = [
+const sections: Array<{ id: ApServiceConsoleSection; label: string; icon: ApIconName }> = [
     { id: 'overview', label: '服务总览', icon: 'overview' },
     { id: 'gm', label: 'GM 工作台', icon: 'archive' },
     { id: 'events', label: '运行记录', icon: 'events' },
@@ -107,7 +113,7 @@ const sections: Array<{ id: ConsoleSection; label: string; icon: ApIconName }> =
     { id: 'materials', label: '材料检查', icon: 'materials' },
 ]
 
-const activeSection = ref<ConsoleSection>('overview')
+const activeSection = ref<ApServiceConsoleSection>(props.previewSection ?? 'overview')
 const activeLogSection = ref('events')
 const logSections = [
     { id: 'events', label: '状态事件' },
@@ -126,6 +132,16 @@ let focusRestoreTimer: number | undefined
 watch([activeSection, activeLogSection], ([section, logSection]) => {
     emit('requests-visible', section === 'events' && logSection === 'requests')
 }, { immediate: true })
+
+watch(() => props.previewSection, (section) => {
+    if (section && section !== activeSection.value) {
+        activeSection.value = section
+    }
+})
+
+watch(activeSection, (section) => {
+    emit('section-change', section)
+})
 
 watch(helpOpen, async (open) => {
     if (focusRestoreTimer !== undefined) {
@@ -152,7 +168,7 @@ onUnmounted(() => {
     }
 })
 
-function tabId(section: ConsoleSection) {
+function tabId(section: ApServiceConsoleSection) {
     return `ap-service-console-tab-${safeId}-${section}`
 }
 
@@ -188,7 +204,7 @@ const stateTone = computed<ApBadgeTone>(() => {
 
 const stateDescription = computed(() => {
     if (props.state === 'running') {
-        return '服务与客户端绑定已就绪，可以启动隔离客户端。'
+        return '服务与客户端绑定已就绪，可以启动本地客户端。'
     }
 
     if (props.state === 'checking') {
@@ -363,7 +379,7 @@ const localEndpoints = computed(() => {
 
 const recentEvents = computed(() => props.events.slice(0, 4))
 
-function setSection(section: ConsoleSection) {
+function setSection(section: ApServiceConsoleSection) {
     activeSection.value = section
 }
 
@@ -481,7 +497,7 @@ function closeHelp() {
                                     <p class="ap-service-console__eyebrow">服务控制台</p>
                                     <h1 id="service-console-title">服务总览</h1>
                                     <p class="ap-service-console__page-description">
-                                        管理本机服务，查看运行状态、存档摘要与本地接口。
+                                        管理本机服务，查看运行状态、存档信息与本地接口。
                                     </p>
                                 </div>
                                 <div class="ap-service-console__heading-actions">
@@ -717,14 +733,21 @@ function closeHelp() {
                                 <div>
                                     <p class="ap-service-console__eyebrow">本机数据</p>
                                     <h1 id="service-environment-title">环境与存档</h1>
-                                    <p class="ap-service-console__page-description">运行摘要和验证材料在此查看；凭据与原始日志不在此显示。</p>
+                                    <p class="ap-service-console__page-description">查看本机运行摘要、存档与配置状态；凭据与原始日志不在此显示。</p>
                                 </div>
                             </div>
+                            <slot v-if="$slots.environment" name="environment" />
+                            <ApCard v-else title="环境检查" description="查看本机配置与启动校验结果。" variant="flat" border rounded="lg">
+                                <ApEmptyState
+                                    title="等待环境检查"
+                                    description="连接诊断结果后，这里会展示路径、清单、模块与校验摘要。"
+                                />
+                            </ApCard>
                             <ApNotice tone="neutral" title="本机状态说明">
-                                服务与客户端绑定就绪表示可以启动隔离客户端；客户端大厅兼容性以单独验收结果为准。
+                                客户端设置只保存路径。服务与客户端绑定就绪后，可在服务总览手动启动游戏。
                             </ApNotice>
                             <div class="ap-service-console__environment-grid">
-                                <ApCard title="服务摘要" description="当前实例与已完成验收分别记录。" variant="flat" border rounded="lg">
+                                <ApCard title="服务摘要" description="本机运行和客户端版本信息。" variant="flat" border rounded="lg">
                                     <dl class="ap-service-console__environment-list">
                                         <div>
                                             <dt>运行实例</dt>
@@ -740,14 +763,6 @@ function closeHelp() {
                                         </div>
                                     </dl>
                                 </ApCard>
-                                <ApCard title="环境检查" description="查看本机配置与启动校验结果。" variant="flat" border rounded="lg">
-                                    <slot v-if="$slots.environment" name="environment" />
-                                    <ApEmptyState
-                                        v-else
-                                        title="等待环境检查"
-                                        description="连接诊断结果后，这里会展示路径、清单、模块与校验摘要。"
-                                    />
-                                </ApCard>
                             </div>
                         </section>
 
@@ -756,7 +771,7 @@ function closeHelp() {
                                 <div>
                                     <p class="ap-service-console__eyebrow">诊断入口</p>
                                     <h1 id="service-materials-title">材料检查</h1>
-                                    <p class="ap-service-console__page-description">只读识别客户端版本，检查协议和运行材料。</p>
+                                    <p class="ap-service-console__page-description">保存客户端路径、识别版本并检查协议和运行材料；保存不会启动游戏。</p>
                                 </div>
                             </div>
                             <slot v-if="$slots.materials" name="materials" />
@@ -794,11 +809,11 @@ function closeHelp() {
                 <div class="ap-service-console__help-body">
                     <ol>
                         <li>点击“启动服务”，等待服务状态显示“运行中”。开服不会自动打开游戏。</li>
-                        <li>在“游戏客户端”卡片点击“启动客户端”。首次验证后会保存到 Windows 凭据管理器，后续启动自动读取。</li>
+                        <li>在“游戏客户端”卡片点击“启动客户端”，等待游戏窗口打开。</li>
                         <li>游戏结束后先正常退出客户端，再停止服务或关闭管理窗口。</li>
                     </ol>
-                    <ApNotice tone="warning" title="Windows 凭据提示">
-                        首次启动或账户口令变更后，请在系统凭据对话框中验证 AGLocalLab。口令只保存到本机当前用户的 Windows 凭据管理器，本界面不会接收密码。
+                    <ApNotice tone="neutral" title="客户端启动">
+                        启动方式由当前实例配置决定。需要 Windows 身份验证时，请在系统窗口完成；本界面不接收或保存口令。
                     </ApNotice>
                 </div>
                 <div class="ap-service-console__help-actions">
@@ -1526,7 +1541,7 @@ function closeHelp() {
 
 .ap-service-console__environment-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: 18px;
 }

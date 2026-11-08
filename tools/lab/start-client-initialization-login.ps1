@@ -1,27 +1,54 @@
 param(
-    [ValidateSet('InitializationLogin','Preview')][string]$Mode = 'InitializationLogin',
+    [ValidateSet('InitializationLogin','Preview','InitializeCurrentUser')][string]$Mode = 'InitializationLogin',
     [switch]$Child,
     [string]$RunId,
     [switch]$Desktop,
     [string]$OperationId,
     [string]$ExpectedInstanceId,
     [string]$ExpectedManifestSha256,
-    [string]$OwnerWindowHandle
+    [string]$ExpectedProfileSha256,
+    [string]$OwnerWindowHandle,
+    [string]$DeploymentPath,
+    [string]$DeploymentSha256
 )
 
 # ASCII source for Windows PowerShell 5.1 and PowerShell 7+.
 $ErrorActionPreference = 'Stop'
-$taskShell = 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
-$taskScript = 'D:\ag-local\tools\lab\start-client-initialization-login.ps1'
-$taskRoot = 'D:\ag-local-lab'
-$taskRepo = 'D:\ag-local'
-$taskDataRoot = Join-Path $taskRoot 'data\5.3.1-307-321'
-$taskOutputParent = Join-Path $taskRoot 'logs\5.3.1-307-321'
+$taskDeployment = $null
+if ($DeploymentPath -or $DeploymentSha256) {
+    . (Join-Path $PSScriptRoot 'deployment-instance.ps1')
+    $taskDeployment = Read-AGDeploymentInstance $DeploymentPath $DeploymentSha256
+    if ($taskDeployment.strategy -ceq 'current-user-lightweight') {
+        if ($Child -or $RunId) { throw 'Current-user strategy does not accept legacy child/account parameters.' }
+        $taskCurrentArguments = @{
+            Mode=$Mode; DeploymentPath=$DeploymentPath; DeploymentSha256=$DeploymentSha256;
+            Desktop=$Desktop; OperationId=$OperationId; ExpectedInstanceId=$ExpectedInstanceId;
+            ExpectedManifestSha256=$ExpectedManifestSha256; ExpectedProfileSha256=$ExpectedProfileSha256;
+            OwnerWindowHandle=$OwnerWindowHandle
+        }
+        & (Join-Path $PSScriptRoot 'start-current-user-client.ps1') @taskCurrentArguments
+        exit $LASTEXITCODE
+    }
+    . (Join-Path $PSScriptRoot 'deployment-client-verification.ps1')
+}
+if ($Mode -ceq 'InitializeCurrentUser') { throw 'Current-user initialization requires its deployment strategy.' }
+$taskShell = Join-Path ([Environment]::GetFolderPath('Windows')) 'System32\WindowsPowerShell\v1.0\powershell.exe'
+$taskScript = $PSCommandPath
+$taskRepo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
+$taskRoot = if ($taskDeployment) { $taskDeployment.lab_root } else { 'D:\ag-local-lab' }
+$taskDataRoot = if ($taskDeployment) { $taskDeployment.data_root } else { Join-Path $taskRoot 'data\5.3.1-307-321' }
+$taskOutputParent = if ($taskDeployment) { $taskDeployment.client_logs_root } else { Join-Path $taskRoot 'logs\5.3.1-307-321' }
 $taskPlanPath = Join-Path $taskDataRoot 'sdk-initialization-login.json'
 $taskManifestPath = Join-Path $taskDataRoot 'sdk-initialization-login-phase-manifest.json'
 $taskConfigPath = Join-Path $taskDataRoot 'sdk-initialization-login-config.json'
 $taskSdkResponsePath = Join-Path $taskDataRoot 'sdk-token-response.json'
-$taskConfigSourceRoot = 'D:\ag-local\qa\h05\local-token-login-20261014-a'
+$taskConfigSourceRoot = if ($taskDeployment) { $taskDeployment.reference_root } else { Join-Path $taskRepo 'qa\h05\local-token-login-20261014-a' }
+$taskControlRoot = if ($taskDeployment) { $taskDeployment.control_root } else { $taskConfigSourceRoot }
+$taskOwnerPath = if ($taskDeployment) { $taskDeployment.account_ownership_path } else { Join-Path $taskRoot 'isolation-user-AGLocalLab.json' }
+$taskGuardPath = if ($taskDeployment) { $taskDeployment.network_guard_path } else { Join-Path $taskRoot 'network-guard.json' }
+$taskBaseCertificateDirectory = if ($taskDeployment) { $taskDeployment.base_certificate_directory } else { Join-Path $taskDataRoot 'tls-base-20261012-b' }
+$taskOpenCertificateDirectory = if ($taskDeployment) { $taskDeployment.open_certificate_directory } else { Join-Path $taskDataRoot 'tls-startup-20261012-c' }
+$taskPriorSummaryPath = if ($taskDeployment) { $taskDeployment.prior_summary_path } else { Join-Path $taskRepo 'docs\refactor\validation\h04-h06\client-observation-04.json' }
 $taskContentConfigMasterPath = Join-Path $taskConfigSourceRoot 'h07-content-config-v5.json'
 $taskSeedMasterPath = Join-Path $taskConfigSourceRoot 'local-hall-seed-v5.json'
 $taskLoginPlanMasterPath = Join-Path $taskConfigSourceRoot 'h07-login-plan-v5.json'
@@ -61,11 +88,14 @@ $taskRewardCaptureSHA256 = 'b7c9aef770d30634352d2fd40ef7f139377b90fdbeca36c48da1
 $taskGatewayChannelId = 9
 $taskGatewayAppId = 'bd2fc85f8ecd35fd13deec46560bb36a'
 $taskGatewayPlatformType = 3
-$taskExpectedProfile = 'C:\Users\AGLocalLab'
+$taskExpectedProfile = if ($taskDeployment) { $taskDeployment.account_profile } else { 'C:\Users\AGLocalLab' }
+$taskExpectedHomeDrive = [IO.Path]::GetPathRoot($taskExpectedProfile).TrimEnd('\')
+$taskExpectedHomePath = $taskExpectedProfile.Substring($taskExpectedHomeDrive.Length)
 $taskExpectedLocal = Join-Path $taskExpectedProfile 'AppData\Local'
 $taskExpectedLocalLow = Join-Path $taskExpectedProfile 'AppData\LocalLow'
 $taskExpectedSdkDirectory = Join-Path $taskExpectedLocalLow 'yongshi\AetherGazer'
-$taskExpectedClient = Join-Path $taskRoot 'clients\5.3.1-307-321\AetherGazer.exe'
+$taskClientRoot = if ($taskDeployment) { $taskDeployment.client_root } else { Join-Path $taskRoot 'clients\5.3.1-307-321' }
+$taskExpectedClient = Join-Path $taskClientRoot 'AetherGazer.exe'
 $taskMaximumPlanBytes = 32768
 $taskMaximumManifestBytes = 16777216
 $taskMaximumConfigBytes = 4096
@@ -256,10 +286,10 @@ function Assert-TaskMixHealthIdentity {
 
 function Get-TaskMixSourceDirectory {
     param([string]$Path)
-    $taskPattern = '\A' + [regex]::Escape($taskConfigSourceRoot) + '\\(initialization-login-[a-z0-9-]{1,64})\\sdk-probe-config\.json\z'
+    $taskPattern = '\A' + [regex]::Escape($taskControlRoot) + '\\(initialization-login-[a-z0-9-]{1,64})\\sdk-probe-config\.json\z'
     $taskMatch = [regex]::Match($Path, $taskPattern, [Text.RegularExpressions.RegexOptions]::CultureInvariant)
     if (-not $taskMatch.Success) { throw 'SDK initialization-login manifest config source path is outside the approved private root.' }
-    return (Join-Path $taskConfigSourceRoot $taskMatch.Groups[1].Value)
+    return (Join-Path $taskControlRoot $taskMatch.Groups[1].Value)
 }
 
 function Assert-TaskMixManifest {
@@ -270,7 +300,7 @@ function Assert-TaskMixManifest {
         -not (Test-TaskExactStringSequence $Manifest.enabled_phases @('sdk','gateway','authentication','initialization')) -or
         $Manifest.entry -isnot [string] -or $Manifest.entry -cne 'v5_server.business.h07_local_initialization' -or
         $Manifest.cwd -isnot [string] -or -not [IO.Path]::IsPathRooted($Manifest.cwd) -or
-        -not $Manifest.cwd.StartsWith($taskConfigSourceRoot + '\', [StringComparison]::OrdinalIgnoreCase)) {
+        -not $Manifest.cwd.StartsWith($taskControlRoot + '\', [StringComparison]::OrdinalIgnoreCase)) {
         throw 'SDK initialization-login manifest identity mismatch.'
     }
     if (-not (Test-TaskExactStringSet $Manifest.disabled_phases @('hall'))) {
@@ -313,7 +343,7 @@ function Assert-TaskMixManifest {
         -not (Test-TaskIntegerValue $Manifest.handlers.battle_udp[3]) -or $Manifest.handlers.battle_udp[3] -ne 132 -or
         -not (Test-TaskIntegerValue $Manifest.handlers.gateway[0]) -or $Manifest.handlers.gateway[0] -ne 10038 -or
         -not (Test-TaskIntegerValue $Manifest.handlers.gateway[1]) -or $Manifest.handlers.gateway[1] -ne 10050 -or
-          $Manifest.handlers.authentication -isnot [array] -or $Manifest.handlers.authentication.Count -ne 203 -or
+          $Manifest.handlers.authentication -isnot [array] -or $Manifest.handlers.authentication.Count -ne 205 -or
         -not (Test-TaskIntegerValue $Manifest.handlers.authentication[0]) -or $Manifest.handlers.authentication[0] -ne 10042 -or
         -not (Test-TaskIntegerValue $Manifest.handlers.authentication[1]) -or $Manifest.handlers.authentication[1] -ne 10200 -or
         -not (Test-TaskIntegerValue $Manifest.handlers.authentication[2]) -or $Manifest.handlers.authentication[2] -ne 10050 -or
@@ -516,7 +546,9 @@ function Assert-TaskMixManifest {
         -not (Test-TaskIntegerValue $Manifest.handlers.authentication[199]) -or $Manifest.handlers.authentication[199] -ne 58104 -or
         -not (Test-TaskIntegerValue $Manifest.handlers.authentication[200]) -or $Manifest.handlers.authentication[200] -ne 58114 -or
         -not (Test-TaskIntegerValue $Manifest.handlers.authentication[201]) -or $Manifest.handlers.authentication[201] -ne 58106 -or
-        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[202]) -or $Manifest.handlers.authentication[202] -ne 58100) {
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[202]) -or $Manifest.handlers.authentication[202] -ne 58100 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[203]) -or $Manifest.handlers.authentication[203] -ne 58012 -or
+        -not (Test-TaskIntegerValue $Manifest.handlers.authentication[204]) -or $Manifest.handlers.authentication[204] -ne 58138) {
         throw 'SDK initialization-login manifest handler set mismatch.'
     }
     for ($taskIndex = 0; $taskIndex -lt $taskHandlers.Count; $taskIndex++) {
@@ -2282,7 +2314,6 @@ function Get-TaskProtectedInputs {
 }
 
 function Get-TaskOwner {
-    $taskOwnerPath = Join-Path $taskRoot 'isolation-user-AGLocalLab.json'
     $taskOwner = Get-TaskJsonFile $taskOwnerPath 16384 -AllowBom
     if ($taskOwner.user_name -isnot [string] -or $taskOwner.user_name -cne 'AGLocalLab' -or
         $taskOwner.provisioned -isnot [bool] -or -not $taskOwner.provisioned -or
@@ -2295,7 +2326,7 @@ function Get-TaskOwner {
 
 function Assert-TaskPriorProfileMatch {
     param([object]$Plan, [object]$Profile)
-    $taskPriorRun = Join-Path $taskOutputParent $Plan.prior_run_id
+    $taskPriorRun = if ($taskDeployment) { $taskDeployment.prior_run_directory } else { Join-Path $taskOutputParent $Plan.prior_run_id }
     $taskPriorPath = Join-Path $taskPriorRun 'profile-probe.json'
     $taskPrior = Get-TaskJsonFile $taskPriorPath 16384 -AllowBom
     if ($taskPrior.sid -cne $Profile.sid -or $taskPrior.profile -cne $Profile.profile -or
@@ -2362,7 +2393,7 @@ function Assert-TaskMixStaticBindings {
         throw 'Pinned SDK cache initializer changed.'
     }
 
-    $taskSummaryPath = Join-Path $taskRepo 'docs\refactor\validation\h04-h06\client-observation-04.json'
+    $taskSummaryPath = $taskPriorSummaryPath
     if ((Get-TaskBoundFileHash $taskSummaryPath $taskMaximumJsonBytes) -cne $Plan.prior_summary_sha256) {
         throw 'Prior SDK observation summary changed.'
     }
@@ -2377,7 +2408,7 @@ function Assert-TaskMixStaticBindings {
         $taskSummary.probe_binding.base_response_sha256 -cne $Plan.base_response_sha256) {
         throw 'Prior anonymous SDK initialization boundary is not verified.'
     }
-    $taskPriorRun = Join-Path $taskOutputParent $Plan.prior_run_id
+    $taskPriorRun = if ($taskDeployment) { $taskDeployment.prior_run_directory } else { Join-Path $taskOutputParent $Plan.prior_run_id }
     $taskRequiredRecords = @('profile-probe.json','helper-status.json','client-observation.json')
     $taskRecords = @($taskSummary.input_records | Where-Object { $_.name -cin $taskRequiredRecords })
     if ($taskRecords.Count -ne 3 -or -not (Test-TaskExactStringSet @($taskRecords.name) $taskRequiredRecords)) {
@@ -2391,18 +2422,18 @@ function Assert-TaskMixStaticBindings {
     }
 
     $taskBindings = @(
-        @{Path='D:\ag-local-lab\data\5.3.1-307-321\tls-base-20261012-b\server-cert.cer';Hash=$Plan.certificate_der_sha256},
-        @{Path='D:\ag-local-lab\data\5.3.1-307-321\tls-base-20261012-b\trust-ownership.json';Hash=$Plan.trust_ownership_sha256},
+        @{Path=(Join-Path $taskBaseCertificateDirectory 'server-cert.cer');Hash=$Plan.certificate_der_sha256},
+        @{Path=(Join-Path $taskBaseCertificateDirectory 'trust-ownership.json');Hash=$Plan.trust_ownership_sha256},
         @{Path=$taskBaseTrustTool;Hash=$Plan.trust_tool_sha256},
-        @{Path='D:\ag-local-lab\data\5.3.1-307-321\tls-startup-20261012-c\server-cert.cer';Hash=$Plan.open_certificate_der_sha256},
-        @{Path='D:\ag-local-lab\data\5.3.1-307-321\tls-startup-20261012-c\trust-ownership.json';Hash=$Plan.open_trust_ownership_sha256},
+        @{Path=(Join-Path $taskOpenCertificateDirectory 'server-cert.cer');Hash=$Plan.open_certificate_der_sha256},
+        @{Path=(Join-Path $taskOpenCertificateDirectory 'trust-ownership.json');Hash=$Plan.open_trust_ownership_sha256},
         @{Path=$taskOpenTrustTool;Hash=$Plan.open_trust_tool_sha256}
     )
     foreach ($taskBinding in $taskBindings) {
         if ((Get-TaskBoundFileHash $taskBinding.Path 1048576) -cne $taskBinding.Hash) { throw 'TLS trust or certificate binding changed.' }
     }
     if ($VerifyClientFiles) {
-        $taskCloneInputRoot = Join-Path $taskRoot 'clients\5.3.1-307-321'
+        $taskCloneInputRoot = $taskClientRoot
         foreach ($taskProtectedInput in (Get-TaskProtectedInputs)) {
             $taskInputPath = Join-Path $taskCloneInputRoot $taskProtectedInput.Path
             if ((Get-TaskBoundFileHash $taskInputPath 2147483648) -cne $taskProtectedInput.SHA) {
@@ -2423,7 +2454,7 @@ function Get-TaskActualProfile {
     }
     $taskProfileKey = 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\' + $Owner.sid
     $taskProfile = [Environment]::ExpandEnvironmentVariables((Get-ItemProperty -LiteralPath $taskProfileKey -Name ProfileImagePath -ErrorAction Stop).ProfileImagePath)
-    if ($taskProfile -cne $taskExpectedProfile -or $taskProfile -ceq 'C:\Users\AnnaC') { throw 'Unexpected isolated profile mapping.' }
+    if ($taskProfile -cne $taskExpectedProfile) { throw 'Unexpected isolated profile mapping.' }
     if (-not ('AGLocalInitializationLoginKnownFolder' -as [type])) {
         Add-Type -TypeDefinition @'
 using System;
@@ -2455,7 +2486,7 @@ public static class AGLocalInitializationLoginKnownFolder {
     if ($env:USERPROFILE -cne $taskExpectedProfile -or
         $env:APPDATA -cne (Join-Path $taskExpectedProfile 'AppData\Roaming') -or
         $env:LOCALAPPDATA -cne $taskExpectedLocal -or
-        $env:HOMEDRIVE -cne 'C:' -or $env:HOMEPATH -cne '\Users\AGLocalLab' -or
+        $env:HOMEDRIVE -cne $taskExpectedHomeDrive -or $env:HOMEPATH -cne $taskExpectedHomePath -or
         $env:TEMP -cne $RunTemporaryPath -or $env:TMP -cne $RunTemporaryPath) {
         throw 'Actual lab process environment contract failed.'
     }
@@ -2491,7 +2522,6 @@ function Assert-TaskCloneClosed {
 }
 
 function Assert-TaskNetworkGuard {
-    $taskGuardPath = Join-Path $taskRoot 'network-guard.json'
     $taskGuard = Get-TaskJsonFile $taskGuardPath 65536 -AllowBom
     if ($taskGuard.applied -isnot [bool] -or -not $taskGuard.applied -or
         $taskGuard.group -isnot [string] -or $taskGuard.group -cne 'AG-Local-531-Isolated-Client' -or
@@ -2510,7 +2540,9 @@ function Assert-TaskNetworkGuard {
             $taskApplication.Program -cne $taskProgram.Path) { throw 'Owned client firewall rule drifted.' }
     }
     Assert-TaskPlainPath $taskNetworkTool
-    & $taskShell -NoProfile -NonInteractive -EP Bypass -File $taskNetworkTool -Mode Verify 2>&1 | Out-Null
+    $taskNetworkArguments = @('-NoProfile','-NonInteractive','-EP','Bypass','-File',$taskNetworkTool,'-Mode','Verify')
+    if ($taskDeployment) { $taskNetworkArguments += @('-DeploymentPath',$DeploymentPath,'-DeploymentSha256',$DeploymentSha256) }
+    & $taskShell @taskNetworkArguments 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Full read-only network guard verification failed.' }
 }
 
@@ -2666,6 +2698,7 @@ function Invoke-TaskDesktopParent {
         $taskStartInfo.FileName = $taskShell
         $taskStartInfo.Arguments = '-NoProfile -NonInteractive -EP Bypass -File "' + $taskScript + '" -Mode InitializationLogin -Child -RunId ' + $taskDesktopRunId +
             ' -Desktop -OperationId ' + $OperationId + ' -ExpectedInstanceId ' + $ExpectedInstanceId + ' -ExpectedManifestSha256 ' + $ExpectedManifestSha256
+        if ($taskDeployment) { $taskStartInfo.Arguments += Get-AGDeploymentArguments $DeploymentPath $DeploymentSha256 }
         $taskStartInfo.UseShellExecute = $false
         $taskStartInfo.LoadUserProfile = $true
         $taskStartInfo.CreateNoWindow = $true
@@ -2827,6 +2860,10 @@ function Assert-TaskSdkCacheOwnership {
 
 function Invoke-TaskCertificateVerify {
     param([string]$TrustTool, [string]$ExpectedThumbprint, [string]$ExpectedCertificateHash, [object]$Owner)
+    if ($taskDeployment) {
+        $taskCertificateDirectory = if ($TrustTool -ceq $taskBaseTrustTool) { $taskBaseCertificateDirectory } else { $taskOpenCertificateDirectory }
+        return Invoke-AGDeploymentCertificateVerify $taskCertificateDirectory $ExpectedThumbprint $ExpectedCertificateHash $Owner $taskOutputParent
+    }
     $taskCertRunId = [Guid]::NewGuid().ToString('D').ToLowerInvariant()
     $taskCertRun = Join-Path $taskOutputParent ('cert-' + $taskCertRunId)
     Assert-TaskPlainPath $taskCertRun -AllowMissingLeaf
@@ -2866,6 +2903,9 @@ function Assert-TaskCacheVerificationRecord {
 
 function Invoke-TaskSdkCacheVerify {
     param([object]$Plan, [object]$Owner, [object]$Profile, [string]$ObservationRun)
+    if ($taskDeployment) {
+        return Invoke-AGDeploymentSdkCacheVerify $Plan $Owner $Profile $ObservationRun $taskOutputParent $taskSeedPath $taskCacheOwnershipPath $taskExpectedSdkDirectory
+    }
     if ((Get-TaskBoundFileHash $taskInitializer 1048576) -cne $Plan.cache_initializer_sha256 -or
         (Get-TaskBoundFileHash $taskSeedPath $taskMaximumSeedBytes) -cne $Plan.local_sdk_cache_seed_sha256) {
         throw 'SDK initializer or local seed changed before Verify.'
@@ -3115,6 +3155,7 @@ if (-not $Child) {
         $taskStartInfo = New-Object Diagnostics.ProcessStartInfo
         $taskStartInfo.FileName = $taskShell
         $taskStartInfo.Arguments = '-NoProfile -NonInteractive -EP Bypass -File "' + $taskScript + '" -Mode InitializationLogin -Child -RunId ' + $RunId
+        if ($taskDeployment) { $taskStartInfo.Arguments += Get-AGDeploymentArguments $DeploymentPath $DeploymentSha256 }
         $taskStartInfo.UseShellExecute = $false
         $taskStartInfo.LoadUserProfile = $true
         $taskStartInfo.CreateNoWindow = $true
@@ -3182,8 +3223,8 @@ try {
     }
     if ($env:USERPROFILE -cne $taskExpectedProfile -or
         $env:APPDATA -cne (Join-Path $taskExpectedProfile 'AppData\Roaming') -or
-        $env:LOCALAPPDATA -cne $taskExpectedLocal -or $env:HOMEDRIVE -cne 'C:' -or
-        $env:HOMEPATH -cne '\Users\AGLocalLab' -or $env:TEMP -cne $taskRunTemp -or $env:TMP -cne $taskRunTemp) {
+        $env:LOCALAPPDATA -cne $taskExpectedLocal -or $env:HOMEDRIVE -cne $taskExpectedHomeDrive -or
+        $env:HOMEPATH -cne $taskExpectedHomePath -or $env:TEMP -cne $taskRunTemp -or $env:TMP -cne $taskRunTemp) {
         throw 'Credential helper environment contract failed.'
     }
     $taskStage = 'plan_load'

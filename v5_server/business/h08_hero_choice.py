@@ -56,6 +56,17 @@ def earned_hero_targets(transaction):
     hero_id, count = next(iter(rewards.items()))
     if count != 1 or hero_id not in HERO_TEMPLATES:
         raise ValueError("hero-choice-acquisition-invalid")
+    return hero_targets(hero_id)
+
+
+def hero_targets(hero_id):
+    """Capabilities for a known hero; replay still validates ownership."""
+    from v5_server.business import h07_character_growth_rules as growth
+    from v5_server.business import h07_servants_rules as servants, h07_trust_gifts as trust
+    from v5_server.business import h08_dorm_preferences as dorm
+    from v5_server.business.h08_item_grant_rules import HERO_TEMPLATES as GRANT_TEMPLATES
+    if hero_id not in GRANT_TEMPLATES:
+        raise ValueError("hero-choice-acquisition-invalid")
     kinds = {"equip_wear", "equip_unload_all", "dorm_hero_lock"}
     if hero_id in dorm.BACKHOME_HERO_SKIN_HERO.values():
         kinds.add("dorm_hero_skin")

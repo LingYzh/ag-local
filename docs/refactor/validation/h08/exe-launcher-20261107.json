@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "at_utc": "2026-11-06T19:10:42.043383+00:00",
+  "passed": true,
+  "scope": "native desktop bootstrap and same-user deployment plan; no account migration",
+  "root_executable": "MasurcaRegulus.exe",
+  "executable_sha256": "78b48efc29734f2fac58af78b660554e6ad6a1afa3697166377285acce8b7a19",
+  "source_sha256": {
+    "tools/launcher/DesktopLauncher.cs": "8fd8ea0611ab78362ca1464101007a6364c4548b3aaf9208a3e4c553c61a5026",
+    "tools/launcher/DesktopLauncher.exe.manifest": "ebb2afb486c9a27b287cfa334bfe604786f94800b6a48d77b98710460d2181fd",
+    "tools/lab/build-desktop-launcher.ps1": "801dcd02fe1b42977e29fd8ffd857032a040e5f24c50a6d7e9d1cf80ec2d6f76",
+    "tools/validation/test_desktop_launcher.ps1": "b04d70bee79ee3413b2852bfe5dceb5f614234b23275d2ef7b684ef6299c9f0b",
+    "tools/validation/test_desktop_launcher_build.ps1": "61229a5e9a20a0fa29649cb51c3b0a88a96406e8a89fe7e2e932238eb7933db1",
+    "desktop/scripts/build-launcher.mjs": "7209637b7d78866798deb083f32a1c2a39e59594ed8efe1e25be7d183f0a2827",
+    "desktop/scripts/package.mjs": "748a93029ce795cc263d70c34ea2b0432efb5e92108aef58688094e64cd29321",
+    "desktop/package.json": "819ef89a2e57423c78c37fcf1c5b33d3032638023452ab13abf5aa7f94152a58"
+  },
+  "validation": {
+    "windows_powershell_51_fixture_suite": "passed",
+    "production_verify_success_and_failure": "passed",
+    "root_independent_fixture_run": "32a5c1bbd96a465db0001f51e84e23e3",
+    "builder_initial_replace_failure_rollback_and_rebuild": "passed",
+    "builder_fixture": "builder-2b7d9c4ca1e44841820958397709d2a5",
+    "npm_launcher_build": "passed",
+    "published_exe_verify_from_windows_cwd_exit_code": 0,
+    "published_exe_verify_observed_ms": 493,
+    "node_syntax_checks": "passed",
+    "full_electron_repackage": false,
+    "business_suite_rerun": false
+  },
+  "native": {
+    "passed": true,
+    "at_utc": "2026-11-06T19:10:05.157666+00:00",
+    "instance": "8ed250ed-95db-4eb2-82b5-636266b771ab",
+    "client_run": "7e95bf57-9433-425d-8ab0-785677051b71",
+    "revision_before": 660,
+    "revision_after": 663,
+    "transactions_before": 544,
+    "transactions_after": 544,
+    "new_transaction_kinds": [],
+    "changed_top_level_keys": [
+      "daily_sign_claims",
+      "monthly_card_claims",
+      "revision",
+      "seven_day_sign_claims"
+    ],
+    "save_sha256": "ed7938cb4ec51ec0792aedac9f73ad18521dc5004a576ebf99f7058329c957e9",
+    "old_transactions_preserved": true,
+    "service_stopped": true,
+    "normal_exit_and_listener_release": true,
+    "profile_runtime_package_binding_unchanged": true,
+    "loaded_modules_match_approved": true,
+    "failed_requests": [],
+    "http_400_rejections": 17,
+    "http_rejection_scope": "Existing HTTP rejection paths, including telemetry content-length refusals; not claimed fixed by launcher.",
+    "request_count": 98,
+    "formal_written_by_review": false
+  },
+  "native_ui": {
+    "model": "gpt-6.1-terra",
+    "reasoning_effort": "xhigh",
+    "explorer_root_exe_double_click": true,
+    "same_manager_window_on_second_launch": true,
+    "console_or_uac_observed": false,
+    "credential_prompt_observed": false,
+    "lobby_visible_and_root_reviewed": true,
+    "normal_client_exit": true,
+    "normal_service_stop_and_manager_close": true,
+    "automatic_reward_display_quantities": [
+      2,
+      90,
+      20
+    ],
+    "manual_purchase_reward_or_battle_actions": false
+  },
+  "limits": [
+    "Game still uses existing AGLocalLab and credential-manager launch chain.",
+    "No same-SID profile isolation or clean-device deployment tested.",
+    "Root EXE requires existing package and bound local service environment.",
+    "No gameplay or battle acceptance claimed."
+  ]
+}

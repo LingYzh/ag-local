@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { UApp } from '@lingyzh/ui';
-import { ApButton, ApGmWorkspace, ApNotice, ApRequestLog, ApServiceConsole } from './ui';
+import { ApButton, ApClientSettings, ApGmWorkspace, ApNotice, ApRequestLog, ApSaveManager, ApServiceConsole } from './ui';
 import type { ApServiceConsoleState, ApServiceEvent, GmHistoryEntry, GmSubmitPayload } from './ui';
 import { callDesktop } from './api/desktop';
 import { getLocalRequests } from './api/request-log';
@@ -15,8 +15,11 @@ import type { RequestLogEntry } from '../shared/request-log-contracts';
 import { gmErrorDetail, isPositiveSafeInteger } from '../shared/gm-contracts';
 import type { GmReceipt, GmSendPayload, GmView } from '../shared/gm-contracts';
 import FoundationView from './FoundationView.vue';
+import { useDeploymentSettings } from './useDeploymentSettings';
 
-defineEmits<{ components: [] }>();
+const emit = defineEmits<{
+    components: []
+}>();
 const status = ref<LocalGameStatus | null>(null);
 const client = ref<LocalClientStatus | null>(null);
 const clientError = ref<FoundationFault | null>(null);
@@ -80,6 +83,21 @@ const viewState = computed<ApServiceConsoleState>(() => {
     if (status.value?.state === 'FAILED') return 'failed';
     return 'stopped';
 });
+const canConfigure = computed(() => {
+    const serviceState = status.value?.state;
+    const serviceIsIdle = serviceState === 'CREATED' || serviceState === 'STOPPED' || serviceState === 'FAILED';
+    const clientIsActive = !client.value
+        || client.value.blocksServiceShutdown
+        || ['checking', 'credentials', 'launching', 'running', 'unknown'].includes(client.value.state);
+    return !!status.value
+        && serviceIsIdle
+        && !clientIsActive
+        && !busy.value
+        && !gmBusy.value
+        && !launchingClient.value;
+});
+const settings = useDeploymentSettings(canConfigure, () => { poll(); });
+const { status: deploymentStatus, clientModel, saveModel, busy: settingsBusy } = settings;
 const eventLabels: Record<string, [string, string]> = {
     configured: ['本机配置已核对', '已读取当前运行配置和存档摘要。'],
     configuration_invalid: ['运行配置需要检查', '当前启动配置未通过校验，请检查环境后刷新。'],
@@ -399,14 +417,17 @@ function poll(): void {
 }
 
 function operate(action: 'startLocalService' | 'stopLocalService' | 'refreshLocalService'): void {
-    if (busy.value || gmBusy.value || disposed) return;
+    if (busy.value || gmBusy.value || settingsBusy.value || disposed) return;
     if (action !== 'refreshLocalService' && (launchingClient.value || client.value?.blocksServiceShutdown)) return;
     if (action === 'startLocalService' && !status.value?.canStart) return;
     if (action === 'stopLocalService' && !status.value?.canStop) return;
     busy.value = action;
     error.value = null;
-    void callDesktop(action).then(value => {
-        if (!disposed) applyStatus(value);
+    void callDesktop(action).then(async value => {
+        if (!disposed) {
+            applyStatus(value);
+            if (action === 'stopLocalService') await settings.refresh();
+        }
     }).catch(cause => {
         if (!disposed) error.value = cause as FoundationFault;
     }).finally(() => {
@@ -418,7 +439,7 @@ function operate(action: 'startLocalService' | 'stopLocalService' | 'refreshLoca
 }
 
 function launchClient(): void {
-    if (launchingClient.value || busy.value || gmBusy.value || disposed || !client.value?.canLaunch) return;
+    if (launchingClient.value || busy.value || gmBusy.value || settingsBusy.value || disposed || !client.value?.canLaunch) return;
     launchingClient.value = true;
     clientError.value = null;
     void callDesktop('launchLocalClient').then(value => {
@@ -461,14 +482,14 @@ onUnmounted(() => {
     <UApp :theme="dark ? 'dark' : 'light'">
         <ApServiceConsole
             :state="viewState"
-            :can-start="!!status?.canStart && !gmBusy"
-            :can-stop="!!status?.canStop && !gmBusy"
-            :busy="!!busy || gmBusy"
+            :can-start="!!status?.canStart && !gmBusy && !settingsBusy"
+            :can-stop="!!status?.canStop && !gmBusy && !settingsBusy"
+            :busy="!!busy || gmBusy || settingsBusy"
             :dark="dark"
             :instance-id="snapshot?.instanceId?.slice(0, 8) ?? null"
             :manifest-short="snapshot?.manifestSha256?.slice(0, 16) ?? null"
             :uptime-label="uptime"
-            target-version="5.3.1 · 307 / 321"
+            :target-version="deploymentStatus?.clientVersion ?? null"
             :save-revision="save?.revision ?? null"
             :transaction-count="save?.transactionCount ?? null"
             :save-updated-label="formatTime(save?.updatedAt)"
@@ -477,7 +498,7 @@ onUnmounted(() => {
             :events="events"
             :error-text="error?.detail ?? status?.lastError?.detail ?? null"
             :client-state="client?.state ?? 'idle'"
-            :client-can-launch="!!client?.canLaunch"
+            :client-can-launch="!!client?.canLaunch && !settingsBusy"
             :client-busy="launchingClient || ['checking', 'credentials', 'launching'].includes(client?.state ?? '')"
             :client-error-text="clientError?.detail ?? client?.lastError?.detail ?? null"
             :client-started-at-label="formatTime(client?.startedAt)"
@@ -486,9 +507,10 @@ onUnmounted(() => {
             @stop="operate('stopLocalService')"
             @refresh="operate('refreshLocalService')"
             @theme="dark = $event"
-            @components="$emit('components')"
+            @components="emit('components')"
             @launch-client="launchClient"
             @requests-visible="setRequestPageVisible"
+            @section-change="(section) => { if (section === 'environment' || section === 'materials') void settings.load(); }"
         >
             <template #gm>
                 <ApGmWorkspace
@@ -520,13 +542,23 @@ onUnmounted(() => {
             </template>
             <template #environment>
                 <div class="service-environment">
+                    <ApSaveManager
+                        :model="saveModel"
+                        @create-toggle="settings.toggleCreate"
+                        @update:newSaveName="settings.updateName"
+                        @update:skipPrologue="settings.updateSkip"
+                        @add-existing="settings.addExisting"
+                        @create="settings.createSave"
+                        @activate="settings.activateSave"
+                        @refresh="settings.refresh"
+                        @choose-data="settings.chooseData"
+                    />
                     <ApNotice :tone="status?.configured ? 'success' : 'warning'" :title="status?.configured ? '本机配置已核对' : '本机配置需要处理'">
                         {{ status?.configured ? '每次开服都会校验运行文件与环境，并保留现有账号和游戏进度。' : '请查看运行记录中的配置错误。服务尚未启动。' }}
                     </ApNotice>
                     <dl class="service-environment__facts">
                         <div><dt>运行方式</dt><dd>隔离 Python · 仅本机连接</dd></div>
-                        <div><dt>存档</dt><dd>已导入账号快照与后续本地进度</dd></div>
-                        <div><dt>实验客户端</dt><dd>独立 Windows 用户 AGLocalLab</dd></div>
+                        <div><dt>客户端</dt><dd>{{ clientModel.directory ?? '尚未保存客户端目录' }}</dd></div>
                     </dl>
                     <details class="service-environment__binding">
                         <summary>运行绑定与验收范围</summary>
@@ -541,6 +573,12 @@ onUnmounted(() => {
                 </div>
             </template>
             <template #materials>
+                <ApClientSettings
+                    :model="clientModel"
+                    @choose="settings.chooseClient"
+                    @save="settings.saveClient"
+                    @cancel="settings.cancelClient"
+                />
                 <FoundationView embedded />
             </template>
         </ApServiceConsole>

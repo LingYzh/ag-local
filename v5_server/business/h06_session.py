@@ -25,6 +25,8 @@ CS_10042 = "p10_pb.cs_10042"
 SC_10043 = "p10_pb.sc_10043"
 CS_10200 = "p10_pb.cs_10200"
 CLIENT_VERSION = "307"
+# The pinned native hotfix remains paired with the frozen resource version 321.
+ALLOWED_CLIENT_VERSIONS = frozenset({CLIENT_VERSION, "308"})
 RESOURCE_VERSION = "321"
 MAX_TICKET_TTL_SECONDS = 60
 MAX_RESUME_SERVER_INDEX = 0xFFFF
@@ -278,7 +280,7 @@ class SessionBroker:
             raise SessionError("ticket-user-mismatch")
         if values["type"] != 0:
             raise SessionError("unsupported-auth-type")
-        if "client_vs" not in values or values["client_vs"] != CLIENT_VERSION:
+        if "client_vs" not in values or values["client_vs"] not in ALLOWED_CLIENT_VERSIONS:
             raise SessionError("auth-client-version-mismatch")
         if "resource_vs" not in values or values["resource_vs"] != RESOURCE_VERSION:
             raise SessionError("auth-resource-version-mismatch")

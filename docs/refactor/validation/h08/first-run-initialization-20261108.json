@@ -1,0 +1,87 @@
+{
+    "date": "2026-11-08",
+    "status": "not-accepted-handoff-requested",
+    "scope": "Portable first deployment and independently generated local saves",
+    "currentPolicyVersion": 8,
+    "currentPresetVersion": 6,
+    "sourceSnapshot": {
+        "records": 196,
+        "uniqueCommands": 158,
+        "sha256": "2c5a3c0c576e33160ec2acb10c257f195d7a46db6b1f3671f7ad52ddf15c2cfc"
+    },
+    "generatedInitializationMessages": 34,
+    "automatedChecks": {
+        "freshSave": 14,
+        "accountSnapshot": 31,
+        "formations": 18,
+        "passed": true,
+        "kind": "offline-and-synthetic-protocol"
+    },
+    "native": {
+        "operator": "gpt-6.1-terra",
+        "effort": "max",
+        "candidateVersion": 8,
+        "saveId": "2b441245-5044-4e0c-bd99-faa367c03f82",
+        "profileSha256": "d63ea64f4324ab8c3b97b3b0d3bb45f3b2d512f460688773025db5e1babca2eb",
+        "instanceId": "d301d339-6079-4649-95aa-3ef572aeaeba",
+        "clientRunId": "c4531240-691e-4600-9a0f-88749aca30d8",
+        "observed": [
+            "Initial agreement and pre-login circle interaction completed",
+            "Big month-card presentation rendered without the prior Lua exception",
+            "User observed repeated reopening after close and missing daily/other login-reward columns"
+        ],
+        "notVerified": [
+            "Post-popup hall access",
+            "Character, inventory, administrator information and battle entrances",
+            "Task and mailbox pages",
+            "Cold restart",
+            "Tutorial and battle completion",
+            "Complete generated-save business initialization"
+        ],
+        "closed": {
+            "brokerClientReceiptsPaired": true,
+            "exitCode": 0,
+            "jobEmpty": true,
+            "forcedTermination": false,
+            "shutdownInitiator": "not-inferred-from-window-disappearance"
+        },
+        "service": {
+            "controllerPassed": true,
+            "privateIdentityVerified": true,
+            "exitCode": 0,
+            "stderrBytes": 0,
+            "listenersReleased": true
+        }
+    },
+    "preservation": {
+        "officialSdkUnchanged": true,
+        "officialPrivatePrefsUnchanged": true,
+        "officialSharedPrefsUnchanged": true,
+        "systemRoutingUnchanged": true,
+        "formalSaveUnchanged": true,
+        "formalRevision": 667,
+        "formalTransactions": 545,
+        "formalSha256": "47a29a064b1ec527141f0b5dce121ec8c95c7d9a357f04a21a86ac460faa02c3"
+    },
+    "cause": {
+        "missingCommand": 11001,
+        "dailySignActivityId": 3,
+        "existingSevenDayActivityId": 4400101,
+        "automaticPopupPredicate": "Empty 11013 sign history yields a nonzero GetDailySignIndex without an activity-open check",
+        "columnPredicate": "DailySignToggle requires ActivityData.GetActivityIsOpen(SIGN)",
+        "mismatch": "Missing activity initialization hides the daily column while the automatic popup still considers daily sign pending",
+        "closeEffect": "SignView exit stores only the in-memory selected page index, not a daily sign claim",
+        "specificReentryEvent": "not-runtime-traced",
+        "fixImplemented": false
+    },
+    "release": {
+        "published": false,
+        "formalRootLauncherBinding": "official-directory-r4-unchanged",
+        "candidateBundleManifestSha256": "d23a9dfdb325e1e095d969881f3595c9ce614a8e3711b0bd0e2d16f912b7df4e"
+    },
+    "evidenceDirectory": "qa/h08-first-run-20261107/native-v8-20261108",
+    "contract": "docs/refactor/new-account-initialization-contract-20261108.md",
+    "handoff": "docs/refactor/handoff-20261108-first-run.md",
+    "historicalPolicyResult": true,
+    "supersededBy": "docs/refactor/validation/h08/first-run-sign-20261108.json"
+}

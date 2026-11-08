@@ -1,3 +1,4 @@
+import type { DeploymentRequest, DeploymentSetupStatus } from './deployment-contracts';
 import type { ClientInventory } from './client-contracts';
 import type { LocalGameStatus } from './local-game-contracts';
 import type { LocalClientStatus } from './local-client-contracts';
@@ -64,6 +65,14 @@ export interface DesktopBridge {
     getLocalClientStatus(): Promise<Result<LocalClientStatus>>;
     launchLocalClient(): Promise<Result<LocalClientStatus>>;
     getLocalRequests(query: RequestLogQuery): Promise<Result<RequestLogPage>>;
+    getDeploymentSetup(): Promise<Result<DeploymentSetupStatus>>;
+    chooseDeploymentClient(): Promise<Result<DeploymentSetupStatus>>;
+    saveDeploymentClient(): Promise<Result<DeploymentSetupStatus>>;
+    cancelDeploymentClient(): Promise<Result<DeploymentSetupStatus>>;
+    refreshDeploymentMetadata(): Promise<Result<DeploymentSetupStatus>>;
+    chooseDeploymentData(): Promise<Result<DeploymentSetupStatus>>;
+    addExistingSave(): Promise<Result<DeploymentSetupStatus>>;
+    prepareDeployment(request: DeploymentRequest): Promise<Result<DeploymentSetupStatus>>;
     gmView(): Promise<Result<GmView>>;
     gmSend(request: GmSendRequest): Promise<Result<GmReceipt>>;
 }
@@ -111,6 +120,14 @@ export const IPC_CHANNELS = {
     localRequests: 'ap:local-game:requests',
     clientStatus: 'ap:local-client:status',
     clientLaunch: 'ap:local-client:launch',
+    deploymentStatus: 'ap:deployment:status',
+    deploymentClient: 'ap:deployment:client',
+    deploymentData: 'ap:deployment:data',
+    deploymentClientSave: 'ap:deployment:client-save',
+    deploymentClientCancel: 'ap:deployment:client-cancel',
+    deploymentMetadataRefresh: 'ap:deployment:metadata-refresh',
+    deploymentAdd: 'ap:deployment:add',
+    deploymentPrepare: 'ap:deployment:prepare',
     gmView: 'ap:gm:view',
     gmSend: 'ap:gm:send'
 } as const;

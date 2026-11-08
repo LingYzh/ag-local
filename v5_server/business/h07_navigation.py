@@ -180,9 +180,10 @@ class NavigationCatalog:
         if type(value) is not dict:
             _fail("navigation-catalog-shape-invalid")
         version = value.get("format_version")
-        if type(version) is not int or version not in (1, 2, 3):
+        if type(version) is not int or version not in (1, 2, 3, 4):
             _fail("navigation-catalog-version-invalid")
-        expected_keys = _CATALOG_KEYS
+        expected_keys = (_CATALOG_KEYS - {"capture_sha256", "decoded_sha256"} |
+                         {"initialization_policy_sha256", "preset_sha256"}) if version == 4 else _CATALOG_KEYS
         if version == 2 or version == 3 and "additional_mails" in value:
             expected_keys = expected_keys | {"additional_mails"}
         if version == 3:
@@ -204,8 +205,9 @@ class NavigationCatalog:
             value["schema_sha256"] != schema_sha256
             or value["session_config_sha256"] != session_config_sha256
             or value["seed_sha256"] != seed_sha256
-            or not _valid_hash(value["capture_sha256"])
-            or not _valid_hash(value["decoded_sha256"])
+            or any(not _valid_hash(value[key]) for key in
+                   (("initialization_policy_sha256", "preset_sha256") if version == 4
+                    else ("capture_sha256", "decoded_sha256")))
         ):
             _fail("navigation-catalog-binding-invalid")
 
@@ -213,11 +215,13 @@ class NavigationCatalog:
         if type(inbox_value) is not dict or set(inbox_value) != {"mail_list", "total_num"}:
             _fail("navigation-catalog-inbox-invalid")
         inbox = _roundtrip(codec, "p30_pb.sc_30003", inbox_value)
+        if version == 4:
+            inbox.setdefault("mail_list", [])
         original_mail_list = inbox_value["mail_list"]
         total_num = inbox.get("total_num")
         if (
             type(original_mail_list) is not list
-            or not 1 <= len(original_mail_list) <= MAX_MAIL_COUNT
+            or not (0 if version == 4 else 1) <= len(original_mail_list) <= MAX_MAIL_COUNT
             or type(total_num) is not int
             or total_num != len(original_mail_list)
         ):
@@ -246,8 +250,8 @@ class NavigationCatalog:
 
         self._sha256 = actual_sha256
         self._codec = codec
-        self._capture_sha256 = value["capture_sha256"]
-        self._decoded_sha256 = value["decoded_sha256"]
+        self._capture_sha256 = value.get("capture_sha256")
+        self._decoded_sha256 = value.get("decoded_sha256")
         self._inbox = deepcopy(inbox)
         self._mail_ids = frozenset(inbox_by_id)
         self._initial_mail_reads = frozenset(

@@ -19,7 +19,10 @@ $taskMaximumSchemaBytes = 33554432
 $taskGatewayChannelId = 9
 $taskGatewayAppId = 'bd2fc85f8ecd35fd13deec46560bb36a'
 $taskGatewayPlatformType = 3
-$taskConfigSourceRoot = 'D:\ag-local\qa\h05\local-token-login-20261014-a'
+$taskDeployment = $null
+$taskRepo = 'D:\ag-local'
+$taskConfigSourceRoot = if ($taskDeployment) { $taskDeployment.reference_root } else { Join-Path $taskRepo 'qa\h05\local-token-login-20261014-a' }
+$taskControlRoot = if ($taskDeployment) { $taskDeployment.control_root } else { $taskConfigSourceRoot }
 $taskMixIdentityMasterPath = Join-Path $taskConfigSourceRoot 'local-mix-identity-v2.json'
 $taskContentConfigMasterPath = Join-Path $taskConfigSourceRoot 'h07-content-config-v5.json'
 $taskSeedMasterPath = Join-Path $taskConfigSourceRoot 'local-hall-seed-v5.json'
@@ -50,7 +53,6 @@ $taskMaximumInitializationJsonBytes = 4194304
 $taskMaximumSettingsStoreConfigBytes = 4096
 $taskMaximumNavigationCatalogBytes = 262144
 $taskMaximumProgressionCatalogBytes = 262144
-$taskRepo = 'D:\ag-local'
 $taskSeedPath = 'D:\ag-local-lab\data\5.3.1-307-321\local-sdk-cache-seed.json'
 $taskSchemaPath = Join-Path $taskRepo 'v5_server\artifacts\app307-resource321-static\schema.json'
 $taskPlanFields = @(
@@ -1029,7 +1031,7 @@ function New-TaskSyntheticManifest {
             [ordered]@{capability='authentication';address='127.0.0.1';port=18185},
             [ordered]@{capability='battle_udp';address='127.0.0.1';port=18186}
         )
-    handlers = [ordered]@{sdk=$taskHandlers;gateway=@(10038,10050);authentication=@(10042,10200,10050,32108,12026,14034,32132,19036,27012,38014,38016,32054,14042,14102,32044,14046,32016,30002,30008,30020,30014,30022,14106,14108,12002,14104,73020,73016,11010,34024,73012,73014,14100,52004,52014,71106,71108,71114,28010,28014,28016,12046,15016,17012,67012,20012,30004,14036,46018,14030,14044,34030,34032,34036,12112,14014,46016,34034,14120,13012,13014,13016,13022,13058,46012,46014,46020,46034,67002,67004,67006,67008,67010,13028,13030,13032,13034,13044,13046,13052,13060,50002,50018,14026,14028,14038,14040,50008,50010,50012,13026,13036,13038,13040,63002,63010,43002,43004,35014,54030,54032,54300,54034,17018,24014,13054,54038,15024,19030,32042,56002,44016,44024,42004,42002,69002,32012,32014,32032,32034,32114,32116,32120,32038,32056,19034,91002,91006,91014,91016,16012,16018,53004,53006,45202,45104,45102,45112,20014,20016,45204,45106,44028,44030,18034,16016,16020,14012,30006,50014,13018,14032,73010,14118,46032,14116,46030,20020,15012,14112,14114,15022,58218,52022,58126,58200,88312,30018,17028,17030,34116,13024,34012,34118,71116,44014,44032,15020,73022,52016,52018,73018,59004,60054,68156,14510,58002,58058,63000,58054,12024,58010,58180,58216,58018,58164,58186,58102,12012,58104,58114,58106,58100);battle_udp=@(100,123,130,132)}
+    handlers = [ordered]@{sdk=$taskHandlers;gateway=@(10038,10050);authentication=@(10042,10200,10050,32108,12026,14034,32132,19036,27012,38014,38016,32054,14042,14102,32044,14046,32016,30002,30008,30020,30014,30022,14106,14108,12002,14104,73020,73016,11010,34024,73012,73014,14100,52004,52014,71106,71108,71114,28010,28014,28016,12046,15016,17012,67012,20012,30004,14036,46018,14030,14044,34030,34032,34036,12112,14014,46016,34034,14120,13012,13014,13016,13022,13058,46012,46014,46020,46034,67002,67004,67006,67008,67010,13028,13030,13032,13034,13044,13046,13052,13060,50002,50018,14026,14028,14038,14040,50008,50010,50012,13026,13036,13038,13040,63002,63010,43002,43004,35014,54030,54032,54300,54034,17018,24014,13054,54038,15024,19030,32042,56002,44016,44024,42004,42002,69002,32012,32014,32032,32034,32114,32116,32120,32038,32056,19034,91002,91006,91014,91016,16012,16018,53004,53006,45202,45104,45102,45112,20014,20016,45204,45106,44028,44030,18034,16016,16020,14012,30006,50014,13018,14032,73010,14118,46032,14116,46030,20020,15012,14112,14114,15022,58218,52022,58126,58200,88312,30018,17028,17030,34116,13024,34012,34118,71116,44014,44032,15020,73022,52016,52018,73018,59004,60054,68156,14510,58002,58058,63000,58054,12024,58010,58180,58216,58018,58164,58186,58102,12012,58104,58114,58106,58100,58012,58138);battle_udp=@(100,123,130,132)}
         required_roles = $taskArtifactRoles
         artifacts = $taskArtifacts
         entry = 'v5_server.business.h07_local_initialization'
@@ -1113,7 +1115,7 @@ Assert-TaskRejected { Assert-TaskMixManifest $taskPlan $taskUnpublished133 } 'un
 $taskCaseCount++
 if (@($taskManifest.required_roles).Count -ne 22 -or
     @($taskManifest.handlers.sdk).Count -ne 24 -or
-    @($taskManifest.handlers.authentication).Count -ne 203 -or
+    @($taskManifest.handlers.authentication).Count -ne 205 -or
     @($taskManifest.handlers.battle_udp).Count -ne 4 -or
     @($taskManifest.modules.PSObject.Properties.Name).Count -ne 151 -or
     $taskManifest.handlers.gateway[0] -ne 10038 -or $taskManifest.handlers.gateway[1] -ne 10050 -or
@@ -1320,6 +1322,8 @@ if (@($taskManifest.required_roles).Count -ne 22 -or
     $taskManifest.handlers.authentication[200] -ne 58114 -or
     $taskManifest.handlers.authentication[201] -ne 58106 -or
     $taskManifest.handlers.authentication[202] -ne 58100 -or
+    $taskManifest.handlers.authentication[203] -ne 58012 -or
+    $taskManifest.handlers.authentication[204] -ne 58138 -or
     $taskManifest.handlers.battle_udp[0] -ne 100 -or
     $taskManifest.handlers.battle_udp[1] -ne 123 -or
     $taskManifest.handlers.battle_udp[2] -ne 130 -or
@@ -1600,7 +1604,7 @@ if (-not $taskStaticBindingsAst.Body.Extent.Text.Contains('if ($taskConfigHash -
     -not $taskStaticBindingsAst.Body.Extent.Text.Contains('Read-TaskBoundedBytes $taskConfigPath $taskMaximumConfigBytes')) {
     throw 'Child static preflight must hash the bounded SDK config copy against its exact manifest declaration.'
 }
-if (-not $taskStaticBindingsAst.Body.Extent.Text.Contains('$taskCloneInputRoot = Join-Path $taskRoot ''clients\5.3.1-307-321''') -or
+if (-not $taskStaticBindingsAst.Body.Extent.Text.Contains('$taskCloneInputRoot = $taskClientRoot') -or
     $taskStaticBindingsAst.Body.Extent.Text.Contains('D:\AetherGazerStarter\AetherGazer') -or
     -not $taskStaticBindingsAst.Body.Extent.Text.Contains('Protected isolated clone game input changed.')) {
     throw 'Protected client input preflight must depend only on the frozen clone.'
@@ -2473,7 +2477,21 @@ $taskStaticBindingsTest = {
     param([string]$Case)
     $taskRoot = 'D:\ag-local-lab'
     $taskRepo = 'D:\ag-local'
+    $taskDataRoot = Join-Path $taskRoot 'data\5.3.1-307-321'
     $taskOutputParent = 'D:\synthetic\logs'
+    $taskOwnerPath = Join-Path $taskRoot 'isolation-user-AGLocalLab.json'
+    $taskGuardPath = Join-Path $taskRoot 'network-guard.json'
+    $taskBaseCertificateDirectory = Join-Path $taskDataRoot 'tls-base-20261012-b'
+    $taskOpenCertificateDirectory = Join-Path $taskDataRoot 'tls-startup-20261012-c'
+    $taskPriorSummaryPath = Join-Path $taskRepo 'docs\refactor\validation\h04-h06\client-observation-04.json'
+    $taskExpectedProfile = 'C:\Users\AGLocalLab'
+    $taskExpectedHomeDrive = 'C:'
+    $taskExpectedHomePath = '\Users\AGLocalLab'
+    $taskExpectedLocal = Join-Path $taskExpectedProfile 'AppData\Local'
+    $taskExpectedLocalLow = Join-Path $taskExpectedProfile 'AppData\LocalLow'
+    $taskExpectedSdkDirectory = Join-Path $taskExpectedLocalLow 'yongshi\AetherGazer'
+    $taskClientRoot = Join-Path $taskRoot 'clients\5.3.1-307-321'
+    $taskExpectedClient = Join-Path $taskClientRoot 'AetherGazer.exe'
     $taskManifestPath = 'D:\synthetic\sdk-initialization-login-phase-manifest.json'
     $taskConfigPath = 'D:\synthetic\sdk-initialization-login-config.json'
     $taskSdkResponsePath = 'D:\synthetic\sdk-token-response.json'
@@ -2507,7 +2525,7 @@ $taskStaticBindingsTest = {
     $taskMaximumJsonBytes = 4194304
     $taskSyntheticInputRows = @(Get-TaskProtectedInputs)
     $taskSyntheticPriorRun = Join-Path $taskOutputParent $taskPlan.prior_run_id
-    $taskSyntheticSummaryPath = Join-Path $taskRepo 'docs\refactor\validation\h04-h06\client-observation-04.json'
+    $taskSyntheticSummaryPath = $taskPriorSummaryPath
     $taskSyntheticRecords = @(
         [pscustomobject]@{name='profile-probe.json';sha256=('5' * 64)},
         [pscustomobject]@{name='helper-status.json';sha256=('6' * 64)},
@@ -2523,11 +2541,11 @@ $taskStaticBindingsTest = {
     }
     $taskSyntheticOwner = [pscustomobject]@{user_name='AGLocalLab';provisioned=$true;account_enabled=$true;sid='S-1-5-21-111-222-333-1001'}
     $taskSyntheticHashBindings = @(
-        [pscustomobject]@{Path='D:\ag-local-lab\data\5.3.1-307-321\tls-base-20261012-b\server-cert.cer';Hash=$taskPlan.certificate_der_sha256},
-        [pscustomobject]@{Path='D:\ag-local-lab\data\5.3.1-307-321\tls-base-20261012-b\trust-ownership.json';Hash=$taskPlan.trust_ownership_sha256},
+        [pscustomobject]@{Path=(Join-Path $taskBaseCertificateDirectory 'server-cert.cer');Hash=$taskPlan.certificate_der_sha256},
+        [pscustomobject]@{Path=(Join-Path $taskBaseCertificateDirectory 'trust-ownership.json');Hash=$taskPlan.trust_ownership_sha256},
         [pscustomobject]@{Path=$taskBaseTrustTool;Hash=$taskPlan.trust_tool_sha256},
-        [pscustomobject]@{Path='D:\ag-local-lab\data\5.3.1-307-321\tls-startup-20261012-c\server-cert.cer';Hash=$taskPlan.open_certificate_der_sha256},
-        [pscustomobject]@{Path='D:\ag-local-lab\data\5.3.1-307-321\tls-startup-20261012-c\trust-ownership.json';Hash=$taskPlan.open_trust_ownership_sha256},
+        [pscustomobject]@{Path=(Join-Path $taskOpenCertificateDirectory 'server-cert.cer');Hash=$taskPlan.open_certificate_der_sha256},
+        [pscustomobject]@{Path=(Join-Path $taskOpenCertificateDirectory 'trust-ownership.json');Hash=$taskPlan.open_trust_ownership_sha256},
         [pscustomobject]@{Path=$taskOpenTrustTool;Hash=$taskPlan.open_trust_tool_sha256}
     )
     $taskIdentityFixture = $taskValidatedMixIdentity
@@ -2558,7 +2576,7 @@ $taskStaticBindingsTest = {
             if ($Path -ceq (Join-Path 'D:\AetherGazerStarter\AetherGazer' $taskInput.Path)) {
                 throw 'Synthetic original client is intentionally updated and must not be required.'
             }
-            if ($Path -ceq (Join-Path (Join-Path $taskRoot 'clients\5.3.1-307-321') $taskInput.Path)) {
+            if ($Path -ceq (Join-Path $taskClientRoot $taskInput.Path)) {
                 if ($Case -eq 'bad-protected-clone-input' -and $taskInput.Path -ceq $taskSyntheticInputRows[0].Path) { return ('0' * 64) }
                 return $taskInput.SHA
             }
@@ -2734,7 +2752,7 @@ $taskStaticBindingsTest = {
         param([string]$Path,[long]$MaximumBytes,[switch]$AllowBom)
         if ($Path -ceq $taskManifestPath) { return $taskManifest }
         if ($Path -ceq $taskSyntheticSummaryPath) { return $taskSyntheticSummary }
-        if ($Path -ceq (Join-Path $taskRoot 'isolation-user-AGLocalLab.json')) { return $taskSyntheticOwner }
+        if ($Path -ceq $taskOwnerPath) { return $taskSyntheticOwner }
         throw ('Unexpected synthetic static JSON path: ' + $Path)
     }
     function Get-TaskProtectedInputs { return ,$taskSyntheticInputRows }
@@ -3158,15 +3176,25 @@ if ($taskPreviewOffset -lt 0 -or $taskPreviewOffset -ge $taskCredentialOffset -o
 $taskCaseCount++
 
 $taskRequiredStatic = @(
-    "[ValidateSet('InitializationLogin','Preview')][string]`$Mode = 'InitializationLogin'",
+    "[ValidateSet('InitializationLogin','Preview','InitializeCurrentUser')][string]`$Mode = 'InitializationLogin'",
     "`$taskPlanMode = 'tls-local-initialization'",
     "`$taskSessionMode = 'tls-local-initialization'",
     "`$taskMixConfigMode = 'tls-mix-login'",
+    "`$taskRepo = [IO.Path]::GetFullPath((Join-Path `$PSScriptRoot '..\..'))",
+    "`$taskRoot = if (`$taskDeployment) { `$taskDeployment.lab_root } else { 'D:\ag-local-lab' }",
+    "`$taskDataRoot = if (`$taskDeployment) { `$taskDeployment.data_root } else { Join-Path `$taskRoot 'data\5.3.1-307-321' }",
+    "`$taskOutputParent = if (`$taskDeployment) { `$taskDeployment.client_logs_root } else { Join-Path `$taskRoot 'logs\5.3.1-307-321' }",
     "`$taskPlanPath = Join-Path `$taskDataRoot 'sdk-initialization-login.json'",
     "`$taskManifestPath = Join-Path `$taskDataRoot 'sdk-initialization-login-phase-manifest.json'",
     "`$taskConfigPath = Join-Path `$taskDataRoot 'sdk-initialization-login-config.json'",
     "`$taskSdkResponsePath = Join-Path `$taskDataRoot 'sdk-token-response.json'",
-    "`$taskConfigSourceRoot = 'D:\ag-local\qa\h05\local-token-login-20261014-a'",
+    "`$taskConfigSourceRoot = if (`$taskDeployment) { `$taskDeployment.reference_root } else { Join-Path `$taskRepo 'qa\h05\local-token-login-20261014-a' }",
+    "`$taskControlRoot = if (`$taskDeployment) { `$taskDeployment.control_root } else { `$taskConfigSourceRoot }",
+    "`$taskOwnerPath = if (`$taskDeployment) { `$taskDeployment.account_ownership_path } else { Join-Path `$taskRoot 'isolation-user-AGLocalLab.json' }",
+    "`$taskGuardPath = if (`$taskDeployment) { `$taskDeployment.network_guard_path } else { Join-Path `$taskRoot 'network-guard.json' }",
+    "`$taskBaseCertificateDirectory = if (`$taskDeployment) { `$taskDeployment.base_certificate_directory } else { Join-Path `$taskDataRoot 'tls-base-20261012-b' }",
+    "`$taskOpenCertificateDirectory = if (`$taskDeployment) { `$taskDeployment.open_certificate_directory } else { Join-Path `$taskDataRoot 'tls-startup-20261012-c' }",
+    "`$taskPriorSummaryPath = if (`$taskDeployment) { `$taskDeployment.prior_summary_path } else { Join-Path `$taskRepo 'docs\refactor\validation\h04-h06\client-observation-04.json' }",
     "`$taskMixIdentityMasterPath = Join-Path `$taskConfigSourceRoot 'local-mix-identity-v2.json'",
     "`$taskContentConfigMasterPath = Join-Path `$taskConfigSourceRoot 'h07-content-config-v5.json'",
     "`$taskSeedMasterPath = Join-Path `$taskConfigSourceRoot 'local-hall-seed-v5.json'",
@@ -3182,6 +3210,11 @@ $taskRequiredStatic = @(
     "`$taskProgressionCatalogPath = Join-Path `$taskDataRoot 'h07-progression-catalog-v1.json'",
     "`$taskMaximumProgressionCatalogBytes = 262144",
     "`$taskSessionConfigPath = Join-Path `$taskDataRoot 'local-initialization-session.json'",
+    "`$taskExpectedProfile = if (`$taskDeployment) { `$taskDeployment.account_profile } else { 'C:\Users\AGLocalLab' }",
+    "`$taskExpectedHomeDrive = [IO.Path]::GetPathRoot(`$taskExpectedProfile).TrimEnd('\')",
+    "`$taskExpectedHomePath = `$taskExpectedProfile.Substring(`$taskExpectedHomeDrive.Length)",
+    "`$taskClientRoot = if (`$taskDeployment) { `$taskDeployment.client_root } else { Join-Path `$taskRoot 'clients\5.3.1-307-321' }",
+    "`$taskExpectedClient = Join-Path `$taskClientRoot 'AetherGazer.exe'",
     "`$taskMaximumInitializationJsonBytes = 4194304",
     "`$taskModuleNames = @(",
     "`$taskModuleNames.Count -ne 151",
@@ -3373,7 +3406,7 @@ $taskRequiredStatic = @(
     "'register_timestamp'",
     "'uid_sign'",
     "`$taskHandlers = @(",
-    "`$Manifest.handlers.authentication.Count -ne 203",
+    "`$Manifest.handlers.authentication.Count -ne 205",
     "`$Manifest.handlers.authentication[113] -ne 42004",
     "`$Manifest.handlers.authentication[114] -ne 42002",
     "`$Manifest.handlers.authentication[115] -ne 69002",
@@ -3449,6 +3482,8 @@ $taskRequiredStatic = @(
     "`$Manifest.handlers.authentication[200] -ne 58114",
     "`$Manifest.handlers.authentication[201] -ne 58106",
     "`$Manifest.handlers.authentication[202] -ne 58100",
+    "`$Manifest.handlers.authentication[203] -ne 58012",
+    "`$Manifest.handlers.authentication[204] -ne 58138",
     "`$Manifest.handlers.battle_udp.Count -ne 4",
     "`$Manifest.handlers.authentication[1] -ne 10200",
     "`$Manifest.handlers.authentication[3] -ne 32108",
@@ -3690,10 +3725,13 @@ param([string]`$ManagedRun,[string]`$FailureStage)
 `$taskRoot = `$ManagedRun
 `$taskDataRoot = `$ManagedRun
 `$taskOutputParent = [IO.Path]::GetDirectoryName(`$ManagedRun)
+`$taskDeployment = `$null
 `$taskPlanPath = Join-Path `$taskDataRoot 'sdk-initialization-login.json'
 `$taskMaximumPlanBytes = 32768
 `$taskExpectedProfile = 'C:\Users\AGLocalLab'
 `$taskExpectedLocal = Join-Path `$taskExpectedProfile 'AppData\Local'
+`$taskExpectedHomeDrive = [IO.Path]::GetPathRoot(`$taskExpectedProfile).TrimEnd('\')
+`$taskExpectedHomePath = `$taskExpectedProfile.Substring(`$taskExpectedHomeDrive.Length)
 `$env:USERPROFILE = `$taskExpectedProfile
 `$env:APPDATA = Join-Path `$taskExpectedProfile 'AppData\Roaming'
 `$env:LOCALAPPDATA = `$taskExpectedLocal

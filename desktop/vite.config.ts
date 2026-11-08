@@ -14,6 +14,31 @@ export default defineConfig({
                 .replace("frame-src 'self'", "frame-src 'none'");
         }
     }],
+    optimizeDeps: {
+        exclude: ['@lingyzh/ui', '@lingyzh/ui/preview'],
+        include: [
+            '@mdi/js',
+            '@vuetify/v0',
+            'diff',
+            'dompurify',
+            'highlight.js',
+            'highlight.js/lib/core',
+            'highlight.js/lib/languages/xml',
+            'highlight.js/lib/languages/javascript',
+            'highlight.js/lib/languages/typescript',
+            'highlight.js/lib/languages/css',
+            'highlight.js/lib/languages/json',
+            'katex',
+            'markdown-it',
+            'markdown-it-deflist',
+            'markdown-it-footnote',
+            'markdown-it-mark',
+            'markdown-it-sub',
+            'markdown-it-sup',
+            'markdown-it-task-lists',
+            'mermaid',
+        ],
+    },
     server: {
         host: '127.0.0.1',
         port: 5173,

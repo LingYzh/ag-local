@@ -1052,6 +1052,13 @@ def _extend_granted_role_targets(targets: dict[str, set[int]], transaction: dict
         for kind, ids in earned.items():
             targets.setdefault(kind, set()).update(ids)
     elif (transaction["kind"] == "chapter_mainline_clear"
+            and transaction["target_id"] == 1030007
+            and transaction["request"]["first_clear"]):
+        from v5_server.business.h08_hero_choice import hero_targets
+        for hero_id in (1039, 1148):
+            for kind, ids in hero_targets(hero_id).items():
+                targets.setdefault(kind, set()).update(ids)
+    elif (transaction["kind"] == "chapter_mainline_clear"
             and transaction["target_id"] == 1030101
             and transaction["request"]["first_clear"]):
         uid = transaction["request"]["servant_uid"]
@@ -1142,6 +1149,12 @@ def earned_selection_capabilities(allowed_skins, allowed_scenes, ledger):
     skins = {hero_id: set(ids) for hero_id, ids in allowed_skins.items()}
     scenes = set(allowed_scenes)
     for transaction in ledger:
+        if (transaction.get("kind") == "chapter_mainline_clear" and
+                transaction.get("target_id") == 1030007 and
+                transaction.get("request", {}).get("first_clear") is True):
+            for hero_id in (1039, 1148):
+                skins.setdefault(hero_id, set()).add(hero_id)
+            continue
         if transaction.get("kind") not in {"configured_shop_purchase", "asset_item_use"}:
             continue
         from v5_server.business.h08_item_grants import permanent_selections
@@ -1895,10 +1908,11 @@ class SettingsStore:
 
     def commit_poster(self, hero_id: int) -> dict:
         def update(state: dict) -> bool:
+            allowed, _scenes = self.selection_capabilities(state)
             if (
                 type(hero_id) is not int
                 or not 1 <= hero_id <= _UINT32_MAX
-                or hero_id not in self._allowed_skins
+                or hero_id not in allowed
             ):
                 raise SettingsStoreError("settings-store-value-not-owned")
             state["poster"] = hero_id
@@ -2300,6 +2314,8 @@ class SettingsStore:
                 or scene_id not in allowed
             ):
                 raise SettingsStoreError("settings-store-value-not-owned")
+            if state["scene"] == scene_id:
+                return False
             state["scene"] = scene_id
             return True
 
@@ -2313,6 +2329,8 @@ class SettingsStore:
                 or bgm_id not in self._allowed_bgm
             ):
                 raise SettingsStoreError("settings-store-value-not-owned")
+            if state["bgm"] == bgm_id:
+                return False
             state["bgm"] = bgm_id
             return True
 

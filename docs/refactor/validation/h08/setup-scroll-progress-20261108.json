@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-08",
+  "passed": true,
+  "scope": "Deployment setup scrolling and actual save creation progress",
+  "ui": {
+    "dedicatedBoundedViewport": true,
+    "fixedHeaderAndFooter": true,
+    "scrollWhileBusy": true,
+    "existingThemePreserved": true,
+    "mockVisualViewportThemeCombinations": 6,
+    "mockUiEvidence": "qa/h08-setup-progress-20261108/preview-2026-11-08T06-51-41-116Z/results.json"
+  },
+  "automated": {
+    "deploymentPythonTests": 50,
+    "desktopDeploymentTests": 16,
+    "vueTypeScriptCheck": true,
+    "build": true,
+    "gitDiffCheck": true
+  },
+  "native": {
+    "operator": "gpt-6.1-terra",
+    "effort": "xhigh",
+    "newSaveId": "062d3b40-6b1b-4249-ad0d-4223ad5c747f",
+    "newSaveProfileSha256": "3a594adf4f2d2fc3c9949da72a3b195810846a8f08a4a70bc9911e0d86b51e28",
+    "realFileCountFrames": 57,
+    "monotonicProgressObserved": true,
+    "newSaveLobby": true,
+    "formalSaveLobby": true,
+    "rootLauncherSmoke": true,
+    "allWindowsClosed": true,
+    "completion100FrameCaptured": false,
+    "completionNote": "The configuration view switched to the service view after the observed 93% startup stage; actual service readiness and client launch were confirmed. Terminal state is covered by automated tests.",
+    "result": "qa/h08-setup-progress-20261108/native/native-result.json",
+    "evidence": [
+      "qa/h08-setup-progress-20261108/native/01-top.png",
+      "qa/h08-setup-progress-20261108/native/02-bottom.png",
+      "qa/h08-setup-progress-20261108/native/progress-11.png",
+      "qa/h08-setup-progress-20261108/native/progress-43.png",
+      "qa/h08-setup-progress-20261108/native/06-new-lobby.png",
+      "qa/h08-setup-progress-20261108/native/08-r4-lobby.png",
+      "qa/h08-setup-progress-20261108/native/10-root-smoke.png"
+    ]
+  },
+  "lifecycle": {
+    "clients": [
+      {
+        "passed": true,
+        "run": "ca606a00-da05-4530-897d-371f8db1f7e6",
+        "pairedIdentityFields": [
+          "nonce",
+          "instanceId",
+          "manifestSha256",
+          "clientPid",
+          "clientCreationTime",
+          "imageSha256",
+          "adapterSha256"
+        ],
+        "qualifiedAdmission": true,
+        "matchesPinnedProfile": true,
+        "exitCode": 0,
+        "jobEmpty": true,
+        "forcedTermination": false,
+        "luaExceptions": 0,
+        "receiptSha256": {
+          "broker-started.json": "a9a1882ee3ad54c9729074dc180e8ff6d1a42b6b242183d648ab88a0f11b4855",
+          "broker-exited.json": "d149a263b264cff449adb330690bd22f444da670c65376140250c5a6d869ca49",
+          "client-exit.json": "98ca29d9a893abaf7fb891f938d6bef156ef57527a7fe6706d4d47caa436614d"
+        }
+      },
+      {
+        "passed": true,
+        "run": "ed8711c2-7627-4794-99ad-c22c31d70812",
+        "pairedIdentityFields": [
+          "nonce",
+          "instanceId",
+          "manifestSha256",
+          "clientPid",
+          "clientCreationTime",
+          "imageSha256",
+          "adapterSha256"
+        ],
+        "qualifiedAdmission": true,
+        "matchesPinnedProfile": true,
+        "exitCode": 0,
+        "jobEmpty": true,
+        "forcedTermination": false,
+        "luaExceptions": 0,
+        "receiptSha256": {
+          "broker-started.json": "306e214a5ffe71c94c8d5aee0a65954e674f2c435490ac0acb9efd8fb076eaad",
+          "broker-exited.json": "e839c0a1ac11a66e455721e6edbeb4f8e6895ef80bebc8234a8066a1a51d6323",
+          "client-exit.json": "745051661d3d4bed26c322e1788d668ff10a3b536ec725402512e5da701caa69"
+        }
+      }
+    ],
+    "services": [
+      {
+        "instance": "ffb2759c-7ba3-4b6d-b4c4-3314a31dcf20",
+        "normalShutdown": true,
+        "reportSha256": "898b98079d42d739bc79e861621786519328325b896f1973a54ff30b149ba9c3"
+      },
+      {
+        "instance": "bbf1dd84-f7a7-49c8-954d-fbdedc64bea6",
+        "normalShutdown": true,
+        "reportSha256": "21259f5d48ab079b77241533750f38649adbf0f556c66391f8bdfdebdba69b42"
+      }
+    ]
+  },
+  "preservation": {
+    "formalRevision": 670,
+    "formalTransactions": 545,
+    "formalSha256": "e91fe63226678ee39be52bec2d65bf82943256c2d1a5d6c4e5d867bdad8f10d0",
+    "activeSaveId": "f8b92d94-d246-405b-888e-92f2a8e42eb7",
+    "catalogEntries": 10,
+    "allNineOriginalCatalogEntriesPreserved": true,
+    "during": {
+      "formalSaveUnchanged": true,
+      "officialPrivatePrefsUnchanged": true,
+      "officialSdkUnchanged": true,
+      "officialSharedPrefsUnchanged": true,
+      "systemRoutingUnchanged": true
+    },
+    "after": {
+      "formalSaveUnchanged": true,
+      "officialPrivatePrefsUnchanged": true,
+      "officialSdkUnchanged": true,
+      "officialSharedPrefsUnchanged": true,
+      "systemRoutingUnchanged": true
+    }
+  },
+  "publication": {
+    "rootExecutable": "D:\\ag-local\\MasurcaRegulus.exe",
+    "rootExecutableSha256": "f98b6e0c3836fe6b986a116fe9fb10a4458afec2ce3869a6155eb2db58ad4c44",
+    "rootVerifyExitCode": 0,
+    "package": {
+      "at": "2026-11-08T07:02:18.160Z",
+      "directory": "D:\\ag-local\\desktop\\out\\portable-wAyQdf\\Masurca Regulus-win32-x64",
+      "executable": "D:\\ag-local\\desktop\\out\\portable-wAyQdf\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+      "productName": "Masurca Regulus",
+      "version": "0.1.0",
+      "electron": "44.7.0",
+      "platform": "win32",
+      "architecture": "x64",
+      "asarSha256": "3befc34f15d7b7c18ed1e4bfbc5129c080beceaab91f3a00f7004f00a3d8d7c6",
+      "executableSha256": "98da0c328f3e151044a622873fa5fe7765e6b351734dd076507ca5ed36248aa6",
+      "localRuntimeSha256": "1a4cd4761e05bb9a5e17b0299ad02e0490c760f9aea15f0df5c69d3984f5d5bc",
+      "deployment": "first-run",
+      "bundleManifestSha256": "9a469f018269d31ae8d74b5d511e0ef088b8f81e850847305066e993e7c8417f"
+    },
+    "relocatedTestDirectory": "D:\\AGLocalReleases\\MasurcaRegulus-SetupProgress-20261108"
+  },
+  "sourceSha256": {
+    "desktop/src/renderer/ui/ApDeploymentSetup.vue": "c68e9337996ee93c363bbc667f080cd70644314d31faf7b233f76409e0a4ac3d",
+    "desktop/src/renderer/demo/DeploymentSetupDemo.vue": "17b62dbb765b250407b42eb1e8e8275075bee1b9b29e588d25af63ef4f401fe8",
+    "desktop/src/renderer/ui/index.ts": "e95669c75f930c43aeafdb550a4e31833efe60d519367552bfc3ae247b879581",
+    "desktop/src/renderer/DeploymentSetupView.vue": "c8bd059be0cb87d6e934e8cc77bec3dbaade5e1a9fc78f4a1812fc166078d4c2",
+    "desktop/src/shared/deployment-contracts.ts": "75220b57bd60e94fec64f928e366cdf744750627d9bd7df4288d03679a13eb47",
+    "desktop/src/main/deployment-progress.ts": "daaf2180d3f170decf6e2369cfe37dd1f24f565bf792298c22df1775758641f0",
+    "desktop/src/main/deployment-setup.ts": "e720287a1a34ce7f4c35a25bdf1c880839d47d02d715e044673b6955ec0dd117",
+    "desktop/src/main/main.ts": "359e3b8e78f5c8056f97f413759c31d6bc99b515df51a7d81edce2581fc2c163",
+    "tools/deploy/first_run.py": "778a9722ee0015ceae0bddbbe819fab1d30b58e0f951ed3d99d0a66b7a2d1bae",
+    "v5_server/business/h07_account_snapshot.py": "baed421134b54720a90b0a8e976a3559b7e048a572365002d0244afbc752a7dc"
+  },
+  "scopeBoundary": "No change to policy9/preset7 game initialization or existing gameplay gaps; no new official capture or old save deletion."
+}

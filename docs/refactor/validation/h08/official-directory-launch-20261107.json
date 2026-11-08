@@ -1,0 +1,392 @@
+{
+  "format_version": 1,
+  "date": "2026-11-07",
+  "strategy": "current-user-lightweight",
+  "clientRoot": "D:\\AetherGazerStarter\\AetherGazer",
+  "clientBuild": "native-hotfix-20261020-307-321",
+  "nativeStartupApp": 308,
+  "localApp": 307,
+  "localResource": 321,
+  "profileSha256": "74856879d4c4e31d757f510b659870932e463a61be48381fa0458bb1c20a7c91",
+  "deploymentSha256": "6fab6e2c8ebc2b8111c4bb3b6aaca71fcd48e25fbcd9d9d0dadfd50c47cb225e",
+  "installationId": "f8b92d94-d246-405b-888e-92f2a8e42eb7",
+  "adapterSha256": "7d9f08a0e376b70020e05d2c8b85db669f9fe0be10ed20c47eb2b11317baa358",
+  "brokerSha256": "e1d867856449509870480c8e332e54ca62588c44729a561554cb0750ba4199f5",
+  "networkPolicy": "process-loopback-v1",
+  "configurationLifetime": "owned-client-process",
+  "managerPackage": "D:\\ag-local\\desktop\\out\\portable-JETGrB\\Masurca Regulus-win32-x64",
+  "managerWarmPassed": true,
+  "managerColdPassed": true,
+  "runningAndClosedButtonStatesVerified": true,
+  "readOnlySmokes": [
+    "character screen/list",
+    "shop trading section daily procurement"
+  ],
+  "credentialsRequested": false,
+  "actualCurrentUserSidVerified": true,
+  "pinnedClientFilesUnchanged": true,
+  "sourceSdkUnchanged": true,
+  "sourcePrivatePrefsUnchanged": true,
+  "systemRoutingUnchanged": true,
+  "formalSaveUnchangedFromRoundBaseline": false,
+  "formalSavePreserved": true,
+  "original544TransactionPrefixPreserved": true,
+  "formalSave": {
+    "revision": 667,
+    "sha256": "47a29a064b1ec527141f0b5dce121ec8c95c7d9a357f04a21a86ac460faa02c3",
+    "transactions": 545
+  },
+  "ownedShutdownVerified": true,
+  "productionManagerReady": true,
+  "computerUse": "gpt-6.1-terra / max",
+  "rootHallAndButtonImagesReviewed": true,
+  "clientRuns": [
+    {
+      "label": "warm",
+      "runId": "16c5bbf2-d8dc-42b7-b938-f81fdea65fc3",
+      "instanceId": "048bcf04-e886-416a-b201-7c5549a9e4b9",
+      "manifestSha256": "517baaff2be0794bd2ec863b73656fe482c70930e98577d2d06d3793e5ed2837",
+      "pid": 15928,
+      "ownedNormalExit": true,
+      "gatewayCompatibilityObserved": true
+    },
+    {
+      "label": "cold",
+      "runId": "970854d9-8a63-4e8b-887e-941fdfa8393f",
+      "instanceId": "53459a6a-feb3-4cbe-a567-d9c11c608442",
+      "manifestSha256": "4ba25ff5f99e09cd793431be9601a51ccc7323038e2955f8a0c66ddab505e33c",
+      "pid": 6236,
+      "ownedNormalExit": true,
+      "gatewayCompatibilityObserved": true
+    }
+  ],
+  "failedAttempts": [
+    "r1 reached version-308 base request; fixed-307 gateway rejected HTTP400; no hall acceptance.",
+    "r2 passed SDK login but index file locks blocked exclusive reads; no hall acceptance.",
+    "r3 passed resource analysis/QTE; fixed-307 authentication rejected observed client_vs308/resource_vs321; no hall acceptance. All exited normally."
+  ],
+  "limitations": [
+    "SDK embedded browser and external shell/child paths remain refused.",
+    "Trusted pinned-client Winsock adaptation, not a general AFD sandbox.",
+    "Clean-device first deployment and actual official online login cycle remain untested.",
+    "Combat/victory testing belongs to the user."
+  ],
+  "inputs": [
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\control\\profile.json",
+      "sha256": "74856879d4c4e31d757f510b659870932e463a61be48381fa0458bb1c20a7c91"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\control\\deployment.json",
+      "sha256": "6fab6e2c8ebc2b8111c4bb3b6aaca71fcd48e25fbcd9d9d0dadfd50c47cb225e"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\tools\\lab\\run_local_service.py",
+      "sha256": "c0ecc9ff7b5b3dcba01b71371bfdb3ddfe0ad2c61ebf81110b5a3e4eb83a3f6d"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\tools\\lab\\local_service_binding.py",
+      "sha256": "e52c231ed8cb37e2b75110949919f157ea5a219d5c1e4fca69b275ee83147803"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\tools\\lab\\run_sdk_initialization_login.py",
+      "sha256": "65f8c2f998e76db88916db87bbf066bd119b0c02349f8416507e027186a1f633"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\tools\\runtime\\build_phase_manifest.py",
+      "sha256": "b363ce0abb3ffe2e2cb15ace7a1d91156f48f3b4ecad48bc6e4b2ee045d2d77d"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\tools\\lab\\start-local-service.ps1",
+      "sha256": "95e7235f560e2bf6a84b62de26401df7a97d29b2c0abe83a9041be06dc414083"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\tools\\lab\\start-client-initialization-login.ps1",
+      "sha256": "68c75eeed3434eae3527f04da90fda1e595b7917c2c567f4ebe373d75cd932a3"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\Start-Local-Service.bat",
+      "sha256": "1151b561896a267cec1818e3ff0ed07aa83b6922647a260922cadbd6e87b9271"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\tools\\lab\\deployment_instance.py",
+      "sha256": "cfd5779d65e79351238f39db6c06c2bbfcae8ca85ad5f089301c0d86e5c18941"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\tools\\lab\\deployment-instance.ps1",
+      "sha256": "780e4026c1cc8cfafa5be1d3fcd333833e8ea7ebbb2fb861243f0d9bc73d555d"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\tools\\lab\\deployment-client-verification.ps1",
+      "sha256": "e0399c49a4aeb4a6b0565df259bb16eba27930ea6a27904090c4f399485c6956"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\tools\\lab\\client-network-guard.ps1",
+      "sha256": "4450492974c304762a79175976ed3fc9b44907003b7e36dea2e962a0345f1fee"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\tools\\lab\\current_user_client.py",
+      "sha256": "e73a5cb9a6bc0a9147a2b2aafb43b3de4034069b20ebbe0c28fefd90aba1a1e7"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\tools\\lab\\current_user_runtime.py",
+      "sha256": "05d2dc911b26ab1e6a2c4eb9e66e525875f804786e69b75bc4f228373ca85825"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\tools\\lab\\start-current-user-client.ps1",
+      "sha256": "9008aaed3dfc2f2e79a4cdc57f26531495b826a639762d4cf29e92eabcb4f7ed"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\tools\\lab\\login_state_policy.py",
+      "sha256": "f4562bac048289790858949abcf080dbb1b2b2004dc1bd6099041eb866037e1d"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\tools\\launcher\\native\\adapter-manifest.json",
+      "sha256": "7167424e18f14b5b5d919dc36fb3d348051c9e7f981f5a3d98659e8ea1b7c55d"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\tools\\launcher\\native\\broker.exe",
+      "sha256": "e1d867856449509870480c8e332e54ca62588c44729a561554cb0750ba4199f5"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\tools\\launcher\\native\\adapter.dll",
+      "sha256": "7d9f08a0e376b70020e05d2c8b85db669f9fe0be10ed20c47eb2b11317baa358"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\tools\\lab\\login_state_policy.py",
+      "sha256": "f4562bac048289790858949abcf080dbb1b2b2004dc1bd6099041eb866037e1d"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\reference\\ownership\\network_guard_path.json",
+      "sha256": "5510f8b030d450a64e11128cab1010011dbe4b9b83031b364167c7bcaa5c69bf"
+    },
+    {
+      "path": "D:\\AetherGazerStarter\\AetherGazer\\AetherGazer.exe",
+      "sha256": "99a8b1f556afbe881025ba8c771ad6b2680984130232639c137f428918673524"
+    },
+    {
+      "path": "D:\\AetherGazerStarter\\AetherGazer\\AetherGazer_Data\\Plugins\\ZFGameBrowser.exe",
+      "sha256": "b8756fa3ec2195108df17ef8074c2deceb06e114ad1b0580445e98f74ba26ee8"
+    },
+    {
+      "path": "D:\\AetherGazerStarter\\AetherGazer\\AetherGazer_Data\\Plugins\\ZFProxyWeb.dll",
+      "sha256": "2c45764d445bbeacda091f214eaaf4faf6a43febf352d9657f7032e80aed01cf"
+    },
+    {
+      "path": "D:\\AetherGazerStarter\\AetherGazer\\AetherGazer_Data\\Plugins\\zf_cef.dll",
+      "sha256": "1a41359801a10913fde588f01318205ab9469283db21f700d0be3de24b2aea68"
+    },
+    {
+      "path": "D:\\AetherGazerStarter\\AetherGazer\\AetherGazer_Data\\StreamingAssets\\Windows\\AssetHash_Info.bytes",
+      "sha256": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda"
+    },
+    {
+      "path": "D:\\AetherGazerStarter\\AetherGazer\\AetherGazer_Data\\StreamingAssets\\Windows\\assethash_307_321_a66c600ea8c72f003e03969fdd352250.bytes",
+      "sha256": "35bc1339644d9940d10e22edf24cd6dd0e5208de917162b27e1e3ba0749eddda"
+    },
+    {
+      "path": "D:\\AetherGazerStarter\\AetherGazer\\AetherGazer_Data\\StreamingAssets\\Windows\\f\\9\\f9468cd00564c3c98e4f819210760be1.ys",
+      "sha256": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019"
+    },
+    {
+      "path": "D:\\AetherGazerStarter\\AetherGazer\\AetherGazer_Data\\il2cpp_data\\Metadata\\global-metadata.dat",
+      "sha256": "55f2c153bdd968d80265b76f6dfc4df55b4602579f0c8862d21545148bb51187"
+    },
+    {
+      "path": "D:\\AetherGazerStarter\\AetherGazer\\GameAssembly.dll",
+      "sha256": "e5ddc9c8e7a2de662935ad4f7ed2541edf2bff326b443fd4d99bc4871c3c7fa1"
+    },
+    {
+      "path": "D:\\AetherGazerStarter\\AetherGazer\\UnityCrashHandler64.exe",
+      "sha256": "7e51119d137787c6748f89f3fffff3dcd9d38ac9634378567c190a79807de8c1"
+    },
+    {
+      "path": "D:\\AetherGazerStarter\\AetherGazer\\UnityPlayer.dll",
+      "sha256": "5e539ba2b9ec9832b7a1ab4c25933a1471af698fef15b5aadf7cdffd906d0129"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\control\\initialization-login-approved-3b8395b9-876d-46ec-8041-0a72f1de4dd4\\binding\\phase-manifest.json",
+      "sha256": "aba746242b91f09fe78fd36ee88efe78f146c6e6dec4adca8369ba74c1683acc"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\v5_server\\business\\h06_local_login.py",
+      "sha256": "3df4c35ca4de1ba62e478333f0b7d930e63eaf19a039575779b090ae057237fd"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\application\\v5_server\\business\\h06_session.py",
+      "sha256": "224b39c52c80e92c7388f6716c0e22ee7f673da5ea481b7f7329d7f8a21653e0"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\official-route-review\\native-version-observed.json",
+      "sha256": "5a4a7b92f139126cfa63df38bbf742a1c3d51b68e8f1e947be38de8938e8b606"
+    },
+    {
+      "path": "D:\\ag-local\\desktop\\runtime.local.json",
+      "sha256": "65a4c5adfd6d8e6e8487e83dbbc13bc0ce62ec756be4c1f1bca1950ba1597204"
+    },
+    {
+      "path": "D:\\ag-local\\desktop\\out\\latest-package.json",
+      "sha256": "89a55cf3afe17e4d95200f73c621bbb87b5e60ccb79945e689ba99b91ad86508"
+    },
+    {
+      "path": "D:\\ag-local\\desktop\\out\\portable-JETGrB\\Masurca Regulus-win32-x64\\resources\\app.asar",
+      "sha256": "eb5508529443ca221421a37ce5c79728d93f0f07cc3cd85641721d7c120cf9fe"
+    },
+    {
+      "path": "D:\\ag-local\\desktop\\out\\portable-JETGrB\\Masurca Regulus-win32-x64\\resources\\local-runtime.json",
+      "sha256": "65a4c5adfd6d8e6e8487e83dbbc13bc0ce62ec756be4c1f1bca1950ba1597204"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\official-route-review\\identity-r4-warm.json",
+      "sha256": "a271febbcf96eb395c6134877cb9ba15a0c3e2169f7121d140c4616cced9d4b7"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\client-logs\\16c5bbf2-d8dc-42b7-b938-f81fdea65fc3\\broker-started.json",
+      "sha256": "043a1c2abe4b950e4247fbc7145c9cbac536eb0c06a8832ff829971d4c3e932f"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\client-logs\\16c5bbf2-d8dc-42b7-b938-f81fdea65fc3\\broker-exited.json",
+      "sha256": "008f7cf7f5f10d82c27ebf904443d6d974cae9fa9a6522b2e83c9b54acbf96c5"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\client-logs\\16c5bbf2-d8dc-42b7-b938-f81fdea65fc3\\client-exit.json",
+      "sha256": "3dff174807bf7577a132348892f1ecaac76ebb0a1a7487764f0594d4a21dd79e"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\client-logs\\16c5bbf2-d8dc-42b7-b938-f81fdea65fc3\\adapter-events.jsonl",
+      "sha256": "d61ed6b40be3b5f254b2f8cf5130c1553e08ec64ca79235c759c54c0fdb5f9b8"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\control\\initialization-login-manual-048bcf04-e886-416a-b201-7c5549a9e4b9\\controller-report.json",
+      "sha256": "60324f952f6f659079c76278c3dd69656a0e5462c9b949e40a188484cbe8b71d"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\control\\initialization-login-manual-048bcf04-e886-416a-b201-7c5549a9e4b9\\service-events.jsonl",
+      "sha256": "83d0c373d68c098aae2a696fac5cb9926a9c0c8a2d874c280315f3de3ec130bd"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\official-route-review\\identity-r4-cold.json",
+      "sha256": "06d128b7c11f1f269abf4cf88319fe4fd05d57846068fe42055a009800fbc359"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\client-logs\\970854d9-8a63-4e8b-887e-941fdfa8393f\\broker-started.json",
+      "sha256": "7798590545cd213ba23e18baab0587f51a2e2505ee239ea9223fb42d8b1ed085"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\client-logs\\970854d9-8a63-4e8b-887e-941fdfa8393f\\broker-exited.json",
+      "sha256": "75f470ca0bc7bbc765b0d6d8bd21a1a214ce32ee7886048ffab140aa17eab026"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\client-logs\\970854d9-8a63-4e8b-887e-941fdfa8393f\\client-exit.json",
+      "sha256": "5dd9d5e93364b03373147cfdcda35da45e4075b01068c0484061a1d9d3c8a792"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\client-logs\\970854d9-8a63-4e8b-887e-941fdfa8393f\\adapter-events.jsonl",
+      "sha256": "88015d4ece1ae7dcc87753dd3ed748ac1926cb304e3695af7cf7c6566b0ecfc1"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\control\\initialization-login-manual-53459a6a-feb3-4cbe-a567-d9c11c608442\\controller-report.json",
+      "sha256": "5deff3b537e46a96195d14f65b6fda4c881b77cb33d176e9eae0539d1928b526"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\control\\initialization-login-manual-53459a6a-feb3-4cbe-a567-d9c11c608442\\service-events.jsonl",
+      "sha256": "3779dc5621fbfe8b84180f29e2ec1cab0bda54db1689a9773b8b768f778f08cb"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\control\\manual-service-current.json",
+      "sha256": "fc4df3a2295c13c73079774df4dae4e19c801a00362ad1a362496697d0d2acc9"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\official-route-review\\lab-done-review.json",
+      "sha256": "d54e7d4337c609aa056d17c506b220c169fc6ce56aedfb41b74e61a13f456eca"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\official-route-review\\initialized-review.json",
+      "sha256": "d54e7d4337c609aa056d17c506b220c169fc6ce56aedfb41b74e61a13f456eca"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\official-route-review\\failed-exit-review.json",
+      "sha256": "d54e7d4337c609aa056d17c506b220c169fc6ce56aedfb41b74e61a13f456eca"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\official-route-review\\initialized-r2-review.json",
+      "sha256": "d54e7d4337c609aa056d17c506b220c169fc6ce56aedfb41b74e61a13f456eca"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\official-route-review\\r2-analysis-exit-review.json",
+      "sha256": "d54e7d4337c609aa056d17c506b220c169fc6ce56aedfb41b74e61a13f456eca"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\official-route-review\\initialized-r3-review.json",
+      "sha256": "d54e7d4337c609aa056d17c506b220c169fc6ce56aedfb41b74e61a13f456eca"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\official-route-review\\r3-auth-exit-review.json",
+      "sha256": "d54e7d4337c609aa056d17c506b220c169fc6ce56aedfb41b74e61a13f456eca"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\official-route-review\\initialized-r4-review.json",
+      "sha256": "d54e7d4337c609aa056d17c506b220c169fc6ce56aedfb41b74e61a13f456eca"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\official-route-review\\warm-hall-review.json",
+      "sha256": "d54e7d4337c609aa056d17c506b220c169fc6ce56aedfb41b74e61a13f456eca"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\official-route-review\\warm-exit-review.json",
+      "sha256": "d54e7d4337c609aa056d17c506b220c169fc6ce56aedfb41b74e61a13f456eca"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\official-route-review\\cold-hall-review.json",
+      "sha256": "d54e7d4337c609aa056d17c506b220c169fc6ce56aedfb41b74e61a13f456eca"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\official-route-review\\cold-exit-review.json",
+      "sha256": "d54e7d4337c609aa056d17c506b220c169fc6ce56aedfb41b74e61a13f456eca"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\official-route-review\\final-review.json",
+      "sha256": "d54e7d4337c609aa056d17c506b220c169fc6ce56aedfb41b74e61a13f456eca"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\native\\official-directory-r4-warm-hall.png",
+      "sha256": "ca63dbe6a4d9f18cd9ff9f3298f9dd702e05cf01fb2f87d9328cdaddacecdd47"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\native\\official-directory-r4-warm-running.png",
+      "sha256": "631fd87cae06abe64f2b3dccf96a18ac40562e74c1f666f9f92986c6ac960753"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\native\\official-directory-r4-warm-closed.png",
+      "sha256": "647700c29a8f77610ebe0d16b73864482d217e9e38852478d1151d6128983557"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\native\\official-directory-r4-cold-hall.png",
+      "sha256": "dfdfa4bd3d261a7cbda319f25c12b44df554ae77b6a7f045cb8357887f06d117"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\native\\official-directory-r4-cold-running.png",
+      "sha256": "44745fdfaa6d0bec4ca987ceb388d372af1b56c37c46d5a7a4c57777ae753b4e"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\native\\official-directory-r4-cold-closed.png",
+      "sha256": "90d341a7af5b59ef3ca480be661df5fd79709d1e19b163cc000484f1562d6f5f"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\native\\official-directory-r4-warm-characters.png",
+      "sha256": "b7d7865a5af0e422d4c57a4de272eb464b97200401fe53c7221e4b22059ed67a"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\native\\official-directory-r4-warm-daily.png",
+      "sha256": "4632bcb6d875e41755aa4726f497768cc8b2eb16cf5a460934e77267152676c9"
+    },
+    {
+      "path": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r1\\client-logs\\0f5a07b1-1fa2-490b-939a-657ad763a4dc\\broker-exited.json",
+      "sha256": "9bfaf7a27a6b6f402c00c968460a86659fd180189d42c3448721040ab35383b5"
+    },
+    {
+      "path": "D:\\ag-local\\qa\\h08-login-adapter-real-20261107\\official-route-review\\final.json",
+      "sha256": "99376031c7b7dd6ff587b4b0aca7386bbc2d1e40c0a83b8f48b015d5c763fff3"
+    }
+  ]
+}

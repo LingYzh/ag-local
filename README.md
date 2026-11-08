@@ -22,7 +22,9 @@ npm run dev
 
 桌面、Python 控制面及打包命令详见 [desktop/README.md](desktop/README.md)。
 
-在仓库根目录运行 `Start-Masurca-Regulus.bat` 可启动已经校验的最新 Windows 包。默认只打开管理界面；“启动服务”只开服，“启动客户端”再单独打开隔离游戏，无需终端命令。游戏运行时先正常退出游戏，再关闭管理窗口。[本轮交付与操作](docs/refactor/h08-client-launch.md)。`Start-Local-Service.bat` 是独立 CLI 入口，与桌面共用独占锁，不能同时接管同一服务。GM 后续范围见[能力与分期计划](docs/refactor/gm-capability-plan.md)。
+2026-11-07：本机已使用当前 Windows 用户复用官服安装目录，正式按钮暖/冷大厅、运行中按钮锁定及退出恢复通过，启动免旧账户凭据。进程内重定向随退出结束，官服登录状态和原存档保留。见[实施与验收](docs/refactor/official-directory-launch-20261107.md)及[当前交接](docs/refactor/handoff-20261107-official-directory.md)。新设备首次配置、SDK 网页与新策略下的真实战斗仍待验。
+
+双击仓库根目录的 `MasurcaRegulus.exe` 启动经过校验的最新 Windows 包，无需运行 BAT。默认只打开管理界面；“启动服务”只开服，“启动客户端”再单独打开本地游戏。游戏运行时先正常退出游戏，再关闭管理窗口。[EXE 入口与验证](docs/refactor/exe-launcher-20261107.md) · [操作步骤](docs/refactor/h08-desktop-operation.md)。首次从源码构建运行 `npm run package`，已有桌面包时可单独运行 `npm run launcher:build`；二进制不入 Git。旧 BAT 保留兼容，`Start-Local-Service.bat` 仍是独立 CLI 入口，与桌面共用独占锁。跨设备部署及取消隔离账户依赖见[迁移方案](docs/refactor/current-user-deployment-plan-20261107.md)。GM 后续范围见[能力与分期计划](docs/refactor/gm-capability-plan.md)。
 
 Python 静态工具使用固定的 CPython 3.14.6 Windows x64 运行时和带 wheel 哈希的依赖锁。先从仓库根目录建立新环境，再运行隔离的合成测试：
 

@@ -369,20 +369,38 @@ def mainline_rewards(transaction: dict) -> list[dict[str, int]]:
             for item_id, amount in rules.MAINLINE_STAGES[transaction["target_id"]]["rewards"]]
 
 
+def _hero_reward_routes(own: dict) -> dict[int, str]:
+    from v5_server.business.h08_item_grants import _locked_hero_row
+    hero_rows = own.get("hero_info_list") if type(own) is dict else None
+    if type(hero_rows) is not list:
+        _fail("hero-reward-branch-unsupported")
+    by_id = {}
+    for row in hero_rows:
+        base = row.get("hero_base_info") if type(row) is dict else None
+        ident = base.get("id") if type(base) is dict else None
+        if not _uint(ident, minimum=1) or ident in by_id:
+            _fail("hero-reward-branch-unsupported")
+        by_id[ident] = row
+    result = {}
+    for hero_id, max_star in rules.MAX_TRANSCENDED_REWARD_HEROES.items():
+        row = by_id.get(hero_id)
+        if row is None or row == _locked_hero_row(hero_id):
+            result[hero_id] = "new"
+        elif (type(row.get("unlock")) is int and row["unlock"] == 1 and
+              type(row["hero_base_info"].get("star")) is int and
+              row["hero_base_info"]["star"] == max_star):
+            result[hero_id] = "fragment"
+        else:
+            _fail("hero-reward-branch-unsupported")
+    return result
+
+
 def _mainline_reward_routes(transaction: dict, own: dict, values: dict) -> None:
-    for reward in mainline_rewards(transaction):
+    rewards = mainline_rewards(transaction)
+    if any(reward["id"] in rules.MAX_TRANSCENDED_REWARD_HEROES for reward in rewards):
+        _hero_reward_routes(own)
+    for reward in rewards:
         if reward["id"] in rules.MAX_TRANSCENDED_REWARD_HEROES:
-            hero_rows = own.get("hero_info_list")
-            if type(hero_rows) is not list:
-                _fail("hero-reward-branch-unsupported")
-            matches = [row for row in hero_rows if type(row) is dict
-                       and type(row.get("hero_base_info")) is dict
-                       and row["hero_base_info"].get("id") == reward["id"]]
-            if (len(matches) != 1 or type(matches[0].get("unlock")) is not int
-                    or matches[0]["unlock"] != 1
-                    or type(matches[0]["hero_base_info"].get("star")) is not int
-                    or matches[0]["hero_base_info"].get("star") != rules.MAX_TRANSCENDED_REWARD_HEROES[reward["id"]]):
-                _fail("hero-reward-branch-unsupported")
             continue
         if reward["id"] == 2340001:
             if transaction["request"]["servant_uid"] != _next_servant_uid(values):
@@ -399,7 +417,20 @@ def _mainline_fragment_candidate(transaction: dict, own: dict) -> dict:
     if (transaction["kind"] != "chapter_mainline_clear" or transaction["target_id"] != 1030007
             or not transaction["request"]["first_clear"]):
         return own
+    routes = _hero_reward_routes(own)
     result = deepcopy(own)
+    from v5_server.business.h08_item_grants import _locked_hero_row
+    for hero_id, route in routes.items():
+        if route == "new":
+            existing = next((row for row in result["hero_info_list"] if row["hero_base_info"]["id"] == hero_id), None)
+            if existing is None:
+                existing = _locked_hero_row(hero_id)
+                result["hero_info_list"].append(existing)
+            existing["unlock"] = 1
+    from v5_server.business.h07_favor_gifts import ensure_owned_archives
+    from v5_server.business.h07_role_archive_rules import sync_archive_unlocks
+    ensure_owned_archives(result)
+    sync_archive_unlocks(result)
     rows = result.get("piece_list")
     if type(rows) is not list:
         _fail("hero-piece-list-invalid")
@@ -411,6 +442,8 @@ def _mainline_fragment_candidate(transaction: dict, own: dict) -> dict:
             _fail("hero-piece-row-invalid")
         by_id[row["id"]] = row
     for hero_id, (_fragment_id, amount) in rules.MAINLINE_HERO_FRAGMENT_REWARDS.items():
+        if routes[hero_id] != "fragment":
+            continue
         row = by_id.get(hero_id)
         if row is None:
             row = {"id": hero_id, "num": 0}
@@ -421,15 +454,17 @@ def _mainline_fragment_candidate(transaction: dict, own: dict) -> dict:
     return result
 
 
-def mainline_fragment_notifications(transaction: dict, own: dict) -> list[tuple]:
+def mainline_fragment_notifications(transaction: dict, own: dict, before: dict | None = None) -> list[tuple]:
     """Return the two captured absolute fragment-item updates, never another grant."""
     validate_intent(transaction)
     if (transaction["kind"] != "chapter_mainline_clear" or transaction["target_id"] != 1030007
             or not transaction["request"]["first_clear"]):
         return []
     counts = {row["id"]: row["num"] for row in own["piece_list"]}
+    routes = _hero_reward_routes(before) if before is not None else {hero: "fragment" for hero in counts}
     return [(17023, "p17_pb.sc_17023", {"normal_items": [{"id": fragment, "num": counts[hero]}]})
-            for hero, (fragment, _amount) in rules.MAINLINE_HERO_FRAGMENT_REWARDS.items()]
+            for hero, (fragment, _amount) in rules.MAINLINE_HERO_FRAGMENT_REWARDS.items()
+            if routes.get(hero) == "fragment" and hero in counts]
 
 
 def _mainline_owned_exp(transaction: dict, own: dict) -> dict:

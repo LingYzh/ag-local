@@ -14,6 +14,7 @@ import hashlib
 import http.client
 import json
 import math
+import types
 import os
 from pathlib import Path
 import queue
@@ -56,6 +57,15 @@ LAUNCH_PATHS = (
     "tools/lab/run_sdk_initialization_login.py", "tools/runtime/build_phase_manifest.py",
     "tools/lab/start-local-service.ps1", "tools/lab/start-client-initialization-login.ps1",
     "Start-Local-Service.bat",
+)
+V2_LAUNCH_PATHS = LAUNCH_PATHS + (
+    "tools/lab/deployment_instance.py", "tools/lab/deployment-instance.ps1",
+    "tools/lab/deployment-client-verification.ps1",
+    "tools/lab/client-network-guard.ps1",
+)
+V3_LAUNCH_PATHS = V2_LAUNCH_PATHS + (
+    "tools/lab/current_user_client.py", "tools/lab/current_user_runtime.py",
+    "tools/lab/start-current-user-client.ps1", "tools/lab/login_state_policy.py",
 )
 DATA_GUARD_NAMES = {
     "SDK-cache-ownership.json", "local-sdk-cache-seed.json", "local-initialization-session.json",
@@ -147,9 +157,15 @@ class DesktopControl:
         self.output_closed = False
         self._seen = set()
         self._seen_order = deque()
+        self._reader = None
 
     def start(self):
-        threading.Thread(target=self._read_requests, daemon=True).start()
+        self._reader = threading.Thread(target=self._read_requests, daemon=True)
+        self._reader.start()
+
+    def wait_for_reader(self):
+        if self._reader is not None:
+            self._reader.join(timeout=2)
 
     def _read_requests(self):
         try:
@@ -280,19 +296,106 @@ def _verified(spec):
     return raw
 
 
+def _deployment_module(profile):
+    # Execute only the exact source bytes admitted by the launch-file binding.
+    source = _verified({"path": str(ROOT / "tools/lab/deployment_instance.py"),
+                        "sha256": profile["launch_files"]["tools/lab/deployment_instance.py"]})
+    module = types.ModuleType("verified_deployment_instance")
+    exec(compile(source, str(ROOT / "tools/lab/deployment_instance.py"), "exec"), module.__dict__)
+    return module
+
+
+def _deployment_from_module(profile, module):
+    spec = profile["deployment_instance"]
+    if type(spec) is not dict or set(spec) != {"path", "sha256"}:
+        _fail("deployment-binding-invalid")
+    try:
+        return module.load(spec["path"], spec["sha256"])
+    except ValueError as error:
+        if str(error) == "deployment-strategy-unsupported":
+            _fail("deployment-strategy-unsupported")
+        _fail("deployment-instance-invalid")
+    except (OSError, TypeError):
+        _fail("deployment-instance-invalid")
+
+
+def _deployment(profile):
+    return _deployment_from_module(profile, _deployment_module(profile))
+
+
+def _inside(path, root):
+    try:
+        Path(path).relative_to(Path(root))
+        return True
+    except (ValueError, TypeError):
+        return False
+
+
 def load_profile(path):
     raw = _read(path, MAX_PROFILE_BYTES)
     profile = _json(raw)
-    if (type(profile) is not dict or set(profile) != PROFILE_FIELDS
-            or type(profile["format_version"]) is not int or profile["format_version"] != 1
+    if type(profile) is not dict or type(profile.get("format_version")) is not int:
+        _fail("profile-contract-invalid")
+    version = profile["format_version"]
+    if version == 1:
+        fields = PROFILE_FIELDS
+        launch_paths = LAUNCH_PATHS
+    elif version == 2:
+        fields = PROFILE_FIELDS | {"deployment_instance"}
+        launch_paths = V2_LAUNCH_PATHS
+    elif version == 3:
+        fields = PROFILE_FIELDS | {"deployment_instance", "client_adapter_manifest"}
+        launch_paths = V3_LAUNCH_PATHS
+    else:
+        _fail("profile-contract-invalid")
+    if (set(profile) != fields
             or (profile["ttl_seconds"] is not None and (
                 type(profile["ttl_seconds"]) is not int or not 30 <= profile["ttl_seconds"] <= 3600))
-            or profile["data_root"] != str(DATA_ROOT)):
+            or type(profile["data_root"]) is not str
+            or (version == 1 and profile["data_root"] != str(DATA_ROOT))):
         _fail("profile-contract-invalid")
-    if type(profile["launch_files"]) is not dict or set(profile["launch_files"]) != set(LAUNCH_PATHS):
+    if type(profile["launch_files"]) is not dict or set(profile["launch_files"]) != set(launch_paths):
         _fail("launch-source-set-invalid")
     for relative, digest in profile["launch_files"].items():
         _verified({"path": str(ROOT / relative), "sha256": digest})
+    deployment_module = None
+    if version == 1:
+        layout = None
+    elif version == 2:
+        layout = _deployment(profile)
+    else:
+        deployment_module = _deployment_module(profile)
+        layout = _deployment_from_module(profile, deployment_module)
+        if (layout.get("format_version") != 2 or layout.get("strategy") != "current-user-lightweight"
+                or type(layout.get("adapter_manifest_path")) is not str):
+            _fail("deployment-layout-mismatch")
+        adapter_spec = profile["client_adapter_manifest"]
+        if (type(adapter_spec) is not dict or set(adapter_spec) != {"path", "sha256"}
+                or type(adapter_spec["path"]) is not str or type(adapter_spec["sha256"]) is not str
+                or not _HASH.fullmatch(adapter_spec["sha256"])
+                or adapter_spec["path"] != layout["adapter_manifest_path"]):
+            _fail("client-adapter-manifest-binding-invalid")
+        load_adapter_manifest = getattr(deployment_module, "load_adapter_manifest", None)
+        if not callable(load_adapter_manifest):
+            _fail("client-adapter-manifest-loader-invalid")
+        try:
+            adapter_manifest = load_adapter_manifest(adapter_spec["path"], adapter_spec["sha256"],
+                                                     layout["application_root"])
+        except (OSError, TypeError, ValueError):
+            _fail("client-adapter-manifest-invalid")
+        policy_pin = profile["launch_files"].get("tools/lab/login_state_policy.py")
+        if type(policy_pin) is not str or adapter_manifest["policy"]["sha256"] != policy_pin:
+            _fail("client-adapter-policy-binding-invalid")
+    if layout is not None:
+        if ((version == 2 and (layout.get("format_version") != 1 or layout.get("strategy") != "legacy-account"))
+                or Path(layout["application_root"]) != ROOT or profile["data_root"] != layout["data_root"]
+                or type(profile["python"]) is not dict
+                or not _inside(profile["python"].get("path", ""), layout["runtime_root"])
+                or not _inside(path, layout["control_root"])
+                or type(profile["approved_manifest"]) is not dict
+                or not _inside(profile["approved_manifest"].get("path", ""), layout["control_root"])
+                or not _inside(profile["deployment_instance"]["path"], layout["control_root"])):
+            _fail("deployment-layout-mismatch")
     if Path(profile["python"]["path"]) != Path(sys.executable):
         _fail("interpreter-origin-invalid")
     _verified(profile["python"])
@@ -336,8 +439,8 @@ def load_profile(path):
     for name, digest in guards.items():
         if type(name) is not str or Path(name).name != name:
             _fail("guard-name-invalid")
-        _verified({"path": str(DATA_ROOT / name), "sha256": digest})
-    _plain(PRIVATE_ROOT, directory=True)
+        _verified({"path": str(Path(profile["data_root"]) / name), "sha256": digest})
+    _plain(Path(layout["control_root"]) if layout else PRIVATE_ROOT, directory=True)
     return profile, approved, template_raw, _sha(raw)
 
 
@@ -375,9 +478,21 @@ def assert_ports_free(listeners):
 
 
 @contextmanager
-def owner_lock():
-    path = PRIVATE_ROOT / "manual-service.lock"
-    if path.exists():
+def owner_lock(store_path=None, control_root=None):
+    path = (control_root or PRIVATE_ROOT) / "manual-service.lock"
+    with _lock_file(path):
+        if store_path is None:
+            yield
+        else:
+            store = _plain(store_path)
+            with _lock_file(store.parent / (store.name + ".service.lock")):
+                yield
+
+
+@contextmanager
+def _lock_file(path):
+    _plain(path.parent, directory=True)
+    if os.path.lexists(path):
         _plain(path)
     with path.open("a+b") as stream:
         stream.seek(0, os.SEEK_END)
@@ -531,6 +646,7 @@ class OwnedPhase:
         self.stopped = False
         self.requests = RequestJournal()
         self.journal_write_failed = False
+        self.stdout_line_count = 0
 
     def start(self):
         self.stderr = (self.output / "service-stderr.txt").open("xb")
@@ -551,6 +667,7 @@ class OwnedPhase:
     def _pump(self):
         try:
             for line in self.process.stdout:
+                self.stdout_line_count += 1
                 if len(line.encode("utf-8")) > MAX_CONTROL_RESPONSE_BYTES:
                     self.events.put({"event": "invalid-record"})
                     return
@@ -650,24 +767,28 @@ class OwnedPhase:
 
     def close(self):
         if self.process is None:
-            return
+            return None
+        already_exited = self.process.poll() is not None
         try:
-            if self.process.poll() is None:
-                # Status is independently checked immediately before shutdown.
+            if not already_exited:
                 if self.verified:
                     self.status()
                     self.send("shutdown")
                     self.expect("stopped", 20)
                     self.stopped = True
                 else:
-                    # Owned pipe EOF is the bootstrap's failure-cleanup protocol.
                     self.process.stdin.close()
                 self.process.wait(timeout=20)
             if self.thread is not None:
                 self.thread.join(timeout=3)
                 if self.thread.is_alive():
                     _fail("private-journal-not-finished")
-            if self.process.returncode != 0 or (self.verified and not self.stopped):
+            if self.process.returncode == 0 and (not self.verified or self.stopped):
+                cleanup_kind = "verified-phase-shutdown" if self.verified else None
+            elif (already_exited and self.process.returncode == 1 and not self.verified
+                  and self.thread is not None and self.stdout_line_count == 0):
+                cleanup_kind = "admission-rejected-no-listener"
+            else:
                 _fail("owned-shutdown-failed")
         finally:
             if self.process.poll() is not None:
@@ -681,16 +802,38 @@ class OwnedPhase:
                         self.journal_write_failed = True
                 if self.stderr is not None:
                     self.stderr.close()
-        if (self.output / "service-stderr.txt").stat().st_size:
+        stderr_path = self.output / "service-stderr.txt"
+        if cleanup_kind == "admission-rejected-no-listener":
+            raw = _read(stderr_path, 4096)
+            try:
+                if (not raw.endswith(b"\n") or raw.count(b"\n") != 1 or
+                        _json(raw) != {"event": "admission_failed", "code": "MODULE_PATH_MISMATCH"}):
+                    _fail("admission-rejection-unverified")
+            except (ValueError, UnicodeError):
+                _fail("admission-rejection-unverified")
+        elif stderr_path.stat().st_size:
             _fail("service-stderr-not-empty")
         assert_ports_free(self.manifest["listeners"])
+        if cleanup_kind == "admission-rejected-no-listener":
+            assert_ports_free(self.manifest["listeners"])
+        return cleanup_kind
 
 
-def _preview_launcher():
+def _preview_launcher(deployment=None):
     script = ROOT / "tools/lab/start-client-initialization-login.ps1"
-    command = [r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "-NoProfile", "-EP", "Bypass",
+    system_root = Path(os.environ.get("SystemRoot", r"C:\Windows"))
+    command = [str(system_root / "System32/WindowsPowerShell/v1.0/powershell.exe"), "-NoProfile", "-EP", "Bypass",
                "-File", str(script), "-Mode", "Preview"]
-    result = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8-sig", timeout=60)
+    if deployment is not None:
+        command += ["-DeploymentPath", deployment["path"], "-DeploymentSha256", deployment["sha256"]]
+    environment = os.environ.copy()
+    # PowerShell 7 module paths can break WinPS 5.1 module discovery. Keep the
+    # correction local to this child, just as in current-user network checks.
+    for name in tuple(environment):
+        if name.casefold() == "psmodulepath":
+            del environment[name]
+    result = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                            encoding="utf-8-sig", timeout=60, env=environment)
     if result.returncode != 0:
         _fail("client-launcher-preview-failed")
     value = _json(result.stdout.encode("utf-8"))
@@ -725,6 +868,9 @@ def run(profile_path, check=False, desktop=None):
     if desktop is not None:
         profile["_desktop_profile_sha256"] = profile_digest
         desktop.check_parent()
+    layout = _deployment(profile) if profile.get("format_version") in (2, 3) else None
+    data_root = Path(layout["data_root"]) if layout else DATA_ROOT
+    control_root = Path(layout["control_root"]) if layout else PRIVATE_ROOT
     assert_ports_free(approved["listeners"])
     if check:
         # Full runtime set/content checks remain at manifest creation and the
@@ -735,16 +881,18 @@ def run(profile_path, check=False, desktop=None):
     sys.path.insert(0, str(ROOT))
     from tools.lab import run_sdk_initialization_login as controller
     from tools.lab import local_service_binding as binding_helper
-    with owner_lock():
+    with owner_lock(Path(profile["store_path"]), control_root):
         instance = str(uuid.uuid4())
-        output = PRIVATE_ROOT / ("initialization-login-manual-" + instance)
+        output = control_root / ("initialization-login-manual-" + instance)
         stage_started = time.monotonic()
         try:
             args = build_arguments(profile, approved, _json(template_raw), output)
             controller._validate_module_contract()
             _progress(desktop, "preparing", "Preparing a new service instance...")
-            prepared = controller._prepare(
-                args, argparse.ArgumentParser(), approved_runtime=approved["runtime"])
+            prepare_kwargs = {"approved_runtime": approved["runtime"]}
+            if layout is not None:
+                prepare_kwargs["output_root"] = control_root
+            prepared = controller._prepare(args, argparse.ArgumentParser(), **prepare_kwargs)
             manifest, binding = prepared["manifest"], prepared["binding"]
             try:
                 binding_helper.validate_prepared_manifest(manifest, approved)
@@ -766,6 +914,8 @@ def run(profile_path, check=False, desktop=None):
             report.update(controller_mode="desktop", owner_id=desktop.owner)
         stop_request = None
         stop_reason = "command"
+        startup_error = False
+        desktop_ready_sent = False
         started_at = None
         expiry = None
         current_stage = "phase_start"
@@ -791,16 +941,19 @@ def run(profile_path, check=False, desktop=None):
                     desktop.check_parent()
                     desktop.progress("binding")
                 receipt = binding_helper.install_client_binding(
-                    DATA_ROOT, manifest, _read(Path(binding["path"])), instance, template_raw,
+                    data_root, manifest, _read(Path(binding["path"])), instance, template_raw,
                     profile["guard_hashes"], Path(profile["store_path"]))
                 for name, digest in profile["guard_hashes"].items():
-                    _verified({"path": str(DATA_ROOT / name), "sha256": digest})
+                    _verified({"path": str(data_root / name), "sha256": digest})
             finally:
                 startup_durations["binding"] = max(0, round((time.monotonic() - stage_started) * 1000))
             current_stage = "preview"
             stage_started = time.monotonic()
             try:
-                _preview_launcher()
+                if layout is None:
+                    _preview_launcher()
+                else:
+                    _preview_launcher(profile["deployment_instance"])
             finally:
                 startup_durations["preview"] = max(0, round((time.monotonic() - stage_started) * 1000))
             if desktop is not None:
@@ -813,11 +966,11 @@ def run(profile_path, check=False, desktop=None):
                           binding_receipt_sha256=_sha(_read(output / "client-binding-receipt.json")),
                           ttl_seconds=None, expires_utc=None)
             _write_record(output / "manual-session.json", {**report, "status": "running"})
-            _write_record(PRIVATE_ROOT / "manual-service-current.json",
+            _write_record(control_root / "manual-service-current.json",
                           {**report, "status": "running", "output": str(output)})
             if desktop is not None:
                 desktop.check_parent()
-                desktop.send("ready", snapshot=_service_snapshot(
+                desktop_ready_sent = desktop.send("ready", snapshot=_service_snapshot(
                     profile, manifest, binding, instance, started_at, expiry, "READY"))
                 commands = desktop.requests
             else:
@@ -871,6 +1024,7 @@ def run(profile_path, check=False, desktop=None):
                     stop_reason = "eof"
             report["passed"] = True
         except BaseException as error:
+            startup_error = not desktop_ready_sent
             if not startup_timing_written:
                 failed_stage = current_stage
             report["failure_class"] = type(error).__name__
@@ -886,8 +1040,16 @@ def run(profile_path, check=False, desktop=None):
             try:
                 if desktop is not None:
                     desktop.progress("stopping")
-                phase.close()
-                report.update(graceful_shutdown_exit_code=0, service_stderr_bytes=0,
+                cleanup_kind = phase.close()
+                if desktop is not None and startup_error and cleanup_kind in (
+                        "verified-phase-shutdown", "admission-rejected-no-listener"):
+                    desktop.send("startup-cleaned", profileSha256=profile_digest,
+                                 instanceId=instance, manifestSha256=binding["sha256"],
+                                 listeners=manifest["listeners"], cleanupKind=cleanup_kind,
+                                 phaseExitCode=phase.process.returncode)
+                report.update(graceful_shutdown_exit_code=getattr(phase.process, "returncode", 0),
+                              service_stderr_bytes=((output / "service-stderr.txt").stat().st_size
+                                                    if cleanup_kind == "admission-rejected-no-listener" else 0),
                               listener_closed_by_exclusive_bind=True, private_identity_verified=phase.verified,
                               shutdown_requested=phase.stopped,
                               journal_write_failed=getattr(phase, "journal_write_failed", False))
@@ -897,7 +1059,7 @@ def run(profile_path, check=False, desktop=None):
             finally:
                 _write_record(output / "controller-report.json", report)
                 _write_record(output / "manual-session.json", {**report, "status": "stopped" if phase.stopped else "failed"})
-                _write_record(PRIVATE_ROOT / "manual-service-current.json",
+                _write_record(control_root / "manual-service-current.json",
                               {**report, "status": "stopped" if phase.stopped else "failed", "output": str(output)})
         if desktop is not None:
             snapshot = _service_snapshot(profile, manifest, binding, instance, started_at, expiry, "STOPPED")
@@ -938,6 +1100,10 @@ def main():
             desktop.send("failure", code="desktop-controller-failed")
         else:
             print("Local service failed (" + type(error).__name__ + "); inspect the private run directory.", file=sys.stderr)
+    if desktop is not None:
+        # The parent closes its input pipe after receiving failure. Give the
+        # daemon reader time to release stdin before interpreter finalization.
+        desktop.wait_for_reader()
     return 1
 
 

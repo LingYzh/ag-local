@@ -1151,7 +1151,7 @@ class InitializationConnection:
         hero_id = request.get("hero_id")
         if type(hero_id) is not int:
             self._reject(frame.command, "hero-info-payload-invalid")
-        if self._plan._content["format_version"] == 5:
+        if self._plan._content["format_version"] in (5, 6):
             allowed_heroes = self._plan._content["allowed_hero_skins"]
             is_owned = str(hero_id) in allowed_heroes
         else:
@@ -1662,25 +1662,25 @@ class InitializationConnection:
             extension_reply = self._handle_extension_rpc(frame)
             if extension_reply is not None:
                 return extension_reply
-            if command == 14042 and self._plan._content["format_version"] in (3, 4, 5):
+            if command == 14042 and self._plan._content["format_version"] in (3, 4, 5, 6):
                 return self._handle_hero_info_query(frame)
-            if command == 32054 and self._plan._content["format_version"] in (3, 4, 5):
+            if command == 32054 and self._plan._content["format_version"] in (3, 4, 5, 6):
                 return self._handle_poster_touch(frame)
-            if command == 14034 and self._plan._content["format_version"] in (3, 4, 5):
+            if command == 14034 and self._plan._content["format_version"] in (3, 4, 5, 6):
                 return self._handle_skin_selection(frame)
-            if command == 32108 and self._plan._content["format_version"] in (3, 4, 5):
+            if command == 32108 and self._plan._content["format_version"] in (3, 4, 5, 6):
                 return self._handle_home_scene(frame)
-            if command == 12026 and self._plan._content["format_version"] in (3, 4, 5):
+            if command == 12026 and self._plan._content["format_version"] in (3, 4, 5, 6):
                 return self._handle_home_bgm(frame)
-            if command == 32132 and self._plan._content["format_version"] in (3, 4, 5):
+            if command == 32132 and self._plan._content["format_version"] in (3, 4, 5, 6):
                 return self._handle_poster_selection_push(frame)
-            if command == 27012 and self._plan._content["format_version"] in (3, 4, 5):
+            if command == 27012 and self._plan._content["format_version"] in (3, 4, 5, 6):
                 return self._handle_chat_ui_notification_push(frame)
-            if command == 19036 and self._plan._content["format_version"] in (3, 4, 5):
+            if command == 19036 and self._plan._content["format_version"] in (3, 4, 5, 6):
                 return self._handle_empty_chat_receipt_push(frame)
-            if command == 38014 and self._plan._content["format_version"] in (3, 4, 5):
+            if command == 38014 and self._plan._content["format_version"] in (3, 4, 5, 6):
                 return self._handle_telemetry_push(frame)
-            if command == 38016 and self._plan._content["format_version"] in (3, 4, 5):
+            if command == 38016 and self._plan._content["format_version"] in (3, 4, 5, 6):
                 return self._handle_stay_time_push(frame)
             if command != 10050:
                 self._validate_postauth_header(frame, heartbeat=False)
@@ -1696,7 +1696,7 @@ __all__ = ["InitializationError", "InitializationPlan", "InitializationConnectio
 def load_initialization_plan(schema_raw, content_raw, seed_raw, plan_raw, *, session_config_sha256, clock=None):
     """Select an explicit artifact generation without weakening either contract."""
     content = _load_json(content_raw, "initialization-content")
-    if content.get("format_version") == 5:
+    if content.get("format_version") in (5, 6):
         from v5_server.business.h07_account_snapshot import OwnAccountPlan
         implementation = OwnAccountPlan
     else:

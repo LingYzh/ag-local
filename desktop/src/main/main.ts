@@ -1,5 +1,5 @@
 import { app, BrowserWindow, dialog, ipcMain, session, shell, utilityProcess } from 'electron';
-import { realpath, stat } from 'node:fs/promises';
+import { realpath, stat, readFile } from 'node:fs/promises';
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -16,6 +16,8 @@ import { LocalGameSupervisor } from './local-game-supervisor';
 import { LocalClientLauncher } from './local-client-launcher';
 import { DesktopCloseGuard } from './desktop-close-guard';
 import { runLocalGameSmoke } from './local-game-smoke';
+import { DeploymentSetup } from './deployment-setup';
+import { normalizeDeploymentRequest } from '../shared/deployment-contracts';
 
 const smoke = process.argv.includes('--foundation-smoke');
 const h08Smoke = process.argv.includes('--h08-desktop-smoke');
@@ -39,6 +41,7 @@ let quitting = false;
 const closeGuard = new DesktopCloseGuard();
 let localGame: LocalGameSupervisor | null = null;
 let localClient: LocalClientLauncher | null = null;
+let deployment: DeploymentSetup | null = null;
 let clientClosePrompt = false;
 let confirmedUnknownClientExit: string | null = null;
 let ownedChild: { child: Electron.UtilityProcess; instanceId: string } | null = null;
@@ -82,6 +85,23 @@ function registerBridge(): void {
             }
         });
     }
+    const setup = () => { if (!deployment) throw { code: 'DEPLOYMENT_UNAVAILABLE', detail: '部署功能不可用。' }; return deployment; };
+    handle(IPC_CHANNELS.deploymentStatus, () => setup().status());
+    handle(IPC_CHANNELS.deploymentClient, () => setup().chooseClient(), true);
+    handle(IPC_CHANNELS.deploymentClientSave, () => setup().saveClient(), true);
+    handle(IPC_CHANNELS.deploymentClientCancel, () => setup().cancelClient(), true);
+    handle(IPC_CHANNELS.deploymentMetadataRefresh, () => setup().refreshMetadata(), true);
+    handle(IPC_CHANNELS.deploymentData, () => setup().chooseData(), true);
+    handle(IPC_CHANNELS.deploymentAdd, () => setup().addExisting(), true);
+    ipcMain.handle(IPC_CHANNELS.deploymentPrepare, async (event, ...args): Promise<Result<unknown>> => {
+        if (!window || event.sender !== window.webContents || args.length !== 1
+            || !isTrustedRenderer(event.senderFrame?.url ?? '', expectedUrl,
+                event.senderFrame === window.webContents.mainFrame)) {
+            return { ok: false, error: { code: 'IPC_FORBIDDEN', detail: 'Only the local main frame may use the desktop bridge' } };
+        }
+        try { closeGuard.assertOpen(); return { ok: true, value: await setup().prepare(normalizeDeploymentRequest(args[0])) }; }
+        catch (error) { return { ok: false, error: fault(error) }; }
+    });
     handle(IPC_CHANNELS.environment, () => ({
         appVersion: app.getVersion(), electron: process.versions.electron,
         node: process.versions.node, platform: process.platform,
@@ -92,10 +112,12 @@ function registerBridge(): void {
     handle(IPC_CHANNELS.stop, () => supervisor.stop(), true);
     handle(IPC_CHANNELS.localStatus, () => gameService().getStatus());
     handle(IPC_CHANNELS.localStart, () => {
+        if (deployment?.isBusy()) throw { code: 'DEPLOYMENT_BUSY', detail: '请等待存档准备完成。' };
         clientLauncher().assertServiceChangeAllowed();
         return gameService().start();
     }, true);
     handle(IPC_CHANNELS.localStop, () => {
+        if (deployment?.isBusy()) throw { code: 'DEPLOYMENT_BUSY', detail: '请等待存档准备完成。' };
         clientLauncher().assertServiceChangeAllowed();
         return gameService().stop();
     }, true);
@@ -123,7 +145,10 @@ function registerBridge(): void {
         }
     });
     handle(IPC_CHANNELS.clientStatus, () => clientLauncher().getStatus());
-    handle(IPC_CHANNELS.clientLaunch, () => clientLauncher().launch(), true);
+    handle(IPC_CHANNELS.clientLaunch, () => {
+        if (deployment?.isBusy()) throw { code: 'DEPLOYMENT_BUSY', detail: '请等待存档准备完成。' };
+        return clientLauncher().launch();
+    }, true);
     handle(IPC_CHANNELS.choose, async () => {
         if (smoke) {
             selectedDirectory = await realpath(join(__dirname, '../fixtures/observed'));
@@ -191,24 +216,60 @@ function registerBridge(): void {
     });
 }
 
+function makeServices(configurationPath: string): { game: LocalGameSupervisor; client: LocalClientLauncher } {
+    const game = new LocalGameSupervisor({ configurationPath });
+    const client = new LocalClientLauncher({
+        configurationPath, getServiceStatus: () => game.getStatus(), refreshService: () => game.refresh(),
+        ownerWindowHandle: () => {
+            if (!window || window.isDestroyed()) return '0';
+            const handle = window.getNativeWindowHandle();
+            return handle.length === 8 ? handle.readBigUInt64LE().toString() : handle.readUInt32LE().toString();
+        },
+    });
+    return { game, client };
+}
+
 async function createWindow(): Promise<void> {
     if (smoke) smokeClient = await createSmokeClient(smokeOutput!);
     if (!smoke) {
-        const configurationPath = app.isPackaged
-            ? join(process.resourcesPath, 'local-runtime.json') : join(app.getAppPath(), 'runtime.local.json');
-        localGame = new LocalGameSupervisor({ configurationPath });
-        localClient = new LocalClientLauncher({
-            configurationPath,
-            getServiceStatus: () => gameService().getStatus(),
-            refreshService: () => gameService().refresh(),
-            ownerWindowHandle: () => {
-                if (!window || window.isDestroyed()) return '0';
-                const handle = window.getNativeWindowHandle();
-                return handle.length === 8 ? handle.readBigUInt64LE().toString() : handle.readUInt32LE().toString();
+        const firstRun = app.isPackaged || process.argv.includes('--first-run');
+        const descriptorPath = app.isPackaged ? join(process.resourcesPath, 'local-runtime.json')
+            : firstRun ? join(app.getAppPath(), 'runtime.setup.json') : null;
+        const legacyPath = app.isPackaged ? join(process.resourcesPath, 'local-runtime.json') : join(app.getAppPath(), 'runtime.local.json');
+        let descriptorVersion: unknown = null;
+        if (descriptorPath) {
+            try { descriptorVersion = JSON.parse(await readFile(descriptorPath, 'utf8')).version; } catch { /* show setup */ }
+        }
+        const legacy = !firstRun || descriptorVersion === 1;
+        deployment = new DeploymentSetup({ descriptorPath: descriptorVersion === 2 ? descriptorPath : null,
+            catalogPath: join(app.getPath('userData'), 'deployment-catalog-v1.json'), legacyConfigured: legacy,
+            chooseDirectory: async title => {
+                const choice = await dialog.showOpenDialog(window!, { title, properties: ['openDirectory', 'dontAddToRecent'] });
+                return choice.canceled ? null : choice.filePaths[0] ?? null;
+            },
+            assertSwitchAllowed: async () => {
+                localClient?.assertServiceChangeAllowed();
+                const status = localGame?.getStatus();
+                if (status && !['CREATED', 'STOPPED', 'FAILED'].includes(status.state)) {
+                    throw { code: 'DEPLOYMENT_SERVICE_RUNNING', detail: '请先正常停止本地服务，再切换存档。' };
+                }
+            },
+            activate: async (configurationPath, commit, onStage) => {
+                const services = makeServices(configurationPath);
+                onStage?.('validate-config');
+                const status = await services.game.initialize();
+                if (!status.configured) throw { code: 'DEPLOYMENT_CONFIG_INVALID', detail: '新存档的服务配置未通过校验。' };
+                await commit();
+                localGame = services.game; localClient = services.client;
             },
         });
-        // A missing local profile is a visible setup state, not an app bootstrap crash.
-        await localGame.initialize().catch(() => {});
+        let selected: string | null = null;
+        try { selected = await deployment.activeRuntime(); } catch { /* catalog error remains visible through status */ }
+        const configurationPath = selected ?? (legacy ? legacyPath : null);
+        if (configurationPath) {
+            const services = makeServices(configurationPath); localGame = services.game; localClient = services.client;
+            await localGame.initialize().catch(() => {});
+        }
     }
     const isolatedSession = session.fromPartition('ap-foundation');
     isolatedSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
@@ -273,6 +334,12 @@ if (!smoke && !app.requestSingleInstanceLock()) {
     app.on('before-quit', event => {
         if (quitting) return;
         event.preventDefault();
+        if (deployment?.isBusy()) {
+            window?.show(); window?.focus();
+            if (window) void dialog.showMessageBox(window, { type: 'info', title: '正在准备存档',
+                message: '请等待部署完成后再关闭窗口。', buttons: ['知道了'] });
+            return;
+        }
         const client = localClient?.getStatus();
         if (client?.blocksServiceShutdown && confirmedUnknownClientExit !== client.operationId) {
             window?.show();

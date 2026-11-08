@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import { IPC_CHANNELS } from '../shared/contracts';
+import type { DeploymentRequest } from '../shared/deployment-contracts';
 import type { DesktopBridge } from '../shared/contracts';
 import type { GmSendRequest } from '../shared/gm-contracts';
 import type { RequestLogQuery } from '../shared/request-log-contracts';
@@ -23,6 +24,14 @@ const bridge: DesktopBridge = Object.freeze({
     getLocalRequests: (query: RequestLogQuery) => ipcRenderer.invoke(IPC_CHANNELS.localRequests, query),
     getLocalClientStatus: () => ipcRenderer.invoke(IPC_CHANNELS.clientStatus),
     launchLocalClient: () => ipcRenderer.invoke(IPC_CHANNELS.clientLaunch),
+    getDeploymentSetup: () => ipcRenderer.invoke(IPC_CHANNELS.deploymentStatus),
+    chooseDeploymentClient: () => ipcRenderer.invoke(IPC_CHANNELS.deploymentClient),
+    saveDeploymentClient: () => ipcRenderer.invoke(IPC_CHANNELS.deploymentClientSave),
+    cancelDeploymentClient: () => ipcRenderer.invoke(IPC_CHANNELS.deploymentClientCancel),
+    refreshDeploymentMetadata: () => ipcRenderer.invoke(IPC_CHANNELS.deploymentMetadataRefresh),
+    chooseDeploymentData: () => ipcRenderer.invoke(IPC_CHANNELS.deploymentData),
+    addExistingSave: () => ipcRenderer.invoke(IPC_CHANNELS.deploymentAdd),
+    prepareDeployment: (request: DeploymentRequest) => ipcRenderer.invoke(IPC_CHANNELS.deploymentPrepare, request),
     gmView: () => ipcRenderer.invoke(IPC_CHANNELS.gmView),
     gmSend: (request: GmSendRequest) => ipcRenderer.invoke(IPC_CHANNELS.gmSend, request)
 });

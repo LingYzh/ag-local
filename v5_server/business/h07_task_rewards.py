@@ -1716,11 +1716,10 @@ def project_task_state(
              if key not in ("role_transactions", "revision",
                             "mail_reads", "mail_collection",
                             "daily_sign_claims", "seven_day_sign_claims",
-                            "monthly_card_claims")}
+                            "monthly_card_claims", "skins", "battle_skins")}
             if type(settings) is dict else {}
         )
-        # Mail read/collection state is navigation UI metadata and is not
-        # consumed by task replay.
+        # Mail and skin selection state is UI metadata, not task replay input.
         context = {
             "values": values,
             "settings": context_settings,

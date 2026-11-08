@@ -1,0 +1,254 @@
+{
+    "schemaVersion": 1,
+    "date": "2026-11-08",
+    "status": "passed-and-published",
+    "scope": "Separate initial configuration and launch; relocate daily client/save settings; metadata; test-save cleanup",
+    "launcher": {
+        "path": "D:/ag-local/MasurcaRegulus.exe",
+        "verifyExitCode": 0,
+        "sha256": "91a09710f6b2fe43d73307ca46fb53447843de711caf5694cfd97c8fadc4e110",
+        "package": "portable-j6Qmnp",
+        "published": true
+    },
+    "package": {
+        "at": "2026-11-08T09:45:58.038Z",
+        "directory": "D:\\ag-local\\desktop\\out\\portable-j6Qmnp\\Masurca Regulus-win32-x64",
+        "executable": "D:\\ag-local\\desktop\\out\\portable-j6Qmnp\\Masurca Regulus-win32-x64\\MasurcaRegulus.exe",
+        "productName": "Masurca Regulus",
+        "version": "0.1.0",
+        "electron": "44.7.0",
+        "platform": "win32",
+        "architecture": "x64",
+        "asarSha256": "8d3c7b7065fb7b4562b8f25f9071c0955331d31b0b164eae9d36bee743ecdaaa",
+        "executableSha256": "6c152e7f8d05462276425e5d9089e7d4a95c1d42d061906ee5abe45aa42881df",
+        "localRuntimeSha256": "755e7d1e3ab3c23d285ae686c3bb099c8948249bf5ec5572610c66287bc5ac66",
+        "deployment": "first-run",
+        "bundleManifestSha256": "dd19fa645425f44fd0aa6d25eac2e5ef4aa882e245016090b2433afcf9afc532"
+    },
+    "configuration": {
+        "firstRunOnly": true,
+        "singleSaveChoiceInFirstRun": true,
+        "completionAndSaveDoNotStartServiceOrClient": true,
+        "dailyClientSettingsPage": "materials",
+        "dailySaveSettingsPage": "environment",
+        "catalogVersion": 2,
+        "catalogSha256": "e01dfd4d97e4f0d5ca62c15a0d2ec67a08bb368a134fcdafea53872ca753cc30",
+        "formalEntry": {
+            "id": "f8b92d94-d246-405b-888e-92f2a8e42eb7",
+            "name": "官服目录直启 20261107-r4",
+            "runtimePath": "D:\\AGLocalInstances\\CurrentUser\\官服目录直启 20261107-r4\\control\\3f32f1eb-4930-4567-a400-27acca578516\\desktop-runtime.json",
+            "runtimeSha256": "ff0df36c3d54b227722940e9a2bd045634c8d9680edd512deda657961fa633f5"
+        },
+        "clientVersion": 308,
+        "resourceVersion": 321,
+        "level": 98,
+        "nickname": "奥西里斯试炼",
+        "fileTimestampLabel": "文件更新"
+    },
+    "automated": {
+        "deploymentTestsPassed": 65,
+        "desktopTestsPassed": 22,
+        "typecheckAndBuildPassed": true,
+        "realReadonlyAclFixturePassed": true,
+        "realPowerShellUnicodeIpcPassed": true,
+        "uiThemesAndViewportCombinations": 4,
+        "uiEvidenceKind": "mock-ui-only",
+        "rendererBridgeEvidenceKind": "mock-desktop-bridge"
+    },
+    "native": {
+        "model": "gpt-6.1-terra",
+        "reasoningEffort": "max",
+        "cycles": {
+            "fresh": {
+                "passed": true,
+                "phase": "service",
+                "run": "315b0160-22e3-498e-b04b-9fe9a3296e7c",
+                "installationId": "6d268c56-d987-4ea2-9a42-f2825b342f8f",
+                "instance": "b6580cf2-b05b-4406-851c-4380dfd961b7",
+                "runtimeSha256": "b36321c479a59285dd10b450650469fc18b0f84bf1bf2aef3cb1ac58640d5003",
+                "profileSha256": "8aac6d97e1dc68ffb1c9bdfc3e8e15d38bce0b795ca836c24149be10e76ced68",
+                "clientRoot": "D:\\AetherGazerStarter\\AetherGazer",
+                "exitCode": 0,
+                "jobEmpty": true,
+                "forcedTermination": false,
+                "luaExceptions": 0,
+                "receiptSha256": {
+                    "broker-started.json": "c9fdc441b70b405e29bda52b162c5443b95d4a57e1bf0b736728586dd1fe6584",
+                    "broker-exited.json": "d7e52b96a39a3c95d3d1ee813ac74630fad54ff16a2d609826bc0e797830e410",
+                    "client-started.json": "d85187b6708a55334c1848d75599254fe370d6960fa14c7f062cdf112ac8c179",
+                    "client-exit.json": "5eafc41e6885cbb48d2a6fed655e03f06dbf58c2ce6e5a3737947b4072d46921"
+                },
+                "serviceStopped": true,
+                "listenerReleased": true,
+                "serviceReportSha256": "19adde1f42523706d9c220ef161505db1cae9a7a50198b84e2972e9a9103ddee",
+                "clientVersion": 308,
+                "resourceVersion": 321,
+                "observedLevel": 11
+            },
+            "baseline": {
+                "passed": true,
+                "phase": "service",
+                "run": "bab972db-cd07-4d0a-a23a-382f9e90ff43",
+                "installationId": "f8b92d94-d246-405b-888e-92f2a8e42eb7",
+                "instance": "16a821cb-2c41-49ea-b178-4104f912aa6e",
+                "runtimeSha256": "62b150e72c4fba51ebd05d46de3c88b7911192af6b2fff4100817d90292d425d",
+                "profileSha256": "ed35b7a9a975e67a0dbea1fc0d4a83ae48fe4638910193e2564bfe8fea96a4c4",
+                "clientRoot": "D:\\ag-local-lab\\clients\\5.3.1-307-321",
+                "exitCode": 0,
+                "jobEmpty": true,
+                "forcedTermination": false,
+                "luaExceptions": 0,
+                "receiptSha256": {
+                    "broker-started.json": "f93d2c9a70078c729512ac3b12ef0036a980bcdc849054c476287f9310ce6053",
+                    "broker-exited.json": "b7baf85c8ea04c9c21332e5f45f1c23dde747fbfa319d1816b008407ee061d50",
+                    "client-started.json": "b2c30db865ef12b8e4613e5db351c791c6da928dbff4e155ff39625c94af50cd",
+                    "client-exit.json": "95390e0e347946e080cd2a9e3f8d507f10a4f8959b2207b1c9d41beb42297809"
+                },
+                "serviceStopped": true,
+                "listenerReleased": true,
+                "serviceReportSha256": "16be0b36322c929049355d180cc49752dfbdb0700fdd55697f51fee7bc170533",
+                "clientVersion": 307,
+                "resourceVersion": 321,
+                "observedLevel": 98
+            },
+            "official": {
+                "passed": true,
+                "phase": "service",
+                "run": "48544242-98c8-4e45-9436-d8aad8f9b2e0",
+                "installationId": "f8b92d94-d246-405b-888e-92f2a8e42eb7",
+                "instance": "0c079539-5d9d-45ee-90f6-d7229ef42b27",
+                "runtimeSha256": "ff0df36c3d54b227722940e9a2bd045634c8d9680edd512deda657961fa633f5",
+                "profileSha256": "3b69d4f917d5fa8ed1b1b679338f8911eabe2ecab7a7e982afb4bfddefc41d78",
+                "clientRoot": "D:\\AetherGazerStarter\\AetherGazer",
+                "exitCode": 0,
+                "jobEmpty": true,
+                "forcedTermination": false,
+                "luaExceptions": 0,
+                "receiptSha256": {
+                    "broker-started.json": "e6a0ea922a8858dc74266832eda4bc84309c58eba76e7c88df6b7896ca7e77bd",
+                    "broker-exited.json": "41cb3fa5ee71522dedf48c13f6942092d9b134e7a2267a029c7eaf366ec8ee8c",
+                    "client-started.json": "7dc74f5a24eaf86a8cdbcdf9406b9fc2b5ff73c869166780ccee852ad13acda8",
+                    "client-exit.json": "472629ff6d59433e53fced30c60bd6df8f27dba809991b53700f4e20f2aa0614"
+                },
+                "serviceStopped": true,
+                "listenerReleased": true,
+                "serviceReportSha256": "dcdc5c2f45f0016659488da369873dc788a4877f65a97175168a671a619c2db3",
+                "clientVersion": 308,
+                "resourceVersion": 321,
+                "observedLevel": 98
+            }
+        },
+        "releasedRootSmoke": {
+            "passed": true,
+            "kind": "computer-use-observed-with-root-screenshot-and-file-review",
+            "source": "native-summary.md",
+            "model": "gpt-6.1-terra",
+            "package": "portable-j6Qmnp",
+            "coldOpenDirectToOverview": true,
+            "onlyFormalSave": true,
+            "displayedLevel": 98,
+            "displayedNickname": "奥西里斯试炼",
+            "displayedClientVersion": 308,
+            "displayedResourceVersion": 321,
+            "serviceStarted": false,
+            "gameStarted": false,
+            "managerAndGameClosed": true,
+            "screenshots": [
+                "released-root-cold-overview.png",
+                "released-root-cold-environment.png",
+                "released-root-cold-materials.png"
+            ]
+        },
+        "uiAsarUnchangedAcrossFinalHelperDeltas": true,
+        "finalBundleDelta": "Only JSON encoding in two device helpers changed after the last game cycle; real IPC and full deployment tests passed",
+        "freshOsCertificateSecurityUiRetested": false
+    },
+    "preservation": {
+        "during": {
+            "formalSaveUnchanged": true,
+            "officialPrivatePrefsUnchanged": true,
+            "officialSdkUnchanged": true,
+            "officialSharedPrefsUnchanged": true,
+            "systemRoutingUnchanged": true
+        },
+        "after": {
+            "formalSaveUnchanged": true,
+            "officialPrivatePrefsUnchanged": true,
+            "officialSdkUnchanged": true,
+            "officialSharedPrefsUnchanged": true,
+            "systemRoutingUnchanged": true
+        },
+        "formalRevision": 670,
+        "formalTransactions": 545,
+        "formalSha256": "e91fe63226678ee39be52bec2d65bf82943256c2d1a5d6c4e5d867bdad8f10d0",
+        "originalFormalRuntimeAndProfileUnchanged": true
+    },
+    "cleanup": {
+        "deletedCount": 12,
+        "backupArchivesRehashedAfterDeletion": true,
+        "completeTreeZipMemberValidationBeforeDeletion": true,
+        "backupsIncludeNtfsAclAdsOrTimestamps": false,
+        "firstJournal": "qa\\h08-setup-separation-20261108\\cleanup\\apply-journal-20261108T084936Z-6595e033a7b5.json",
+        "finalJournal": "qa\\h08-setup-separation-20261108\\cleanup-final\\apply-journal-20261108T094440Z-31ffca71c846-27b1c0da80d8418abb50517e3ccfd34b.json",
+        "finalScriptSha256": "0f519b4b49fc7d28f16947d724ecffdcab7bd77b953104876170c40919192e46",
+        "finalPlanSha256": "31ffca71c846cd4faa9323cb55291072ddd9d61c34c691a805e8ec1331ced48a",
+        "deleted": [
+            {
+                "id": "cbe6485f-70a1-4f93-9827-3026e9f67789",
+                "backupSha256": "c88bd145cc9888712d546f0d31f10d9b908f3cb76267bc5188f123d52c2ee181"
+            },
+            {
+                "id": "0c8b8de8-e9fb-44a8-ae4c-3bd30cdaa2e4",
+                "backupSha256": "24d1cf222f08eab1808d39f77f056f3a523064c0d083c6d7ebb8819e5939c7cc"
+            },
+            {
+                "id": "384e9c31-4e5d-4c62-b85c-249404df90f1",
+                "backupSha256": "2b2231dcfaa66675765fc1ac537b43afe4413bfc1254dcd8a6c7de6eebc5bb1f"
+            },
+            {
+                "id": "637888cc-c0c0-48bf-ba9c-c88c38acda90",
+                "backupSha256": "b3eeafa3dd85ad3afeb77d90cf0c2448f03f1e3b860ac784a8a149d01b298d78"
+            },
+            {
+                "id": "c6a8b4c5-9de6-4b54-b06d-21cbe62cf172",
+                "backupSha256": "d7f9389c38030b241d96bb72307e74da19a0d4f7b00c7339edfa7aeb4714345c"
+            },
+            {
+                "id": "c648bc24-f0f9-4a5b-88bf-18d1adb83f8b",
+                "backupSha256": "7ec8df69c2e68e6b8a7b7a9870a358098874c3f005c51672f6cc6916112b3e52"
+            },
+            {
+                "id": "2b441245-5044-4e0c-bd99-faa367c03f82",
+                "backupSha256": "c505173e849aeb61b18452253c5b1b8dca7ac449d878d10f6a30f4e20fb721e5"
+            },
+            {
+                "id": "22009409-b7f7-4c24-a696-9a0b867ede77",
+                "backupSha256": "f6fa5b1c67a4204b4e2a4772a1087a746bb5f416eb8bd311b52dc47923f6cbc8"
+            },
+            {
+                "id": "062d3b40-6b1b-4249-ad0d-4223ad5c747f",
+                "backupSha256": "8b09034fb3890110adf5fb99a8e9e63b08780891416d6b17d651d215fc3cab3c"
+            },
+            {
+                "id": "f4b5842e-4a60-4289-8456-cee2c0633230",
+                "backupSha256": "f80ec8d2399b60271e220858c5173525d7e1919c3995083b4245d2673d1d4f6d"
+            },
+            {
+                "id": "f8c7afe4-ec47-4a24-a16b-833638f4e0c1",
+                "backupSha256": "c99fded1bd6acaacfb1e83dd35f83a27bf875d00e7658e6a12dd4d2a7d6f9fdb"
+            },
+            {
+                "id": "6d268c56-d987-4ea2-9a42-f2825b342f8f",
+                "backupSha256": "9df562e1b187035e6670983cf70566e0e8a6dd41b6f71916e6dab756c35b3a64"
+            }
+        ]
+    },
+    "finalState": {
+        "onlyFormalSaveRegistered": true,
+        "officialClientSelected": true,
+        "serviceStopped": true,
+        "clientClosed": true,
+        "managerClosed": true
+    },
+    "remainingScope": "Game-business initialization and combat remain within prior documented acceptance boundaries"
+}

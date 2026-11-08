@@ -1,0 +1,724 @@
+{
+  "format_version": 1,
+  "date": "2026-11-06",
+  "scope": "official-trial-item-success-and-cold-evidence",
+  "passed": true,
+  "production_implementation_added": false,
+  "sources": {
+    "main": {
+      "run": "1d137d43-eaad-47e1-841e-775ef37477c6",
+      "capture_sha256": "da6a16d817b61c57e2c345723d9298302df74c0db9a3d4d45dcc69274859ffae",
+      "decoded_sha256": "683ad9c8792d860574630ac8c3c68238ad76a00e3593989669f68166bdc0ea8a",
+      "business_frames": 238,
+      "strict_complete": true
+    },
+    "cold": {
+      "run": "48924639-47eb-4962-8a40-d4902af9d56b",
+      "capture_sha256": "1d0aded14c84d4638cad7b9642c93fb559236f009bfdbaf54365a9506540d3be",
+      "decoded_sha256": "d6b0200a3d6ace79c639254a47563f73ac8a99103ec8ef30a0e7daf6b8c80c77",
+      "business_frames": 215,
+      "strict_complete": true
+    },
+    "schema_sha256": "917010c2bc0cf4e4bfb21dfdf66c77128cff61d9a47c848a30f0a1c1d4a842b0",
+    "ItemCfg2_sha256": "a3457eb6d2084db2d16c132ce895a917136b9e63ec23d1aaee1c0d4258f8bba6"
+  },
+  "before": {
+    "materials": [
+      {
+        "id": 30054,
+        "num": 3
+      }
+    ],
+    "hero": {
+      "id": 1049,
+      "unlock": 1,
+      "using_skin": 0,
+      "battle_using_skin": 0,
+      "unlocked_skin": []
+    },
+    "profile": {
+      "poster_girl": 1061,
+      "poster_background_id": 6005,
+      "target_background": []
+    },
+    "expired_queue_message_present": false
+  },
+  "cold_after": {
+    "materials": [
+      {
+        "id": 30054,
+        "num": 2
+      }
+    ],
+    "hero": {
+      "id": 1049,
+      "unlock": 1,
+      "using_skin": 104902,
+      "battle_using_skin": 104902,
+      "unlocked_skin": [
+        {
+          "skin_id": 104902,
+          "time": 1794344400
+        }
+      ]
+    },
+    "profile": {
+      "poster_girl": 1061,
+      "poster_background_id": 6005,
+      "target_background": [
+        {
+          "id": 6012,
+          "lasted_time": 1794344400,
+          "obtain_time": 1793897610
+        }
+      ]
+    },
+    "expired_queue_message_present": false
+  },
+  "transition": [
+    {
+      "direction": "client_to_server",
+      "command": 17012,
+      "index": 1,
+      "ordinal": 35,
+      "timestamp_ns": 1793897524737753700,
+      "wire_sha256": "a5c989d3828e2c7a41d0629f46f7a42d441f7c0e1ff7f519793ee6f8bb149910",
+      "values": {
+        "use_item_list": [
+          {
+            "item_info": {
+              "id": 30054,
+              "num": 1,
+              "time_valid": 0
+            },
+            "use_list": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "direction": "server_to_client",
+      "command": 17023,
+      "index": 1,
+      "ordinal": 232,
+      "timestamp_ns": 1793897524768805400,
+      "wire_sha256": "b54be3cb2161e0440366b0b9dc2209a0f23a3c6fb19274a5ec5e00e6304356bf",
+      "values": {
+        "normal_items": [
+          {
+            "id": 1010490205,
+            "num": 1,
+            "time_valid": 1796504400
+          }
+        ]
+      }
+    },
+    {
+      "direction": "server_to_client",
+      "command": 17023,
+      "index": 1,
+      "ordinal": 233,
+      "timestamp_ns": 1793897524768805400,
+      "wire_sha256": "5ce266aac959ff02fc7defa61b4b57b304f3fff6a7df5da8dbf3cd96c128fa08",
+      "values": {
+        "normal_items": [
+          {
+            "id": 30054,
+            "num": 2
+          }
+        ]
+      }
+    },
+    {
+      "direction": "server_to_client",
+      "command": 17013,
+      "index": 1,
+      "ordinal": 234,
+      "timestamp_ns": 1793897524768805400,
+      "wire_sha256": "3ef66f12cc6fdad65969cc8cd728e4cd8e2d14a4364c0b0ae3f7d10355a9762b",
+      "values": {
+        "result": 0,
+        "drop_list": [
+          {
+            "id": 1010490205,
+            "num": 1
+          }
+        ]
+      }
+    },
+    {
+      "direction": "client_to_server",
+      "command": 17012,
+      "index": 2,
+      "ordinal": 44,
+      "timestamp_ns": 1793897603350516900,
+      "wire_sha256": "b0e50eb526f0a27adba23db15523281c8834d715ef89c5469112766a02187423",
+      "values": {
+        "use_item_list": [
+          {
+            "item_info": {
+              "id": 1010490205,
+              "num": 1,
+              "time_valid": 1796504400
+            }
+          }
+        ]
+      }
+    },
+    {
+      "direction": "server_to_client",
+      "command": 17023,
+      "index": 2,
+      "ordinal": 245,
+      "timestamp_ns": 1793897603384150200,
+      "wire_sha256": "3daf17de8bdb167645ef840cad7a8671efab082b7758ad4f611f3c154448dccc",
+      "values": {
+        "normal_items": [
+          {
+            "id": 104902,
+            "num": 1,
+            "time_valid": 1794344400
+          },
+          {
+            "id": 6012,
+            "num": 1,
+            "time_valid": 1794344400
+          }
+        ]
+      }
+    },
+    {
+      "direction": "server_to_client",
+      "command": 17023,
+      "index": 2,
+      "ordinal": 246,
+      "timestamp_ns": 1793897603384150200,
+      "wire_sha256": "b7668084ccea1ae8c6a733a59652ba0d5bb2ea4d5900de301f6a69981b48f916",
+      "values": {
+        "normal_items": [
+          {
+            "id": 1010490205,
+            "num": 0,
+            "time_valid": 1796504400
+          }
+        ]
+      }
+    },
+    {
+      "direction": "server_to_client",
+      "command": 17013,
+      "index": 2,
+      "ordinal": 247,
+      "timestamp_ns": 1793897603384150200,
+      "wire_sha256": "b3989945d297b7fdbb06416092740d084fd7b622c7f68aba84f0d6d8e1b07b38",
+      "values": {
+        "result": 0,
+        "drop_list": [
+          {
+            "id": 4601205,
+            "num": 1
+          },
+          {
+            "id": 1110490205,
+            "num": 1
+          }
+        ]
+      }
+    },
+    {
+      "direction": "client_to_server",
+      "command": 14034,
+      "index": 3,
+      "ordinal": 45,
+      "timestamp_ns": 1793897603415531900,
+      "wire_sha256": "cd51d14e1f4397230a7c886d05adc0227f48abc435bc90768de589fe19180b02",
+      "values": {
+        "hero_id": 1049,
+        "skin_id": 104902
+      }
+    },
+    {
+      "direction": "server_to_client",
+      "command": 14035,
+      "index": 3,
+      "ordinal": 248,
+      "timestamp_ns": 1793897603445949400,
+      "wire_sha256": "21862367cc7f9d6c803da0a505f28e3248bae3d5b988e73ecbc367a7873a1a5d",
+      "values": {
+        "result": 0
+      }
+    }
+  ],
+  "config_output_rows": [
+    {
+      "id": 1010490205,
+      "param": {
+        "1": 1110490205,
+        "2": 4601205
+      },
+      "sub_type": 407,
+      "time": {
+        "1": 4,
+        "2": {
+          "1": 30,
+          "2": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          }
+        }
+      },
+      "time_exchange_item": {
+        "1": 2,
+        "2": 10000
+      },
+      "type": 4,
+      "use": 1
+    },
+    {
+      "id": 1011970105,
+      "param": {
+        "1": 1111390705,
+        "2": 4601305
+      },
+      "sub_type": 407,
+      "time": {
+        "1": 4,
+        "2": {
+          "1": 30,
+          "2": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          }
+        }
+      },
+      "time_exchange_item": {
+        "1": 2,
+        "2": 10000
+      },
+      "type": 4,
+      "use": 1
+    },
+    {
+      "id": 1010220105,
+      "param": {
+        "1": 1110220105,
+        "2": 4601405
+      },
+      "sub_type": 407,
+      "time": {
+        "1": 4,
+        "2": {
+          "1": 30,
+          "2": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          }
+        }
+      },
+      "time_exchange_item": {
+        "1": 2,
+        "2": 10000
+      },
+      "type": 4,
+      "use": 1
+    },
+    {
+      "id": 1010760205,
+      "param": {
+        "1": 1110760205,
+        "2": 4600105
+      },
+      "sub_type": 407,
+      "time": {
+        "1": 4,
+        "2": {
+          "1": 30,
+          "2": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          }
+        }
+      },
+      "time_exchange_item": {
+        "1": 2,
+        "2": 10000
+      },
+      "type": 4,
+      "use": 1
+    },
+    {
+      "id": 1010700105,
+      "param": {
+        "1": 1110700105
+      },
+      "sub_type": 407,
+      "time": {
+        "1": 4,
+        "2": {
+          "1": 30,
+          "2": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          }
+        }
+      },
+      "time_exchange_item": {
+        "1": 2,
+        "2": 10000
+      },
+      "type": 4,
+      "use": 1
+    },
+    {
+      "id": 1010740105,
+      "param": {
+        "1": 1110740105
+      },
+      "sub_type": 407,
+      "time": {
+        "1": 4,
+        "2": {
+          "1": 30,
+          "2": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          }
+        }
+      },
+      "time_exchange_item": {
+        "1": 2,
+        "2": 10000
+      },
+      "type": 4,
+      "use": 1
+    },
+    {
+      "id": 1010420505,
+      "param": {
+        "1": 1110420505
+      },
+      "sub_type": 407,
+      "time": {
+        "1": 4,
+        "2": {
+          "1": 30,
+          "2": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          }
+        }
+      },
+      "time_exchange_item": {
+        "1": 2,
+        "2": 10000
+      },
+      "type": 4,
+      "use": 1
+    }
+  ],
+  "config_parameter_targets": [
+    {
+      "id": 1110490205,
+      "name": "\u955c\u82b1\u9ec4\u6cc9-\u6d77\u4e4b\u604b\u6b4c\uff085\u5929\uff09",
+      "param": {
+        "1": 104902
+      },
+      "sub_type": 801,
+      "time": {
+        "1": 4,
+        "2": {
+          "1": 5,
+          "2": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          }
+        }
+      },
+      "time_exchange_item": {
+        "1": 2,
+        "2": 10000
+      },
+      "type": 8,
+      "use": 0
+    },
+    {
+      "id": 1111390705,
+      "name": "\u51b0\u6e0a-\u6f84\u7075\u6d77\u8272\uff085\u5929\uff09",
+      "param": {
+        "1": 113907
+      },
+      "sub_type": 801,
+      "time": {
+        "1": 4,
+        "2": {
+          "1": 5,
+          "2": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          }
+        }
+      },
+      "time_exchange_item": {
+        "1": 2,
+        "2": 10000
+      },
+      "type": 8,
+      "use": 0
+    },
+    {
+      "id": 1110220105,
+      "name": "\u5e7d\u6708-\u6d77\u6ee9\u6f2b\u6b65\uff085\u5929\uff09",
+      "param": {
+        "1": 102201
+      },
+      "sub_type": 801,
+      "time": {
+        "1": 4,
+        "2": {
+          "1": 5,
+          "2": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          }
+        }
+      },
+      "time_exchange_item": {
+        "1": 2,
+        "2": 10000
+      },
+      "type": 8,
+      "use": 0
+    },
+    {
+      "id": 1110760205,
+      "name": "\u592a\u4e00-\u6d77\u4e0a\u7684\u79c1\u8bed\uff085\u5929\uff09",
+      "param": {
+        "1": 107602
+      },
+      "sub_type": 801,
+      "time": {
+        "1": 4,
+        "2": {
+          "1": 5,
+          "2": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          }
+        }
+      },
+      "time_exchange_item": {
+        "1": 2,
+        "2": 10000
+      },
+      "type": 8,
+      "use": 0
+    },
+    {
+      "id": 1110700105,
+      "name": "\u5341\u66dc-\u6c34\u8272\u6674\u7a7a\uff085\u5929\uff09",
+      "param": {
+        "1": 107001
+      },
+      "sub_type": 801,
+      "time": {
+        "1": 4,
+        "2": {
+          "1": 5,
+          "2": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          }
+        }
+      },
+      "time_exchange_item": {
+        "1": 2,
+        "2": 10000
+      },
+      "type": 8,
+      "use": 0
+    },
+    {
+      "id": 1110740105,
+      "name": "\u5de1\u5929-\u542c\u98ce\u6d88\u590f\uff085\u5929\uff09",
+      "param": {
+        "1": 107401
+      },
+      "sub_type": 801,
+      "time": {
+        "1": 4,
+        "2": {
+          "1": 5,
+          "2": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          }
+        }
+      },
+      "time_exchange_item": {
+        "1": 2,
+        "2": 10000
+      },
+      "type": 8,
+      "use": 0
+    },
+    {
+      "id": 1110420505,
+      "name": "\u64cd\u5076\u5e08-\u6175\u61d2\u5047\u65e5\uff085\u5929\uff09",
+      "param": {
+        "1": 104205
+      },
+      "sub_type": 801,
+      "time": {
+        "1": 4,
+        "2": {
+          "1": 5,
+          "2": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          }
+        }
+      },
+      "time_exchange_item": {
+        "1": 2,
+        "2": 10000
+      },
+      "type": 8,
+      "use": 0
+    },
+    {
+      "id": 4601205,
+      "name": "\u6d6e\u5149\u7684\u521d\u666f \uff085\u5929\uff09",
+      "param": {
+        "1": 6012
+      },
+      "sub_type": 2102,
+      "time": {
+        "1": 4,
+        "2": {
+          "1": 5,
+          "2": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          }
+        }
+      },
+      "time_exchange_item": null,
+      "type": 21,
+      "use": 0
+    },
+    {
+      "id": 4601305,
+      "name": "\u6e29\u67d4\u7684\u56de\u54cd\uff085\u5929\uff09",
+      "param": {
+        "1": 6013
+      },
+      "sub_type": 2102,
+      "time": {
+        "1": 4,
+        "2": {
+          "1": 5,
+          "2": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          }
+        }
+      },
+      "time_exchange_item": null,
+      "type": 21,
+      "use": 0
+    },
+    {
+      "id": 4601405,
+      "name": "\u4e8e\u6708\u8272\u4e2d\uff085\u5929\uff09",
+      "param": {
+        "1": 6014
+      },
+      "sub_type": 2102,
+      "time": {
+        "1": 4,
+        "2": {
+          "1": 5,
+          "2": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          }
+        }
+      },
+      "time_exchange_item": null,
+      "type": 21,
+      "use": 0
+    },
+    {
+      "id": 4600105,
+      "name": "\u66ae\u8272\u73cd\u73e0\uff085\u5929\uff09",
+      "param": {
+        "1": 6001
+      },
+      "sub_type": 2102,
+      "time": {
+        "1": 4,
+        "2": {
+          "1": 5,
+          "2": {
+            "1": 5,
+            "2": 0,
+            "3": 0
+          }
+        }
+      },
+      "time_exchange_item": null,
+      "type": 21,
+      "use": 0
+    }
+  ],
+  "observed_expiries_hkt": {
+    "1796504400": "2026-12-06T05:00:00+08:00",
+    "1794344400": "2026-11-11T05:00:00+08:00"
+  },
+  "native": {
+    "model": "gpt-6.1-terra",
+    "reasoning_effort": "xhigh",
+    "blank_items_consumed": 1,
+    "trial_items_activated": 1,
+    "remaining_blank_items": 2,
+    "manual_equip_click": false,
+    "client_automatic_14034": true,
+    "assistant_changed": false,
+    "cold_readonly": true,
+    "main_wireshark_dropped_packets": 155,
+    "cold_wireshark_dropped_packets": 75,
+    "extra_content_display_name": "\u6d6e\u5149\u7684\u521d\u666f",
+    "extra_content_static_item_name": "\u6d6e\u5149\u7684\u521d\u971e\uff085\u5929\uff09"
+  },
+  "client_time_helper": {
+    "source": "ItemTools.lua proto12 type4",
+    "formula": "GetNextDayFreshTime() + time[2][1]*86400 + (time[2][2][1]-5)*3600 + time[2][2][2]*60 + time[2][2][3]",
+    "source_scope": "client-static-helper; server cross-reset behavior not captured"
+  },
+  "unclosed": [
+    "Server deadline boundary beyond the observed before-05:00 sample; GetNextDayFreshTime internal semantics",
+    "Duplicate/re-use and interaction with permanent ownership",
+    "Natural expiry removal, worn-skin fallback, queue order and cold expiry",
+    "Seven choices are static evidence; only the first has a successful runtime sample",
+    "41721 expiry is a separate item family; this sample does not close it"
+  ]
+}

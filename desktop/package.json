@@ -25,6 +25,7 @@
         "smoke": "npm run build && node scripts/launch.mjs --smoke",
         "smoke:local-service": "npm run build && node scripts/launch.mjs --local-game-smoke",
         "package": "npm run build && node scripts/package.mjs",
+        "launcher:build": "node scripts/build-launcher.mjs",
         "smoke:package": "node scripts/launch.mjs --smoke --packaged",
         "inventory:client": "node scripts/inventory-client.mjs",
         "preflight:python": "node scripts/compatibility-check.mjs",

@@ -1122,7 +1122,10 @@ def handle_configured_shop_rpc(connection, frame):
         return None
 
     from v5_server.business.h07_account_snapshot import InitializationError
-    from v5_server.business.h07_gear_rpc import next_instance_ids, preview_values_with_balances
+    from v5_server.business.h07_gear_rpc import (
+        ReplayCheckpoint, _seed_values as task_seed_values,
+        next_instance_ids, preview_values_with_balances,
+    )
     from v5_server.business.h07_settings_store import SettingsStoreError
     from v5_server.business.h07_station_shop import (
         _shop_rpc_frames,
@@ -1217,19 +1220,21 @@ def handle_configured_shop_rpc(connection, frame):
             raise ValueError("configured-shop-before-projection-incomplete")
 
         seed_values = _seed_values(plan)
+        task_values = task_seed_values(plan)
         live_values = preview_values_with_balances(
             {**seed_values, **before_overlays}, before_balances, before_sources,
         )
+        task_checkpoint = getattr(plan, "_task_replay_checkpoint", None)
+        if task_checkpoint is None:
+            task_checkpoint = ReplayCheckpoint()
+            plan._task_replay_checkpoint = task_checkpoint
         if any(condition.get("type") == 1
                for goods_id in items
                for condition in _shop_rules(shop_id)[goods_id]["config"].get("level_limit", [])
                if type(condition) is dict):
             from v5_server.business.h07_task_rewards import project_task_state
-            from v5_server.business.h07_gear_rpc import ReplayCheckpoint
-            if not hasattr(plan, "_task_replay_checkpoint"):
-                plan._task_replay_checkpoint = ReplayCheckpoint()
             progress = project_task_state(
-                seed_values, settings, now, checkpoint=plan._task_replay_checkpoint,
+                task_values, settings, now, checkpoint=task_checkpoint,
             )
             if progress.user_level is not None:
                 live_values[12009] = dict(seed_values[12009], user_level=progress.user_level)
@@ -1284,7 +1289,8 @@ def handle_configured_shop_rpc(connection, frame):
             ))
         from v5_server.business.h07_task_rewards import task_progress_notifications
         task_notification = task_progress_notifications(
-            seed_values, settings, candidate_settings, now,
+            task_values, settings, candidate_settings, now,
+            checkpoint=task_checkpoint,
         )
         if task_notification is not None:
             notifications.append(task_notification)

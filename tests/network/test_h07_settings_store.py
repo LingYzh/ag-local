@@ -218,6 +218,23 @@ class H07SettingsStoreTests(unittest.TestCase):
         self.assertEqual(reopened.snapshot(), expected)
         reopened.close()
 
+    def test_repeated_home_selection_does_not_write_or_advance_revision(self):
+        store = _open(self.path)
+        try:
+            store.commit_scene(4)
+            baseline = store.commit_bgm(8)
+            saved_bytes = self.path.read_bytes()
+            with patch.object(store, '_atomic_write', side_effect=AssertionError('redundant write')):
+                for _ in range(25):
+                    self.assertEqual(store.commit_scene(4), baseline)
+                    self.assertEqual(store.commit_bgm(8), baseline)
+            self.assertEqual(self.path.read_bytes(), saved_bytes)
+            self.assertEqual(store.snapshot()['revision'], 2)
+            changed = store.commit_scene(3)
+            self.assertEqual(changed['revision'], 3)
+        finally:
+            store.close()
+
     def test_close_releases_single_writer_lock(self):
         store = _open(self.path)
         with self.assertRaises(settings_store.SettingsStoreError) as caught:

@@ -338,7 +338,7 @@ class H06LocalLoginRouteTests(unittest.IsolatedAsyncioTestCase):
             (f"{login.SERVER_PATH}?action=server&version=307&mixId={mix_id}&extra=x", 400),
             (f"{login.SERVER_PATH}?action=server&version=307&mixId=%Q0", 400),
             (f"{login.SERVER_PATH}?action=base&version=307&mixId={mix_id}", 404),
-            (f"{login.SERVER_PATH}?action=server&version=308&mixId={mix_id}", 404),
+            (f"{login.SERVER_PATH}?action=server&version=309&mixId={mix_id}", 404),
             (f"{login.SERVER_PATH}?action=server&version=307&mixId=1234567890", 400),
         ]
         for target, expected in cases:
@@ -408,6 +408,31 @@ class H06LocalLoginRouteTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(base.request_kind, "base")
         self.assertEqual(self.mix_extension._delegated, 1)
+
+    async def test_native_hotfix_gateway_alias_keeps_local_identity_and_strict_headers(self):
+        target = resources.BASE_PATH_QUERY.replace("version=307", "version=308")
+        delegate = AsyncMock(return_value=resources.ExtensionResult(resources._json_response(b"{}"), "base"))
+        self.mix_extension.handle_request = delegate
+        result = await self.extension.handle_request(None, _request(target), "base")
+        self.assertEqual(result.status, 200)
+        self.assertEqual(delegate.call_args.args[1], _request(resources.BASE_PATH_QUERY))
+        self.assertEqual(dict(result.events[-1][1]), {"requested_app": 308, "local_app": 307, "local_resource": 321})
+        for variant in (_request(target, method="POST"), _request(target, host="open.ys4fun.com"),
+                        _request(target, extra=(("Content-Length", "1"),))):
+            with self.subTest(variant=variant), self.assertRaises(resources._RequestRejected):
+                await self.extension.handle_request(None, variant, "base")
+        delegate.assert_awaited_once()
+        good = f"{login.SERVER_PATH}?action=server&version=308&mixId={self.identity.mix_user_id}"
+        result = await self.extension.handle_request(None, _request(good), "base")
+        self.assertEqual(result.status, 200)
+        self.assertEqual(json.loads(_response_body(result.response)), json.loads(self.server_response))
+        bad = good.replace(str(self.identity.mix_user_id), "1234567890")
+        result = await self.extension.handle_request(None, _request(bad), "base")
+        self.assertEqual(result.status, 400)
+        for target in (resources.BASE_PATH_QUERY.replace("version=307", "version=309"),
+                       resources.BASE_PATH_QUERY.replace("version=307", "version=308") + "&extra=x"):
+            result = await self.extension.handle_request(None, _request(target), "base")
+            self.assertNotEqual(result.status, 200)
 
 
 class _FakeServer:

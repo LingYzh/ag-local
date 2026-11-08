@@ -2,10 +2,11 @@
 param(
     [ValidateSet('Start', 'Check')]
     [string]$Mode = 'Start',
-    [string]$ProfilePath = 'D:\ag-local\qa\h05\local-token-login-20261014-a\manual-service-profile-v1.json'
+    [string]$ProfilePath = ''
 )
 
 $ErrorActionPreference = 'Stop'
+$repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 
 function Stop-WithMessage {
     param([string]$Message, [int]$Code = 2)
@@ -39,6 +40,17 @@ function Test-NoReparsePath {
     return $true
 }
 
+if ([string]::IsNullOrWhiteSpace($ProfilePath)) {
+    $runtimePath = Join-Path $repositoryRoot 'desktop\runtime.local.json'
+    if (-not (Test-NoReparsePath $runtimePath)) { Stop-WithMessage 'Invalid desktop runtime path.' }
+    $runtime = Get-Content -LiteralPath $runtimePath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $ProfilePath = [string]$runtime.profilePath
+    if ($runtime.version -ne 1 -or $runtime.profileSha256 -cnotmatch '^[0-9a-f]{64}$' -or
+        -not (Test-NoReparsePath $ProfilePath) -or
+        (Get-FileHash -LiteralPath $ProfilePath -Algorithm SHA256).Hash.ToLowerInvariant() -cne $runtime.profileSha256) {
+        Stop-WithMessage 'Desktop profile binding is invalid.'
+    }
+}
 if ([string]::IsNullOrWhiteSpace($ProfilePath) -or -not [System.IO.Path]::IsPathRooted($ProfilePath)) {
     Stop-WithMessage 'Profile path must be an absolute path.'
 }
@@ -76,8 +88,21 @@ try {
     Stop-WithMessage 'Profile must be valid UTF-8 JSON.'
 }
 
-$fixedPython = 'D:\ag-local\qa\python-environment\h02-clean-20261011-c\venv\Scripts\python.exe'
-$serviceScript = 'D:\ag-local\tools\lab\run_local_service.py'
+$fixedPython = Join-Path $repositoryRoot 'qa\python-environment\h02-clean-20261011-c\venv\Scripts\python.exe'
+$serviceScript = Join-Path $repositoryRoot 'tools\lab\run_local_service.py'
+if ($profileData.format_version -eq 2) {
+    $layoutScript = Join-Path $PSScriptRoot 'deployment-instance.ps1'
+    $layoutHash = [string]$profileData.launch_files.'tools/lab/deployment-instance.ps1'
+    if ($layoutHash -cnotmatch '^[0-9a-f]{64}$' -or
+        (Get-FileHash -LiteralPath $layoutScript -Algorithm SHA256).Hash.ToLowerInvariant() -cne $layoutHash) {
+        Stop-WithMessage 'Deployment reader binding is invalid.'
+    }
+    . $layoutScript
+    $layout = Read-AGDeploymentInstance $profileData.deployment_instance.path $profileData.deployment_instance.sha256
+    $fixedPython = [string]$profileData.python.path
+    if (-not $fixedPython.StartsWith($layout.runtime_root.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase) -or
+        [IO.Path]::GetFileName($fixedPython) -cne 'python.exe') { Stop-WithMessage 'Python must be inside the deployment runtime.' }
+} elseif ($profileData.format_version -ne 1) { Stop-WithMessage 'Unsupported profile version.' }
 if (-not (Test-NoReparsePath -Path $fixedPython) -or -not (Test-Path -LiteralPath $fixedPython -PathType Leaf)) {
     Stop-WithMessage 'The fixed Python interpreter is unavailable or uses a reparse path.'
 }
