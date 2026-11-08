@@ -1,78 +1,44 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { UButton } from '@lingyzh/ui'
+import AgButton from './AgButton.vue'
+import type { AgButtonVariant } from './AgButton.vue'
 
-export type ApButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
+export type ApButtonVariant = AgButtonVariant
 
 interface Props {
     variant?: ApButtonVariant
+    size?: 'sm' | 'md' | 'lg'
     busy?: boolean
     disabled?: boolean
+    type?: 'button' | 'submit' | 'reset'
+    magnetic?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
     variant: 'primary',
+    size: 'md',
     busy: false,
     disabled: false,
+    type: 'button',
+    magnetic: true,
 })
 
 const emit = defineEmits<{
     click: [event: MouseEvent]
 }>()
-
-const buttonVariant = computed(() => {
-    const variants: Record<ApButtonVariant, 'flat' | 'outlined' | 'text'> = {
-        primary: 'flat',
-        secondary: 'outlined',
-        ghost: 'text',
-        danger: 'flat',
-    }
-
-    return variants[props.variant]
-})
-
-const color = computed(() => {
-    return props.variant === 'danger' ? 'danger-action' : props.variant === 'ghost' ? 'primary' : props.variant === 'secondary' ? 'secondary' : 'primary'
-})
-
-function handleClick(event: MouseEvent) {
-    if (props.busy || props.disabled) {
-        return
-    }
-
-    emit('click', event)
-}
 </script>
 
 <template>
-    <UButton
+    <AgButton
         class="ap-button"
         :class="`ap-button--${props.variant}`"
-        type="button"
-        :variant="buttonVariant"
-        :color="color"
-        :loading="props.busy"
-        :disabled="props.disabled || props.busy"
-        :aria-busy="props.busy"
-        @click="handleClick"
+        :variant="props.variant"
+        :size="props.size"
+        :busy="props.busy"
+        :disabled="props.disabled"
+        :type="props.type"
+        :magnetic="props.magnetic"
+        @click="emit('click', $event)"
     >
         <slot />
-    </UButton>
+    </AgButton>
 </template>
-
-<style scoped>
-.ap-button.ap-button--primary,
-.ap-button.ap-button--danger {
-    color: #FFFFFF;
-}
-
-.ap-button.ap-button--primary:disabled:not(.is-loading) {
-    background: var(--ap-color-action);
-    color: #FFFFFF;
-}
-
-.ap-button.ap-button--danger:disabled:not(.is-loading) {
-    background: var(--ui-theme-danger-action);
-    color: #FFFFFF;
-}
-</style>

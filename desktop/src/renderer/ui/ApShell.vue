@@ -1,5 +1,5 @@
 <template>
-    <div class="ap-shell">
+    <div class="ap-shell" :class="{ 'ap-shell--with-sidebar': Boolean($slots.sidebar) }">
         <aside v-if="$slots.sidebar" class="ap-shell__sidebar" aria-label="应用导航">
             <slot name="sidebar" />
         </aside>

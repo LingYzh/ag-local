@@ -1,23 +1,26 @@
 <script setup lang="ts">
-import { UEmptyState } from '@lingyzh/ui'
+import AgEmptyState from './AgEmptyState.vue'
 
 interface Props {
     title: string
     description?: string
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+    description: '',
+})
 </script>
 
 <template>
-    <UEmptyState
+    <AgEmptyState
         class="ap-empty-state"
         :title="props.title"
-        :text="props.description"
+        :description="props.description"
         aria-live="polite"
     >
-        <template v-if="$slots.default" #actions>
-            <slot />
+        <slot />
+        <template v-if="$slots.action" #action>
+            <slot name="action" />
         </template>
-    </UEmptyState>
+    </AgEmptyState>
 </template>

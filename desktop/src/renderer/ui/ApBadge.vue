@@ -1,24 +1,24 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { UChip } from '@lingyzh/ui'
+import AgBadge from './AgBadge.vue'
+import type { AgBadgeTone } from './AgBadge.vue'
 
-export type ApBadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'accent'
+export type ApBadgeTone = AgBadgeTone
 
 interface Props {
     tone?: ApBadgeTone
+    size?: 'sm' | 'md'
+    pulse?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
     tone: 'neutral',
-})
-
-const chipTone = computed(() => {
-    return props.tone === 'danger' ? 'error' : props.tone
+    size: 'md',
+    pulse: false,
 })
 </script>
 
 <template>
-    <UChip :tone="chipTone" variant="soft" dense>
+    <AgBadge :tone="props.tone" :size="props.size" :pulse="props.pulse" class="ap-badge">
         <slot />
-    </UChip>
+    </AgBadge>
 </template>

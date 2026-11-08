@@ -1,11 +1,8 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
-import { UTabs } from '@lingyzh/ui'
+import AgTabs from './AgTabs.vue'
+import type { AgTabItem } from './AgTabs.vue'
 
-export interface ApTabItem {
-    id: string
-    label: string
-}
+export interface ApTabItem extends AgTabItem {}
 
 interface Props {
     items: ApTabItem[]
@@ -21,41 +18,23 @@ const emit = defineEmits<{
     'update:modelValue': [value: string]
 }>()
 
-const selectedId = computed({
-    get: () => props.modelValue,
-    set: (value: string) => emit('update:modelValue', value),
-})
-
-const libraryItems = computed(() => {
-    return props.items.map((item) => ({
-        value: item.id,
-        text: item.label,
-    }))
-})
-
-const componentId = `ap-tabs-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
-
 defineSlots<{
-    default(props: { activeId: string }): unknown
+    default?(props: { activeId: string }): unknown
+    [name: string]: ((props: { activeId: string }) => unknown) | undefined
 }>()
 </script>
 
 <template>
-    <div class="ap-tabs">
-        <UTabs
-            v-model="selectedId"
-            :items="libraryItems"
-            :id-prefix="componentId"
-            :mandatory="props.items.length ? 'force' : false"
-            activation="manual"
-            density="comfortable"
-            :aria-label="props.label"
-        >
-            <template #item="{ item }">
-                <div v-if="String(item.value) === selectedId" class="ap-tabs__panel">
-                    <slot :active-id="String(item.value)" />
-                </div>
-            </template>
-        </UTabs>
-    </div>
+    <AgTabs
+        :model-value="props.modelValue"
+        :items="props.items"
+        :label="props.label"
+        @update:model-value="emit('update:modelValue', $event)"
+    >
+        <template v-for="item in props.items" #[item.id]>
+            <slot :name="item.id" :active-id="item.id">
+                <slot :active-id="item.id" />
+            </slot>
+        </template>
+    </AgTabs>
 </template>

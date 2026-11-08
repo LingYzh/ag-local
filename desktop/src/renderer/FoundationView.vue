@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue';
-import { UApp, UAppBar, UButton, UChip, UContainer, UListItem, UProgressLinear, UTable } from '@lingyzh/ui';
-import { UList } from './ui/library-list';
-import { ApButton, ApCard, ApNotice } from './ui';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { UApp } from '@lingyzh/ui';
+import { ApButton, ApDiagnostics } from './ui';
+import { useArgonTheme } from './design-system/theme';
 import { callDesktop } from './api/desktop';
 import type { BundleReport, EnvironmentInfo, FoundationFault, RuntimeStatus } from '../shared/contracts';
 import type { ClientInventory } from '../shared/client-contracts';
 
 defineEmits<{ components: [] }>();
 const props = withDefaults(defineProps<{ embedded?: boolean }>(), { embedded: false });
-const isDark = ref(false);
+const { themeMode, toggleTheme } = useArgonTheme();
+const isDark = computed(() => themeMode.value === 'dark');
 const environment = ref<EnvironmentInfo | null>(null);
 const status = ref<RuntimeStatus | null>(null);
 const directory = ref('');
@@ -26,7 +27,8 @@ async function refresh(): Promise<void> {
     if (busy.value || polling || disposed) return;
     polling = true;
     try {
-        status.value = await callDesktop('getStatus');
+        const value = await callDesktop('getStatus');
+        if (!disposed) status.value = value;
     } catch (cause) {
         if (!disposed) error.value = cause as FoundationFault;
     } finally {
@@ -85,210 +87,121 @@ function inspectClient(action: 'chooseClient' | 'inspectClient'): void {
         .finally(() => { busy.value = ''; });
 }
 </script>
-
 <template>
     <component
         :is="props.embedded ? 'section' : UApp"
-        class="foundation-root"
+        class="foundation-root ag-grid-backdrop"
         :class="{ 'foundation-root--embedded': props.embedded }"
-        v-bind="props.embedded ? {} : { theme: isDark ? 'dark' : 'light', fullHeight: true }"
+        v-bind="props.embedded ? {} : { theme: isDark ? 'dark' : 'light' }"
     >
-        <UAppBar v-if="!props.embedded" title="Masurca Regulus" density="comfortable" :fixed="false" flat border>
-            <template #append>
-                <UButton variant="text" color="primary" @click="$emit('components')">组件预览</UButton>
-                <UButton variant="text" color="primary" @click="isDark = !isDark">切换主题</UButton>
-            </template>
-        </UAppBar>
-        <main class="foundation-view__scroll" :class="{ 'foundation-view__scroll--embedded': props.embedded }">
-            <UContainer class="foundation-content" :max-width="1120">
-                <component :is="props.embedded ? 'h2' : 'h1'" class="foundation-title">客户端兼容接入</component>
-                <p class="foundation-subtitle">Vue 3 · Electron · TypeScript</p>
-                <ApNotice tone="neutral" title="只读材料检查" class="foundation-notice">
-                    为材料校验启动独立诊断进程；游戏开服请使用服务总览。
-                </ApNotice>
-                <ApNotice v-if="error" tone="danger" :title="error.code" class="foundation-notice">{{ error.detail }}</ApNotice>
-                <div class="foundation-grid">
-                    <div class="foundation-grid__environment">
-                        <ApCard title="运行环境" description="当前桌面进程的实际版本">
-                            <UList v-if="environment" :items="[]" :selectable="false" :activatable="false">
-                                <UListItem title="Electron" :subtitle="environment.electron" />
-                                <UListItem title="Node.js" :subtitle="environment.node" />
-                                <UListItem title="平台" :subtitle="`${environment.platform} / ${environment.architecture}`" />
-                                <UListItem title="底座版本" :subtitle="environment.appVersion" />
-                            </UList>
-                            <UProgressLinear v-else indeterminate label="正在读取运行环境" />
-                        </ApCard>
-                    </div>
-                    <div class="foundation-grid__service">
-                        <ApCard title="诊断服务" description="桌面进程拥有的独立 TypeScript 服务">
-                            <UChip class="foundation-status" :tone="status?.state === 'READY' ? 'success' : 'neutral'">
-                                {{ status?.state ?? '读取中' }}
-                            </UChip>
-                            <p class="foundation-detail">
-                                实例：{{ status?.instanceId ?? '未启动' }}
-                            </p>
-                            <ApNotice v-if="status?.lastError" tone="danger" :title="status.lastError.code" class="foundation-notice">
-                                {{ status.lastError.detail }}
-                            </ApNotice>
-                            <div class="foundation-actions">
-                                <ApButton :busy="busy === 'startService'" :disabled="!!busy || status?.state === 'READY'" @click="operate('startService')">{{ props.embedded ? '启动诊断进程' : '启动服务' }}</ApButton>
-                                <ApButton variant="secondary" :busy="busy === 'stopService'" :disabled="!!busy || !status?.instanceId" @click="operate('stopService')">{{ props.embedded ? '停止诊断进程' : '停止服务' }}</ApButton>
-                            </div>
-                        </ApCard>
-                    </div>
-                    <div class="foundation-grid__wide">
-                        <ApCard title="当前客户端" description="只读识别版本和关键文件，核对 scripts64 与当前索引">
-                            <p class="foundation-detail">{{ clientDirectory || '尚未选择客户端目录' }}</p>
-                            <div class="foundation-actions foundation-actions--spaced">
-                                <ApButton variant="secondary" :busy="busy === 'chooseClient'" :disabled="!!busy" @click="inspectClient('chooseClient')">选择客户端</ApButton>
-                                <ApButton :busy="busy === 'inspectClient'" :disabled="!!busy || !clientDirectory || status?.state !== 'READY'" @click="inspectClient('inspectClient')">识别当前材料</ApButton>
-                            </div>
-                            <template v-if="clientInventory">
-                                <ApNotice tone="warning" title="材料已识别，大厅未验证" class="foundation-notice">
-                                    此结果仅核验索引、核心文件和协议脚本；完整资源、SDK 与实际登录仍待验证。
-                                </ApNotice>
-                                <UList :items="[]" :selectable="false" :activatable="false">
-                                    <UListItem title="索引声明版本" :subtitle="`${clientInventory.identity.versionName} · app ${clientInventory.identity.appVersion} / resource ${clientInventory.identity.buildCode}`" />
-                                    <UListItem title="资源条目" :subtitle="String(clientInventory.index.entryCount)" />
-                                    <UListItem title="索引 SHA-256" :subtitle="clientInventory.index.sha256" />
-                                    <UListItem title="scripts64 SHA-256" :subtitle="clientInventory.scripts.sha256" />
-                                    <UListItem v-for="candidate in clientInventory.indexCandidates" :key="candidate.path"
-                                        :title="candidate.canonicalMatch ? '与当前索引一致' : '其他候选索引'" :subtitle="candidate.path" />
-                                </UList>
-                            </template>
-                        </ApCard>
-                    </div>
-                    <div class="foundation-grid__wide">
-                        <ApCard title="制品检查" description="读取 manifest、校验 SHA-256 与协议引用闭包">
-                            <p class="foundation-detail">{{ directory || '尚未选择制品目录' }}</p>
-                            <div class="foundation-actions foundation-actions--spaced">
-                                <ApButton variant="secondary" :busy="busy === 'chooseBundle'" :disabled="!!busy" @click="operate('chooseBundle')">选择目录</ApButton>
-                                <ApButton :busy="busy === 'inspectBundle'" :disabled="!!busy || !directory || status?.state !== 'READY'" @click="operate('inspectBundle')">执行检查</ApButton>
-                            </div>
-                            <UTable v-if="report" label="制品检查结果" density="comfortable">
-                                <tbody>
-                                    <tr><th>制品标识</th><td>{{ report.tupleId }}</td></tr>
-                                    <tr><th>清单声明状态</th><td>{{ report.state }}</td></tr>
-                                    <tr><th>已核验文件</th><td>{{ report.artifactsVerified }}</td></tr>
-                                    <tr><th>制品齐全</th><td>{{ report.manifestComplete ? '是' : '否' }}</td></tr>
-                                    <tr><th>业务就绪</th><td>未验证</td></tr>
-                                    <tr v-for="issue in report.issues" :key="issue"><th>待补齐</th><td>{{ issue }}</td></tr>
-                                </tbody>
-                            </UTable>
-                        </ApCard>
-                    </div>
-                </div>
-            </UContainer>
+        <header v-if="!props.embedded" class="foundation-horizon">
+            <strong class="foundation-brand">MASURCA REGULUS</strong>
+            <div class="foundation-actions">
+                <ApButton variant="ghost" size="sm" @click="$emit('components')">组件预览</ApButton>
+                <ApButton variant="secondary" size="sm" :aria-label="isDark ? '切换到浅色主题' : '切换到深色主题'" @click="toggleTheme">
+                    {{ isDark ? '浅色' : '深色' }}
+                </ApButton>
+            </div>
+        </header>
+        <main class="foundation-content">
+            <header v-if="!props.embedded" class="foundation-heading">
+                <p class="ag-mono">READ-ONLY MATERIAL OBSERVATORY</p>
+                <h1>客户端兼容接入</h1>
+                <p>选择材料，启动独立诊断进程，核对版本与制品摘要。</p>
+            </header>
+            <ApDiagnostics
+                :environment="environment"
+                :status="status"
+                :directory="directory"
+                :report="report"
+                :client-directory="clientDirectory"
+                :client-inventory="clientInventory"
+                :error="error"
+                :busy="busy"
+                @start="operate('startService')"
+                @stop="operate('stopService')"
+                @choose-client="inspectClient('chooseClient')"
+                @inspect-client="inspectClient('inspectClient')"
+                @choose-bundle="operate('chooseBundle')"
+                @inspect-bundle="operate('inspectBundle')"
+            />
         </main>
     </component>
 </template>
 
 <style scoped>
 .foundation-root {
-    display: grid;
-    width: 100%;
-    height: 100%;
     min-width: 0;
-    min-height: 0;
-    grid-template-rows: auto minmax(0, 1fr);
-    overflow: hidden;
-    background: var(--ap-color-page);
-    color: var(--ap-color-text);
+    min-height: 100dvh;
+    background-color: var(--ag-bg-canvas);
+    color: var(--ag-ink-primary);
 }
 
 .foundation-root--embedded {
-    display: block;
-    height: auto;
-    overflow: visible;
-    background: transparent;
-    color: inherit;
-}
-
-.foundation-view__scroll {
-    min-width: 0;
     min-height: 0;
-    overflow: auto;
-    overscroll-behavior: contain;
+    background: transparent;
 }
 
-.foundation-view__scroll--embedded {
-    overflow: visible;
+.foundation-horizon {
+    position: sticky;
+    top: 0;
+    z-index: var(--ag-z-nav);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ag-space-3);
+    padding: 12px var(--ag-space-5);
+    border-bottom: 1px solid var(--ag-border);
+    background: var(--ag-bg-glass);
+    backdrop-filter: blur(14px);
 }
 
-.foundation-content {
-    padding: 32px 24px 40px;
-}
-
-.foundation-title {
-    margin: 0 0 8px;
-    font-family: var(--ap-console-font-editorial);
-    font-size: 30px;
-    font-weight: 600;
-    line-height: 1.2;
-}
-
-.foundation-root--embedded .foundation-title {
-    font-size: 20px;
-}
-
-.foundation-subtitle {
-    margin: 0 0 24px;
-    color: var(--ap-color-muted);
-}
-
-.foundation-notice {
-    margin-bottom: 24px;
-}
-
-.foundation-grid {
-    display: grid;
-    min-width: 0;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 20px;
-}
-
-.foundation-grid__environment {
-    grid-column: span 5;
-    min-width: 0;
-}
-
-.foundation-grid__service {
-    grid-column: span 7;
-    min-width: 0;
-}
-
-.foundation-grid__wide {
-    grid-column: 1 / -1;
-    min-width: 0;
-}
-
-.foundation-status {
-    margin-bottom: 16px;
-}
-
-.foundation-detail {
-    margin: 0 0 16px;
-    overflow-wrap: anywhere;
+.foundation-brand {
+    font-family: var(--ag-font-editorial);
+    letter-spacing: 0.05em;
 }
 
 .foundation-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: var(--ag-space-2);
 }
 
-.foundation-actions--spaced {
-    margin-bottom: 16px;
+.foundation-content {
+    max-width: var(--ag-content-max);
+    min-width: 0;
+    margin: 0 auto;
+    padding: var(--ag-space-5) var(--ag-space-5) var(--ag-space-7);
 }
 
-@media (max-width: 760px) {
+.foundation-root--embedded .foundation-content {
+    padding: 0;
+}
+
+.foundation-heading {
+    margin-bottom: var(--ag-space-5);
+}
+
+.foundation-heading h1 {
+    margin: 8px 0;
+    font-family: var(--ag-font-editorial);
+    font-size: var(--ag-text-h1);
+}
+
+.foundation-heading p {
+    color: var(--ag-ink-muted);
+}
+
+.foundation-heading .ag-mono {
+    color: var(--ag-accent);
+    font-size: var(--ag-text-xs);
+    letter-spacing: 0.1em;
+}
+
+@media (max-width: 640px) {
     .foundation-content {
-        padding: 24px 16px 32px;
-    }
-
-    .foundation-grid__environment,
-    .foundation-grid__service {
-        grid-column: 1 / -1;
+        padding: 16px 12px 48px;
     }
 }
 </style>

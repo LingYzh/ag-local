@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { UApp } from '@lingyzh/ui';
 import { ApButton, ApClientSettings, ApGmWorkspace, ApNotice, ApRequestLog, ApSaveManager, ApServiceConsole } from './ui';
 import type { ApServiceConsoleState, ApServiceEvent, GmHistoryEntry, GmSubmitPayload } from './ui';
@@ -19,6 +19,7 @@ import { useDeploymentSettings } from './useDeploymentSettings';
 
 const emit = defineEmits<{
     components: []
+    configure: []
 }>();
 const status = ref<LocalGameStatus | null>(null);
 const client = ref<LocalClientStatus | null>(null);
@@ -27,6 +28,10 @@ const launchingClient = ref(false);
 const dark = ref(false);
 const busy = ref('');
 const error = ref<FoundationFault | null>(null);
+const statusReadError = ref<FoundationFault | null>(null);
+const clientReadError = ref<FoundationFault | null>(null);
+const logsError = ref<string | null>(null);
+const logsBusy = ref(false);
 const gmSnapshot = ref<GmView | null>(null);
 const gmBusy = ref(false);
 const gmError = ref<string | null>(null);
@@ -45,10 +50,11 @@ let polling = false;
 let timer: ReturnType<typeof setInterval> | undefined;
 let requestTimer: ReturnType<typeof setInterval> | undefined;
 let requestGeneration = 0;
+let requestTailPending = false;
 let gmViewOwner: string | null = null;
 let gmLoadedOwner: string | null = null;
 let gmLoadingOwner: string | null = null;
-const gmOperationIds = new GmOperationIdTracker(() => crypto.randomUUID());
+let gmOperationIds = new GmOperationIdTracker(() => crypto.randomUUID());
 
 const snapshot = computed(() => status.value?.snapshot ?? null);
 const save = computed(() => status.value?.save ?? snapshot.value?.save ?? null);
@@ -98,6 +104,13 @@ const canConfigure = computed(() => {
 });
 const settings = useDeploymentSettings(canConfigure, () => { poll(); });
 const { status: deploymentStatus, clientModel, saveModel, busy: settingsBusy } = settings;
+const activeSaveName = computed(() => saveModel.value.saves.find(entry => entry.isActive)?.name ?? null);
+watch(() => deploymentStatus.value?.activeSaveId, (id, previous) => {
+    if (id === previous) return;
+    gmError.value = null;
+    gmSuccess.value = null;
+    gmOperationIds = new GmOperationIdTracker(() => crypto.randomUUID());
+});
 const eventLabels: Record<string, [string, string]> = {
     configured: ['本机配置已核对', '已读取当前运行配置和存档摘要。'],
     configuration_invalid: ['运行配置需要检查', '当前启动配置未通过校验，请检查环境后刷新。'],
@@ -141,7 +154,7 @@ function isReadyStatus(value: LocalGameStatus | null): value is LocalGameStatus 
 }
 
 function applyStatus(value: LocalGameStatus): void {
-    const wasReady = localGameReady.value;
+    const previousState = status.value?.state;
     status.value = value;
     const instanceId = value.snapshot?.instanceId ?? null;
     if (instanceId && instanceId !== requestInstanceId.value) {
@@ -154,9 +167,11 @@ function applyStatus(value: LocalGameStatus): void {
         requestLogError.value = null;
         requestUpdatedAt.value = null;
         requestFollowPaused.value = false;
+        requestTailPending = false;
     }
     updateRequestPolling();
-    if (wasReady && value.state === 'STOPPED' && requestPageVisible.value) {
+    if (['STOPPED', 'FAILED'].includes(value.state) && previousState !== value.state && requestPageVisible.value) {
+        requestTailPending = true;
         void refreshRequestLog();
     }
     const owner = isReadyStatus(value) ? value.ownerId : null;
@@ -168,10 +183,10 @@ function applyStatus(value: LocalGameStatus): void {
         }
         return;
     }
-    if (gmViewOwner !== owner) {
+    if (gmViewOwner !== null && gmViewOwner !== owner) {
         gmSnapshot.value = null;
         gmViewOwner = null;
-        gmLoadedOwner = null;
+        gmSuccess.value = null;
     }
     if (!gmBusy.value && gmLoadedOwner !== owner && gmLoadingOwner !== owner) {
         void loadGmView(owner);
@@ -195,6 +210,7 @@ function safeRequestLogError(cause: unknown): string {
 async function refreshRequestLog(): Promise<void> {
     const instanceId = requestInstanceId.value;
     if (disposed || requestLoading.value || !instanceId) return;
+    requestTailPending = false;
     const generation = requestGeneration;
     requestLoading.value = true;
     requestLogError.value = null;
@@ -218,7 +234,10 @@ async function refreshRequestLog(): Promise<void> {
     } catch (cause) {
         if (!disposed && generation === requestGeneration) requestLogError.value = safeRequestLogError(cause);
     } finally {
-        if (!disposed && generation === requestGeneration) requestLoading.value = false;
+        if (!disposed && generation === requestGeneration) {
+            requestLoading.value = false;
+            if (requestTailPending) void refreshRequestLog();
+        }
     }
 }
 
@@ -373,9 +392,6 @@ async function submitGm(value: GmSubmitPayload): Promise<void> {
         if (disposed) return;
         gmSuccess.value = receiptMessage(receipt);
         gmOperationIds.confirmSuccess(operationId);
-        gmViewOwner = null;
-        gmLoadedOwner = null;
-        gmSnapshot.value = null;
         let needsRefreshNotice = false;
         try {
             await fetchGmView(owner);
@@ -404,14 +420,14 @@ function poll(): void {
     polling = true;
     void Promise.allSettled([
         callDesktop('getLocalServiceStatus').then(value => {
-            if (!disposed) applyStatus(value);
+            if (!disposed) { statusReadError.value = null; applyStatus(value); }
         }).catch(cause => {
-            if (!disposed) error.value = cause as FoundationFault;
+            if (!disposed) statusReadError.value = cause as FoundationFault;
         }),
         callDesktop('getLocalClientStatus').then(value => {
-            if (!disposed) client.value = value;
+            if (!disposed) { clientReadError.value = null; client.value = value; }
         }).catch(cause => {
-            if (!disposed) clientError.value = cause as FoundationFault;
+            if (!disposed) clientReadError.value = cause as FoundationFault;
         }),
     ]).finally(() => { polling = false; });
 }
@@ -455,9 +471,12 @@ function launchClient(): void {
 }
 
 function openLogs(): void {
+    if (logsBusy.value || disposed) return;
+    logsBusy.value = true;
+    logsError.value = null;
     void callDesktop('openLocalServiceLogs').catch(cause => {
-        if (!disposed) error.value = cause as FoundationFault;
-    });
+        if (!disposed) logsError.value = (cause as FoundationFault).detail;
+    }).finally(() => { if (!disposed) logsBusy.value = false; });
 }
 
 function onFocus(): void {
@@ -497,25 +516,33 @@ onUnmounted(() => {
             :endpoints="endpoints"
             :events="events"
             :error-text="error?.detail ?? status?.lastError?.detail ?? null"
+            :poll-error-text="statusReadError?.detail ?? null"
             :client-state="client?.state ?? 'idle'"
-            :client-can-launch="!!client?.canLaunch && !settingsBusy"
+            :client-can-launch="!!client?.canLaunch && !settingsBusy && !busy && !gmBusy"
             :client-busy="launchingClient || ['checking', 'credentials', 'launching'].includes(client?.state ?? '')"
             :client-error-text="clientError?.detail ?? client?.lastError?.detail ?? null"
+            :client-poll-error-text="clientReadError?.detail ?? null"
             :client-started-at-label="formatTime(client?.startedAt)"
             :service-ready="!!status?.serviceReady"
+            :can-configure="canConfigure"
             @start="operate('startLocalService')"
             @stop="operate('stopLocalService')"
             @refresh="operate('refreshLocalService')"
+            @poll-retry="poll"
             @theme="dark = $event"
             @components="emit('components')"
             @launch-client="launchClient"
             @requests-visible="setRequestPageVisible"
-            @section-change="(section) => { if (section === 'environment' || section === 'materials') void settings.load(); }"
+            @section-change="(section) => { if (section === 'environment' || section === 'materials') void settings.refresh(); }"
         >
             <template #gm>
+                <KeepAlive>
                 <ApGmWorkspace
+                    :key="deploymentStatus?.activeSaveId ?? 'unconfigured'"
+                    :target-save-name="activeSaveName"
                     embedded
                     :ready="gmWorkspaceReady"
+                    :can-refresh="localGameReady"
                     :busy="gmBusy"
                     :revision="gmSnapshot?.revision ?? null"
                     :items="gmItems"
@@ -526,12 +553,14 @@ onUnmounted(() => {
                     @submit="submitGm"
                     @refresh="refreshGmView"
                 />
+                </KeepAlive>
             </template>
             <template #requests>
                 <ApRequestLog
                     :entries="requestEntries"
                     :session-available="!!requestInstanceId && requestInstanceId === snapshot?.instanceId"
                     :paused="requestFollowPaused"
+                    :can-follow="localGameReady"
                     :busy="requestLoading"
                     :dropped="requestDropped"
                     :error-text="requestLogError"
@@ -542,6 +571,10 @@ onUnmounted(() => {
             </template>
             <template #environment>
                 <div class="service-environment">
+                    <ApNotice v-if="statusReadError?.code === 'LOCAL_SERVICE_UNCONFIGURED'" tone="warning" title="本机配置尚未完成">
+                        请重新检查配置，继续首次设置。
+                        <ApButton variant="secondary" @click="emit('configure')">检查首次配置</ApButton>
+                    </ApNotice>
                     <ApSaveManager
                         :model="saveModel"
                         @create-toggle="settings.toggleCreate"
@@ -569,16 +602,19 @@ onUnmounted(() => {
                             <div><dt>大厅验收</dt><dd>按实际客户端试跑记录确认；服务就绪仅表示可以连接</dd></div>
                         </dl>
                     </details>
-                    <ApButton variant="secondary" :disabled="!snapshot?.outputDirectory" @click="openLogs">打开本次日志目录</ApButton>
+                    <ApNotice v-if="logsError" tone="danger" title="日志目录未能打开">{{ logsError }}</ApNotice>
+                    <ApButton variant="secondary" :busy="logsBusy" :disabled="!snapshot?.outputDirectory" @click="openLogs">打开本次日志目录</ApButton>
                 </div>
             </template>
-            <template #materials>
+            <template #client-settings>
                 <ApClientSettings
                     :model="clientModel"
                     @choose="settings.chooseClient"
                     @save="settings.saveClient"
                     @cancel="settings.cancelClient"
                 />
+            </template>
+            <template #diagnostics>
                 <FoundationView embedded />
             </template>
         </ApServiceConsole>

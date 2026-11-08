@@ -3,10 +3,10 @@ Set-StrictMode -Version Latest
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $qaRoot = Join-Path $repo 'qa\h08-exe-launcher-20261107'
 $testRoot = Join-Path $qaRoot ('builder-' + [Guid]::NewGuid().ToString('N'))
-foreach ($part in @('tools\lab', 'tools\launcher', 'desktop\out')) {
+foreach ($part in @('tools\lab', 'tools\launcher', 'desktop\out', 'desktop\src\renderer\public')) {
     New-Item -ItemType Directory -Path (Join-Path $testRoot $part) -Force | Out-Null
 }
-foreach ($file in @('tools\lab\build-desktop-launcher.ps1', 'tools\launcher\DesktopLauncher.cs', 'tools\launcher\DesktopLauncher.exe.manifest')) {
+foreach ($file in @('tools\lab\build-desktop-launcher.ps1', 'tools\launcher\DesktopLauncher.cs', 'tools\launcher\DesktopLauncher.exe.manifest', 'desktop\src\renderer\public\app-icon.ico')) {
     Copy-Item -LiteralPath (Join-Path $repo $file) -Destination (Join-Path $testRoot $file)
 }
 $builder = Join-Path $testRoot 'tools\lab\build-desktop-launcher.ps1'
@@ -22,6 +22,7 @@ $firstHash = (Get-FileHash -LiteralPath $exe).Hash
 Invoke-TestBuild
 $record = Get-Content -LiteralPath $metadata -Raw | ConvertFrom-Json
 if ((Get-FileHash -LiteralPath $exe).Hash.ToLowerInvariant() -cne $record.executableSha256) { throw 'Published ownership mismatch.' }
+if ((Get-FileHash -LiteralPath (Join-Path $testRoot 'desktop\src\renderer\public\app-icon.ico')).Hash.ToLowerInvariant() -cne $record.iconSha256) { throw 'Published icon pin mismatch.' }
 $oldMetadata = [IO.File]::ReadAllBytes($metadata)
 $oldExeHash = (Get-FileHash -LiteralPath $exe).Hash
 # Keep metadata readable but deny replacement, forcing failure AFTER EXE publication.

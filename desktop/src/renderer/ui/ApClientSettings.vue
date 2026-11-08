@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import AgPathPlate from './AgPathPlate.vue'
 import ApButton from './ApButton.vue'
 import ApCard from './ApCard.vue'
 import ApNotice from './ApNotice.vue'
@@ -51,40 +52,27 @@ const statusLabel = computed(() => {
 <template>
     <ApCard
         class="ap-client-settings"
+        index="CLIENT // DIRECTORY"
         title="客户端设置"
         description="检查并保存客户端目录与版本信息。保存路径不会启动服务或游戏。"
-        variant="flat"
-        border
-        rounded="lg"
     >
         <div class="ap-client-settings__content">
-            <div class="ap-client-settings__path-group">
-                <div class="ap-client-settings__path-label">
-                    <span>当前已保存</span>
-                    <span v-if="model.versionLabel" class="ap-client-settings__version">{{ model.versionLabel }}</span>
-                </div>
-                <div
-                    class="ap-client-settings__path"
-                    :class="{ 'ap-client-settings__path--empty': !model.directory }"
-                    :title="model.directory || '尚未保存客户端目录'"
-                >
-                    {{ model.directory || '尚未保存客户端目录' }}
-                </div>
-                <p v-if="!model.versionLabel" class="ap-client-settings__subtle">当前版本信息暂不可读取。</p>
-            </div>
+            <AgPathPlate
+                label="当前已保存"
+                :path="model.directory"
+                empty-text="尚未保存客户端目录"
+                :status="model.directory && model.versionLabel ? 'verified' : 'neutral'"
+                :status-text="model.versionLabel || ''"
+            />
+            <p v-if="!model.versionLabel" class="ap-client-settings__subtle">当前版本信息暂不可读取。</p>
 
             <div v-if="hasPendingDirectory" class="ap-client-settings__pending" role="status" aria-live="polite">
-                <div class="ap-client-settings__path-group">
-                    <div class="ap-client-settings__path-label">
-                        <span>待保存</span>
-                        <span class="ap-client-settings__version">
-                            {{ model.pendingVersionLabel || '版本信息暂不可读取' }}
-                        </span>
-                    </div>
-                    <div class="ap-client-settings__path" :title="model.pendingDirectory || ''">
-                        {{ model.pendingDirectory }}
-                    </div>
-                </div>
+                <AgPathPlate
+                    label="待保存"
+                    :path="model.pendingDirectory"
+                    :status="model.pendingVersionLabel ? 'pending' : 'warning'"
+                    :status-text="model.pendingVersionLabel || '版本信息暂不可读取'"
+                />
                 <ApButton
                     variant="ghost"
                     :disabled="busy || !model.canEdit"
@@ -102,7 +90,7 @@ const statusLabel = computed(() => {
             >
                 {{ model.errorText }}
             </ApNotice>
-            <p v-else-if="statusLabel" class="ap-client-settings__status" role="status" aria-live="polite">
+            <p v-else-if="statusLabel" class="ap-client-settings__status ag-mono" role="status" aria-live="polite">
                 {{ statusLabel }}
             </p>
             <p v-if="model.hint || !model.canEdit" class="ap-client-settings__hint">
@@ -135,59 +123,20 @@ const statusLabel = computed(() => {
 <style scoped>
 .ap-client-settings__content {
     display: grid;
-    gap: 15px;
-}
-
-.ap-client-settings__path-group {
-    display: grid;
-    min-width: 0;
-    gap: 7px;
-}
-
-.ap-client-settings__path-label {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 6px 12px;
-    color: var(--ap-color-text);
-    font-size: 0.78rem;
-    font-weight: 600;
-}
-
-.ap-client-settings__version {
-    color: var(--ap-color-muted);
-    font-size: 0.72rem;
-    font-weight: 450;
-}
-
-.ap-client-settings__path {
-    min-width: 0;
-    overflow-wrap: anywhere;
-    padding: 11px 13px;
-    border: 1px solid var(--ap-color-border);
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--ap-color-page) 62%, var(--ap-color-surface));
-    color: var(--ap-color-text);
-    font-family: var(--ap-console-font-mono);
-    font-size: 0.78rem;
-    line-height: 1.45;
-    user-select: text;
-}
-
-.ap-client-settings__path--empty,
-.ap-client-settings__subtle,
-.ap-client-settings__hint,
-.ap-client-settings__status {
-    color: var(--ap-color-muted);
+    gap: 14px;
 }
 
 .ap-client-settings__subtle,
 .ap-client-settings__hint,
 .ap-client-settings__status {
     margin: 0;
-    font-size: 0.73rem;
+    color: var(--ag-ink-muted);
+    font-size: var(--ag-text-xs);
     line-height: 1.5;
+}
+
+.ap-client-settings__status {
+    color: var(--ag-telemetry);
 }
 
 .ap-client-settings__pending {
@@ -196,15 +145,15 @@ const statusLabel = computed(() => {
     align-items: end;
     gap: 12px;
     padding: 12px;
-    border: 1px solid color-mix(in srgb, var(--ap-color-accent) 24%, var(--ap-color-border));
-    border-radius: 9px;
-    background: color-mix(in srgb, var(--ap-color-accent) 4%, var(--ap-color-surface));
+    border: 1px solid color-mix(in srgb, var(--ag-telemetry) 42%, var(--ag-border));
+    border-radius: var(--ag-radius-md);
+    background: color-mix(in srgb, var(--ag-telemetry-soft) 50%, var(--ag-bg-surface));
 }
 
 .ap-client-settings__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 9px;
+    gap: 10px;
 }
 
 .ap-client-settings__notice {

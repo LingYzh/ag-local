@@ -286,7 +286,8 @@ export class DeploymentSetup {
             progress: this.progress && this.startedAt !== null ? { ...this.progress, elapsedSeconds: Math.max(0, Math.floor(((this.endedAt ?? Date.now()) - this.startedAt) / 1000)) } : null, clientDirectory: this.client,
             clientLabel: this.client ? path.basename(this.client) : null, dataDirectory: this.data,
             pendingClientDirectory: this.pendingClient, clientVersion: this.clientVersion, pendingClientVersion: this.pendingClientVersion,
-            saves: [...this.entries, ...(this.pendingExisting ? [this.pendingExisting] : [])].map(e => ({ id: e.id, name: e.name, ...(this.metadata.get(e.id) ?? { nickname: null, level: null, lastUsedLabel: '', updatedAt: null, metadataError: true, origin: null }) })), activeSaveId: this.active };
+            saves: [...this.entries, ...(this.pendingExisting ? [this.pendingExisting] : [])].map(e => ({ id: e.id, name: e.name, ...(this.metadata.get(e.id) ?? { nickname: null, level: null, lastUsedLabel: '', updatedAt: null, metadataError: true, origin: null }) })), activeSaveId: this.active,
+            pendingPreparation: this.pending ? { name: this.pending.entry.name, skipPrologue: this.pending.skipPrologue } : null };
     }
     async activeRuntime(): Promise<string | null> {
         await this.load();
@@ -297,8 +298,9 @@ export class DeploymentSetup {
     }
     isBusy(): boolean { return this.busy; }
     private assertIdle(): void { if (this.busy) fail('DEPLOYMENT_BUSY'); }
+    private assertNoPreparedSave(): void { if (this.pending) fail('DEPLOYMENT_PENDING_MISMATCH'); }
     async chooseClient(): Promise<DeploymentSetupStatus> {
-        await this.load(); this.assertIdle(); this.busy = true;
+        await this.load(); this.assertIdle(); this.assertNoPreparedSave(); this.busy = true;
         try { const selected = await this.options.chooseDirectory('选择游戏客户端目录'); if (selected) { this.pendingClient = await plain(selected, true); this.pendingClientVersion = null; try { this.pendingClientVersion = await this.identifyClient(this.pendingClient); } catch { /* unrecognized selection stays unknown */ } } }
         finally { this.busy = false; }
         return this.status();
@@ -311,7 +313,7 @@ export class DeploymentSetup {
         if (typeof deployment.client_root !== 'string') fail('DEPLOYMENT_IDENTITY_INVALID');
         return deployment.client_root;
     }
-    async cancelClient(): Promise<DeploymentSetupStatus> { await this.load(); this.assertIdle(); this.pendingClient = null; this.pendingClientVersion = null; return this.status(); }
+    async cancelClient(): Promise<DeploymentSetupStatus> { await this.load(); this.assertIdle(); this.assertNoPreparedSave(); this.pendingClient = null; this.pendingClientVersion = null; return this.status(); }
     private async helper(mode: string, args: string[], verified?: LocalGameConfigurationInput): Promise<Obj> {
         let bundle = await this.bundle();
         let configuration = verified;
@@ -355,7 +357,7 @@ export class DeploymentSetup {
         return rebound;
     }
     async saveClient(): Promise<DeploymentSetupStatus> {
-        await this.load(); this.assertIdle(); this.busy = true;
+        await this.load(); this.assertIdle(); this.assertNoPreparedSave(); this.busy = true;
         try {
             if (!this.pendingClient || !this.pendingClientVersion) fail('DEPLOYMENT_CLIENT_REQUIRED');
             await this.options.assertSwitchAllowed();
@@ -400,13 +402,13 @@ export class DeploymentSetup {
         return this.status();
     }
     async chooseData(): Promise<DeploymentSetupStatus> {
-        await this.load(); this.assertIdle(); this.busy = true;
+        await this.load(); this.assertIdle(); this.assertNoPreparedSave(); this.busy = true;
         try { const selected = await this.options.chooseDirectory('选择存档所在父目录'); if (selected) { const data = await plain(selected, true); if (this.setupComplete) await this.save(this.entries, this.active, this.client, data); else this.data = data; } }
         finally { this.busy = false; }
         return this.status();
     }
     async addExisting(): Promise<DeploymentSetupStatus> {
-        await this.load(); this.assertIdle(); this.busy = true;
+        await this.load(); this.assertIdle(); this.assertNoPreparedSave(); this.busy = true;
         try {
             const selected = await this.options.chooseDirectory('选择已有存档实例目录');
             if (selected) {
@@ -474,8 +476,12 @@ export class DeploymentSetup {
             update(range[0] + (range[1] - range[0]) * item.completed / item.total, range[2], detail);
         };
         let committed = false;
+        const initialConfiguration = !this.setupComplete;
+        const selectedClient = initialConfiguration ? this.pendingClient ?? this.client : this.client;
         try {
             await this.options.assertSwitchAllowed();
+            if (this.pending && (request.mode !== 'new' || request.name !== this.pending.entry.name
+                || request.skipPrologue !== this.pending.skipPrologue)) fail('DEPLOYMENT_PENDING_MISMATCH');
             if ((request.mode === 'existing' && request.saveId === this.active) ||
                 (request.mode === 'new' && this.committedAttempt?.name === request.name &&
                  this.committedAttempt.skipPrologue === request.skipPrologue)) {
@@ -486,17 +492,16 @@ export class DeploymentSetup {
                 const found = this.entries.find(e => e.id === request.saveId) ?? (this.pendingExisting?.id === request.saveId ? this.pendingExisting : undefined); if (!found) fail('DEPLOYMENT_SAVE_UNKNOWN');
                 update(90, '正在检查已有存档');
                 entry = found; await this.verifyEntry(entry, await (this.options.currentSid ?? tokenSid)());
-                const chosenClient = this.pendingClient ?? this.client;
+                const chosenClient = selectedClient;
                 if (chosenClient) {
-                    if (this.pendingClient && !this.pendingClientVersion) fail('DEPLOYMENT_CLIENT_UNSUPPORTED');
+                    if (initialConfiguration && this.pendingClient && !this.pendingClientVersion) fail('DEPLOYMENT_CLIENT_UNSUPPORTED');
                     entry = await this.rebind(entry, chosenClient);
                 } else if (!this.setupComplete && !this.options.legacyConfigured) fail('DEPLOYMENT_CLIENT_REQUIRED');
             } else {
                 const bundle = await this.bundle(this.pending === null, (done, total) => update(10 * done / total, '正在检查运行环境', `已处理 ${done}/${total} 个运行文件`));
                 update(10, '正在校验准备文件');
                 if (!this.pending) {
-                    const selectedClient = this.pendingClient ?? this.client;
-                    if (!selectedClient || (this.pendingClient && !this.pendingClientVersion)) fail('DEPLOYMENT_CLIENT_REQUIRED');
+                    if (!selectedClient || (initialConfiguration && this.pendingClient && !this.pendingClientVersion)) fail('DEPLOYMENT_CLIENT_REQUIRED');
                     const args = ['-B', '-I', '-X', 'utf8', bundle.factory, '--bundle', bundle.root, '--bundle-sha256', bundle.sha,
                         '--client', selectedClient, `--name=${request.name}`, ...(this.data ? ['--parent', this.data] : []), ...(request.skipPrologue ? ['--skip-prologue'] : []), '--progress'];
                     let result: Obj;
@@ -517,7 +522,7 @@ export class DeploymentSetup {
                     this.pending = { client: selectedClient, data: this.data, skipPrologue: request.skipPrologue, entry: { id: result.id, name: request.name, runtimePath: result.runtime_path, runtimeSha256: result.runtime_sha256 },
                         sid: result.sid, libraryId: result.library_id, libraryRoot: result.library_root, certificateDirectory: result.certificate_directory, certificates: result.certificates as Obj[] };
                 } else if (this.pending.entry.name !== request.name || this.pending.skipPrologue !== request.skipPrologue
-                    || this.pending.client !== (this.pendingClient ?? this.client) || this.pending.data !== this.data) fail('DEPLOYMENT_PENDING_MISMATCH');
+                    || this.pending.client !== selectedClient || this.pending.data !== this.data) fail('DEPLOYMENT_PENDING_MISMATCH');
                 const current = await (this.options.currentSid ?? tokenSid)();
                 if (this.pending.sid !== current) fail('DEPLOYMENT_IDENTITY_INVALID');
                 await this.verifyEntry(this.pending.entry, current);
@@ -533,8 +538,12 @@ export class DeploymentSetup {
             await this.options.activate(entry.runtimePath, async () => {
                 if (commitCalled) fail('DEPLOYMENT_COMMIT_DUPLICATE');
                 commitCalled = true;
-                await this.save(entries, entry.id, this.pendingClient ?? this.client, this.data, true);
-                this.clientVersion = this.pendingClientVersion ?? this.clientVersion; this.pendingClient = null; this.pendingClientVersion = null; this.pendingExisting = null;
+                await this.save(entries, entry.id, selectedClient, this.data, true);
+                if (initialConfiguration) {
+                    this.clientVersion = this.pendingClientVersion ?? this.clientVersion;
+                    this.pendingClient = null; this.pendingClientVersion = null;
+                }
+                this.pendingExisting = null;
                 committed = true;
                 this.pending = null;
                 this.committedAttempt = request.mode === 'new'

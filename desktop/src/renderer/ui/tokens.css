@@ -1,40 +1,281 @@
 :root {
-    --ap-space-1: 4px;
-    --ap-space-2: 8px;
-    --ap-space-3: 12px;
-    --ap-space-4: 16px;
-    --ap-space-5: 24px;
-    --ap-space-6: 32px;
+    /* Typography Stacks — 100% offline Windows-native + experimental editorial pairings */
+    --ag-font-display: "Bahnschrift", "Segoe UI Variable Display", "Noto Sans SC", "Microsoft YaHei UI", sans-serif;
+    --ag-font-editorial: "Bodoni MT", "Sitka Display", "Noto Serif SC", "Songti SC", Georgia, serif;
+    --ag-font-sans: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Noto Sans SC", sans-serif;
+    --ag-font-mono: "Cascadia Code", "Cascadia Mono", Consolas, monospace;
 
-    --ap-sidebar-width: 252px;
+    /* Type Scale */
+    --ag-text-hero: clamp(2.45rem, 5vw, 4.35rem);
+    --ag-text-h1: clamp(1.55rem, 2.3vw, 2.05rem);
+    --ag-text-h2: 1.18rem;
+    --ag-text-h3: 0.96rem;
+    --ag-text-body: 0.875rem;
+    --ag-text-sm: 0.78rem;
+    --ag-text-xs: 0.7rem;
+    --ag-text-micro: 0.64rem;
+
+    /* Spatial Scale (4px Base Architectural System) */
+    --ag-space-1: 4px;
+    --ag-space-2: 8px;
+    --ag-space-3: 12px;
+    --ag-space-4: 16px;
+    --ag-space-5: 24px;
+    --ag-space-6: 32px;
+    --ag-space-7: 48px;
+
+    /* Layout Geometry */
+    --ag-topbar-height: 54px;
+    --ag-content-max: 1380px;
+
+    /* Sharp Architectural Radii */
+    --ag-radius-xs: 2px;
+    --ag-radius-sm: 4px;
+    --ag-radius-md: 6px;
+    --ag-radius-lg: 10px;
+    --ag-radius-pill: 999px;
+
+    /* Physics Motion Tokens */
+    --ag-ease-kinetic: cubic-bezier(0.19, 1, 0.22, 1);
+    --ag-ease-spring: cubic-bezier(0.34, 1.38, 0.64, 1);
+    --ag-ease-snap: cubic-bezier(0.2, 0, 0, 1);
+    --ag-duration-fast: 140ms;
+    --ag-duration-base: 260ms;
+    --ag-duration-slow: 460ms;
+
+    /* Z-Index Strata */
+    --ag-z-canvas: 0;
+    --ag-z-content: 10;
+    --ag-z-sticky: 30;
+    --ag-z-rail: 40;
+    --ag-z-nav: 50;
+    --ag-z-drawer: 80;
+    --ag-z-modal: 100;
+    --ag-z-toast: 120;
+
+    /* Daylight Chronometer default palette (titanium paper light theme) */
+    color-scheme: light;
+    --ag-bg-canvas: #EFEBE2;
+    --ag-bg-surface: #FAF8F3;
+    --ag-bg-elevated: #FFFFFF;
+    --ag-bg-recessed: #E5DFD3;
+    --ag-bg-hover: rgba(16, 19, 25, 0.045);
+    --ag-bg-glass: rgba(250, 248, 243, 0.88);
+    --ag-bg-scrim: rgba(12, 14, 19, 0.48);
+
+    --ag-ink-primary: #111318;
+    --ag-ink-secondary: #3E434D;
+    --ag-ink-muted: #5C626E;
+    --ag-ink-faint: #767C88;
+
+    --ag-accent: #C72C14;
+    --ag-accent-strong: #A6210D;
+    --ag-accent-soft: rgba(199, 44, 20, 0.09);
+    --ag-accent-ink: #FFFFFF;
+
+    --ag-telemetry: #1444C4;
+    --ag-telemetry-soft: rgba(20, 68, 196, 0.09);
+
+    --ag-success: #0F6A49;
+    --ag-success-soft: rgba(15, 106, 73, 0.1);
+
+    --ag-warning: #8C4E00;
+    --ag-warning-soft: rgba(140, 78, 0, 0.11);
+
+    --ag-danger: #B41E1E;
+    --ag-danger-ink: #FFFFFF;
+    --ag-danger-soft: rgba(180, 30, 30, 0.1);
+
+    --ag-border: #D2CBBF;
+    --ag-border-strong: #8F877A;
+    --ag-border-accent: rgba(199, 44, 20, 0.36);
+    --ag-grid-line: rgba(17, 19, 24, 0.048);
+
+    --ag-canvas-ring: rgba(17, 19, 24, 0.14);
+    --ag-canvas-ring-strong: rgba(20, 68, 196, 0.42);
+    --ag-canvas-particle: rgba(17, 19, 24, 0.48);
+    --ag-canvas-flare: #C72C14;
+    --ag-canvas-beam: #1444C4;
+    --ag-canvas-ok: #0F6A49;
+
+    --ag-shadow-sm: 0 2px 8px rgba(17, 19, 24, 0.06);
+    --ag-shadow-lg: 0 18px 46px rgba(17, 19, 24, 0.14);
+    --ag-focus-color: #1444C4;
+    --ag-focus-ring: 0 0 0 2px var(--ag-bg-surface), 0 0 0 4px var(--ag-focus-color);
+
+    /* Legacy --ap-* compatibility bridge */
+    --ap-space-1: var(--ag-space-1);
+    --ap-space-2: var(--ag-space-2);
+    --ap-space-3: var(--ag-space-3);
+    --ap-space-4: var(--ag-space-4);
+    --ap-space-5: var(--ag-space-5);
+    --ap-space-6: var(--ag-space-6);
+
+    --ap-sidebar-width: 248px;
     --ap-console-sidebar-width: 216px;
     --ap-console-sidebar-compact-width: 188px;
-    --ap-console-page-width: 1240px;
+    --ap-console-page-width: 1380px;
     --ap-console-content-padding: 32px;
     --ap-console-mobile-padding: 16px;
-    --ap-console-font-display: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
-    --ap-console-font-editorial: Georgia, "Songti SC", "SimSun", "Noto Serif CJK SC", serif;
-    --ap-console-font-mono: "Cascadia Code", Consolas, monospace;
+    --ap-console-font-display: var(--ag-font-display);
+    --ap-console-font-editorial: var(--ag-font-editorial);
+    --ap-console-font-mono: var(--ag-font-mono);
     --ap-layout-min-width: 320px;
     --ap-token-swatch-height: 32px;
     --ap-token-spacing-label-width: 48px;
     --ap-token-spacing-name-width: 112px;
+
+    --ap-color-page: var(--ag-bg-canvas);
+    --ap-color-surface: var(--ag-bg-surface);
+    --ap-color-text: var(--ag-ink-primary);
+    --ap-color-muted: var(--ag-ink-muted);
+    --ap-color-border: var(--ag-border);
+    --ap-color-accent: var(--ag-accent);
+    --ap-color-success: var(--ag-success);
+    --ap-color-warning: var(--ag-warning);
+    --ap-color-danger: var(--ag-danger);
+    --ap-color-action: var(--ag-accent);
+    --ap-color-on-action: var(--ag-accent-ink);
+}
+
+/* Explicit light override */
+[data-ag-theme="light"],
+[data-ui-theme="light"] {
+    color-scheme: light;
+    --ag-bg-canvas: #EFEBE2;
+    --ag-bg-surface: #FAF8F3;
+    --ag-bg-elevated: #FFFFFF;
+    --ag-bg-recessed: #E5DFD3;
+    --ag-bg-hover: rgba(16, 19, 25, 0.045);
+    --ag-bg-glass: rgba(250, 248, 243, 0.88);
+    --ag-bg-scrim: rgba(12, 14, 19, 0.48);
+
+    --ag-ink-primary: #111318;
+    --ag-ink-secondary: #3E434D;
+    --ag-ink-muted: #5C626E;
+    --ag-ink-faint: #767C88;
+
+    --ag-accent: #C72C14;
+    --ag-accent-strong: #A6210D;
+    --ag-accent-soft: rgba(199, 44, 20, 0.09);
+    --ag-accent-ink: #FFFFFF;
+
+    --ag-telemetry: #1444C4;
+    --ag-telemetry-soft: rgba(20, 68, 196, 0.09);
+
+    --ag-success: #0F6A49;
+    --ag-success-soft: rgba(15, 106, 73, 0.1);
+
+    --ag-warning: #8C4E00;
+    --ag-warning-soft: rgba(140, 78, 0, 0.11);
+
+    --ag-danger: #B41E1E;
+    --ag-danger-ink: #FFFFFF;
+    --ag-danger-soft: rgba(180, 30, 30, 0.1);
+
+    --ag-border: #D2CBBF;
+    --ag-border-strong: #8F877A;
+    --ag-border-accent: rgba(199, 44, 20, 0.36);
+    --ag-grid-line: rgba(17, 19, 24, 0.048);
+
+    --ag-canvas-ring: rgba(17, 19, 24, 0.14);
+    --ag-canvas-ring-strong: rgba(20, 68, 196, 0.42);
+    --ag-canvas-particle: rgba(17, 19, 24, 0.48);
+    --ag-canvas-flare: #C72C14;
+    --ag-canvas-beam: #1444C4;
+    --ag-canvas-ok: #0F6A49;
+
+    --ag-shadow-sm: 0 2px 8px rgba(17, 19, 24, 0.06);
+    --ag-shadow-lg: 0 18px 46px rgba(17, 19, 24, 0.14);
+    --ag-focus-color: #1444C4;
+    --ag-focus-ring: 0 0 0 2px var(--ag-bg-surface), 0 0 0 4px var(--ag-focus-color);
+}
+
+/* Eclipse Observatory — Obsidian star dome dark theme */
+[data-ag-theme="dark"],
+[data-ui-theme="dark"],
+:root:has([data-ui-theme="dark"]) {
+    color-scheme: dark;
+    --ag-bg-canvas: #080A0E;
+    --ag-bg-surface: #10131A;
+    --ag-bg-elevated: #171B25;
+    --ag-bg-recessed: #050609;
+    --ag-bg-hover: rgba(242, 238, 229, 0.06);
+    --ag-bg-glass: rgba(16, 19, 26, 0.88);
+    --ag-bg-scrim: rgba(4, 5, 8, 0.72);
+
+    --ag-ink-primary: #F3EFE6;
+    --ag-ink-secondary: #C5C9D4;
+    --ag-ink-muted: #939AA8;
+    --ag-ink-faint: #6D7484;
+
+    --ag-accent: #FF5538;
+    --ag-accent-strong: #FF735B;
+    --ag-accent-soft: rgba(255, 85, 56, 0.14);
+    --ag-accent-ink: #090B0E;
+
+    --ag-telemetry: #4DE2FF;
+    --ag-telemetry-soft: rgba(77, 226, 255, 0.12);
+
+    --ag-success: #42E3A8;
+    --ag-success-soft: rgba(66, 227, 168, 0.12);
+
+    --ag-warning: #FFB84D;
+    --ag-warning-soft: rgba(255, 184, 77, 0.13);
+
+    --ag-danger: #FF6B6B;
+    --ag-danger-ink: #090B0E;
+    --ag-danger-soft: rgba(255, 107, 107, 0.14);
+
+    --ag-border: #252A37;
+    --ag-border-strong: #464F64;
+    --ag-border-accent: rgba(255, 85, 56, 0.45);
+    --ag-grid-line: rgba(243, 239, 230, 0.045);
+
+    --ag-canvas-ring: rgba(243, 239, 230, 0.14);
+    --ag-canvas-ring-strong: rgba(77, 226, 255, 0.45);
+    --ag-canvas-particle: rgba(243, 239, 230, 0.54);
+    --ag-canvas-flare: #FF5538;
+    --ag-canvas-beam: #4DE2FF;
+    --ag-canvas-ok: #42E3A8;
+
+    --ag-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.34);
+    --ag-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65);
+    --ag-focus-color: #4DE2FF;
+    --ag-focus-ring: 0 0 0 2px var(--ag-bg-surface), 0 0 0 4px var(--ag-focus-color);
 }
 
 [data-ui-theme] {
-    --ap-color-page: var(--ui-theme-background);
-    --ap-color-surface: var(--ui-theme-surface);
-    --ap-color-text: var(--ui-theme-on-surface);
-    --ap-color-muted: var(--ui-theme-muted);
-    --ap-color-border: var(--ui-theme-border);
-    --ap-color-accent: var(--ui-theme-primary);
-    --ap-color-success: var(--ui-theme-success);
-    --ap-color-warning: var(--ui-theme-warning);
-    --ap-color-danger: var(--ui-theme-error);
-    --ap-color-action: var(--ui-theme-primary-surface);
-    --ap-color-on-action: var(--ui-theme-on-primary-surface);
+    --ap-color-page: var(--ag-bg-canvas);
+    --ap-color-surface: var(--ag-bg-surface);
+    --ap-color-text: var(--ag-ink-primary);
+    --ap-color-muted: var(--ag-ink-muted);
+    --ap-color-border: var(--ag-border);
+    --ap-color-accent: var(--ag-accent);
+    --ap-color-success: var(--ag-success);
+    --ap-color-warning: var(--ag-warning);
+    --ap-color-danger: var(--ag-danger);
+    --ap-color-action: var(--ag-accent);
+    --ap-color-on-action: var(--ag-accent-ink);
 }
 
 .ui-app {
-    font-family: var(--ap-console-font-display);
+    font-family: var(--ag-font-sans);
+    background-color: var(--ag-bg-canvas);
+    color: var(--ag-ink-primary);
+}
+
+/* Reduced Motion Guard */
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --ag-duration-fast: 0ms;
+        --ag-duration-base: 0ms;
+        --ag-duration-slow: 0ms;
+    }
+}
+
+[data-ag-reduced-motion="true"] {
+    --ag-duration-fast: 0ms;
+    --ag-duration-base: 0ms;
+    --ag-duration-slow: 0ms;
 }

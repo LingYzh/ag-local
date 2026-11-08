@@ -130,6 +130,28 @@ describe('first deployment controller', () => {
         expect(saved).toMatchObject({ format_version: 2, setup_complete: true, active_id: id, entries: [entry] });
     });
 
+    it('switches saves using the saved client and retains an unrelated uncommitted client choice', async () => {
+        const f = await fixture();
+        const catalog = path.join(f.root, 'catalog.json');
+        const otherClient = path.join(f.root, 'other-client');
+        await mkdir(otherClient);
+        const entry = { id, name: 'Player', runtimePath: f.runtimePath, runtimeSha256: hash(await readFile(f.runtimePath)) };
+        await writeFile(catalog, JSON.stringify({ format_version: 2, active_id: null, entries: [entry],
+            setup_complete: true, client_directory: f.client, data_parent: null }));
+        const run = vi.fn(async (_exe: string, _args: string[]) => ({ valid: true, nickname: 'Player', level: 11, updated_at_ms: 1000, origin: 'new' }));
+        const c = new DeploymentSetup({ descriptorPath: f.descriptor, catalogPath: catalog,
+            currentSid: async () => sid, chooseDirectory: async () => otherClient,
+            identifyClient: async () => 'fixture', readConfiguration: f.readConfiguration,
+            activate: f.activate, assertSwitchAllowed: f.assertSwitchAllowed, run });
+        await c.chooseClient();
+        const result = await c.prepare({ mode: 'existing', saveId: id });
+        expect(result.clientDirectory).toBe(f.client);
+        expect(result.pendingClientDirectory).toBe(otherClient);
+        expect(result.pendingClientVersion).toBe('fixture');
+        expect(JSON.parse(await readFile(catalog, 'utf8')).client_directory).toBe(f.client);
+        expect(run.mock.calls.some(([, args]) => (args as string[] | undefined)?.includes('rebind'))).toBe(false);
+    });
+
     it('retains real progress on failure and ignores an old callback on retry', async () => {
         const f = await fixture(); let old!: (item: any) => void; let release!: () => void;
         const gate = new Promise<void>(resolve => { release = resolve; }); let calls = 0;
@@ -166,8 +188,11 @@ describe('first deployment controller', () => {
     });
     it('rejects untrusted input shapes', () => {
         for (const request of [{ mode: 'new', name: 'x', skipPrologue: 1 }, { mode: 'new', name: 'x', skipPrologue: false, path: 'x' },
-            { mode: 'existing', saveId: '../x' }, { mode: 'new', name: '\u0000', skipPrologue: false }])
+            { mode: 'existing', saveId: '../x' }, { mode: 'new', name: '\u0000', skipPrologue: false },
+            { mode: 'new', name: '测试\u3000存档', skipPrologue: false }])
             expect(() => normalizeDeploymentRequest(request)).toThrow();
+        expect(normalizeDeploymentRequest({ mode: 'new', name: '测试 存档🌟', skipPrologue: false }))
+            .toEqual({ mode: 'new', name: '测试 存档🌟', skipPrologue: false });
     });
     it('registers only a selected valid instance then activates it', async () => {
         const f = await fixture();
@@ -193,6 +218,10 @@ describe('first deployment controller', () => {
         await c.chooseClient();
         await expect(c.prepare({ mode: 'new', name: 'Player', skipPrologue: false })).rejects.toThrow();
         expect((await c.status()).state).toBe('failed');
+        expect((await c.status()).pendingPreparation).toEqual({ name: 'Player', skipPrologue: false });
+        await expect(c.chooseClient()).rejects.toMatchObject({ code: 'DEPLOYMENT_PENDING_MISMATCH' });
+        await expect(c.chooseData()).rejects.toMatchObject({ code: 'DEPLOYMENT_PENDING_MISMATCH' });
+        await expect(c.prepare({ mode: 'new', name: 'Other', skipPrologue: true })).rejects.toMatchObject({ code: 'DEPLOYMENT_PENDING_MISMATCH' });
         expect((await c.prepare({ mode: 'new', name: 'Player', skipPrologue: false })).state).toBe('complete');
         expect(calls).toBe(1); expect(f.activate).toHaveBeenCalledOnce();
     });

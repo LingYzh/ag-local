@@ -1,6 +1,7 @@
 export { default as ApBadge } from './ApBadge.vue'
 export { default as ApButton } from './ApButton.vue'
 export { default as ApCard } from './ApCard.vue'
+export { default as ApDiagnostics } from './ApDiagnostics.vue'
 export { default as ApClientLauncher } from './ApClientLauncher.vue'
 export { default as ApClientSettings } from './ApClientSettings.vue'
 export { default as ApDeploymentSetup } from './ApDeploymentSetup.vue'
@@ -17,6 +18,29 @@ export { default as ApShell } from './ApShell.vue'
 export { default as ApTabs } from './ApTabs.vue'
 export { apUI } from './theme'
 
+// Additive Argon production UI primitives & design system exports
+export { default as AgBadge } from './AgBadge.vue'
+export { default as AgButton } from './AgButton.vue'
+export { default as AgCard } from './AgCard.vue'
+export { default as AgEmptyState } from './AgEmptyState.vue'
+export { default as AgInput } from './AgInput.vue'
+export { default as AgModal } from './AgModal.vue'
+export { default as AgNotice } from './AgNotice.vue'
+export { default as AgNumberInput } from './AgNumberInput.vue'
+export { default as AgPathPlate } from './AgPathPlate.vue'
+export { default as AgProgressTrack } from './AgProgressTrack.vue'
+export { default as AgSelect } from './AgSelect.vue'
+export { default as AgTabs } from './AgTabs.vue'
+export { default as AgTextarea } from './AgTextarea.vue'
+export { default as AgToast } from './AgToast.vue'
+export {
+    BrandMark,
+    OrbitalTelemetryCanvas,
+    useArgonTheme,
+    useMagneticOffset,
+    useSpringValue,
+} from '../design-system'
+
 export type { ApBadgeTone } from './ApBadge.vue'
 export type { ApButtonVariant } from './ApButton.vue'
 export type { ApNoticeTone } from './ApNotice.vue'
@@ -30,3 +54,9 @@ export type { ApServiceEvent, ApServiceEventLevel } from './ApEventList.vue'
 export type { RequestLogEntry, RequestLogQuery, RequestLogPage, RequestStatus, RequestTransport } from '../../shared/request-log-contracts'
 export type { ApTabItem } from './ApTabs.vue'
 export type { GmCatalogItem, GmCharacterOption, GmHistoryEntry, GmMailAttachment, GmSubmitPayload, GmWorkspaceTab } from './gm-types'
+export type { AgBadgeTone } from './AgBadge.vue'
+export type { AgButtonVariant } from './AgButton.vue'
+export type { AgNoticeTone } from './AgNotice.vue'
+export type { AgSelectOption } from './AgSelect.vue'
+export type { AgTabItem } from './AgTabs.vue'
+export type { ArgonThemeMode, OrbitalListenerInput } from '../design-system'

@@ -8,11 +8,13 @@ import ServiceConsoleDemo from './demo/ServiceConsoleDemo.vue';
 import DeploymentSetupView from './DeploymentSetupView.vue';
 import FoundationView from './FoundationView.vue';
 import ServiceView from './ServiceView.vue';
+import { ApButton, ApNotice } from './ui';
 
 const desktop = !!window.apDesktop;
 const routeHash = ref(window.location.hash);
 const firstSetupRequired = ref(false);
 const startupCheckPending = ref(desktop && (routeHash.value === '' || routeHash.value === '#deployment-setup'));
+const startupError = ref<string | null>(null);
 const gmPreview = computed(() => routeHash.value === '#gm-preview');
 const servicePreview = computed(() => routeHash.value === '#service-preview');
 const deploymentSetupPreview = computed(() => routeHash.value === '#setup-preview');
@@ -27,7 +29,13 @@ onMounted(() => {
     window.addEventListener('hashchange', updateRoute);
     if (!desktop || !startupCheckPending.value) return;
 
-    void getDeploymentSetup().then((status) => {
+    void checkStartup();
+});
+async function checkStartup(): Promise<void> {
+    startupCheckPending.value = true;
+    startupError.value = null;
+    try {
+        const status = await getDeploymentSetup();
         if (!disposed && (routeHash.value === '' || routeHash.value === '#deployment-setup')) {
             firstSetupRequired.value = status.needsSetup;
             if (!status.needsSetup && routeHash.value === '#deployment-setup') {
@@ -35,19 +43,19 @@ onMounted(() => {
                 updateRoute();
             }
         }
-    }).catch(() => {
-        // The service page can display its own local status error if startup discovery fails.
-    }).finally(() => {
+    } catch {
+        if (!disposed) startupError.value = '无法读取本机配置，请检查安装与存档目录后重试。';
+    } finally {
         if (!disposed) startupCheckPending.value = false;
-    });
-});
+    }
+}
 onUnmounted(() => {
     disposed = true;
     window.removeEventListener('hashchange', updateRoute);
 });
 
 function showComponentPreview() {
-    window.location.hash = '#/overview';
+    window.location.hash = '#components';
     updateRoute();
 }
 
@@ -69,10 +77,14 @@ function showService() {
         @back="showService"
         @complete="showService"
     />
-    <div v-else-if="!components && startupCheckPending" class="app-startup" role="status" aria-live="polite">
-        正在检查本机配置…
+    <div v-else-if="!components && (startupCheckPending || startupError)" class="app-startup">
+        <div v-if="startupCheckPending" role="status" aria-live="polite">正在检查本机配置…</div>
+        <ApNotice v-else tone="danger" title="本机配置检查未完成">
+            {{ startupError }}
+            <ApButton variant="secondary" @click="checkStartup">重试配置检查</ApButton>
+        </ApNotice>
     </div>
-    <ServiceView v-else-if="!components" @components="showComponentPreview" />
+    <ServiceView v-else-if="!components" @components="showComponentPreview" @configure="checkStartup" />
     <LibraryDocsView v-else @back="showService" />
 </template>
 
@@ -81,6 +93,7 @@ function showService() {
     display: grid;
     min-height: 100vh;
     place-items: center;
+    padding: 32px;
     background: var(--ap-color-page);
     color: var(--ap-color-muted);
     font-family: var(--ap-console-font-display);

@@ -15,6 +15,7 @@ interface Props {
     dropped?: number
     errorText?: string | null
     lastUpdatedLabel?: string | null
+    canFollow?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -22,6 +23,7 @@ const props = withDefaults(defineProps<Props>(), {
     dropped: 0,
     errorText: null,
     lastUpdatedLabel: null,
+    canFollow: true,
 })
 
 const emit = defineEmits<{
@@ -43,7 +45,8 @@ const retainedEntries = computed(() => [...props.entries]
     .slice(0, REQUEST_LOG_CACHE_LIMIT))
 
 const filteredEntries = computed(() => {
-    const needle = search.value.trim().toLocaleLowerCase()
+    const rawNeedle = search.value.trim().toLocaleLowerCase()
+    const needle = rawNeedle.replace(/^#/, '')
     return retainedEntries.value.filter((entry) => {
         if (failedOnly.value && entry.status === 'ok') return false
         if (slowOnly.value && entry.durationMs < REQUEST_LOG_SLOW_MS) return false
@@ -103,16 +106,16 @@ function statusTone(status: RequestLogEntry['status']) {
 
 <template>
     <section class="ap-request-log" aria-labelledby="request-log-title">
-        <div class="ap-request-log__heading">
+        <header class="ap-request-log__heading">
             <div>
-                <p class="ap-request-log__eyebrow">协议观测</p>
+                <p class="ap-request-log__eyebrow ag-mono">TELEMETRY // LOOPBACK REQUESTS</p>
                 <h2 id="request-log-title">请求流水</h2>
                 <p class="ap-request-log__description">
                     仅显示安全接口标识与结果元信息；不包含原始内容、令牌或账号信息。
                 </p>
             </div>
-            <ApBadge tone="neutral">只读 · 保留 {{ REQUEST_LOG_CACHE_LIMIT.toLocaleString('zh-CN') }} 条</ApBadge>
-        </div>
+            <ApBadge tone="telemetry">只读 · 保留 {{ REQUEST_LOG_CACHE_LIMIT.toLocaleString('zh-CN') }} 条</ApBadge>
+        </header>
 
         <div class="ap-request-log__toolbar">
             <label class="ap-request-log__search">
@@ -120,7 +123,8 @@ function statusTone(status: RequestLogEntry['status']) {
                 <input
                     v-model="search"
                     type="search"
-                    placeholder="输入编号或名称"
+                    class="ag-mono"
+                    placeholder="输入编号（如 #7204）或安全名称"
                     autocomplete="off"
                     spellcheck="false"
                 />
@@ -150,6 +154,7 @@ function statusTone(status: RequestLogEntry['status']) {
             <div class="ap-request-log__actions">
                 <ApButton
                     variant="ghost"
+                    size="sm"
                     :disabled="props.busy || !props.sessionAvailable"
                     @click="emit('refresh')"
                 >
@@ -157,24 +162,25 @@ function statusTone(status: RequestLogEntry['status']) {
                 </ApButton>
                 <ApButton
                     variant="secondary"
-                    :disabled="!props.sessionAvailable"
-                    :aria-label="props.paused ? '继续跟随请求流水' : '暂停跟随请求流水'"
+                    size="sm"
+                    :disabled="!props.sessionAvailable || !props.canFollow"
+                    :aria-label="!props.canFollow ? '实时跟随已停止' : props.paused ? '继续跟随请求流水' : '暂停跟随请求流水'"
                     @click="emit('update:paused', !props.paused)"
                 >
-                    {{ props.paused ? '继续跟随' : '暂停跟随' }}
+                    {{ !props.canFollow ? '实时跟随已停止' : props.paused ? '继续跟随' : '暂停跟随' }}
                 </ApButton>
             </div>
         </div>
 
-        <p class="ap-request-log__meta" aria-live="polite">
+        <p class="ap-request-log__meta ag-mono" aria-live="polite">
             当前显示 {{ visibleEntries.length }} 条 · 筛选 {{ filteredEntries.length }} 条 · 保留 {{ retainedEntries.length }} 条（最多 {{ REQUEST_LOG_CACHE_LIMIT }}） · 慢请求阈值 1 秒
             <span v-if="props.lastUpdatedLabel">· 更新于 {{ props.lastUpdatedLabel }}</span>
         </p>
 
         <div v-if="pageCount > 1" class="ap-request-log__pagination" aria-label="请求流水分页">
-            <ApButton variant="ghost" :disabled="pageIndex === 0" @click="pageIndex -= 1">上一页</ApButton>
-            <span>第 {{ pageIndex + 1 }} / {{ pageCount }} 页</span>
-            <ApButton variant="ghost" :disabled="pageIndex + 1 >= pageCount" @click="pageIndex += 1">下一页</ApButton>
+            <ApButton variant="secondary" size="sm" :disabled="pageIndex === 0" @click="pageIndex -= 1">上一页</ApButton>
+            <span class="ag-mono">第 {{ pageIndex + 1 }} / {{ pageCount }} 页</span>
+            <ApButton variant="secondary" size="sm" :disabled="pageIndex + 1 >= pageCount" @click="pageIndex += 1">下一页</ApButton>
         </div>
 
         <ApNotice v-if="props.errorText" tone="warning" title="请求流水暂不可用">
@@ -197,12 +203,12 @@ function statusTone(status: RequestLogEntry['status']) {
                 <tbody>
                     <tr v-for="entry in visibleEntries" :key="entry.id">
                         <td>
-                            <time :datetime="entry.at">{{ formatTime(entry.at) }}</time>
+                            <time class="ag-mono ap-request-log__time" :datetime="entry.at">{{ formatTime(entry.at) }}</time>
                         </td>
                         <td>
                             <div class="ap-request-log__interface">
-                                <ApBadge tone="accent">{{ transportLabel(entry.transport) }}</ApBadge>
-                                <code>
+                                <ApBadge size="sm" tone="telemetry">{{ transportLabel(entry.transport) }}</ApBadge>
+                                <code class="ag-mono">
                                     <template v-if="entry.command !== null">#{{ entry.command }}</template>
                                     <span v-if="entry.command !== null"> · </span>{{ entry.name }}
                                 </code>
@@ -210,14 +216,14 @@ function statusTone(status: RequestLogEntry['status']) {
                         </td>
                         <td>
                             <div class="ap-request-log__result">
-                                <ApBadge :tone="statusTone(entry.status)">{{ statusLabel(entry.status) }}</ApBadge>
-                                <span v-if="entry.resultCode !== null" class="ap-request-log__result-code">
+                                <ApBadge size="sm" :tone="statusTone(entry.status)">{{ statusLabel(entry.status) }}</ApBadge>
+                                <span v-if="entry.resultCode !== null" class="ap-request-log__result-code ag-mono">
                                     结果码 {{ entry.resultCode }}
                                 </span>
-                                <code v-if="entry.error" class="ap-request-log__error">{{ entry.error }}</code>
+                                <code v-if="entry.error" class="ap-request-log__error ag-mono">{{ entry.error }}</code>
                             </div>
                         </td>
-                        <td class="ap-request-log__duration">
+                        <td class="ap-request-log__duration ag-mono">
                             <span :class="{ 'ap-request-log__duration--slow': entry.durationMs >= REQUEST_LOG_SLOW_MS }">
                                 {{ entry.durationMs.toLocaleString('zh-CN') }} ms
                             </span>
@@ -243,7 +249,7 @@ function statusTone(status: RequestLogEntry['status']) {
 .ap-request-log {
     display: grid;
     min-width: 0;
-    gap: 16px;
+    gap: 14px;
 }
 
 .ap-request-log__heading,
@@ -257,223 +263,194 @@ function statusTone(status: RequestLogEntry['status']) {
 }
 
 .ap-request-log__heading {
+    flex-wrap: wrap;
     justify-content: space-between;
+    padding-bottom: var(--ag-space-3);
+    border-bottom: 1px solid var(--ag-border);
 }
 
 .ap-request-log__eyebrow {
-    margin: 0 0 5px;
-    color: var(--ap-color-muted);
-    font-size: 0.7rem;
-    font-weight: 650;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
+    margin: 0 0 4px;
+    color: var(--ag-accent);
+    font-size: var(--ag-text-micro);
+    letter-spacing: 0.14em;
 }
 
 .ap-request-log__heading h2 {
     margin: 0;
-    font-family: var(--ap-console-font-editorial);
+    font-family: var(--ag-font-editorial);
     font-size: 1.45rem;
-    font-weight: 550;
-    letter-spacing: -0.025em;
+    font-weight: 600;
 }
 
 .ap-request-log__description,
 .ap-request-log__meta {
-    margin: 5px 0 0;
-    color: var(--ap-color-muted);
-    font-size: 0.77rem;
+    margin: 4px 0 0;
+    color: var(--ag-ink-muted);
+    font-size: var(--ag-text-xs);
     line-height: 1.5;
 }
 
 .ap-request-log__toolbar {
     flex-wrap: wrap;
-    padding: 13px;
-    border: 1px solid var(--ap-color-border);
-    border-radius: 5px;
-    background: var(--ap-color-page);
+    align-items: flex-end;
+    padding: 12px 14px;
+    border: 1px solid var(--ag-border);
+    border-radius: var(--ag-radius-md);
+    background: var(--ag-bg-surface);
 }
 
 .ap-request-log__search {
     display: grid;
-    min-width: min(250px, 100%);
-    flex: 1 1 230px;
+    min-width: min(240px, 100%);
+    flex: 1 1 220px;
     gap: 6px;
-    color: var(--ap-color-muted);
-    font-size: 0.72rem;
+    color: var(--ag-ink-secondary);
+    font-size: var(--ag-text-xs);
+    font-weight: 600;
 }
 
 .ap-request-log__search input {
     width: 100%;
     min-height: 38px;
     padding: 8px 10px;
-    border: 1px solid var(--ap-color-border);
-    border-radius: 4px;
+    border: 1px solid var(--ag-border);
+    border-radius: var(--ag-radius-sm);
     outline: none;
-    background: var(--ap-color-surface);
-    color: var(--ap-color-text);
-    font: inherit;
-    font-size: 0.82rem;
+    background: var(--ag-bg-elevated);
+    color: var(--ag-ink-primary);
+    font-size: var(--ag-text-sm);
 }
 
 .ap-request-log__search input:focus-visible {
-    border-color: var(--ui-theme-primary);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-theme-primary) 18%, transparent);
+    border-color: var(--ag-focus-color);
+    box-shadow: var(--ag-focus-ring);
 }
 
 .ap-request-log__filters {
     flex: 0 1 auto;
     flex-wrap: wrap;
-    gap: 7px;
-    padding-top: 17px;
+    gap: 8px;
 }
 
 .ap-request-log__filter {
-    min-height: 34px;
-    padding: 6px 10px;
-    border: 1px solid var(--ap-color-border);
-    border-radius: 4px;
-    background: var(--ap-color-surface);
-    color: var(--ap-color-muted);
-    cursor: pointer;
-    font: inherit;
-    font-size: 0.74rem;
-    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid var(--ag-border);
+    border-radius: var(--ag-radius-sm);
+    background: var(--ag-bg-elevated);
+    color: var(--ag-ink-secondary);
+    font-size: var(--ag-text-xs);
+    font-weight: 600;
+    transition: background-color var(--ag-duration-fast) ease, color var(--ag-duration-fast) ease, border-color var(--ag-duration-fast) ease;
+}
+
+.ap-request-log__filter:hover {
+    border-color: var(--ag-border-strong);
+    color: var(--ag-ink-primary);
 }
 
 .ap-request-log__filter--active {
-    border-color: var(--ui-theme-primary);
-    background: color-mix(in srgb, var(--ui-theme-primary) 9%, var(--ap-color-surface));
-    color: var(--ui-theme-primary);
+    border-color: var(--ag-accent);
+    background: var(--ag-accent-soft);
+    color: var(--ag-accent);
 }
 
 .ap-request-log__actions {
-    justify-content: flex-end;
-    margin-left: auto;
-    padding-top: 17px;
-}
-
-.ap-request-log__meta {
-    margin-top: -8px;
+    flex-wrap: wrap;
 }
 
 .ap-request-log__pagination {
     display: flex;
-    min-width: 0;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
     gap: 10px;
-    color: var(--ap-color-muted);
-    font-size: 0.75rem;
+    color: var(--ag-ink-muted);
+    font-size: var(--ag-text-xs);
 }
 
 .ap-request-log__table-wrap {
-    max-width: 100%;
     overflow-x: auto;
-    border: 1px solid var(--ap-color-border);
-    border-radius: 5px;
+    min-width: 0;
+    border: 1px solid var(--ag-border);
+    border-radius: var(--ag-radius-md);
+    background: var(--ag-bg-surface);
 }
 
 .ap-request-log__table {
     width: 100%;
-    min-width: 720px;
     border-collapse: collapse;
-    text-align: left;
+    font-size: var(--ag-text-sm);
 }
 
-.ap-request-log__table th {
-    padding: 11px 13px;
-    background: var(--ap-color-page);
-    color: var(--ap-color-muted);
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    white-space: nowrap;
-}
-
+.ap-request-log__table th,
 .ap-request-log__table td {
-    padding: 12px 13px;
-    border-top: 1px solid var(--ap-color-border);
-    color: var(--ap-color-text);
-    font-size: 0.76rem;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--ag-border);
+    text-align: left;
     vertical-align: middle;
 }
 
-.ap-request-log__table tr:hover td {
-    background: color-mix(in srgb, var(--ap-color-page) 62%, var(--ap-color-surface));
+.ap-request-log__table th {
+    background: var(--ag-bg-recessed);
+    color: var(--ag-ink-muted);
+    font-size: var(--ag-text-xs);
+    font-weight: 600;
+    white-space: nowrap;
 }
 
-.ap-request-log__table time,
-.ap-request-log__interface code,
-.ap-request-log__error,
-.ap-request-log__duration {
-    font-family: var(--ap-console-font-mono);
-    font-size: 0.73rem;
+.ap-request-log__table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.ap-request-log__table tbody tr:hover {
+    background: var(--ag-bg-hover);
+}
+
+.ap-request-log__time {
+    color: var(--ag-ink-secondary);
+    font-size: var(--ag-text-xs);
     white-space: nowrap;
 }
 
 .ap-request-log__interface,
 .ap-request-log__result {
     display: flex;
-    min-width: 0;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
 }
 
 .ap-request-log__interface code {
-    overflow: hidden;
-    color: var(--ap-color-text);
-    text-overflow: ellipsis;
+    color: var(--ag-ink-primary);
+    font-size: var(--ag-text-xs);
+    overflow-wrap: anywhere;
 }
 
 .ap-request-log__result-code {
-    color: var(--ap-color-muted);
-    font-size: 0.7rem;
-    white-space: nowrap;
+    color: var(--ag-ink-muted);
+    font-size: var(--ag-text-micro);
 }
 
 .ap-request-log__error {
-    color: var(--ap-color-danger);
+    color: var(--ag-danger);
+    font-size: var(--ag-text-xs);
 }
 
 .ap-request-log__duration-heading,
 .ap-request-log__duration {
     text-align: right;
+    white-space: nowrap;
+}
+
+.ap-request-log__duration {
+    color: var(--ag-ink-secondary);
+    font-size: var(--ag-text-xs);
 }
 
 .ap-request-log__duration--slow {
-    color: var(--ap-color-warning);
-    font-weight: 650;
-}
-
-@media (max-width: 720px) {
-    .ap-request-log__heading {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 9px;
-    }
-
-    .ap-request-log__toolbar {
-        align-items: stretch;
-    }
-
-    .ap-request-log__filters,
-    .ap-request-log__actions {
-        padding-top: 0;
-    }
-
-    .ap-request-log__actions {
-        width: 100%;
-        margin-left: 0;
-    }
-
-    .ap-request-log__actions :deep(.ap-button) {
-        flex: 1 1 auto;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .ap-request-log__filter {
-        transition: none;
-    }
+    color: var(--ag-warning);
+    font-weight: 700;
 }
 </style>

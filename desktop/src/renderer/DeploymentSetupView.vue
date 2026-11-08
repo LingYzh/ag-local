@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue';
+import { useArgonTheme } from './design-system/theme';
 import { ApDeploymentSetup } from './ui';
 import type { ApDeploymentSetupModel } from './ui';
 import type { DeploymentRequest, DeploymentSetupStatus } from '../shared/deployment-contracts';
@@ -15,6 +16,7 @@ const emit = defineEmits<{
     back: []
     complete: []
 }>();
+const { themeMode, setTheme } = useArgonTheme();
 
 const model = ref<ApDeploymentSetupModel>({
     clientDirectory: '',
@@ -40,6 +42,9 @@ let statusPollInFlight = false;
 
 function safeErrorText(cause: unknown): string {
     const code = deploymentErrorCode(cause);
+    if (code === 'DEPLOYMENT_CLIENT_UNSUPPORTED') return '所选目录不是受支持的官服客户端，请更换完整的游戏目录。';
+    if (code === 'DEPLOYMENT_PENDING_MISMATCH') return '上次准备的运行文件已保留，请按页面中保留的选项继续完成配置。';
+    if (code === 'DEPLOYMENT_REQUEST_INVALID') return '请检查存档名称，使用 1 到 60 个有效字符和半角空格。';
 
     if (code === 'DESKTOP_UNAVAILABLE' || code === 'DEPLOYMENT_UNAVAILABLE') {
         return '本机配置功能暂不可用。请重启应用后重试。';
@@ -104,7 +109,7 @@ function applyStatus(status: DeploymentSetupStatus, preserveChoice = true, showC
         ?? status.activeSaveId
         ?? saves[0]?.id
         ?? null;
-    const isCreating = preserveChoice && previous.isCreating
+    const isCreating = status.pendingPreparation ? true : preserveChoice && previous.isCreating
         ? true
         : saves.length === 0;
 
@@ -115,8 +120,10 @@ function applyStatus(status: DeploymentSetupStatus, preserveChoice = true, showC
         saves,
         selectedSaveId: isCreating ? null : selectedSaveId,
         isCreating,
-        newSaveName: previous.newSaveName || '本地存档 1',
-        skipPrologue: preserveChoice ? previous.skipPrologue : false,
+        newSaveName: status.pendingPreparation?.name ?? (previous.newSaveName || '本地存档 1'),
+        skipPrologue: status.pendingPreparation?.skipPrologue ?? (preserveChoice ? previous.skipPrologue : false),
+        pendingPreparation: status.pendingPreparation,
+        retryLabel: previous.retryLabel,
         errorActionLabel: previous.errorActionLabel ?? null,
         state: uiState(status, showComplete),
         stage: status.stage,
@@ -147,6 +154,7 @@ async function refreshStatus(): Promise<void> {
             model.value.state = 'failed';
             model.value.errorText = '当前安装暂不支持准备本地配置。请检查应用安装后重试。';
             lastFailure.value = 'load';
+            model.value.retryLabel = '重试读取配置';
         }
     } catch (cause) {
         if (disposed) return;
@@ -154,6 +162,7 @@ async function refreshStatus(): Promise<void> {
         model.value.stage = null;
         model.value.errorText = safeErrorText(cause);
         lastFailure.value = 'load';
+        model.value.retryLabel = '重试读取配置';
     } finally {
         if (!disposed) activeOperation.value = null;
     }
@@ -190,6 +199,7 @@ async function runPicker(
         model.value.stage = null;
         model.value.errorText = safeErrorText(cause);
         lastFailure.value = `picker-${kind}`;
+        model.value.retryLabel = kind === 'client' ? '重新选择客户端目录' : kind === 'data' ? '重新选择存档位置' : '重新添加已有存档';
     } finally {
         if (!disposed) activeOperation.value = null;
     }
@@ -286,6 +296,7 @@ async function submit(): Promise<void> {
             model.value.state = 'failed';
             model.value.errorText = errorText;
             model.value.errorActionLabel = actionLabel;
+            model.value.retryLabel = model.value.pendingPreparation ? '继续上次准备' : null;
         }
     } finally {
         clearStatusPolling();
@@ -314,16 +325,7 @@ function retry(): void {
 }
 
 function toggleNewSave(): void {
-    if (activeOperation.value || model.value.state === 'complete') return;
-    if (model.value.isCreating) {
-        model.value.isCreating = false;
-        model.value.skipPrologue = false;
-        const selectedSave = model.value.saves.find((save) => save.id === model.value.selectedSaveId)
-            ?? model.value.saves[0];
-        model.value.selectedSaveId = selectedSave?.id ?? null;
-        clearFormFailure();
-        return;
-    }
+    if (activeOperation.value || model.value.state === 'complete' || model.value.pendingPreparation) return;
     model.value.isCreating = true;
     model.value.selectedSaveId = null;
     model.value.newSaveName = model.value.newSaveName || '本地存档 1';
@@ -343,6 +345,7 @@ function clearFormFailure(): void {
     if (lastFailure.value === 'load') return;
     lastFailure.value = null;
     model.value.errorActionLabel = null;
+    model.value.retryLabel = null;
     if (model.value.state === 'failed') {
         model.value.state = 'idle';
         model.value.stage = null;
@@ -372,6 +375,8 @@ onUnmounted(() => {
 <template>
     <ApDeploymentSetup
         :model="model"
+        :dark="themeMode === 'dark'"
+        @theme="setTheme($event ? 'dark' : 'light')"
         @choose-client="runPicker(chooseDeploymentClient, 'client')"
         @choose-data="runPicker(chooseDeploymentData, 'data')"
         @add-existing="runPicker(addExistingSave, 'existing')"

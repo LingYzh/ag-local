@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
-import type { BrowserWindow } from 'electron';
+import { nativeImage, type BrowserWindow } from 'electron';
 import type { ServiceSupervisor } from './service-supervisor';
 import type { BundleReport, EnvironmentInfo, Result, RuntimeStatus } from '../shared/contracts';
 import type { ClientInventory } from '../shared/client-contracts';
@@ -30,11 +30,15 @@ export async function runDesktopSmoke(window: BrowserWindow, supervisor: Service
         csp: document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content')
     })`);
     check(isolation.require === 'undefined' && isolation.process === 'undefined', 'sandboxed renderer has no Node globals');
+    const iconSize = nativeImage.createFromPath(join(__dirname, '../renderer/app-icon.png')).getSize();
+    check(iconSize.width === 512 && iconSize.height === 512, 'Argon application icon decodes at runtime');
     check(isolation.methods.join(',') === [
         'chooseBundle', 'chooseClient', 'getEnvironment', 'getLocalServiceStatus',
         'getStatus', 'getLocalClientStatus', 'getLocalRequests', 'launchLocalClient', 'inspectBundle', 'inspectClient', 'openLocalServiceLogs', 'refreshLocalService', 'gmView', 'gmSend',
-        'startLocalService', 'startService', 'stopLocalService', 'stopService'
-    ].sort().join(','), 'bridge exposes eighteen semantic methods');
+        'startLocalService', 'startService', 'stopLocalService', 'stopService',
+        'getDeploymentSetup', 'chooseDeploymentClient', 'saveDeploymentClient', 'cancelDeploymentClient',
+        'refreshDeploymentMetadata', 'chooseDeploymentData', 'addExistingSave', 'prepareDeployment'
+    ].sort().join(','), 'bridge exposes exactly twenty-six allowlisted semantic methods');
     check(isolation.title === '客户端兼容接入', 'compatibility view rendered');
     check(isolation.csp.includes("connect-src 'none';") && isolation.csp.includes("frame-src 'none'"), 'production CSP blocks network and embedded frames');
     const environment = await invoke<EnvironmentInfo>('getEnvironment');
@@ -95,23 +99,24 @@ export async function runDesktopSmoke(window: BrowserWindow, supervisor: Service
     check(await window.webContents.executeJavaScript('document.body.textContent.includes("synthetic-control-only")'),
         'client identification buttons render the real fingerprint report');
     await window.webContents.executeJavaScript('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-    check(await window.webContents.executeJavaScript("Array.from(document.querySelectorAll('button')).some(button => button.textContent?.trim() === '停止服务' && !button.disabled)"), 'UI releases its operation lock');
+    check(await window.webContents.executeJavaScript("Array.from(document.querySelectorAll('button')).some(button => button.textContent?.trim() === '停止诊断进程' && !button.disabled)"), 'UI releases its operation lock');
     await writeFile(join(options.output, 'foundation.png'), (await window.webContents.capturePage(undefined, { stayHidden: true, stayAwake: true })).toPNG());
-    await window.webContents.executeJavaScript("Array.from(document.querySelectorAll('.ui-card-title')).find(element => element.textContent?.trim() === '当前客户端')?.closest('.ui-card')?.scrollIntoView({ block: 'center' })");
+    await window.webContents.executeJavaScript("Array.from(document.querySelectorAll('.ag-card__title')).find(element => element.textContent?.trim() === '当前客户端')?.closest('.ag-card')?.scrollIntoView({ block: 'center' })");
     await window.webContents.executeJavaScript('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
     await writeFile(join(options.output, 'client-inventory.png'), (await window.webContents.capturePage(undefined, { stayHidden: true, stayAwake: true })).toPNG());
-    await window.webContents.executeJavaScript('document.querySelector(".foundation-view__scroll")?.scrollTo({ top: 0 })');
-    await window.webContents.executeJavaScript("Array.from(document.querySelectorAll('button')).find(button => button.textContent?.trim() === '切换主题')?.click()");
+    await window.webContents.executeJavaScript('window.scrollTo({ top: 0 })');
+    await window.webContents.executeJavaScript("document.querySelector('button[aria-label=\"切换到深色主题\"]')?.click()");
     await new Promise(resolve => setTimeout(resolve, 800));
     await window.webContents.executeJavaScript('document.getAnimations().forEach(animation => { try { animation.finish(); } catch {} })');
-    const darkStyles = await window.webContents.executeJavaScript(`Array.from(document.querySelectorAll('.ui-app,.ui-card,h1')).map(element => ({
+    const darkThemeActive = await window.webContents.executeJavaScript("document.documentElement.getAttribute('data-ag-theme') === 'dark'");
+    const darkStyles = await window.webContents.executeJavaScript(`Array.from(document.querySelectorAll('.ui-app,.ag-card,h1')).map(element => ({
         tag: element.tagName, class: element.className,
         background: getComputedStyle(element).backgroundColor, color: getComputedStyle(element).color,
         surface: getComputedStyle(element).getPropertyValue('--ui-theme-surface')
     }))`);
-    check(darkStyles.every((style: { color: string }) => style.color !== 'rgb(0, 0, 0)'), 'dark theme text uses the native light foreground');
+    check(darkThemeActive && darkStyles.every((style: { color: string }) => style.color !== 'rgb(0, 0, 0)'), 'dark theme text uses the native light foreground');
     await writeFile(join(options.output, 'foundation-dark.png'), (await window.webContents.capturePage(undefined, { stayHidden: true, stayAwake: true })).toPNG());
-    await window.webContents.executeJavaScript("Array.from(document.querySelectorAll('.ui-card-title')).find(element => element.textContent?.trim() === '当前客户端')?.closest('.ui-card')?.scrollIntoView({ block: 'center' })");
+    await window.webContents.executeJavaScript("Array.from(document.querySelectorAll('.ag-card__title')).find(element => element.textContent?.trim() === '当前客户端')?.closest('.ag-card')?.scrollIntoView({ block: 'center' })");
     await window.webContents.executeJavaScript('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
     await writeFile(join(options.output, 'client-inventory-dark.png'), (await window.webContents.capturePage(undefined, { stayHidden: true, stayAwake: true })).toPNG());
     await invoke<RuntimeStatus>('stopService');

@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { UProgressLinear } from '@lingyzh/ui'
+import AgPathPlate from './AgPathPlate.vue'
+import AgProgressTrack from './AgProgressTrack.vue'
+import ApBadge from './ApBadge.vue'
 import ApButton from './ApButton.vue'
 import ApCard from './ApCard.vue'
 import ApEmptyState from './ApEmptyState.vue'
 import ApInput from './ApInput.vue'
 import ApNotice from './ApNotice.vue'
 import type { ApDeploymentSetupProgress } from './ApDeploymentSetup.vue'
+import { saveNameError } from './save-name'
 
 export interface ApSaveManagerSave {
     id: string
@@ -28,6 +31,9 @@ export interface ApSaveManagerModel {
     progress?: ApDeploymentSetupProgress
     stage?: string | null
     errorText?: string | null
+    hint?: string | null
+    loading?: boolean
+    pendingPreparation?: { name: string; skipPrologue: boolean } | null
 }
 
 interface Props {
@@ -49,18 +55,10 @@ const emit = defineEmits<{
 
 const progressVisible = computed(() => props.model.busy
     || (Boolean(props.model.errorText) && props.model.progress !== undefined))
-const progressPercent = computed(() => {
-    const percent = props.model.progress?.percent
-    if (percent === null || percent === undefined || !Number.isFinite(percent)) {
-        return null
-    }
-    return Math.round(Math.min(100, Math.max(0, percent)))
-})
-const progressPercentLabel = computed(() => {
-    if (progressPercent.value !== null) {
-        return progressPercent.value + '%'
-    }
-    return props.model.busy ? '处理中' : '进度未知'
+const progressStatus = computed<'active' | 'failed' | 'complete'>(() => {
+    if (props.model.errorText) return 'failed'
+    if (props.model.busy) return 'active'
+    return 'complete'
 })
 const progressStage = computed(() => {
     return props.model.stage?.trim() || (props.model.busy ? '正在处理存档' : '上次操作中断')
@@ -68,29 +66,12 @@ const progressStage = computed(() => {
 const progressDetail = computed(() => {
     return props.model.progress?.detail?.trim() || '详细进度暂不可用。'
 })
-const elapsedLabel = computed(() => {
-    const seconds = props.model.progress?.elapsedSeconds
-    if (seconds === undefined || !Number.isFinite(seconds)) {
-        return '已用时 —'
-    }
-
-    const total = Math.max(0, Math.floor(seconds))
-    const hours = Math.floor(total / 3600)
-    const minutes = Math.floor((total % 3600) / 60)
-    const remainder = total % 60
-    const formatted = hours > 0
-        ? hours + ':' + String(minutes).padStart(2, '0') + ':' + String(remainder).padStart(2, '0')
-        : String(minutes).padStart(2, '0') + ':' + String(remainder).padStart(2, '0')
-    return '已用时 ' + formatted
-})
-const validNewSaveName = computed(() => {
-    const name = props.model.newSaveName.trim()
-    return [...name].length >= 1 && [...name].length <= 60
-        && !/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(name)
-})
+const nameError = computed(() => saveNameError(props.model.newSaveName))
+const validNewSaveName = computed(() => !nameError.value)
 const createDisabled = computed(() => {
     return props.model.busy || !props.model.canEdit || !validNewSaveName.value
 })
+const choiceDisabled = computed(() => props.model.busy || !props.model.canEdit || !!props.model.pendingPreparation)
 const dataDirectoryLabel = computed(() => props.model.dataDirectory || '默认位置')
 
 function updateSkipPrologue(event: Event) {
@@ -101,7 +82,7 @@ function updateSkipPrologue(event: Event) {
 }
 
 function handleActivate(save: ApSaveManagerSave) {
-    if (props.model.busy || !props.model.canEdit || save.isActive) {
+    if (choiceDisabled.value || save.isActive) {
         return
     }
     emit('activate', save.id)
@@ -111,13 +92,16 @@ function handleActivate(save: ApSaveManagerSave) {
 <template>
     <ApCard
         class="ap-save-manager"
+        index="ARCHIVE // SAVES"
         title="存档管理"
         description="管理本机存档。完成配置后，可在服务总览手动启动游戏。"
-        variant="flat"
-        border
-        rounded="lg"
     >
         <div class="ap-save-manager__content">
+            <p v-if="model.loading" class="ap-save-manager__loading ag-mono" role="status">正在更新存档列表…</p>
+
+            <ApNotice v-if="model.pendingPreparation" tone="warning" title="上次创建尚未完成">
+                已保留“{{ model.pendingPreparation.name }}”的运行文件与选项。点击“继续创建存档”完成配置后即可更改其他选项。
+            </ApNotice>
             <ApNotice
                 v-if="model.errorText"
                 tone="danger"
@@ -127,27 +111,20 @@ function handleActivate(save: ApSaveManagerSave) {
                 {{ model.errorText }}
             </ApNotice>
 
-            <div v-if="progressVisible" class="ap-save-manager__progress" role="status" aria-live="polite">
-                <div class="ap-save-manager__progress-heading">
-                    <strong>{{ progressStage }}</strong>
-                    <output>{{ progressPercentLabel }}</output>
-                </div>
-                <UProgressLinear
-                    class="ap-save-manager__progress-bar"
-                    :model-value="progressPercent ?? 0"
-                    :indeterminate="model.busy && progressPercent === null"
-                    label="存档操作进度"
+            <div v-if="progressVisible" class="ap-save-manager__progress">
+                <AgProgressTrack
+                    :percent="model.progress?.percent ?? null"
+                    :stage="progressStage"
+                    :detail="progressDetail"
+                    :elapsed-seconds="model.progress?.elapsedSeconds ?? null"
+                    :status="progressStatus"
                 />
-                <div class="ap-save-manager__progress-meta">
-                    <span>{{ progressDetail }}</span>
-                    <span>{{ elapsedLabel }}</span>
-                </div>
             </div>
 
             <div class="ap-save-manager__toolbar" role="group" aria-label="存档管理操作">
                 <ApButton
                     variant="secondary"
-                    :disabled="model.busy || !model.canEdit"
+                    :disabled="choiceDisabled"
                     @click="emit('add-existing')"
                 >
                     添加已有存档
@@ -155,7 +132,7 @@ function handleActivate(save: ApSaveManagerSave) {
                 <ApButton
                     variant="secondary"
                     :class="{ 'ap-save-manager__choice--selected': model.isCreating }"
-                    :disabled="model.busy || !model.canEdit"
+                    :disabled="choiceDisabled"
                     @click="emit('create-toggle')"
                 >
                     {{ model.isCreating ? '收起新建表单' : '新建存档' }}
@@ -171,13 +148,15 @@ function handleActivate(save: ApSaveManagerSave) {
 
             <div class="ap-save-manager__location">
                 <div class="ap-save-manager__location-copy">
-                    <span class="ap-save-manager__location-label">新存档位置</span>
-                    <strong :title="dataDirectoryLabel">{{ dataDirectoryLabel }}</strong>
-                    <span>仅用于之后创建的新存档；现有存档不会迁移。</span>
+                    <AgPathPlate
+                        label="新存档位置"
+                        :path="dataDirectoryLabel"
+                    />
+                    <span class="ap-save-manager__location-hint">仅用于之后创建的新存档；现有存档不会迁移。</span>
                 </div>
                 <ApButton
                     variant="ghost"
-                    :disabled="model.busy || !model.canEdit"
+                    :disabled="choiceDisabled"
                     @click="emit('choose-data')"
                 >
                     更改位置
@@ -194,17 +173,18 @@ function handleActivate(save: ApSaveManagerSave) {
                     <div class="ap-save-manager__item-copy">
                         <div class="ap-save-manager__item-heading">
                             <strong>{{ save.name }}</strong>
-                            <span v-if="save.isActive" class="ap-save-manager__active-tag">当前使用</span>
+                            <ApBadge v-if="save.isActive" size="sm" tone="success">当前使用</ApBadge>
                         </div>
-                        <div class="ap-save-manager__metadata">
+                        <div class="ap-save-manager__metadata ag-mono">
                             <span>{{ save.level === null ? '等级暂不可读取' : 'Lv' + save.level }}</span>
                             <span v-if="save.nickname">昵称：{{ save.nickname }}</span>
                             <span>{{ save.updatedLabel || '更新时间暂不可读取' }}</span>
                         </div>
                     </div>
                     <ApButton
-                        variant="secondary"
-                        :disabled="model.busy || !model.canEdit || save.isActive"
+                        :variant="save.isActive ? 'ghost' : 'secondary'"
+                        size="sm"
+                        :disabled="choiceDisabled || save.isActive"
                         @click="handleActivate(save)"
                     >
                         {{ save.isActive ? '正在使用' : '使用此存档' }}
@@ -229,24 +209,25 @@ function handleActivate(save: ApSaveManagerSave) {
                         :disabled="createDisabled"
                         @click="emit('create')"
                     >
-                        创建存档
+                        {{ model.pendingPreparation ? '继续创建存档' : '创建存档' }}
                     </ApButton>
                 </div>
                 <ApInput
                     :model-value="model.newSaveName"
                     label="存档名称"
                     placeholder="例如：新的本地存档"
-                    :disabled="model.busy || !model.canEdit"
+                    :error="nameError"
+                    :disabled="choiceDisabled"
                     @update:model-value="emit('update:newSaveName', $event)"
                 />
                 <label
                     class="ap-save-manager__checkbox-row"
-                    :class="{ 'ap-save-manager__checkbox-row--disabled': model.busy || !model.canEdit }"
+                    :class="{ 'ap-save-manager__checkbox-row--disabled': choiceDisabled }"
                 >
                     <input
                         type="checkbox"
                         :checked="model.skipPrologue"
-                        :disabled="model.busy || !model.canEdit"
+                        :disabled="choiceDisabled"
                         @change="updateSkipPrologue"
                     />
                     <span>
@@ -259,8 +240,8 @@ function handleActivate(save: ApSaveManagerSave) {
                 </p>
             </div>
 
-            <p v-if="!model.canEdit" class="ap-save-manager__readonly">
-                运行时只读；停止服务与客户端后可编辑存档。
+            <p v-if="model.hint || !model.canEdit" class="ap-save-manager__readonly">
+                {{ model.hint || '运行时只读；停止服务与客户端后可编辑存档。' }}
             </p>
         </div>
     </ApCard>
@@ -272,69 +253,20 @@ function handleActivate(save: ApSaveManagerSave) {
     gap: 15px;
 }
 
+.ap-save-manager__loading {
+    margin: 0;
+    color: var(--ag-telemetry);
+    font-size: var(--ag-text-xs);
+}
+
 .ap-save-manager__notice {
     margin: 0;
 }
 
 .ap-save-manager__progress {
     position: sticky;
-    top: 0;
-    z-index: 2;
-    display: grid;
-    gap: 8px;
-    padding: 12px;
-    border: 1px solid var(--ap-color-border);
-    border-radius: 9px;
-    background: var(--ap-color-surface);
-    box-shadow: 0 5px 12px color-mix(in srgb, var(--ap-color-text) 7%, transparent);
-}
-
-.ap-save-manager__progress-heading,
-.ap-save-manager__progress-meta {
-    display: flex;
-    min-width: 0;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.ap-save-manager__progress-heading strong {
-    overflow: hidden;
-    color: var(--ap-color-text);
-    font-size: 0.76rem;
-    font-weight: 650;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.ap-save-manager__progress-heading output {
-    flex: 0 0 auto;
-    color: var(--ap-color-accent);
-    font-family: var(--ap-console-font-mono);
-    font-size: 0.72rem;
-    font-weight: 600;
-}
-
-.ap-save-manager__progress-bar {
-    height: 5px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--ap-color-text) 10%, transparent);
-    color: var(--ap-color-accent);
-}
-
-.ap-save-manager__progress-meta {
-    color: var(--ap-color-muted);
-    font-size: 0.69rem;
-    line-height: 1.4;
-}
-
-.ap-save-manager__progress-meta span:first-child {
-    min-width: 0;
-}
-
-.ap-save-manager__progress-meta span:last-child {
-    flex: 0 0 auto;
-    font-family: var(--ap-console-font-mono);
+    top: 72px;
+    z-index: 4;
 }
 
 .ap-save-manager__toolbar {
@@ -344,216 +276,172 @@ function handleActivate(save: ApSaveManagerSave) {
     gap: 8px;
 }
 
-.ap-save-manager__toolbar > :deep(.ap-save-manager__choice--selected) {
-    border-color: var(--ap-color-accent);
-    background: color-mix(in srgb, var(--ap-color-accent) 5%, var(--ap-color-surface));
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ap-color-accent) 14%, transparent);
+.ap-save-manager__choice--selected {
+    border-color: var(--ag-accent);
+    background: var(--ag-accent-soft);
+    color: var(--ag-accent);
 }
 
 .ap-save-manager__location {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
+    align-items: end;
     gap: 12px;
     padding: 12px 14px;
-    border: 1px solid var(--ap-color-border);
-    border-radius: 9px;
-    background: color-mix(in srgb, var(--ap-color-page) 44%, var(--ap-color-surface));
+    border: 1px solid var(--ag-border);
+    border-radius: var(--ag-radius-md);
+    background: var(--ag-bg-recessed);
 }
 
 .ap-save-manager__location-copy {
     display: grid;
     min-width: 0;
-    gap: 4px;
+    gap: 6px;
 }
 
-.ap-save-manager__location-label {
-    color: var(--ap-color-text);
-    font-size: 0.76rem;
-    font-weight: 650;
-}
-
-.ap-save-manager__location-copy strong {
-    overflow: hidden;
-    color: var(--ap-color-muted);
-    font-family: var(--ap-console-font-mono);
-    font-size: 0.73rem;
-    font-weight: 500;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.ap-save-manager__location-copy > span:last-child {
-    color: var(--ap-color-muted);
-    font-size: 0.68rem;
-    line-height: 1.4;
-}
-
-.ap-save-manager__create-form {
-    display: grid;
-    gap: 13px;
-    padding: 15px;
-    border: 1px solid color-mix(in srgb, var(--ap-color-accent) 25%, var(--ap-color-border));
-    border-radius: 10px;
-    background: color-mix(in srgb, var(--ap-color-accent) 3%, var(--ap-color-surface));
-}
-
-.ap-save-manager__create-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-}
-
-.ap-save-manager__create-heading h3 {
-    margin: 0;
-    color: var(--ap-color-text);
-    font-size: 0.86rem;
-    font-weight: 650;
-}
-
-.ap-save-manager__create-heading p {
-    margin: 4px 0 0;
-    color: var(--ap-color-muted);
-    font-size: 0.72rem;
-    line-height: 1.45;
-}
-
-.ap-save-manager__checkbox-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    cursor: pointer;
-}
-
-.ap-save-manager__checkbox-row > input {
-    width: 16px;
-    height: 16px;
-    flex: 0 0 auto;
-    margin: 3px 0 0;
-    accent-color: var(--ap-color-accent);
-}
-
-.ap-save-manager__checkbox-row > span {
-    display: grid;
-    gap: 3px;
-}
-
-.ap-save-manager__checkbox-row strong {
-    color: var(--ap-color-text);
-    font-size: 0.79rem;
-    font-weight: 600;
-}
-
-.ap-save-manager__checkbox-row small,
-.ap-save-manager__form-hint,
-.ap-save-manager__readonly {
-    color: var(--ap-color-muted);
-    font-size: 0.7rem;
-    line-height: 1.45;
-}
-
-.ap-save-manager__checkbox-row--disabled {
-    cursor: default;
-    opacity: 0.62;
-}
-
-.ap-save-manager__form-hint,
-.ap-save-manager__readonly {
-    margin: 0;
+.ap-save-manager__location-hint {
+    color: var(--ag-ink-muted);
+    font-size: var(--ag-text-xs);
 }
 
 .ap-save-manager__list {
     display: grid;
-    gap: 9px;
+    gap: 8px;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
 .ap-save-manager__item {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
     align-items: center;
-    gap: 15px;
-    padding: 13px 14px;
-    border: 1px solid var(--ap-color-border);
-    border-radius: 9px;
-    background: var(--ap-color-surface);
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--ag-border);
+    border-radius: var(--ag-radius-sm);
+    background: var(--ag-bg-elevated);
 }
 
 .ap-save-manager__item--active {
-    border-color: color-mix(in srgb, var(--ap-color-success) 38%, var(--ap-color-border));
-    background: color-mix(in srgb, var(--ap-color-success) 4%, var(--ap-color-surface));
+    border-color: var(--ag-accent);
+    border-left: 3px solid var(--ag-accent);
+    background: color-mix(in srgb, var(--ag-accent-soft) 36%, var(--ag-bg-elevated));
 }
 
 .ap-save-manager__item-copy {
     display: grid;
     min-width: 0;
-    gap: 7px;
+    flex: 1 1 220px;
+    gap: 5px;
 }
 
 .ap-save-manager__item-heading {
     display: flex;
-    min-width: 0;
-    align-items: center;
     flex-wrap: wrap;
-    gap: 7px 10px;
+    align-items: center;
+    gap: 8px;
 }
 
 .ap-save-manager__item-heading strong {
-    overflow: hidden;
-    color: var(--ap-color-text);
-    font-size: 0.86rem;
-    font-weight: 650;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.ap-save-manager__active-tag {
-    padding: 3px 7px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--ap-color-success) 12%, var(--ap-color-surface));
-    color: var(--ap-color-success);
-    font-size: 0.65rem;
-    font-weight: 650;
-    white-space: nowrap;
+    font-size: var(--ag-text-sm);
+    color: var(--ag-ink-primary);
+    overflow-wrap: anywhere;
 }
 
 .ap-save-manager__metadata {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px 12px;
-    color: var(--ap-color-muted);
-    font-size: 0.71rem;
-    line-height: 1.4;
+    gap: 6px 14px;
+    color: var(--ag-ink-muted);
+    font-size: var(--ag-text-micro);
 }
 
-.ap-save-manager__empty {
-    padding: 8px 0;
+.ap-save-manager__create-form {
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--ag-border-strong);
+    border-radius: var(--ag-radius-md);
+    background: var(--ag-bg-recessed);
 }
 
-@media (max-width: 620px) {
-    .ap-save-manager__location,
-    .ap-save-manager__item {
+.ap-save-manager__create-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.ap-save-manager__create-heading h3 {
+    margin: 0;
+    font-size: var(--ag-text-h3);
+    font-weight: 650;
+}
+
+.ap-save-manager__create-heading p {
+    margin: 4px 0 0;
+    color: var(--ag-ink-muted);
+    font-size: var(--ag-text-xs);
+}
+
+.ap-save-manager__checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--ag-border);
+    border-radius: var(--ag-radius-sm);
+    background: var(--ag-bg-surface);
+    cursor: pointer;
+}
+
+.ap-save-manager__checkbox-row input {
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+    accent-color: var(--ag-accent);
+}
+
+.ap-save-manager__checkbox-row span {
+    display: grid;
+    gap: 3px;
+}
+
+.ap-save-manager__checkbox-row strong {
+    font-size: var(--ag-text-sm);
+    color: var(--ag-ink-primary);
+}
+
+.ap-save-manager__checkbox-row small {
+    color: var(--ag-ink-muted);
+    font-size: var(--ag-text-xs);
+}
+
+.ap-save-manager__checkbox-row--disabled {
+    opacity: 0.56;
+    cursor: not-allowed;
+}
+
+.ap-save-manager__form-hint,
+.ap-save-manager__readonly {
+    margin: 0;
+    color: var(--ag-ink-muted);
+    font-size: var(--ag-text-xs);
+    line-height: 1.5;
+}
+
+@media (max-width: 560px) {
+    .ap-save-manager__location {
         grid-template-columns: minmax(0, 1fr);
         align-items: start;
     }
 
-    .ap-save-manager__location > :deep(.ap-button),
-    .ap-save-manager__item > :deep(.ap-button) {
+    .ap-save-manager__location > :deep(.ap-button) {
         justify-self: start;
-    }
-
-    .ap-save-manager__create-heading {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .ap-save-manager__progress-meta {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 3px;
     }
 }
 </style>

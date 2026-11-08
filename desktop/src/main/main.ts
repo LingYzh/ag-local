@@ -279,6 +279,7 @@ async function createWindow(): Promise<void> {
     });
     window = new BrowserWindow({
         width: 1360, height: 900, minWidth: 800, minHeight: 640,
+        icon: join(rendererRoot, 'app-icon.png'),
         title: 'Masurca Regulus', show: !testWindow,
         webPreferences: {
             preload: join(__dirname, '../preload/preload.cjs'), session: isolatedSession,

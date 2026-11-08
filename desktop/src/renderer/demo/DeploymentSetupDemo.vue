@@ -1,17 +1,33 @@
 <script setup lang="ts">
-import { onUnmounted, ref } from 'vue'
-import { UApp, USelect } from '@lingyzh/ui'
-import { ApDeploymentSetup } from '../ui'
+import { onUnmounted, ref, watch } from 'vue'
+import { UApp } from '@lingyzh/ui'
+import { useArgonTheme } from '../design-system/theme'
+import { AgBadge, AgButton, AgSelect, ApDeploymentSetup } from '../ui'
 import type { ApDeploymentSetupModel, ApDeploymentSetupSave } from '../ui'
 
-type PreviewPreset = 'unconfigured' | 'existing-save' | 'new-save' | 'skip-prologue' | 'preparing' | 'indeterminate' | 'confirming' | 'failed' | 'complete'
+type PreviewPreset =
+    | 'unconfigured'
+    | 'unknown-client'
+    | 'pending'
+    | 'existing-save'
+    | 'new-save'
+    | 'skip-prologue'
+    | 'preparing'
+    | 'indeterminate'
+    | 'confirming'
+    | 'failed'
+    | 'complete'
 
 const emit = defineEmits<{
     components: []
 }>()
 
+const { applyThemeFromDark, reducedMotion, setManualReducedMotion, manualReducedMotion } = useArgonTheme()
+
 const presets: Array<{ label: string; value: PreviewPreset }> = [
     { label: '未配置', value: 'unconfigured' },
+    { label: '未识别客户端', value: 'unknown-client' },
+    { label: '继续上次准备', value: 'pending' },
     { label: '添加已有存档（单摘要）', value: 'existing-save' },
     { label: '新建存档（默认选项）', value: 'new-save' },
     { label: '新建存档（跳过序章）', value: 'skip-prologue' },
@@ -49,10 +65,20 @@ function createModel(value: PreviewPreset): ApDeploymentSetupModel {
         model.selectedSaveId = 'sample-main'
     }
 
-    if (value === 'new-save' || value === 'skip-prologue') {
+    if (value === 'new-save' || value === 'skip-prologue' || value === 'unknown-client' || value === 'pending') {
         model.isCreating = true
         model.selectedSaveId = null
         model.skipPrologue = value === 'skip-prologue'
+    }
+
+    if (value === 'unknown-client') {
+        model.clientLabel = null
+    }
+    if (value === 'pending') {
+        model.pendingPreparation = { name: model.newSaveName, skipPrologue: false }
+        model.state = 'failed'
+        model.retryLabel = '继续上次准备'
+        model.errorText = '系统确认未完成，可以继续上次准备。'
     }
 
     if (value === 'preparing') {
@@ -115,6 +141,14 @@ const model = ref<ApDeploymentSetupModel>(createModel(preset.value))
 const disposed = ref(false)
 let simulationId = 0
 
+watch(
+    dark,
+    (isDark) => {
+        applyThemeFromDark(isDark)
+    },
+    { immediate: true },
+)
+
 function applyPreset(value: string) {
     const nextPreset = presets.find((option) => option.value === value)?.value
     if (!nextPreset) {
@@ -162,9 +196,6 @@ function addExisting() {
 
 function toggleNewSave() {
     if (model.value.isCreating) {
-        model.value.isCreating = false
-        model.value.selectedSaveId = model.value.saves[0]?.id ?? null
-        model.value.skipPrologue = false
         return
     }
 
@@ -178,13 +209,6 @@ function selectSave(id: string) {
     model.value.selectedSaveId = id
     model.value.isCreating = false
     model.value.skipPrologue = false
-}
-
-function updateSkipPrologue(event: Event) {
-    const target = event.target
-    if (target instanceof HTMLInputElement) {
-        model.value.skipPrologue = target.checked
-    }
 }
 
 function pause(duration: number) {
@@ -211,7 +235,7 @@ async function simulateSetup() {
 
     const fileCount = 12
     for (let fileIndex = 1; fileIndex <= fileCount; fileIndex += 1) {
-        await pause(280)
+        await pause(260)
         if (!isCurrentRun()) {
             return
         }
@@ -230,7 +254,7 @@ async function simulateSetup() {
         detail: '演示模拟：文件处理已完成，等待确认流程返回。',
         elapsedSeconds: 4,
     }
-    await pause(900)
+    await pause(800)
     if (!isCurrentRun()) {
         return
     }
@@ -242,7 +266,7 @@ async function simulateSetup() {
         detail: '演示模拟：正在校验示例文件。',
         elapsedSeconds: 5,
     }
-    await pause(500)
+    await pause(450)
     if (!isCurrentRun()) {
         return
     }
@@ -285,37 +309,38 @@ onUnmounted(() => {
     <UApp class="deployment-setup-demo" :theme="dark ? 'dark' : 'light'">
         <div class="deployment-setup-demo__controls" role="region" aria-label="部署配置预览控制">
             <div class="deployment-setup-demo__note">
-                <span class="deployment-setup-demo__badge">交互预览</span>
-                <span>文件进度为模拟数据；不访问真实文件或启动游戏。</span>
+                <AgBadge tone="telemetry" size="sm">交互预览</AgBadge>
+                <span class="deployment-setup-demo__note-text">合成进度 · 不写入磁盘或启动游戏</span>
             </div>
             <div class="deployment-setup-demo__control-actions">
-                <button
-                    class="deployment-setup-demo__back"
-                    type="button"
-                    :aria-label="dark ? '切换到浅色主题' : '切换到深色主题'"
-                    @click="dark = !dark"
-                >
-                    {{ dark ? '浅色' : '深色' }}
-                </button>
-                <USelect
-                    v-model="preset"
+                <AgSelect
+                    :model-value="preset"
                     class="deployment-setup-demo__state-select"
-                    :items="presets"
                     label="预览状态"
+                    hide-label
+                    :options="presets"
                     aria-label="选择部署配置预览状态"
-                    density="compact"
-                    hide-details
-                    @update:model-value="applyPreset"
+                    @update:model-value="applyPreset(String($event))"
                 />
-                <button class="deployment-setup-demo__back" type="button" @click="emit('components')">
+                <AgButton
+                    :variant="reducedMotion ? 'telemetry' : 'ghost'"
+                    size="sm"
+                    :aria-pressed="reducedMotion"
+                    @click="setManualReducedMotion(manualReducedMotion === true ? false : true)"
+                >
+                    {{ reducedMotion ? '减弱动效：开' : '减弱动效：关' }}
+                </AgButton>
+                <AgButton variant="ghost" size="sm" @click="emit('components')">
                     返回组件预览
-                </button>
+                </AgButton>
             </div>
         </div>
 
         <div class="deployment-setup-demo__stage">
             <ApDeploymentSetup
                 :model="model"
+                :dark="dark"
+                @theme="dark = $event"
                 @choose-client="chooseClient"
                 @choose-data="chooseData"
                 @add-existing="addExisting"
@@ -334,130 +359,61 @@ onUnmounted(() => {
 <style scoped>
 .deployment-setup-demo {
     display: flex;
-    height: 100dvh;
-    min-height: 0;
+    height: auto;
+    min-height: 100dvh;
     flex-direction: column;
-    overflow: hidden;
-    background: var(--ap-color-page);
+    overflow: visible;
+    background: var(--ag-bg-canvas);
 }
 
 .deployment-setup-demo__controls {
-    z-index: 1;
     display: flex;
-    min-height: 58px;
-    flex: 0 0 auto;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
-    padding: 7px 24px;
-    border-bottom: 1px solid var(--ap-color-border);
-    background: var(--ap-color-surface);
+    gap: 6px 12px;
+    padding: 5px 20px;
+    border-bottom: 1px dashed var(--ag-border-strong);
+    background: var(--ag-bg-recessed);
 }
 
 .deployment-setup-demo__note,
 .deployment-setup-demo__control-actions {
     display: flex;
     min-width: 0;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 11px;
+    gap: 6px 8px;
 }
 
 .deployment-setup-demo__note {
-    color: var(--ap-color-muted);
-    font-size: 0.75rem;
-}
-
-.deployment-setup-demo__badge {
-    flex: 0 0 auto;
-    padding: 5px 8px;
-    border: 1px solid color-mix(in srgb, var(--ap-color-accent) 22%, var(--ap-color-border));
-    border-radius: 6px;
-    background: color-mix(in srgb, var(--ap-color-accent) 6%, var(--ap-color-surface));
-    color: var(--ap-color-accent);
-    font-size: 0.7rem;
-    font-weight: 650;
+    color: var(--ag-ink-muted);
+    font-size: 0.74rem;
 }
 
 .deployment-setup-demo__state-select {
-    width: min(260px, 25vw);
-    min-width: 175px;
-}
-
-.deployment-setup-demo__back {
-    padding: 7px 8px;
-    border: 0;
-    background: transparent;
-    color: var(--ap-color-accent);
-    font-size: 0.75rem;
-    white-space: nowrap;
-}
-
-.deployment-setup-demo__back:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    width: min(210px, 50vw);
+    min-width: 150px;
 }
 
 .deployment-setup-demo__stage {
-    display: flex;
-    min-height: 0;
     flex: 1 1 auto;
-    overflow: hidden;
+    min-width: 0;
 }
 
-.deployment-setup-demo__stage :deep(.ap-deployment-setup) {
-    height: 100%;
-    width: 100%;
-    min-height: 0;
-}
-
-.deployment-setup-demo__stage :deep(.ap-shell__content) {
-    height: 100%;
-    min-height: 0;
-}
-
-.deployment-setup-demo__stage :deep(.ap-shell__main) {
-    min-height: 0;
-}
-
-@media (max-width: 900px) {
+@media (max-width: 960px) {
     .deployment-setup-demo__controls {
-        align-items: flex-start;
-        padding-inline: 16px;
+        padding: 5px 14px;
     }
 
-    .deployment-setup-demo__note {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 4px;
-    }
-
-    .deployment-setup-demo__control-actions {
-        gap: 8px;
+    .deployment-setup-demo__note-text {
+        display: none;
     }
 }
 
-@media (max-width: 560px) {
-    .deployment-setup-demo__controls {
-        align-items: center;
-        padding: 8px 12px;
-    }
-
-    .deployment-setup-demo__note {
-        max-width: 46%;
-        font-size: 0.68rem;
-    }
-
-    .deployment-setup-demo__badge {
-        padding: 4px 6px;
-    }
-
-    .deployment-setup-demo__control-actions {
-        align-items: flex-end;
-        flex-direction: column;
-    }
-
+@media (max-width: 640px) {
     .deployment-setup-demo__state-select {
-        width: 185px;
+        width: 100%;
     }
 }
 </style>

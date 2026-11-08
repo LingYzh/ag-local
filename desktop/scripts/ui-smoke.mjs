@@ -81,7 +81,7 @@ try {
     await page.screenshot({ path: resolve(output, 'library-docs-dark-1440.png'), animations: 'disabled' });
     checks.push('Library docs use the installed French dark theme');
     await page.getByRole('button', { name: '返回服务总览', exact: true }).click();
-    await page.getByRole('heading', { name: '服务总览', exact: true }).waitFor();
+    await page.getByRole('tab', { name: '指挥台', exact: true }).waitFor();
     checks.push('Docs return to the console without leaking the hash route');
 
     assert.deepEqual(errors, []);

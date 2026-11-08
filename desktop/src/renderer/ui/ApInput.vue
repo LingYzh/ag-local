@@ -1,45 +1,57 @@
 <script setup lang="ts">
-import { useId } from 'vue'
-import { UTextField } from '@lingyzh/ui'
+import { ref } from 'vue'
+import AgInput from './AgInput.vue'
 
 interface Props {
     modelValue: string
     label: string
     placeholder?: string
     error?: string
+    hint?: string
+    maxlength?: number
+    showCount?: boolean
     disabled?: boolean
+    required?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
     placeholder: '',
     error: '',
+    hint: '',
+    maxlength: undefined,
+    showCount: false,
     disabled: false,
+    required: false,
 })
 
 const emit = defineEmits<{
     'update:modelValue': [value: string]
+    blur: [event: FocusEvent]
 }>()
 
-const fieldId = `ap-input-${useId()}`
+const inner = ref<InstanceType<typeof AgInput> | null>(null)
 
-function updateValue(value: unknown) {
-    emit('update:modelValue', typeof value === 'string' ? value : '')
+function focus() {
+    inner.value?.focus()
 }
+
+defineExpose({ focus })
 </script>
 
 <template>
-    <UTextField
-        :id="fieldId"
+    <AgInput
+        ref="inner"
+        class="ap-input"
         :model-value="props.modelValue"
         :label="props.label"
         :placeholder="props.placeholder"
-        :error="Boolean(props.error)"
-        :error-messages="props.error ? [props.error] : undefined"
+        :error="props.error"
+        :hint="props.hint"
+        :maxlength="props.maxlength"
+        :show-count="props.showCount"
         :disabled="props.disabled"
-        hide-details="auto"
-        variant="outlined"
-        density="comfortable"
-        color="primary"
-        @update:model-value="updateValue"
+        :required="props.required"
+        @update:model-value="emit('update:modelValue', $event)"
+        @blur="emit('blur', $event)"
     />
 </template>

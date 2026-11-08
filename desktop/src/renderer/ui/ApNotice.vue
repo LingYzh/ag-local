@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { UAlert } from '@lingyzh/ui'
+import AgNotice from './AgNotice.vue'
+import type { AgNoticeTone } from './AgNotice.vue'
 
-export type ApNoticeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'accent'
+export type ApNoticeTone = AgNoticeTone
 
 interface Props {
     tone?: ApNoticeTone
@@ -12,27 +12,13 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
     tone: 'neutral',
 })
-
-const alertTone = computed(() => {
-    if (props.tone === 'danger') {
-        return 'error'
-    }
-
-    return props.tone === 'neutral' || props.tone === 'accent' ? 'info' : props.tone
-})
-
-const role = computed(() => {
-    return props.tone === 'danger' ? 'alert' : 'status'
-})
 </script>
 
 <template>
-    <UAlert
-        :tone="alertTone"
-        :title="props.title"
-        :role="role"
-        :aria-live="props.tone === 'danger' ? 'assertive' : 'polite'"
-    >
+    <AgNotice :tone="props.tone" :title="props.title" class="ap-notice">
         <slot />
-    </UAlert>
+        <template v-if="$slots.action" #action>
+            <slot name="action" />
+        </template>
+    </AgNotice>
 </template>

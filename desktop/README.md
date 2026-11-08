@@ -1,6 +1,12 @@
 # Masurca Regulus 桌面应用
 
-2026-11-08：首次配置只选环境并添加或新建一个存档，“完成配置”后回总览，服务与游戏均需手动启动。日常客户端目录在“材料检查”修改，添加/新建/切换存档在“环境与存档”操作；列表显示实际等级、昵称和文件更新时间。版本按所选客户端识别，当前官服目录为308/资源321。[实现与验收](../docs/refactor/setup-separation-20261108.md)。
+2026-11-08：星枢仪原型已获用户验收，生产 tokens、Ag/Ap 组件和真实 demo 先完成复核，再接入现有业务并通过 root 业务验收。指挥台、环境与存档、GM 工作台、观测与诊断统一使用四项水平导航；独立诊断与游戏服务保持分开。根 `MasurcaRegulus.exe` 已更新，真实游戏启动/正常退出和最终包服务启停已验。[组件与迁移说明](../docs/frontend-redesign/component-migration.md)、[验收记录](../docs/frontend-redesign/acceptance-and-migration.md)。
+
+2026-11-08：应用图标统一使用 Argon 原型的深底红环/天青菱形。SVG、512px PNG 和 16～256px 多尺寸 ICO 位于 `src/renderer/public/`；执行 `npm run icons:build` 重新生成，`npm run smoke:icons` 核对打包 EXE、根启动器与内嵌资源。`npm run smoke:redesign` 可复现设计组件及生产页面业务回归，布局检查使用 `node scripts/redesign-layout-smoke.mjs [预览服务URL]`。
+
+2026-11-08：此前已修复导航草稿/筛选保留、最小窗口 GM 布局、配置失败恢复、待保存目录与切档隔离、错误归属和刷新交互。新增 `npm run smoke:interactions`，这些约束继续保留。见[修复与验收](../docs/refactor/ui-interaction-fixes-20261108.md)。
+
+2026-11-08：首次配置只选环境并添加或新建一个存档，“完成配置”后回指挥台，服务与游戏均需手动启动。日常客户端目录、添加/新建/切换存档均在“环境与存档”操作；列表显示实际等级、昵称和文件更新时间。版本按所选客户端识别，当前官服目录为308/资源321。[实现与验收](../docs/refactor/setup-separation-20261108.md)。
 
 2026-11-07：根目录原生 `MasurcaRegulus.exe` 已绑定 profile v3 / deployment v2 当前用户实例，复用官服原目录，正式按钮暖/冷大厅及运行/退出按钮状态通过，启动免凭据。进程内重定向随退出结束；应用、Python、固定资料与可写数据分离。旧当前用户克隆及旧账户模式保留回退。[实施与验收](../docs/refactor/official-directory-launch-20261107.md)。新设备首配、SDK 网页及新策略真实战斗待验；下方带日期的旧记录保留历史范围。
 

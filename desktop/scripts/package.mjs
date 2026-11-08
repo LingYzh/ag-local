@@ -84,6 +84,7 @@ if (bundleRoot) {
 }
 const directories = await packager({
     dir: staging, out: destination, name: 'Masurca Regulus', executableName: 'MasurcaRegulus',
+    icon: join(root, 'src/renderer/public/app-icon.ico'),
     platform: 'win32', arch: 'x64', electronVersion: metadata.devDependencies.electron,
     download: { checksums: electronChecksums },
     asar: true, prune: false, overwrite: false,
@@ -102,6 +103,7 @@ const report = {
     platform: 'win32', architecture: 'x64',
     asarSha256: createHash('sha256').update(asar).digest('hex'),
     executableSha256: createHash('sha256').update(await readFile(executable)).digest('hex'),
+    iconSha256: createHash('sha256').update(await readFile(join(root, 'src/renderer/public/app-icon.ico'))).digest('hex'),
     localRuntimeSha256: createHash('sha256').update(runtimeRaw).digest('hex'),
     ...(runtime.version === 1 ? { profileSha256: runtime.profileSha256 }
         : { deployment: 'first-run', bundleManifestSha256: runtime.bundle.manifestSha256 })

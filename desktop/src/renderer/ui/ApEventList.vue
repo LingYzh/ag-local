@@ -26,7 +26,6 @@ function tone(level: ApServiceEventLevel): ApBadgeTone {
     if (level === 'error') {
         return 'danger'
     }
-
     return level === 'info' ? 'neutral' : level
 }
 
@@ -37,7 +36,6 @@ function levelLabel(level: ApServiceEventLevel) {
         warning: '注意',
         error: '错误',
     }
-
     return labels[level]
 }
 </script>
@@ -62,11 +60,11 @@ function levelLabel(level: ApServiceEventLevel) {
             <div class="ap-event-list__content">
                 <div class="ap-event-list__heading">
                     <strong>{{ event.title }}</strong>
-                    <time>{{ event.time }}</time>
+                    <time class="ag-mono">{{ event.time }}</time>
                 </div>
                 <p v-if="event.detail">{{ event.detail }}</p>
             </div>
-            <ApBadge :tone="tone(event.level)">{{ levelLabel(event.level) }}</ApBadge>
+            <ApBadge size="sm" :tone="tone(event.level)">{{ levelLabel(event.level) }}</ApBadge>
         </li>
     </ol>
     <ApEmptyState
@@ -90,9 +88,9 @@ function levelLabel(level: ApServiceEventLevel) {
     min-width: 0;
     grid-template-columns: 10px minmax(0, 1fr) auto;
     align-items: start;
-    gap: var(--ap-space-3);
-    padding: var(--ap-space-4) 0;
-    border-bottom: 1px solid var(--ap-color-border);
+    gap: var(--ag-space-3);
+    padding: 12px 0;
+    border-bottom: 1px solid var(--ag-border);
 }
 
 .ap-event-list__item:first-child {
@@ -107,22 +105,24 @@ function levelLabel(level: ApServiceEventLevel) {
 .ap-event-list__marker {
     width: 8px;
     height: 8px;
-    margin-top: 7px;
-    border: 1px solid currentColor;
+    margin-top: 6px;
+    border: 1.5px solid currentColor;
     border-radius: 50%;
-    color: var(--ap-color-muted);
+    color: var(--ag-ink-muted);
 }
 
 .ap-event-list__marker--success {
-    color: var(--ap-color-success);
+    color: var(--ag-success);
+    background: var(--ag-success);
 }
 
 .ap-event-list__marker--warning {
-    color: var(--ap-color-warning);
+    color: var(--ag-warning);
 }
 
 .ap-event-list__marker--error {
-    color: var(--ap-color-danger);
+    color: var(--ag-danger);
+    background: var(--ag-danger);
 }
 
 .ap-event-list__heading {
@@ -130,61 +130,49 @@ function levelLabel(level: ApServiceEventLevel) {
     min-width: 0;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--ap-space-3);
+    gap: var(--ag-space-3);
 }
 
 .ap-event-list__heading strong {
     min-width: 0;
-    font-size: 0.94rem;
+    font-size: var(--ag-text-sm);
     font-weight: 600;
+    color: var(--ag-ink-primary);
     line-height: 1.45;
 }
 
 .ap-event-list__heading time {
     flex: 0 0 auto;
-    color: var(--ap-color-muted);
-    font-family: var(--ap-console-font-mono);
-    font-size: 0.75rem;
+    color: var(--ag-ink-muted);
+    font-size: var(--ag-text-xs);
 }
 
 .ap-event-list__content p {
-    display: -webkit-box;
-    overflow: hidden;
-    margin: var(--ap-space-1) 0 0;
-    color: var(--ap-color-muted);
-    font-size: 0.86rem;
-    line-height: 1.5;
+    margin: 4px 0 0;
+    color: var(--ag-ink-secondary);
+    font-size: var(--ag-text-xs);
+    line-height: 1.55;
     overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
 }
 
 .ap-event-list--compact .ap-event-list__item {
-    padding: var(--ap-space-3) 0;
-}
-
-.ap-event-list--compact .ap-event-list__heading strong {
-    font-size: 0.88rem;
+    padding: 10px 0;
 }
 
 .ap-event-list__empty {
-    padding-block: var(--ap-space-2);
+    padding-block: var(--ag-space-2);
 }
 
 @media (max-width: 520px) {
     .ap-event-list__item {
         grid-template-columns: 8px minmax(0, 1fr);
-        gap: var(--ap-space-2);
-    }
-
-    .ap-event-list__item > :last-child {
-        display: none;
+        gap: var(--ag-space-2);
     }
 
     .ap-event-list__heading {
         align-items: flex-start;
         flex-direction: column;
-        gap: var(--ap-space-1);
+        gap: 2px;
     }
 }
 </style>

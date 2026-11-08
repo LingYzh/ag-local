@@ -8,14 +8,18 @@ export interface DeploymentSetupStatus {
     clientDirectory: string | null; clientLabel: string | null; dataDirectory: string | null;
     pendingClientDirectory: string | null; clientVersion: string | null; pendingClientVersion: string | null;
     saves: DeploymentSave[]; activeSaveId: string | null;
+    pendingPreparation?: { name: string; skipPrologue: boolean } | null;
+}
+export function isDeploymentSaveName(value: string): boolean {
+    const name = value.trim();
+    return [...name].length >= 1 && [...name].length <= 60 && /^[\p{L}\p{M}\p{N}\p{P}\p{S} ]+$/u.test(name);
 }
 export function normalizeDeploymentRequest(value: unknown): DeploymentRequest {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('DEPLOYMENT_REQUEST_INVALID');
     const r = value as Record<string, unknown>;
     const keys = Object.keys(r).sort().join(',');
     if (r.mode === 'new' && keys === 'mode,name,skipPrologue' && typeof r.name === 'string'
-        && r.name.trim().length >= 1 && [...r.name.trim()].length <= 60
-        && /^[\p{L}\p{M}\p{N}\p{P}\p{S} ]+$/u.test(r.name) && typeof r.skipPrologue === 'boolean') {
+        && isDeploymentSaveName(r.name) && typeof r.skipPrologue === 'boolean') {
         return { mode: 'new', name: r.name.trim(), skipPrologue: r.skipPrologue };
     }
     if (r.mode === 'existing' && keys === 'mode,saveId' && typeof r.saveId === 'string'

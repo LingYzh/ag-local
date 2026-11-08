@@ -45,12 +45,13 @@ function Test-LauncherOwnershipHash {
 $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $sourcePath = Join-Path $repositoryRoot 'tools\launcher\DesktopLauncher.cs'
 $manifestPath = Join-Path $repositoryRoot 'tools\launcher\DesktopLauncher.exe.manifest'
+$iconPath = Join-Path $repositoryRoot 'desktop\src\renderer\public\app-icon.ico'
 $launcherPath = Join-Path $repositoryRoot 'MasurcaRegulus.exe'
 $outputRoot = Join-Path $repositoryRoot 'desktop\out'
 $ownershipPath = Join-Path $outputRoot 'latest-launcher.json'
 $compilerPath = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 
-foreach ($requiredPath in @($sourcePath, $manifestPath, $compilerPath)) {
+foreach ($requiredPath in @($sourcePath, $manifestPath, $iconPath, $compilerPath)) {
     if (-not (Test-Path -LiteralPath $requiredPath -PathType Leaf)) {
         throw ('Required launcher build input is missing: ' + $requiredPath)
     }
@@ -81,6 +82,7 @@ elseif (Test-Path -LiteralPath $launcherPath) {
 $compilerVersion = (Get-Item -LiteralPath $compilerPath).VersionInfo.FileVersion
 $sourceHash = Get-LauncherSha256 $sourcePath
 $manifestHash = Get-LauncherSha256 $manifestPath
+$iconHash = Get-LauncherSha256 $iconPath
 $compilerHash = Get-LauncherSha256 $compilerPath
 $stagingRoot = $outputRoot
 $buildStamp = [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss-fff') + '-' + [Guid]::NewGuid().ToString('N')
@@ -95,6 +97,7 @@ $compilerArguments = @(
     '/debug-',
     ('/out:' + $candidatePath),
     ('/win32manifest:' + $manifestPath),
+    ('/win32icon:' + $iconPath),
     '/reference:System.Windows.Forms.dll',
     $sourcePath
 )
@@ -113,6 +116,8 @@ $record = [ordered]@{
     sourceSha256 = $sourceHash
     manifest = 'tools/launcher/DesktopLauncher.exe.manifest'
     manifestSha256 = $manifestHash
+    icon = 'desktop/src/renderer/public/app-icon.ico'
+    iconSha256 = $iconHash
     compiler = $compilerPath
     compilerVersion = $compilerVersion
     compilerSha256 = $compilerHash

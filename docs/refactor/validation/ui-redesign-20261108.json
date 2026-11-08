@@ -1,0 +1,103 @@
+{
+    "date": "2026-11-08",
+    "baseCommit": "2ad5e241e8112bf6df3c19e4c17adfcf49f92fec",
+    "scope": "ag-local 星枢仪前端迁移、既有交互修复与 Argon 原型应用图标",
+    "workflow": {
+        "prototype": "用户已验收；保留 desktop/prototypes/argon 原型与设计说明",
+        "componentGate": "生产 tokens、共享组件及真实组件 demo 先完成视觉和交互复核，再接入业务",
+        "implementation": "Argon high 完成初始组件迁移后触发额度限制；用户授权 root 接手其余迁移",
+        "acceptance": "root 复核实际 diff、组件演示、生产页面自动化、打包产物及原生证据"
+    },
+    "automated": [
+        {
+            "command": "cd desktop && npm run check",
+            "result": "passed",
+            "coverage": "Vue 与 Node TypeScript"
+        },
+        {
+            "command": "cd desktop && npm test",
+            "passed": 178,
+            "skipped": 1,
+            "note": "跳过项为既有测试；新增待保存目录隔离、准备中断恢复及存档名称验证"
+        },
+        {
+            "command": "cd desktop && npm run smoke:redesign",
+            "result": "passed",
+            "componentGroups": 15,
+            "componentScreenshots": 16,
+            "businessGroups": 11,
+            "coverage": "真实构建页面加内存语义 bridge；草稿与筛选保留、revision冲突幂等重试、输入和发信语义、运行锁、错误隔离、最终请求尾包、配置中断恢复及停服后等待提示"
+        },
+        {
+            "command": "cd desktop && node scripts/redesign-layout-smoke.mjs http://127.0.0.1:5175",
+            "result": "passed",
+            "scrollCases": 24,
+            "widths": [1360, 800, 390],
+            "themes": ["light", "dark"],
+            "navigationItems": 4,
+            "coverage": "各页面真实滚轮抵达页尾、无横向溢出；另验证诊断交互 demo"
+        },
+        {
+            "command": "cd desktop && npm run smoke:interactions",
+            "result": "passed",
+            "componentGroups": 7,
+            "runtimeExceptionGroups": 14
+        },
+        {
+            "command": "cd desktop && npm run smoke:console",
+            "result": "passed",
+            "checks": 30,
+            "note": "旧侧栏和五导航视觉断言适配已验收的四导航；既有业务与生命周期守卫保留"
+        },
+        {
+            "command": "cd desktop && npm run smoke:ui",
+            "result": "passed",
+            "checks": 9
+        },
+        {
+            "command": "cd desktop && npm run smoke / npm run smoke:package",
+            "result": "passed",
+            "developmentChecks": 20,
+            "packagedChecks": 20,
+            "note": "原19项保留，增加512px窗口图标运行时解码；使用隔离的诊断进程和只读材料fixture"
+        },
+        {
+            "command": "cd desktop && npm run smoke:icons",
+            "result": "passed",
+            "embeddedExecutableIconGroups": 2,
+            "matchedFrameSizes": [16, 20, 24, 32, 40, 48, 64, 128, 256],
+            "bundledAssetsMatched": ["app-icon.svg", "app-icon.png", "app-icon.ico"]
+        },
+        {
+            "command": "pwsh -File tools/validation/test_desktop_launcher_build.ps1",
+            "result": "passed",
+            "coverage": "隔离目录内首次发布、图标摘要、替换、元数据锁定后的回滚和重新构建"
+        }
+    ],
+    "native": {
+        "migration": "正式管理器进入既有游戏大厅并只读查看；通过正常退出和生命周期信号确认客户端关闭后停服",
+        "followup": "迁移最终包从正式根入口冷开，完成开服和正常停服；客户端始终手动启动，活动客户端锁定停服及设置",
+        "iconPackage": "当前图标包从正式根入口冷开，标题栏及资源管理器根EXE显示新图标，确认四导航、服务停止和客户端空闲，随后正常关闭",
+        "formalSaveAndCatalogUnchanged": true,
+        "managerAndGameClosed": true,
+        "boundaries": [
+            "真实游戏链、文案修复后的服务启停、图标包冷开分阶段验证，未将此前游戏验证表述为图标包重新游戏验证",
+            "GM正式存档仅验证表单和目录；不发送邮件、奖励或消息，提交及幂等由单测和内存bridge验证",
+            "独立诊断原生验证进程启停，材料识别和报告由隔离fixture验证",
+            "停服后忙碌瞬时帧由生产页面延迟回包验证；原生未捕捉该帧",
+            "任务栏未出现在可用截图中，该表面的图标视觉未观察",
+            "未执行战斗、消耗操作或新增超长路径的原生验证"
+        ]
+    },
+    "artifacts": {
+        "packageDirectory": "desktop/out/portable-t0mqsw/Masurca Regulus-win32-x64",
+        "rendererFilesMatchedToBuild": 164,
+        "asarSha256": "09cbc87a5e08258f4f560ab9a0d74ae134a0ad0d29e2fd82690a404b06b091c6",
+        "packagedExecutableSha256": "977922e394ecbc535f29195c97d9e4f35204df9fd0812f37821c34fd10efa297",
+        "rootLauncherSha256": "18be3b4612cff3ce0e9d3d2b5a78086e88d089f86158868c57d8df269471e866",
+        "iconSha256": "9c93b13254ae64511068f094a146829337e7199c16385321d3e8896c2961d5cc",
+        "firstRunBundleManifestSha256": "dd19fa645425f44fd0aa6d25eac2e5ef4aa882e245016090b2433afcf9afc532",
+        "rawEvidence": ["qa/argon-migration-20261108/", "qa/app-icon-20261108/", "desktop/qa/interaction-fixes-20261108/"],
+        "note": "原始截图、存档备份、运行绑定及本机产物保持忽略；仅提交源码、图标素材和公开精简验收记录"
+    }
+}

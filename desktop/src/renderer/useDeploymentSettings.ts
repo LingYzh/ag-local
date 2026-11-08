@@ -15,9 +15,10 @@ function errorText(cause: unknown): string {
     if (code === 'DEPLOYMENT_SAVE_DUPLICATE') return '这个存档已在列表中，可以直接选择使用。';
     if (code === 'DEPLOYMENT_ALREADY_CONFIGURED') return '当前已使用这个存档。';
     if (code === 'DEPLOYMENT_COMMIT_FAILED') return '配置已保存，请在服务总览刷新状态。';
-    if (code === 'DEPLOYMENT_CLIENT_REQUIRED') return '请先在材料检查页选择并保存客户端目录。';
+    if (code === 'DEPLOYMENT_CLIENT_REQUIRED') return '请先在环境与存档页选择并保存客户端目录。';
     if (code === 'DEPLOYMENT_SAVE_UNKNOWN') return '存档暂不可用，请刷新列表或重新添加。';
     if (code === 'DEPLOYMENT_PENDING_MISMATCH') return '请恢复上次准备时的选项再重试。';
+    if (code === 'DEPLOYMENT_CLIENT_UNSUPPORTED') return '未识别为受支持的客户端，请选择完整的官服游戏目录。';
     return '设置未能完成，请检查所选目录和存档后重试。';
 }
 
@@ -26,6 +27,7 @@ export function useDeploymentSettings(canEdit: Readonly<Ref<boolean>>, onApplied
     const operation = ref<Operation | null>(null);
     const failure = ref<string | null>(null);
     const failureArea = ref<Area | null>(null);
+    const failureOperation = ref<Operation | null>(null);
     const isCreating = ref(false);
     const newSaveName = ref('本地存档');
     const skipPrologue = ref(false);
@@ -44,8 +46,9 @@ export function useDeploymentSettings(canEdit: Readonly<Ref<boolean>>, onApplied
             : operation.value === 'save-client' ? 'saving'
                 : failure.value && failureArea.value === 'client' ? 'failed' : 'idle',
         errorText: failureArea.value === 'client' ? failure.value : null,
-        canEdit: canEdit.value && !busy.value && !status.value?.busy,
-        hint: busy.value && !['choose-client', 'save-client'].includes(operation.value ?? '')
+        canEdit: canEdit.value && !busy.value && !status.value?.busy && !status.value?.pendingPreparation,
+        hint: status.value?.pendingPreparation ? '请先在环境与存档完成上次创建，再更改客户端目录。'
+            : busy.value && !['choose-client', 'save-client'].includes(operation.value ?? '')
             ? '正在处理其他设置，请稍候。' : null,
     }));
     const saveModel = computed<ApSaveManagerModel>(() => ({
@@ -57,16 +60,19 @@ export function useDeploymentSettings(canEdit: Readonly<Ref<boolean>>, onApplied
             updatedLabel: save.lastUsedLabel || null,
             isActive: status.value?.activeSaveId === save.id,
         })),
-        isCreating: isCreating.value,
-        newSaveName: newSaveName.value,
-        skipPrologue: skipPrologue.value,
+        isCreating: isCreating.value || !!status.value?.pendingPreparation,
+        newSaveName: status.value?.pendingPreparation?.name ?? newSaveName.value,
+        skipPrologue: status.value?.pendingPreparation?.skipPrologue ?? skipPrologue.value,
+        pendingPreparation: status.value?.pendingPreparation,
         dataDirectory: status.value?.dataDirectory ?? null,
-        busy: !!operation.value && !operation.value.includes('client'),
+        busy: !!operation.value && operation.value !== 'loading' && !operation.value.includes('client'),
+        loading: operation.value === 'loading',
         canEdit: canEdit.value && !busy.value && !status.value?.busy,
         progress: operation.value === 'prepare' || failureArea.value === 'save'
             ? status.value?.progress ?? undefined : undefined,
         stage: operation.value === 'loading' ? '正在读取存档信息' : status.value?.stage,
         errorText: failureArea.value === 'save' ? failure.value : null,
+        hint: busy.value || status.value?.busy ? '正在处理本机设置，请稍候。' : null,
     }));
 
     function stopProgressPolling(): void {
@@ -87,10 +93,13 @@ export function useDeploymentSettings(canEdit: Readonly<Ref<boolean>>, onApplied
     ): Promise<void> {
         if (disposed || busy.value || (kind !== 'loading' && !canEdit.value)) return;
         operation.value = kind;
-        failure.value = null;
-        failureArea.value = null;
+        if (kind !== 'loading' || failureOperation.value === 'loading') {
+            failure.value = null;
+            failureArea.value = null;
+            failureOperation.value = null;
+        }
         const owner = ++generation;
-        if (status.value) status.value = { ...status.value, progress: null, stage: null };
+        if (status.value && kind !== 'loading') status.value = { ...status.value, progress: null, stage: null };
         if (kind === 'prepare' || kind === 'save-client') pollProgress(owner);
         try {
             const value = await request();
@@ -102,6 +111,7 @@ export function useDeploymentSettings(canEdit: Readonly<Ref<boolean>>, onApplied
             if (disposed || owner !== generation) return;
             failure.value = errorText(cause);
             failureArea.value = area;
+            failureOperation.value = kind;
             try {
                 const value = await getDeploymentSetup();
                 if (!disposed && owner === generation) status.value = value;
@@ -137,9 +147,10 @@ export function useDeploymentSettings(canEdit: Readonly<Ref<boolean>>, onApplied
         return perform('add-existing', 'save', addExistingSave);
     }
     function createSave(): Promise<void> {
-        const name = newSaveName.value.trim();
+        const pending = status.value?.pendingPreparation;
+        const name = (pending?.name ?? newSaveName.value).trim();
         if (!name) return Promise.resolve();
-        return perform('prepare', 'save', () => prepareDeployment({ mode: 'new', name, skipPrologue: skipPrologue.value }), true);
+        return perform('prepare', 'save', () => prepareDeployment({ mode: 'new', name, skipPrologue: pending?.skipPrologue ?? skipPrologue.value }), true);
     }
     function activateSave(id: string): Promise<void> {
         if (id === status.value?.activeSaveId) return Promise.resolve();
@@ -162,7 +173,7 @@ export function useDeploymentSettings(canEdit: Readonly<Ref<boolean>>, onApplied
         if (!busy.value && canEdit.value) skipPrologue.value = value;
     }
 
-    onMounted(() => { void refresh(); });
+    onMounted(() => { void load(); });
     onUnmounted(() => {
         disposed = true;
         generation += 1;

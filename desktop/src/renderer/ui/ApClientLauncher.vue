@@ -58,7 +58,6 @@ const stateLabel = computed(() => {
         failed: '需要处理',
         unknown: '状态未知',
     }
-
     return labels[props.state]
 })
 
@@ -66,7 +65,7 @@ const stateTone = computed<ApBadgeTone>(() => {
     if (props.state === 'running') return 'success'
     if (props.state === 'failed') return 'danger'
     if (props.state === 'unknown') return 'warning'
-    if (props.state === 'checking' || props.state === 'credentials' || props.state === 'launching') return 'accent'
+    if (props.state === 'checking' || props.state === 'credentials' || props.state === 'launching') return 'telemetry'
     return 'neutral'
 })
 
@@ -101,23 +100,23 @@ function requestLaunch() {
 <template>
     <ApCard
         class="ap-client-launcher"
-        variant="flat"
-        border
-        rounded="lg"
+        surface="surface"
         :aria-busy="props.busy || undefined"
     >
         <div class="ap-client-launcher__layout">
             <div class="ap-client-launcher__copy">
                 <div class="ap-client-launcher__heading">
-                    <ApIcon name="play" :size="18" />
+                    <span class="ap-client-launcher__code ag-mono">CLIENT</span>
                     <h2>游戏客户端</h2>
-                    <ApBadge :tone="stateTone">{{ stateLabel }}</ApBadge>
+                    <ApBadge :tone="stateTone" :pulse="props.state === 'launching' || props.state === 'credentials'">
+                        {{ stateLabel }}
+                    </ApBadge>
                 </div>
                 <p class="ap-client-launcher__description">{{ stateDescription }}</p>
                 <p class="ap-client-launcher__local-note">
                     按当前实例的配置启动客户端；本界面不接收或保存 Windows 口令。
                 </p>
-                <p v-if="props.state === 'running' && props.startedAtLabel" class="ap-client-launcher__started-at">
+                <p v-if="props.state === 'running' && props.startedAtLabel" class="ap-client-launcher__started-at ag-mono">
                     <ApIcon name="clock" :size="15" />
                     <span>运行开始</span>
                     <strong>{{ props.startedAtLabel }}</strong>
@@ -130,7 +129,7 @@ function requestLaunch() {
                     :disabled="!canLaunchNow"
                     @click="requestLaunch"
                 >
-                    <ApIcon name="play" :size="17" />
+                    <ApIcon name="play" :size="16" />
                     启动客户端
                 </ApButton>
             </div>
@@ -173,7 +172,7 @@ function requestLaunch() {
 
 <style scoped>
 .ap-client-launcher {
-    margin-top: 18px;
+    min-width: 0;
 }
 
 .ap-client-launcher__layout {
@@ -190,34 +189,40 @@ function requestLaunch() {
 
 .ap-client-launcher__heading {
     display: flex;
+    flex-wrap: wrap;
     min-width: 0;
     align-items: center;
     gap: 10px;
 }
 
-.ap-client-launcher__heading > .ap-icon {
-    color: var(--ui-theme-primary);
+.ap-client-launcher__code {
+    padding: 2px 6px;
+    border: 1px solid var(--ag-border);
+    border-radius: var(--ag-radius-xs);
+    background: var(--ag-bg-recessed);
+    color: var(--ag-accent);
+    font-size: var(--ag-text-micro);
+    letter-spacing: 0.1em;
 }
 
 .ap-client-launcher__heading h2 {
     margin: 0;
-    font-family: var(--ap-console-font-editorial);
-    font-size: 1.1rem;
+    font-family: var(--ag-font-editorial);
+    font-size: 1.12rem;
     font-weight: 600;
-    letter-spacing: -0.015em;
 }
 
 .ap-client-launcher__description {
     margin: 8px 0 0;
-    color: var(--ap-color-text);
-    font-size: 0.88rem;
+    color: var(--ag-ink-primary);
+    font-size: var(--ag-text-sm);
     line-height: 1.5;
 }
 
 .ap-client-launcher__local-note {
-    margin: 5px 0 0;
-    color: var(--ap-color-muted);
-    font-size: 0.75rem;
+    margin: 4px 0 0;
+    color: var(--ag-ink-muted);
+    font-size: var(--ag-text-xs);
     line-height: 1.5;
 }
 
@@ -226,14 +231,13 @@ function requestLaunch() {
     align-items: center;
     gap: 6px;
     margin: 9px 0 0;
-    color: var(--ap-color-muted);
-    font-size: 0.75rem;
+    color: var(--ag-ink-muted);
+    font-size: var(--ag-text-xs);
 }
 
 .ap-client-launcher__started-at strong {
-    color: var(--ap-color-text);
-    font-family: var(--ap-console-font-mono);
-    font-weight: 550;
+    color: var(--ag-ink-primary);
+    font-weight: 600;
 }
 
 .ap-client-launcher__actions {
@@ -250,15 +254,20 @@ function requestLaunch() {
     margin-top: 14px;
 }
 
-@media (max-width: 560px) {
+@media (max-width: 680px) {
     .ap-client-launcher__layout {
-        align-items: stretch;
+        align-items: flex-start;
         flex-direction: column;
         gap: 14px;
     }
 
+    .ap-client-launcher__actions {
+        width: 100%;
+    }
+
     .ap-client-launcher__actions :deep(.ap-button) {
         width: 100%;
+        min-width: 0;
     }
 }
 </style>
