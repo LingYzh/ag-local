@@ -523,10 +523,22 @@ class PassportProjector:
         if (not self.enabled or type(transaction) is not dict
                 or transaction.get("kind") != "task_reward"):
             return
-        if set(transaction) != {"kind", "target_id", "items", "timestamp"} or transaction["items"] != []:
+        fields = {"kind", "target_id", "items", "timestamp"}
+        if set(transaction) != fields | ({"request"} if "request" in transaction else set()) or transaction["items"] != []:
             _fail("task-transaction-shape")
         task_id = _uint(transaction.get("target_id"), "task-id", positive=True)
         timestamp = _uint(transaction.get("timestamp"), "timestamp", positive=True)
+        if "request" in transaction:
+            from v5_server.business.h09_draw_regression_tasks import TASK_IDS
+            request = transaction["request"]
+            if (task_id not in TASK_IDS or type(request) is not dict
+                    or set(request) != {"window_end"}
+                    or not _uint(request["window_end"], "window-end", positive=True)):
+                _fail("task-transaction-shape")
+            from v5_server.business.h08_return_rewards_rules import TRIGGER_TIME_DAYS
+            duration = TRIGGER_TIME_DAYS[2] * 86400
+            if not request["window_end"] - duration <= timestamp < request["window_end"]:
+                _fail("task-transaction-window")
         if type(rewards) is not list:
             _fail("task-rewards")
         gained = 0

@@ -9,6 +9,9 @@ from . import h08_return_rewards_rules as rules
 from .h09_actual_login import logical_day
 
 PROVIDER_COMMAND = 62011
+# The PC return screen indexes ReturnRecommendCfg by the version on the wire.
+# Version 12 recommends Kadas. Existing return transactions keep their 3001 system ID.
+RECOMMEND_VERSION = 12
 REPLAY_KEY = 'h08_return_rewards'
 LOGIN = 'return_login'
 SIGN = 'return_sign_claim'
@@ -17,6 +20,10 @@ CREDIT = 'return_task_credit'
 ADMIT = 'return_task_adopt'
 CLOSE_POPUP = 'return_popup_close'
 TASK = rules.RETURN_RETRIEVE_TASK[0]
+# Versioned ADMIT intents materialize only recommendation tasks missing from
+# the account's native task state. Historical ADMIT intents still target TASK.
+RECOMMEND_TASKS = frozenset((60545, 60546, 60547, 60548))
+from .h09_draw_regression_tasks import TASK_IDS as DRAW_REGRESSION_TASKS
 POINT_ITEM = 35
 NEED = rules.RETRIEVE_EXTRA_TASK['need']
 TRANSACTION_KINDS = frozenset((LOGIN, SIGN, RETRIEVE, CREDIT, ADMIT, CLOSE_POPUP))
@@ -31,6 +38,10 @@ NOTIFY_HERO = False
 DAY = 86400
 DURATION = rules.TRIGGER_TIME_DAYS[2] * DAY
 RULES_DOCUMENT = {'config': rules.RULES_SHA256, 'trigger': '14 logical days since previous authenticated login',
+    'recommendation': {'client_version': RECOMMEND_VERSION, 'tasks': sorted(RECOMMEND_TASKS),
+                       'admit_version': 2, 'period': 'personal return window', 'claim': 'permanent'},
+    'draw_regression_tasks': {'tasks': sorted(DRAW_REGRESSION_TASKS), 'admit_version': 3,
+        'period': 'same personal return window; one reward per task and window'},
     'period': '30 days from returning login; use native 62011 for imported activity',
     'sign': 'one new eligibility per actual login day up to seven; native wire index and config ID in state',
     'retrieve': 'one initial retrieval and one further retrieval after submitting window task 60401; grant both PC tier lists together',
@@ -63,6 +74,14 @@ def _credited(row):
             or not _uint(remaining) or remaining > len(rules.SIGN_IDS) - len(received)):
         raise ValueError('return-sign-state-invalid')
     return received, remaining
+
+
+def needs_recommend_task_admit(row, now, end):
+    """Admit missing tasks or reopen an expired, unclaimed prior-window row."""
+    if row is None:
+        return True
+    return (row['complete_flag'] == 0 and 0 < row['expired_timestamp'] <= now
+            and row['expired_timestamp'] < end)
 
 
 def _items(kind, target, level):
@@ -152,7 +171,8 @@ def make_transaction_for_plan(command, request, now, plan, settings):
 
 def allowed_targets(values):
     return {LOGIN: {rules.RETURN_VS_ID}, SIGN: set(range(1, 8)), RETRIEVE: {rules.RETURN_VS_ID},
-            CREDIT: {TASK}, ADMIT: {TASK}, CLOSE_POPUP: {rules.RETURN_VS_ID}}
+            CREDIT: {TASK}, ADMIT: {TASK} | RECOMMEND_TASKS | DRAW_REGRESSION_TASKS,
+            CLOSE_POPUP: {rules.RETURN_VS_ID}}
 
 
 def validate_intent(tx):
@@ -176,9 +196,18 @@ def validate_intent(tx):
             raise ValueError('return-popup-invalid')
         return
     if kind in (ADMIT, CREDIT):
-        fields = {'window_end', 'preserve_source'} if kind == ADMIT else {'window_end'}
-        if (target != TASK or set(req) != fields or tx['items']
-                or kind == ADMIT and type(req['preserve_source']) is not bool):
+        legacy_admit = kind == ADMIT and target == TASK and set(req) == {'window_end', 'preserve_source'}
+        recommend_admit = (kind == ADMIT and target in RECOMMEND_TASKS
+                           and set(req) == {'window_end', 'version'}
+                           and type(req['version']) is int and req['version'] == 2)
+        draw_regression_admit = (kind == ADMIT and target in DRAW_REGRESSION_TASKS
+                           and set(req) == {'window_end', 'version', 'progress', 'preserve_source'}
+                           and type(req['version']) is int and req['version'] == 3
+                           and type(req['progress']) is int and 0 <= req['progress'] <= 0xffffffff
+                           and type(req['preserve_source']) is bool)
+        credit = kind == CREDIT and target == TASK and set(req) == {'window_end'}
+        if (not (legacy_admit or recommend_admit or draw_regression_admit or credit) or tx['items']
+                or legacy_admit and type(req['preserve_source']) is not bool):
             raise ValueError('return-credit-invalid')
         return
     if kind == SIGN:
@@ -286,16 +315,57 @@ class Projector:
 def login_provider(row, now):
     if not _active(row, now):
         return None
-    return dict(row, left_day=(row['end_timestamps'] - now + DAY - 1) // DAY)
+    return dict(row, return_vs_id=RECOMMEND_VERSION,
+                left_day=(row['end_timestamps'] - now + DAY - 1) // DAY)
+
+
+def render_recommendation_tasks(tasks, earlier_batches, last_batch, now):
+    owned = {ident: tasks[ident] for ident in sorted(RECOMMEND_TASKS) if ident in tasks}
+    if not owned:
+        return
+    visible = {ident: row for ident, row in owned.items()
+               if now is None or not row['expired_timestamp'] or now < row['expired_timestamp']}
+    # Keep each captured task in its first packet. Only new tasks go in the last one.
+    for batch in (*earlier_batches, last_batch):
+        merged = []
+        for row in batch:
+            ident = row['id']
+            if ident not in owned:
+                merged.append(row)
+            elif ident in visible:
+                merged.append(dict(visible.pop(ident)))
+        batch[:] = merged
+    last_batch.extend(dict(row) for row in visible.values())
 
 
 def observe_task(tasks, tx):
     now = tx['timestamp']
     if tx['kind'] == ADMIT:
         end = tx['request']['window_end']
-        row = tasks.get(TASK)
         if not end - DURATION <= now < end:
             raise ValueError('return-task-window-invalid')
+        if tx['request'].get('version') == 2:
+            target = tx['target_id']
+            if target not in RECOMMEND_TASKS:
+                raise ValueError('return-task-admit-invalid')
+            row = tasks.get(target)
+            # Claimed rows, permanent source rows, and still-live prior windows
+            # are authoritative. Only an expired unclaimed window may reopen.
+            if needs_recommend_task_admit(row, now, end):
+                tasks[target] = dict(id=target, progress=0, complete_flag=0,
+                                     expired_timestamp=end)
+            return
+        if tx['request'].get('version') == 3:
+            from .h09_draw_regression_tasks import admitted_row
+            target = tx['target_id']
+            if target not in DRAW_REGRESSION_TASKS:
+                raise ValueError('draw-regression-admit-invalid')
+            tasks[target] = admitted_row(
+                target, tasks.get(target), tx['request']['progress'],
+                tx['request']['preserve_source'], now, end,
+            )
+            return
+        row = tasks.get(TASK)
         if row and row['expired_timestamp'] == 0 and tx['request']['preserve_source']:
             tasks[TASK] = dict(row, expired_timestamp=end)
         elif not row or row['expired_timestamp'] < end:

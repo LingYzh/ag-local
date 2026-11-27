@@ -2176,6 +2176,7 @@ for _ident, _row in {**BOARD_TASKS, **AUTOCHESS_TASKS, **_summer_tasks.TASKS, **
 from . import h09_newbie_v3_tasks as _newbie_tasks
 from . import h09_newbie_v3_facts as _newbie_facts
 from . import h09_newbie_v3_events as _newbie_events
+from . import h09_draw_regression_tasks as _draw_regression_tasks
 MODERN_NEWBIE_TASK_IDS = _newbie_tasks.ALL_IDS
 CORE_NORMAL_C495_TASK_IDS = (
     172206, 172207, 172289, 172290, 172291, 172292, 172293, 172294,
@@ -2188,6 +2189,14 @@ _CORE_NORMAL_C495_FACT_KEY = -80
 PERMANENT_TASK_TYPES = PERMANENT_TASK_TYPES | frozenset((10, 603, 604, 605, 606))
 EXPLICIT_BATCH_TASK_TYPES = EXPLICIT_BATCH_TASK_TYPES | frozenset((10, 603, 604, 605, 606))
 TASK_RULES.update(_newbie_tasks.TASK_RULES)
+PERMANENT_TASK_TYPES = PERMANENT_TASK_TYPES | {207}
+EXPLICIT_BATCH_TASK_TYPES = EXPLICIT_BATCH_TASK_TYPES | {207}
+for _item_id, _source in ((19, 15009), (40415, 17009), (30074, 17009)):
+    if _item_id in ITEM_SOURCES and ITEM_SOURCES[_item_id] != _source:
+        raise ValueError('draw-regression-task-item-source-conflict')
+    ITEM_SOURCES[_item_id] = _source
+TASK_RULES.update({ident: (207, row['need'], row['reward'], 0)
+                   for ident, row in _draw_regression_tasks.TASKS.items()})
 from . import h08_idol_weekly as idol_weekly
 TASK_RULES.update({i:(902, need, ((39,800),(61,tickets)),0)
                    for i, (_,need,tickets) in idol_weekly.TASKS.items()})
@@ -2202,6 +2211,13 @@ for _ident in MODERN_NEWBIE_TASK_IDS:
                 raise ValueError('newbie-task-item-source-conflict')
             ITEM_SOURCES[_item] = _source
 _runtime_metadata = _rules_metadata()
+_runtime_metadata['draw_regression_tasks'] = {
+    'rules_sha256': _draw_regression_tasks.RULES_SHA256,
+    'owner': 'only the exact native 60101-60104 rows in TaskProjector.tasks',
+    'event': 'accepted draw_execute persisted rows in the active return window; cumulative across claims',
+    'window': 'one row claim per authenticated personal return window end; expiry rejects at end',
+    'seed': 'window draw count is captured once from the indexed role journal on v3 admission',
+}
 _runtime_metadata['modern_newbie'] = {
     'task_rules_sha256': _newbie_tasks.RULES_SHA256,
     'stock_rules_sha256': _newbie_facts.RULES_SHA256,
@@ -2658,6 +2674,14 @@ class TaskProjector:
         if task_id not in _newbie_tasks.eligible_ids(state, rows, level, timestamp):
             _fail('newbie-task-locked')
 
+    def require_draw_regression_claim(self, task_id, timestamp):
+        row = self.tasks.get(task_id)
+        if (task_id not in _draw_regression_tasks.TASK_IDS
+                or row is None
+                or not _draw_regression_tasks.claimable(
+                    row, timestamp, row.get('expired_timestamp'))):
+            _fail('draw-regression-task-window')
+
     def _modern_newbie_stock_values(self, values=None):
         """Use current accepted finite producers when assignments activate later."""
         current = {} if values is None else dict(values)
@@ -2780,6 +2804,7 @@ class TaskProjector:
         if kind == 'draw_execute':
             # Keep task-side ownership synchronized with the committed draw;
             # duplicate results are already owned and do not unlock twice.
+            regression_changes = _draw_regression_tasks.observe_draw(self.tasks, transaction)
             from v5_server.business.h08_hero_choice import unlock_fragment_shadow
             from v5_server.business import h09_draw_rules as draw
             own = self._own_for_growth_projection()
@@ -2796,9 +2821,9 @@ class TaskProjector:
             self._growth_own = own
             if self.modern_newbie_state(transaction['timestamp']) is not None:
                 self.advance(transaction['timestamp'])
-                return self.ensure_modern_newbie(transaction['timestamp'],
+                return regression_changes + self.ensure_modern_newbie(transaction['timestamp'],
                     increments=_newbie_events.draw_increments(transaction))
-            return []
+            return regression_changes
         if kind == 'newbie_sign_claim':
             from v5_server.business.h09_newbie_sign import REWARDS, HEROES
             from v5_server.business.h08_hero_choice import unlock_fragment_shadow
@@ -4236,6 +4261,10 @@ def apply_task_claim(
         if type(modern_owner) is not TaskProjector or modern_owner.tasks is not tasks:
             _fail('newbie-task-owner-required')
         modern_owner.require_modern_newbie_claim(task_id, timestamp)
+        if task_id in _draw_regression_tasks.TASK_IDS:
+            if type(modern_owner) is not TaskProjector or modern_owner.tasks is not tasks:
+                _fail('draw-regression-task-owner-required')
+            modern_owner.require_draw_regression_claim(task_id, timestamp)
     if TASK_RULES[task_id][0] == 8 or task_id in ASH_TASK_IDS | SKULD_TASK_IDS:
         if type(values) is not dict:
             _fail("passport-season-unsupported")
@@ -4385,8 +4414,9 @@ def projected_task_state(values, settings, now: int | None = None):
 
 
 def render_task_overlay(values, settings, now: int | None = None, *,
-                        projection_values=None, checkpoint=None):
+                        projection_values=None, checkpoint=None, earlier_task_batches=()):
     replay_values = values if projection_values is None else projection_values
+    earlier_task_batches = tuple(earlier_task_batches)
     projector = project_task_state(replay_values, settings, now, checkpoint=checkpoint)
     if 58191 in values and type(now) is int and any(projector.tasks.get(i, {}).get('expired_timestamp') for i in idol_weekly.TASKS):
         values[58191]['point'] = idol_weekly.points(projector.tasks, replay_values, now)
@@ -4411,6 +4441,10 @@ def render_task_overlay(values, settings, now: int | None = None, *,
             rows[:] = _vehicle_ball_tasks.visible_rows(rows, replay_values.get(11001, {'activity_list': []}), now)
             rows[:] = _summer_tasks.visible_rows(rows, replay_values.get(11001, {'activity_list': []}), now)
             rows[:] = _kadas_tasks.visible_rows(rows, replay_values.get(11001, {'activity_list': []}), now)
+        from . import h09_draw_regression_tasks as draw_regression_tasks
+        draw_regression_tasks.visible_rows(projector.tasks, earlier_task_batches, rows, now)
+        from .h08_return_rewards import render_recommendation_tasks
+        render_recommendation_tasks(projector.tasks, earlier_task_batches, rows, now)
     if projector.total_exp is not None and type(values.get(23009)) is dict:
         values[23009]["total_exp"] = projector.total_exp
     if projector.user_level is not None and type(values.get(12009)) is dict:
@@ -4455,7 +4489,11 @@ def task_progress_notifications(
     changed = []
     for task_id in sorted(before.keys() & after.keys()):
         old, new = before[task_id], after[task_id]
-        if old["progress"] != new["progress"] and new["complete_flag"] == 0:
+        draw_regression_changed = (
+            task_id in _draw_regression_tasks.TASK_IDS and old != new
+        )
+        if draw_regression_changed or (
+                old["progress"] != new["progress"] and new["complete_flag"] == 0):
             changed.append({"id": task_id, "progress": new["progress"],
                             "complete_flag": new["complete_flag"],
                             "expired_timestamp": new["expired_timestamp"]})
@@ -4470,6 +4508,21 @@ def task_progress_notifications(
     if not changed:
         return None
     return 28007, "p28_pb.sc_28007", {"progress_list": changed}
+
+
+def draw_regression_task_notification(values, settings, now, *, checkpoint=None):
+    """Refresh the four type=207 rows after draw recovery/retransmission."""
+    state = project_task_state(values, settings, now, checkpoint=checkpoint)
+    rows = []
+    for task_id in sorted(_draw_regression_tasks.TASK_IDS):
+        row = state.tasks.get(task_id)
+        if row is None or not _draw_regression_tasks.claimable(
+                row, now, row['expired_timestamp']):
+            continue
+        rows.append({"id": task_id, "progress": row["progress"],
+                     "complete_flag": row["complete_flag"],
+                     "expired_timestamp": row["expired_timestamp"]})
+    return (28007, "p28_pb.sc_28007", {"progress_list": rows}) if rows else None
 
 
 def _task_inventory_notification(changed, balances, sources, values, *, total_exp=None):
@@ -4523,7 +4576,7 @@ def _add_task_profile(notification, before, after, seed_values):
 
 def _batch_task_candidates(projector: TaskProjector, request: dict, now: int):
     task_type = request["type"]
-    if task_type not in (0, PASSPORT_MULTIPLE_TASK_TYPE, 3002, 211, *ROGUE_TASK_TYPES) and task_type not in (
+    if task_type not in (0, PASSPORT_MULTIPLE_TASK_TYPE, 207, 3002, 211, *ROGUE_TASK_TYPES) and task_type not in (
             DAILY_TASK_TYPE, PASSPORT_DAILY_TASK_TYPE, *WEEKLY_TASK_TYPES):
         _fail("batch-type-unsupported")
     ids = request["id_list"]
@@ -4551,6 +4604,8 @@ def _batch_task_candidates(projector: TaskProjector, request: dict, now: int):
             rule_type, _need, _rewards, activity_id = TASK_RULES[task_id]
             if task_type == 3002 and task_id not in RESIDENT_TASK_IDS:
                 _fail('batch-task-unsupported')
+            if task_type == 207 and task_id not in _draw_regression_tasks.TASK_IDS:
+                _fail('batch-task-unsupported')
             if task_type == 211 and task_id not in RESIDENT_TASK_IDS:
                 _fail('batch-task-unsupported')
             if task_type in ROGUE_TASK_TYPES and task_id not in ROGUE_TASK_IDS:
@@ -4562,8 +4617,18 @@ def _batch_task_candidates(projector: TaskProjector, request: dict, now: int):
             elif task_type == PASSPORT_MULTIPLE_TASK_TYPE:
                 if activity_id != 0 or rule_type not in (7, 8):
                     _fail("batch-task-unsupported")
+            elif task_type == 207:
+                if task_id not in _draw_regression_tasks.TASK_IDS:
+                    _fail("batch-task-unsupported")
             elif rule_type != task_type:
                 _fail("batch-task-unsupported")
+            if task_id in _draw_regression_tasks.TASK_IDS:
+                try:
+                    projector.require_draw_regression_claim(task_id, now)
+                except ValueError:
+                    _fail("batch-task-expired")
+            if not _return_recommend_task_window_open(task_id, projector.tasks[task_id], now):
+                _fail("batch-task-expired")
     else:
         if task_type in (0, PASSPORT_MULTIPLE_TASK_TYPE):
             return []
@@ -4604,13 +4669,26 @@ def _batch_task_candidates(projector: TaskProjector, request: dict, now: int):
                     if str(error).endswith('newbie-task-locked'):
                         continue
                     raise
+            if task_id in _draw_regression_tasks.TASK_IDS:
+                try:
+                    projector.require_draw_regression_claim(task_id, now)
+                except ValueError:
+                    continue
             _type, need, _rewards, _activity = rule
             if (row["complete_flag"] == 0 and row["progress"] >= need and
-                    (row["expired_timestamp"] == 0 or now <= row["expired_timestamp"])):
+                    (row["expired_timestamp"] == 0 or now <= row["expired_timestamp"])
+                    and _return_recommend_task_window_open(task_id, row, now)):
                 chosen.append(task_id)
     if len(chosen) > 128:
         _fail("batch-limit")
     return chosen
+
+
+def _return_recommend_task_window_open(task_id: int, row: dict, now: int) -> bool:
+    """Use a half-open expiry only for time-limited return recommendation rows."""
+    from .h08_return_rewards import RECOMMEND_TASKS
+    expiry = row["expired_timestamp"]
+    return (task_id not in RECOMMEND_TASKS or expiry == 0 or now < expiry)
 
 
 def _old_eligible_activity_boxes(projector: TaskProjector, point_id: int) -> list[int]:
@@ -4681,6 +4759,12 @@ def _claim_settings_rows(connection, frame, plan, settings, now, seed_values,
         transactions.extend(build_task_grant_transactions(plan, settings, task_ids, now))
     except (ValueError, InitializationError):
         return _task_rejection_reply(connection, frame)
+    for transaction in transactions:
+        if transaction.get("target_id") in _draw_regression_tasks.TASK_IDS:
+            row = before_projector.tasks.get(transaction["target_id"])
+            if row is None:
+                return _task_rejection_reply(connection, frame)
+            transaction["request"] = {"window_end": row["expired_timestamp"]}
     if len(transactions) > 128:
         return _task_rejection_reply(connection, frame)
     candidate = clone_provider_value(settings)
@@ -4825,6 +4909,14 @@ def handle_task_rpc(connection, frame):
     row = before_projector.tasks.get(target) if type(target) is int else None
     if rule is None or (rule[3] != 0 and target not in RESIDENT_TASK_IDS) or row is None:
         return _task_rejection_reply(connection, frame)
+    if target in _draw_regression_tasks.TASK_IDS:
+        try:
+            before_projector.require_draw_regression_claim(target, now)
+        except ValueError:
+            return _task_rejection_reply(connection, frame)
+    if (row["complete_flag"] == 0
+            and not _return_recommend_task_window_open(target, row, now)):
+        return _task_rejection_reply(connection, frame)
     if target in FRESH_PLOT_EXTRA_RULES and seed_values.get(0) != {'fresh_policy_version': 10}:
         return _task_rejection_reply(connection, frame)
     duplicate = row["complete_flag"] == 1
@@ -4836,6 +4928,8 @@ def handle_task_rpc(connection, frame):
             transaction = build_task_grant_transactions(plan, settings, [target], now)[0]
         except (ValueError, InitializationError):
             return _task_rejection_reply(connection, frame)
+        if target in _draw_regression_tasks.TASK_IDS:
+            transaction["request"] = {"window_end": row["expired_timestamp"]}
         candidate = clone_provider_value(settings)
         candidate["role_transactions"].append(transaction)
         try:

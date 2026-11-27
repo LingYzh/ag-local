@@ -1016,6 +1016,19 @@ def _role_receipts(transaction: dict, source: tuple[str, int], *, origin: str,
             period_kind, period_id = _period_for_task(timestamp, target)
             family = "task_reward_" + period_kind
             result = typed_result(family)
+            from v5_server.business.h09_draw_regression_tasks import TASK_IDS
+            if target in TASK_IDS and request:
+                from v5_server.business import h08_return_rewards_rules
+                window_end = request.get("window_end")
+                duration = h08_return_rewards_rules.TRIGGER_TIME_DAYS[2] * 86400
+                if (kind != "task_reward" or set(request) != {"window_end"}
+                        or not _uint(window_end, maximum=0xFFFFFFFF)
+                        or not window_end - duration <= timestamp < window_end):
+                    _fail("draw-regression-task-receipt-window-invalid")
+                window_family = "task_reward_return_window"
+                put(window_family, [window_family, target, window_end],
+                    {"task_id": target, "window_end": window_end}, result)
+                return
             put(family, [family, target, period_id],
                 {"task_id": target, "period_id": period_id}, result)
             return

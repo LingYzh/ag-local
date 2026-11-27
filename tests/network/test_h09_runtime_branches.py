@@ -98,7 +98,11 @@ class RuntimeBranchesTests(unittest.TestCase):
         previous = '440c10aca7a7795e0592d671aa883704c6db7e730029e238bbb519949e7dd6a4'
         authenticated_copy = '763d55397d6a060861cc7d12e3787586a8440c751925aa89b8b6ef70e16746ae'
         reviewed = RULES_SHA256
-        self.assertEqual(reviewed, '9ee906103f858fc91d2e38c7d05e77eb98d23f41c0b1d3eb8491f58271cd2891')
+        self.assertEqual(reviewed, '879b690bbd6abd2d26c46ba67386db870c4c0a94ee2c8696b10eda03203c02ae')
+        self.assertTrue(compatible_ruleset(rules._RETURN_RECOMMENDATION_RULESET, reviewed))
+        self.assertFalse(compatible_ruleset(reviewed, rules._RETURN_RECOMMENDATION_RULESET))
+        self.assertTrue(compatible_ruleset(rules._AREA_CHESS_RULESET, reviewed))
+        self.assertFalse(compatible_ruleset(reviewed, rules._AREA_CHESS_RULESET))
         for older in (rules._HARD_STORY_RULESET, rules._ORDINARY_STORY_RULESET, rules._STORY_FALL_RULESET, rules._WARCHESS_PAINTING_RULESET, rules._IDOL_RANK_RULESET, rules._LIMITED_DRAW_RULESET, rules._PT_SCROLL_RULESET):
             self.assertTrue(compatible_ruleset(older, reviewed))
             self.assertFalse(compatible_ruleset(reviewed, older))

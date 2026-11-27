@@ -494,8 +494,11 @@ class SQLiteSettingsStore(legacy.SettingsStore):
                             request_token['candidate']['role_transactions'].append(observed)
                             request_token['maintenance'].append(observed)
                 from . import h08_return_rewards as comeback
+                from . import h09_draw_regression_tasks as comeback_draw_tasks
                 role = self.runtime.role_state
                 owner = role['gear_projectors'].get(comeback.REPLAY_KEY)
+                captured_return = next((r['values'] for r in self.plan._seed['records']
+                                        if r['command'] == comeback.PROVIDER_COMMAND), None)
                 row = (owner._provider if owner is not None else next((r['values']
                        for r in self.plan._seed['records'] if r['command'] == comeback.PROVIDER_COMMAND), None))
                 intent = (comeback.login_intent(row, self.runtime.actual_login_state['last_observed_day'], now)
@@ -517,6 +520,42 @@ class SQLiteSettingsStore(legacy.SettingsStore):
                                              {'window_end': end, 'preserve_source': preserve}, [])
                         history.append(adopt)
                         request_token['maintenance'].append(adopt)
+                    draw_admissions = []
+                    for task_id in sorted(comeback.DRAW_REGRESSION_TASKS):
+                        existing = role['task_projector'].tasks.get(task_id)
+                        if comeback_draw_tasks.needs_admit(existing, now, end):
+                            draw_admissions.append(task_id)
+                    if draw_admissions:
+                        from . import h08_return_rewards_rules as comeback_rules
+                        draw_progress = self.backend.return_window_draw_count(
+                            end - comeback_rules.TRIGGER_TIME_DAYS[2] * comeback.DAY, end,
+                        )
+                        if (type(draw_progress) is not int or
+                                not 0 <= draw_progress <= 0xffffffff):
+                            raise legacy.SettingsStoreError('settings-store-draw-window-count-invalid')
+                        for task_id in draw_admissions:
+                            existing = role['task_projector'].tasks.get(task_id)
+                            preserve_source = (
+                                existing is not None and existing['expired_timestamp'] == 0
+                                and comeback._active(captured_return, now)
+                                and captured_return['end_timestamps'] == end
+                            )
+                            progress = draw_progress + (existing['progress'] if preserve_source else 0)
+                            if progress > 0xffffffff:
+                                raise legacy.SettingsStoreError('settings-store-draw-window-count-invalid')
+                            admit = comeback._tx(comeback.ADMIT, task_id, now,
+                                {'window_end': end, 'version': 3, 'progress': progress,
+                                 'preserve_source': preserve_source}, [])
+                            history.append(admit)
+                            request_token['maintenance'].append(admit)
+                    for task_id in sorted(comeback.RECOMMEND_TASKS):
+                        existing = role['task_projector'].tasks.get(task_id)
+                        if not comeback.needs_recommend_task_admit(existing, now, end):
+                            continue
+                        admit = comeback._tx(comeback.ADMIT, task_id, now,
+                            {'window_end': end, 'version': 2}, [])
+                        history.append(admit)
+                        request_token['maintenance'].append(admit)
             token = {'state':state,'fact':fact,'revision':before['revision'],
                      'commit_id':self.backend.commit_id,'timestamp':now,'committed':False,
                      'request_token':request_token, 'clock_rollback':clock_rollback}

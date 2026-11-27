@@ -517,7 +517,7 @@ CORE_BUSINESS_MODULE_NAMES = frozenset('v5_server.business.' + name for name in 
     'h08_return_rewards', 'h08_return_rewards_rules',
     'h09_pt_scroll', 'h09_pt_scroll_battle', 'h09_pt_scroll_data', 'h09_pt_scroll_rules', 'h08_idol_rank', 'h08_idol_weekly', 'h09_rhythm_game', 'h09_limited_draw', 'h09_limited_draw_data',
     'h09_cultivate_data', 'h09_cultivate_hero', 'h09_cultivate_adapter',
-    'h09_canteen_manual_receipts'))
+    'h09_canteen_manual_receipts', 'h09_draw_regression_tasks'))
 CORE_SQLITE_MODULE_NAMES = CURRENT_SQLITE_MODULE_NAMES | CORE_BUSINESS_MODULE_NAMES
 BUSINESS_INTEGRATION_MODULE_NAMES = frozenset({
     'v5_server.business.h09_cultivate_data',
@@ -525,7 +525,8 @@ BUSINESS_INTEGRATION_MODULE_NAMES = frozenset({
     'v5_server.business.h09_cultivate_adapter',
     'v5_server.business.h09_canteen_manual_receipts',
 })
-PRE_BUSINESS_INTEGRATION_SQLITE_MODULE_NAMES = CORE_SQLITE_MODULE_NAMES - BUSINESS_INTEGRATION_MODULE_NAMES
+PRE_DRAW_TASK_SQLITE_MODULE_NAMES = CORE_SQLITE_MODULE_NAMES - {'v5_server.business.h09_draw_regression_tasks'}
+PRE_BUSINESS_INTEGRATION_SQLITE_MODULE_NAMES = PRE_DRAW_TASK_SQLITE_MODULE_NAMES - BUSINESS_INTEGRATION_MODULE_NAMES
 PRE_CULTIVATE_SQLITE_MODULE_NAMES = PRE_BUSINESS_INTEGRATION_SQLITE_MODULE_NAMES
 PRE_ORDINARY_CHAPTER_MODULES = PRE_BUSINESS_INTEGRATION_SQLITE_MODULE_NAMES - {'v5_server.business.h08_ordinary_chapters'}
 PRE_IDOL_WEEKLY_MODULES = PRE_ORDINARY_CHAPTER_MODULES - {'v5_server.business.h08_idol_rank', 'v5_server.business.h08_idol_weekly', 'v5_server.business.h09_rhythm_game', 'v5_server.business.h09_limited_draw', 'v5_server.business.h09_limited_draw_data'}
@@ -992,7 +993,9 @@ def _manifest_shape(manifest: object, *, previous_binding: bool = False) -> None
     modules = manifest.get("modules")
     core_modules = CORE_SQLITE_MODULE_NAMES
     core_auth = CORE_AUTHENTICATION_HANDLERS
-    if previous_binding and type(modules) is dict and set(modules) == PRE_ORDINARY_CHAPTER_MODULES:
+    if previous_binding and type(modules) is dict and set(modules) == PRE_DRAW_TASK_SQLITE_MODULE_NAMES:
+        core_modules = PRE_DRAW_TASK_SQLITE_MODULE_NAMES
+    elif previous_binding and type(modules) is dict and set(modules) == PRE_ORDINARY_CHAPTER_MODULES:
         core_modules = PRE_ORDINARY_CHAPTER_MODULES
         core_auth = PRE_BUSINESS_INTEGRATION_AUTHENTICATION_HANDLERS
     elif previous_binding and type(modules) is dict and set(modules) == PRE_BUSINESS_INTEGRATION_SQLITE_MODULE_NAMES:
@@ -1759,7 +1762,7 @@ def _validate_settings_config(config: object, expected_path: Path, manifest: dic
                         or type(config.get("save_id")) is not str
                         or not re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", config["save_id"])
                         or expected_path.suffix not in (".sqlite3", ".db")
-                        or set(manifest.get("modules", {})) not in (PRE_ACTUAL_LOGIN_SQLITE_MODULE_NAMES, CURRENT_SQLITE_MODULE_NAMES, PRE_CULTIVATE_SQLITE_MODULE_NAMES, PRE_ORDINARY_CHAPTER_MODULES, PRE_BIRTHDAY_SQLITE_MODULE_NAMES, PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES, PRE_VEHICLE_SQLITE_MODULE_NAMES, PRE_SUMMER_SQLITE_MODULE_NAMES, PRE_CHAPTER_ELEVEN_SQLITE_MODULE_NAMES, PRE_KADAS_SQLITE_MODULE_NAMES, PRE_AUTOCHESS_SQLITE_MODULE_NAMES, PRE_BOARD_SQLITE_MODULE_NAMES, PRE_QUANZHOU_SQLITE_MODULE_NAMES, PRE_ROGUE_CARD_SQLITE_MODULE_NAMES, PRE_EXPIRY_NOTICE_SQLITE_MODULE_NAMES, PRE_SPHERO_SQLITE_MODULE_NAMES, PRE_CULTIVATE_SQLITE_MODULE_NAMES, CORE_SQLITE_MODULE_NAMES)))
+                        or set(manifest.get("modules", {})) not in (PRE_ACTUAL_LOGIN_SQLITE_MODULE_NAMES, CURRENT_SQLITE_MODULE_NAMES, PRE_CULTIVATE_SQLITE_MODULE_NAMES, PRE_ORDINARY_CHAPTER_MODULES, PRE_BIRTHDAY_SQLITE_MODULE_NAMES, PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES, PRE_VEHICLE_SQLITE_MODULE_NAMES, PRE_SUMMER_SQLITE_MODULE_NAMES, PRE_CHAPTER_ELEVEN_SQLITE_MODULE_NAMES, PRE_KADAS_SQLITE_MODULE_NAMES, PRE_AUTOCHESS_SQLITE_MODULE_NAMES, PRE_BOARD_SQLITE_MODULE_NAMES, PRE_QUANZHOU_SQLITE_MODULE_NAMES, PRE_ROGUE_CARD_SQLITE_MODULE_NAMES, PRE_EXPIRY_NOTICE_SQLITE_MODULE_NAMES, PRE_SPHERO_SQLITE_MODULE_NAMES, PRE_CULTIVATE_SQLITE_MODULE_NAMES, PRE_DRAW_TASK_SQLITE_MODULE_NAMES, CORE_SQLITE_MODULE_NAMES)))
     ):
         _fail(code)
     config_path = _check_path_text(config.get("path"), must_exist=None if sqlite else "file")

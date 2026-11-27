@@ -72,6 +72,11 @@ class LocalServiceBindingTests(unittest.TestCase):
             binding._manifest_shape(candidate)
             binding._manifest_shape(candidate,previous_binding=True)
         check(manifest)
+        prior_draw = deepcopy(manifest)
+        del prior_draw['modules']['v5_server.business.h09_draw_regression_tasks']
+        binding._manifest_shape(prior_draw, previous_binding=True)
+        with self.assertRaises(binding.BindingError):
+            binding._manifest_shape(prior_draw)
         for historical_modules in (binding.PRE_BUSINESS_INTEGRATION_SQLITE_MODULE_NAMES,
                                   binding.PRE_ORDINARY_CHAPTER_MODULES):
             historical = deepcopy(manifest)

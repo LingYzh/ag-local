@@ -729,6 +729,22 @@ class SQLiteStateStore:
             rows = self._conn.execute(f'SELECT stream_seq FROM journal_records WHERE stream=? AND {column}=? AND stream_seq>? ORDER BY stream_seq LIMIT ?', (stream,value,after_seq,limit)).fetchall()
             return [(seq, next(self.read_history(self.heads[stream],seq-1,1))) for (seq,) in rows]
 
+    def return_window_draw_count(self, start, end):
+        """Recover already committed draws once when adopting an existing return window."""
+        if type(start) is not int or type(end) is not int or not 0 <= start < end:
+            _fail('query-invalid')
+        with self._mutex:
+            self._ensure()
+            head = self.heads['role']
+            matches = self._conn.execute(
+                "SELECT stream_seq FROM journal_records WHERE stream='role' AND kind='draw_execute' "
+                "AND source_timestamp>=? AND source_timestamp<? ORDER BY stream_seq", (start, end))
+            count = 0
+            for (seq,) in matches:
+                event = next(self.read_history(head, seq - 1, 1))
+                count += len(event['request']['rows'])
+            return count
+
     def query_latest_facts(self, stream, *, kinds, limit):
         """Return newest matching facts first, using bounded per-kind index scans."""
         with self._mutex:

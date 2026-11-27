@@ -739,6 +739,12 @@ def _handle_draw_rpc(connection: Any, frame: ClientFrame, *, retransmission=Fals
             current_values = dict(_seed_values(plan))
             current_values.update(overlays)
             notes = _refresh_pending_notifications(pending["notifications"], own, balances, current_values)
+            from .h07_task_rewards import draw_regression_task_notification
+            task_note = draw_regression_task_notification(
+                _seed_values(plan), settings, now, checkpoint=plan._task_replay_checkpoint,
+            )
+            if task_note is not None:
+                notes.append(task_note)
             result = connection._encode_owned_rpc_reply(
                 frame, 16011, "p16_pb.sc_16011", "draw_pending_recovered",
                 response_values=pending["response"], notifications=notes)
@@ -774,6 +780,12 @@ def _handle_draw_rpc(connection: Any, frame: ClientFrame, *, retransmission=Fals
         if type(pending) is not dict or pending.get("intent_id") != transaction["request"]["intent_id"]:
             raise ValueError("draw-candidate-invalid")
         notes = [tuple(note) for note in pending["notifications"]]
+        from .h07_task_rewards import draw_regression_task_notification
+        task_note = draw_regression_task_notification(
+            _seed_values(plan), candidate, now, checkpoint=plan._task_replay_checkpoint,
+        )
+        if task_note is not None:
+            notes.append(task_note)
         result = connection._encode_owned_rpc_reply(
             frame, 16011, "p16_pb.sc_16011", "draw_executed",
             response_values=pending["response"], notifications=notes,

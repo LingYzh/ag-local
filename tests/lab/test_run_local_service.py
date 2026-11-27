@@ -121,7 +121,7 @@ class RunLocalServiceTests(unittest.TestCase):
         controller._validate_module_contract()
         with self.assertRaisesRegex(ValueError, 'h06-context-invalid'):
             _validated_manifest_binding(None, STAGE_CONTRACT)
-        self.assertEqual(len(controller.MODULE_PATHS), 409)
+        self.assertEqual(len(controller.MODULE_PATHS), 410)
         self.assertEqual(controller.AUTHENTICATION_HANDLERS[-134:], (
             75006, 75010, 75012, 89018, 89030, 89434, 89804,
             89016, 89022, 89028, 89034, 89432, 89436, 89802, 89806,

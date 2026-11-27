@@ -1207,6 +1207,10 @@ def project_role_transactions(values, settings, now, balances, sources, *, navig
         elif transaction.get("kind") in ("task_instance_reward", "task_provider_reward",
                                           *passport_rules.PERIOD_TRANSACTION_KINDS):
             fields |= {"request"}
+        elif (transaction.get("kind") == "task_reward"
+              and type(transaction.get("target_id")) is int
+              and transaction.get("target_id") in task_rules._draw_regression_tasks.TASK_IDS):
+            fields |= {"request"}
         elif transaction.get('kind') == 'newbie_task_observation':
             fields |= {'request'}
         if set(transaction) != fields:
@@ -1305,6 +1309,17 @@ def project_role_transactions(values, settings, now, balances, sources, *, navig
             task_rules.validate_claim_period(values, timestamp, task_id=target_id)
             if task_projector is None:
                 task_projector = task_rules.TaskProjector(values)
+            if target_id in task_rules._draw_regression_tasks.TASK_IDS:
+                request = transaction.get("request")
+                window_end = request.get("window_end") if type(request) is dict else None
+                row = task_projector.tasks.get(target_id)
+                from . import h08_return_rewards_rules
+                duration = h08_return_rewards_rules.TRIGGER_TIME_DAYS[2] * 86400
+                if (type(window_end) is not int or row is None
+                        or set(request) != {"window_end"}
+                        or row.get("expired_timestamp") != window_end
+                        or not window_end - duration <= timestamp < window_end):
+                    _fail("draw-regression-reward-window-invalid")
             rewards, _progress = task_projector.claim_task(
                 {"id": target_id, "timestamp": timestamp}, balances, sources,
             )

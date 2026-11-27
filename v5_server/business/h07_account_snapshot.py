@@ -878,6 +878,8 @@ class OwnAccountPlan(_initialization.InitializationPlan):
             try:
                 role_targets["task_reward"] = set(task_rules.initial_task_state(
                     task_values.get("assignment_list", []))) & set(task_rules.TASK_RULES)
+                from .h09_draw_regression_tasks import TASK_IDS as draw_regression_task_ids
+                role_targets["task_reward"].update(draw_regression_task_ids)
                 if configured_fresh_policy(self._seed) is not None or any(rec['command'] == 58191 for rec in self._seed['records']):
                     role_targets['task_reward'].update(task_rules.idol_weekly.TASKS)
                 if configured_fresh_policy(self._seed) is not None:
@@ -892,6 +894,8 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                         role_targets['task_reward'].update(task_rules.MODERN_NEWBIE_TASK_IDS)
                 # Only rows produced by an admitted activity or a real settlement can qualify.
                 role_targets["task_reward"].update(task_rules.SPHERO_TASK_IDS)
+                from .h08_return_rewards import RECOMMEND_TASKS
+                role_targets["task_reward"].update(RECOMMEND_TASKS)
                 role_targets["task_activity_reward"] = set(task_rules.ACTIVITY_BOX_TARGETS)
             except ValueError:
                 raise InitializationError("task-state-invalid") from None
@@ -1821,6 +1825,9 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                             by_command, settings, now,
                             projection_values=task_values,
                             checkpoint=self._task_replay_checkpoint,
+                            earlier_task_batches=(value['assignment_list'] for spec, value in
+                                zip(self._items, values, strict=True)
+                                if spec[0] == 28001 and value is not by_command[28001]),
                         )
                         from v5_server.business.h07_local_resources import render_resource_overlay
                         # Resource replay uses only these metadata providers.

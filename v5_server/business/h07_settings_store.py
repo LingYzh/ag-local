@@ -1022,6 +1022,21 @@ def _normalize_role_transaction(
         fields |= {"level", "break_list"}
     elif transaction.get("kind") == "weapon_one_key":
         fields |= {"level", "breakthrough_times"}
+    elif (transaction.get("kind") == "task_reward"
+          and type(transaction.get("target_id")) is int):
+        from .h09_draw_regression_tasks import TASK_IDS
+        if transaction["target_id"] in TASK_IDS and "request" in transaction:
+            fields.add("request")
+            request = transaction["request"]
+            timestamp = transaction.get("timestamp")
+            window_end = request.get("window_end") if type(request) is dict else None
+            from .h08_return_rewards_rules import TRIGGER_TIME_DAYS
+            duration = TRIGGER_TIME_DAYS[2] * 86400
+            if (type(request) is not dict or set(request) != {"window_end"}
+                    or not _is_uint(window_end, _UINT32_MAX) or window_end == 0
+                    or not _is_uint(timestamp, _UINT32_MAX) or timestamp == 0
+                    or not window_end - duration <= timestamp < window_end):
+                raise SettingsStoreError(invalid_code)
     if set(transaction) != fields:
         raise SettingsStoreError(invalid_code)
     kind = transaction["kind"]
@@ -1113,6 +1128,8 @@ def _normalize_role_transaction(
         normalized.update(level=transaction["level"], break_list=sorted(transaction["break_list"]))
     elif kind == "weapon_one_key":
         normalized.update(level=transaction["level"], breakthrough_times=transaction["breakthrough_times"])
+    elif kind == "task_reward" and "request" in transaction:
+        normalized["request"] = copy.deepcopy(transaction["request"])
     return normalized
 
 

@@ -469,6 +469,7 @@ MODULE_PATHS = {
     "v5_server.business.h09_cultivate_hero": "v5_server/business/h09_cultivate_hero.py",
     "v5_server.business.h09_cultivate_adapter": "v5_server/business/h09_cultivate_adapter.py",
     "v5_server.business.h09_canteen_manual_receipts": "v5_server/business/h09_canteen_manual_receipts.py",
+    "v5_server.business.h09_draw_regression_tasks": "v5_server/business/h09_draw_regression_tasks.py",
 }
 SEIZURE_REWARD_HANDLERS = (35014,)
 BATTLE_AUTHENTICATION_HANDLERS = (54030, 54032, 54300)

@@ -998,7 +998,8 @@ function Assert-TaskMixManifest {
         'v5_server.business.h09_cultivate_data',
         'v5_server.business.h09_cultivate_hero',
         'v5_server.business.h09_cultivate_adapter',
-        'v5_server.business.h09_canteen_manual_receipts'
+        'v5_server.business.h09_canteen_manual_receipts',
+        'v5_server.business.h09_draw_regression_tasks'
     )
     $taskModulePaths = @(
         (Join-Path $taskRepo 'v5_server\__init__.py'),
@@ -1409,14 +1410,19 @@ function Assert-TaskMixManifest {
         (Join-Path $taskRepo 'v5_server\business\h09_cultivate_data.py'),
         (Join-Path $taskRepo 'v5_server\business\h09_cultivate_hero.py'),
         (Join-Path $taskRepo 'v5_server\business\h09_cultivate_adapter.py'),
-        (Join-Path $taskRepo 'v5_server\business\h09_canteen_manual_receipts.py')
+        (Join-Path $taskRepo 'v5_server\business\h09_canteen_manual_receipts.py'),
+        (Join-Path $taskRepo 'v5_server\business\h09_draw_regression_tasks.py')
     )
     if ($Manifest.modules -isnot [Management.Automation.PSCustomObject]) {
         throw 'SDK initialization-login module or runtime manifest entry is invalid.'
     }
     $taskModuleCount = @($Manifest.modules.PSObject.Properties).Count
-    if ($taskModuleCount -notin @(151,161,162,316,317,318,325,333,334,339,356,372,404,405,409)) {
+    if ($taskModuleCount -notin @(151,161,162,316,317,318,325,333,334,339,356,372,404,405,409,410)) {
         throw 'SDK initialization-login module or runtime manifest entry is invalid.'
+    }
+    if ($taskModuleCount -le 409) {
+        $taskModuleNames = $taskModuleNames[0..408]
+        $taskModulePaths = $taskModulePaths[0..408]
     }
     if ($taskModuleCount -eq 372 -or $taskModuleCount -in @(404,405)) {
         $filteredNames = @()

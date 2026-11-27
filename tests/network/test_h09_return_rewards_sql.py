@@ -10,6 +10,17 @@ from v5_server.business.h09_sqlite_store import StoreError
 
 
 class ReturnRewardsSqlTests(unittest.TestCase):
+    def test_recommendation_rows_keep_packet_order_and_expire_once(self):
+        now = 1_800_000_000
+        tasks = {ident: dict(id=ident, progress=1, complete_flag=0, expired_timestamp=expiry)
+                 for ident, expiry in ((60545, now+1), (60546, now), (60547, 0))}
+        first = [{'id': 80}, {'id': 60545}, {'id': 60546}]
+        last = [{'id': 60545}, {'id': 81}]
+        comeback.render_recommendation_tasks(tasks, [first], last, now)
+        self.assertEqual(first, [{'id': 80}, tasks[60545]])
+        self.assertEqual(last, [{'id': 81}, tasks[60547]])
+        self.assertIsNot(first[1], tasks[60545])
+
     def test_undated_progress_is_preserved_only_for_matching_captured_window(self):
         from copy import deepcopy
         now = 1_800_000_000
@@ -36,6 +47,9 @@ class ReturnRewardsSqlTests(unittest.TestCase):
         del tx['request']['show_picture']
         trial,_,_,_ = comeback.Projector({}).preview(tx,{}, {12009:{'user_level':50}})
         self.assertFalse(trial._provider['pic_sign'])
+        self.assertEqual(tx['target_id'], 3001)
+        self.assertEqual(comeback.login_provider(trial._provider, now)['return_vs_id'], 12)
+        self.assertEqual(trial._provider['return_vs_id'], 3001)
 
     def test_actual_return_and_daily_claims_fault_and_cold(self):
         fx = _borrow_policy10_fixture(self)
@@ -57,6 +71,7 @@ class ReturnRewardsSqlTests(unittest.TestCase):
         fx.cold()
         start = provider()
         self.assertIsNotNone(start)
+        self.assertEqual(start['return_vs_id'], 12)
         self.assertTrue(start['pic_sign'])
         self.assertEqual(fx.call(62020, {})[0], {'result': 0})
         revision = fx.plan._sqlite_runtime.store.revision
@@ -87,5 +102,6 @@ class ReturnRewardsSqlTests(unittest.TestCase):
         self.assertEqual(fx.call(62012, {'index': 2})[0]['result'], 0)
         fx.cold()
         self.assertEqual(provider()['received_sign_list'], [23001,23002])
+        self.assertEqual(provider()['return_vs_id'], 12)
         self.assertEqual(len(receipts()), 3)
         verify_reconstruction(fx.plan._sqlite_runtime.store)

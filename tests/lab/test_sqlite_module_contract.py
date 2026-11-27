@@ -7,7 +7,7 @@ from tools.lab.local_service_binding import (BUSINESS_INTEGRATION_AUTHENTICATION
                                              PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES, PRE_BIRTHDAY_SQLITE_MODULE_NAMES,
                                              PRE_BUSINESS_INTEGRATION_AUTHENTICATION_HANDLERS,
                                              PRE_BUSINESS_INTEGRATION_SQLITE_MODULE_NAMES,
-                                             PRE_CULTIVATE_SQLITE_MODULE_NAMES, PRE_ORDINARY_CHAPTER_MODULES,
+                                             PRE_CULTIVATE_SQLITE_MODULE_NAMES, PRE_DRAW_TASK_SQLITE_MODULE_NAMES, PRE_ORDINARY_CHAPTER_MODULES,
                                              PRE_VEHICLE_SQLITE_MODULE_NAMES)
 from tools.runtime.build_phase_manifest import (H09_RUNTIME_MODULES, CORE_H09_RUNTIME_MODULES,
                                                 PRE_ACTUAL_LOGIN_H09_MODULES, PRE_BIRTHDAY_MAIL_H09_MODULES,
@@ -23,12 +23,14 @@ class SQLiteModuleContractTests(unittest.TestCase):
         })
         mail = 'v5_server.business.h09_birthday_mail'
         rules = 'v5_server.business.h09_birthday_rules'
-        self.assertEqual(len(CORE_SQLITE_MODULE_NAMES), 409)
+        self.assertEqual(CORE_SQLITE_MODULE_NAMES - PRE_DRAW_TASK_SQLITE_MODULE_NAMES, {'v5_server.business.h09_draw_regression_tasks'})
+        self.assertEqual(len(PRE_DRAW_TASK_SQLITE_MODULE_NAMES), 409)
+        self.assertEqual(len(CORE_SQLITE_MODULE_NAMES), 410)
         self.assertEqual(len(PRE_BUSINESS_INTEGRATION_SQLITE_MODULE_NAMES), 405)
         self.assertEqual(PRE_CULTIVATE_SQLITE_MODULE_NAMES, PRE_BUSINESS_INTEGRATION_SQLITE_MODULE_NAMES)
         self.assertEqual(len(PRE_ORDINARY_CHAPTER_MODULES), 404)
         self.assertEqual(PRE_ORDINARY_CHAPTER_MODULES, PRE_BUSINESS_INTEGRATION_SQLITE_MODULE_NAMES - {'v5_server.business.h08_ordinary_chapters'})
-        self.assertEqual(CORE_SQLITE_MODULE_NAMES - PRE_BUSINESS_INTEGRATION_SQLITE_MODULE_NAMES, {
+        self.assertEqual(PRE_DRAW_TASK_SQLITE_MODULE_NAMES - PRE_BUSINESS_INTEGRATION_SQLITE_MODULE_NAMES, {
             'v5_server.business.h09_cultivate_data', 'v5_server.business.h09_cultivate_hero',
             'v5_server.business.h09_cultivate_adapter', 'v5_server.business.h09_canteen_manual_receipts',
         })
