@@ -1,14 +1,16 @@
-"""Create a new, independent current-user save from a portable release.
+"""Create an independent current-user save from a trusted portable release.
 
-No existing save is imported or rewritten. This preparer does not install
+An inspected data-only backup may supply its state. Existing saves are never rewritten. This preparer does not install
 certificate trust, launch the game, or change the active desktop binding.
 """
 from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
+from copy import deepcopy
 import ctypes
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -375,7 +377,7 @@ def engine_install(bundle, manifest, files, release_sha, root, client):
     return engine
 
 
-def device_certificates(root, current_sid):
+def device_certificates(root, current_sid, *, reuse_only=False):
     pointer = root / "device.json"
     script = SOURCE_ROOT / "tools/deploy/device-certificates.ps1"
     if pointer.exists():
@@ -387,6 +389,7 @@ def device_certificates(root, current_sid):
                             "-CertificateDirectory", root / value["directory"])
         require(result["manifest_sha256"] == value["manifest_sha256"], "device-certificate-pin")
         return result
+    require(not reuse_only, "device-binding")
     result = powershell(script, "-Mode", "Create", "-DeviceDirectory", root, "-ExpectedSid", current_sid)
     directory = plain(result["certificate_directory"], directory=True)
     require(directory.parent == root, "device-certificate-path")
@@ -395,7 +398,7 @@ def device_certificates(root, current_sid):
     return result
 
 
-def create(bundle, bundle_sha, client, parent, name, skip):
+def create(bundle, bundle_sha, client, parent, name, skip, *, restore_archive=None, restore_sha=None):
     require(os.name == "nt", "windows-required")
     require(type(name) is str and 1 <= len(name.strip()) <= 60 and all(c.isprintable() for c in name), "save-name")
     bundle, manifest, files = bundle_inputs(bundle, bundle_sha)
@@ -424,7 +427,8 @@ def create(bundle, bundle_sha, client, parent, name, skip):
                             and SOURCE_ROOT == engine / "application")
         if installed_worker:
             certificate = device_certificates(root, current_sid)
-            result = create_save(engine, manifest, root, client, current_sid, name.strip(), skip, certificate)
+            result = create_save(engine, manifest, root, client, current_sid, name.strip(), skip, certificate,
+                                 restore_archive=restore_archive, restore_sha=restore_sha)
             result.update(library_root=str(root), library_id=library["library_id"],
                           certificate_directory=certificate["certificate_directory"],
                           certificates=certificate["certificates"], bundle_sha256=bundle_sha)
@@ -435,6 +439,9 @@ def create(bundle, bundle_sha, client, parent, name, skip):
                "--client", str(client), "--parent", str(parent), "--name=" + name]
     if skip:
         command.append("--skip-prologue")
+    if restore_archive is not None:
+        require(type(restore_sha) is str and re.fullmatch(r"[0-9a-f]{64}", restore_sha), "restore-pin-required")
+        command.extend(("--restore-archive", str(restore_archive), "--restore-sha256", restore_sha))
     if _progress_enabled:
         command.append("--progress")
         completed = run_worker_progress(command)
@@ -455,7 +462,81 @@ def create(bundle, bundle_sha, client, parent, name, skip):
     return result
 
 
-def create_save(engine, release, root, client, current_sid, name, skip, certificate):
+def factory_launch_files(release_rows, v3_paths, v4_paths, *, sqlite=False):
+    release_launch = {Path(row["path"]).relative_to("application").as_posix(): row["sha256"] for row in release_rows}
+    require(len(release_launch) == len(release_rows)
+            and set(release_launch) in (set(v3_paths), set(v4_paths)), "fresh-launch-contract")
+    paths = v4_paths if sqlite else v3_paths
+    require(not sqlite or set(release_launch) == set(v4_paths), "fresh-sqlite-launch-contract")
+    return {name: release_launch[name] for name in paths}
+
+
+def factory_sqlite_capable(release, files, sqlite_modules):
+    """Only a complete, pinned new release opts in; older releases stay JSON."""
+    helper = "application/tools/deploy/migrate_sqlite_save.py"
+    row = files.get(helper)
+    return (bool(sqlite_modules) and set(release["modules"]) == set(sqlite_modules) and row is not None
+            and row.get("path") == helper and bool(HASH.fullmatch(row.get("sha256", ""))))
+
+
+def replace_private(path, raw):
+    """Replace an unpublished, newly created binding file within this attempt."""
+    plain(path)
+    with path.open("wb") as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+
+
+def sqlite_baseline(control, phase, settings_config):
+    """Bind the SQLite manifest to a new, complete run directory."""
+    baseline = control / 'sqlite-baseline'
+    binding = baseline / 'binding'
+    temp = binding / 'temp'
+    temp.mkdir(parents=True, exist_ok=False)
+    sql_phase = deepcopy(phase)
+    lock = phase['runtime']['lock']
+    probe = phase['artifacts']['sdk_probe_config']
+    lock_copy = write_new(binding / 'runtime-lock.json', read(Path(lock['path'])))
+    probe_copy = write_new(baseline / 'sdk-probe-config.json', read(Path(probe['path'])))
+    require(lock_copy['sha256'] == lock['sha256'] and probe_copy['sha256'] == probe['sha256'],
+            'fresh-sqlite-baseline-drift')
+    sql_phase['cwd'] = str(baseline)
+    sql_phase['runtime']['lock'] = lock_copy
+    sql_phase['environment'].update(TEMP=str(temp), TMP=str(temp))
+    sql_phase['artifacts'].update(sdk_probe_config=probe_copy, settings_store_config=settings_config)
+    json_new(binding / 'phase-manifest.json', sql_phase)
+    return sql_phase
+
+
+def restore_database(restored, destination, installation_id):
+    """Fork inspected data into a new identity without importing archive code."""
+    from tools.deploy.save_archive import _verify_sqlite
+    from v5_server.business.h09_sqlite_store import SQLiteStateStore, fork_verified_save
+    require(restored.get("verified") is True, "restore-unverified")
+    source = plain(restored["database"])
+    config = parse(read(Path(restored["artifacts"]["settings_store_config"])))
+    require(config.get("format_version") == 8 and config.get("storage_kind") == "sqlite-events-v1"
+            and config.get("binding") == restored["binding"]
+            and config.get("save_id") == restored["source_save_id"], "restore-config-invalid")
+    summary = _verify_sqlite(source, restored["binding"], restored["source_save_id"])
+    require(all(summary[key] == restored[key] for key in ("revision", "commit_id", "metadata")),
+            "restore-source-drift")
+    with SQLiteStateStore(source, binding=restored["binding"], save_id=restored["source_save_id"], readonly=True) as store:
+        rows = store._conn.execute("SELECT source_sha256 FROM legacy_imports").fetchall()
+        require(len(rows) == 1, "restore-baseline-invalid")
+        baseline = rows[0][0]
+    proof = fork_verified_save(source, destination, binding=restored["binding"],
+        source_save_id=restored["source_save_id"], target_save_id=installation_id, baseline_sha256=baseline)
+    config.update(path=str(destination), save_id=installation_id)
+    require(_verify_sqlite(destination, restored["binding"], installation_id) == summary,
+            "restore-fork-mismatch")
+    proof.update(archive_sha256=restored["archive_sha256"], metadata=summary["metadata"])
+    return config, proof
+
+
+def create_save(engine, release, root, client, current_sid, name, skip, certificate,
+                *, restore_archive=None, restore_sha=None):
     # Imports begin only after all release files have been verified and copied.
     app = plain(engine / "application", directory=True)
     sys.path.insert(0, str(app))
@@ -466,6 +547,7 @@ def create_save(engine, release, root, client, current_sid, name, skip, certific
     from tools.lab import deployment_instance
     from tools.lab import run_sdk_initialization_login as preparer
     from tools.lab import run_local_service as service
+    from tools.lab import local_service_binding
     from tools.deploy import import_current_user_instance as primitives
     installation_id = str(uuid.uuid4())
     saves = root / "saves"
@@ -492,7 +574,10 @@ def create_save(engine, release, root, client, current_sid, name, skip, certific
                "client_sha256": release["native"]["client_sha256"],
                "qualification_sha256": release["native"]["qualification"]["sha256"],
                "network_policy": {"mode": "process-loopback-v1", "receipt_sha256": network_spec["sha256"]}}
-    launch = {Path(row["path"]).relative_to("application").as_posix(): row["sha256"] for row in release["launch_files"]}
+    sqlite = factory_sqlite_capable(release, {row["path"]: row for row in release["files"]},
+                                    getattr(local_service_binding, "CORE_SQLITE_MODULE_NAMES", ()))
+    launch = factory_launch_files(release["launch_files"], service.V3_LAUNCH_PATHS,
+                                  getattr(service, "V4_LAUNCH_PATHS", service.V3_LAUNCH_PATHS), sqlite=sqlite)
     adapter["policy"]["sha256"] = launch["tools/lab/login_state_policy.py"]
     adapter_path = app / "tools/launcher/native/adapter-manifest.json"
     if adapter_path.exists():
@@ -500,34 +585,57 @@ def create_save(engine, release, root, client, current_sid, name, skip, certific
         adapter_spec = {"path": str(adapter_path), "sha256": file_hash(adapter_path)}
     else:
         adapter_spec = json_new(adapter_path, adapter)
-    sdk = local_sdk_cache_seed.make_seed()
-    sdk_spec = write_new(data / "local-sdk-cache-seed.json", local_sdk_cache_seed.serialize_seed(sdk))
-    mix = local_mix_identity.make_identity(sdk, sdk_spec["sha256"])
-    mix_spec = write_new(data / "local-mix-identity-v2.json", local_mix_identity.serialize_identity(mix))
-    token_spec = write_new(data / "sdk-token-response.json", h05_tls_token_login.token_response_bytes(sdk))
+    restored = None
+    if restore_archive is not None:
+        require(sqlite, "restore-sqlite-bundle-required")
+        from tools.deploy.save_archive import inspect_backup, digest_file
+        require(type(restore_sha) is str and re.fullmatch(r"[0-9a-f]{64}", restore_sha), "restore-pin-required")
+        require(digest_file(restore_archive)[0] == restore_sha, "restore-archive-drift")
+        restored = inspect_backup(restore_archive, work_root=reference)
+        require(restored["archive_sha256"] == restore_sha, "restore-archive-drift")
+    sdk = (local_sdk_cache_seed.parse_seed(read(Path(restored["artifacts"]["local_sdk_cache_seed"])))
+           if restored else local_sdk_cache_seed.make_seed())
+    sdk_spec = write_new(data / "local-sdk-cache-seed.json",
+        read(Path(restored["artifacts"]["local_sdk_cache_seed"])) if restored else local_sdk_cache_seed.serialize_seed(sdk))
+    mix = None if restored else local_mix_identity.make_identity(sdk, sdk_spec["sha256"])
+    mix_spec = write_new(data / "local-mix-identity-v2.json",
+        read(Path(restored["artifacts"]["local_mix_identity"])) if restored else local_mix_identity.serialize_identity(mix))
+    token_spec = write_new(data / "sdk-token-response.json",
+        read(Path(restored["artifacts"]["sdk_token_response"])) if restored else h05_tls_token_login.token_response_bytes(sdk))
     ports = {row["capability"]: row["port"] for row in release["listeners"]}
-    session = {"format_version": 1, "tuple": {"app": 307, "resource": 321, "version": "5.3.1"},
+    session = None if restored else {"format_version": 1, "tuple": {"app": 307, "resource": 321, "version": "5.3.1"},
                "mode": "tls-local-initialization", "local_mix_identity_sha256": mix_spec["sha256"],
                "identity": {"account": str(mix.mix_user_id), "gateway_password": mix.mix_token,
                    "channel_id": 9, "app_id": h06_local_login.APP_ID, "platform_type": 3, "server_id": 1,
                    "game_ip": "127.0.0.1", "game_port": ports["authentication"],
                    "user_id": secrets.randbelow(8_000_000_000) + 1_000_000_000,
                    "register_timestamp": int(time.time()), "uid_sign": secrets.token_hex(16)}}
-    session_spec = json_new(data / "local-initialization-session.json", session)
+    session_spec = (write_new(data / "local-initialization-session.json", read(Path(restored["artifacts"]["local_session_config"])))
+                    if restored else json_new(data / "local-initialization-session.json", session))
     artifacts = {role: str(relative(engine, spec["path"])) for role, spec in release["artifacts"].items()}
     schema_raw = read(Path(artifacts["schema"]), 32 * 1024 * 1024)
-    generated = fresh.build_fresh_save(fresh.FRESH_PRESET, session_spec["sha256"], name, skip, schema_raw)
+    generated = None
+    if not restored:
+        if sqlite:
+            generated = fresh.build_sqlite_fresh_save(session_spec["sha256"], name, skip, schema_raw)
+        else:
+            generated = fresh.build_fresh_save(fresh.FRESH_PRESET, session_spec["sha256"], name, skip, schema_raw)
     generated_names = {"content": ("content_config", "h07-content-config-v5.json"),
         "seed": ("seed", "local-hall-seed-v5.json"), "plan": ("login_plan", "h07-login-plan-v5.json"),
         "navigation": ("navigation_catalog", "h07-navigation-catalog.json"),
         "progression": ("progression_catalog", "h07-progression-catalog.json")}
     for key, (role, filename) in generated_names.items():
-        artifacts[role] = write_new(data / filename, fresh.fresh_encode(generated[key]))["path"]
-    settings_config = {"format_version": 7, "path": str(data / "settings.json"),
+        artifacts[role] = write_new(data / filename,
+            read(Path(restored["artifacts"][role])) if restored else fresh.fresh_encode(generated[key]))["path"]
+    if restored:
+        settings_config, restore_proof = restore_database(restored, data / "save.sqlite3", installation_id)
+        json_new(reference / "restore-proof.json", restore_proof)
+    else:
+        settings_config = {"format_version": 7, "path": str(data / "settings.json"),
         "binding": {"session_config_sha256": session_spec["sha256"], "seed_sha256": fresh.fresh_digest(generated["seed"]),
                     "content_config_sha256": fresh.fresh_digest(generated["content"])},
-        "archive_text_policy": {"format_version": 2, "initialization_policy_sha256": fresh.fresh_digest(fresh.FRESH_POLICY),
-            "preset_sha256": fresh.fresh_digest(fresh.FRESH_PRESET), "seed_sha256": fresh.fresh_digest(generated["seed"]), "archives": {}},
+        "archive_text_policy": {"format_version": 2, "initialization_policy_sha256": generated["seed"]["initialization_policy_sha256"],
+            "preset_sha256": generated["seed"]["preset_sha256"], "seed_sha256": fresh.fresh_digest(generated["seed"]), "archives": {}},
         "navigation_catalog_sha256": fresh.fresh_digest(generated["navigation"]),
         "progression_catalog_sha256": fresh.fresh_digest(generated["progression"]),
         "daily_sign_asset_sha256": h07_daily_sign_rewards.SIGN_CFG_ASSET_SHA256,
@@ -537,11 +645,11 @@ def create_save(engine, release, root, client, current_sid, name, skip, certific
     artifacts.update(local_sdk_cache_seed=sdk_spec["path"], sdk_token_response=token_spec["path"],
                      local_mix_identity=mix_spec["path"], local_session_config=session_spec["path"],
                      settings_store_config=json_new(data / "h07-settings-store-config-v7.json", settings_config)["path"])
-    plan = h07_initialization.load_initialization_plan(schema_raw, fresh.fresh_encode(generated["content"]),
-        fresh.fresh_encode(generated["seed"]), fresh.fresh_encode(generated["plan"]), session_config_sha256=session_spec["sha256"])
+    plan = h07_initialization.load_initialization_plan(schema_raw, read(Path(artifacts["content_config"])),
+        read(Path(artifacts["seed"])), read(Path(artifacts["login_plan"])), session_config_sha256=session_spec["sha256"])
     try:
-        plan.configure_progression(fresh.fresh_encode(generated["progression"]), fresh.fresh_digest(generated["progression"]))
-        plan.configure_navigation(fresh.fresh_encode(generated["navigation"]), fresh.fresh_digest(generated["navigation"]))
+        plan.configure_progression(read(Path(artifacts["progression_catalog"])), file_hash(Path(artifacts["progression_catalog"])))
+        plan.configure_navigation(read(Path(artifacts["navigation_catalog"])), file_hash(Path(artifacts["navigation_catalog"])))
         plan.configure_settings(encode(settings_config))
         plan._encode_provider_bodies(plan._now())
     finally:
@@ -576,10 +684,13 @@ def create_save(engine, release, root, client, current_sid, name, skip, certific
     phase = prepared["manifest"]
     summary = {"format_version": 1, "kind": "generated-new-device-configuration", "native_game_accepted": False,
                "installation_id": installation_id, "skip_prologue": skip, "policy_sha256": fresh.fresh_digest(fresh.FRESH_POLICY)}
+    if restored:
+        summary.update(kind="restored-data-only-backup", source_save_id=restored["source_save_id"],
+                       archive_sha256=restore_sha, source_revision=restored["revision"],
+                       source_commit_id=restored["commit_id"])
     summary_spec = json_new(reference / "summary.json", summary)
     # Legacy route field names remain for wire compatibility; these receipts
     # honestly describe setup, never a forged prior native-client acceptance.
-    from tools.lab import local_service_binding
     template = {field: "0" * 64 for field in local_service_binding.PLAN_FIELDS}
     template.update(format_version=7, tuple={"app": 307, "resource": 321, "version": "5.3.1"},
         address="127.0.0.1", port=ports["sdk"], instance_id=output.name.removeprefix("initialization-login-approved-"),
@@ -624,6 +735,43 @@ def create_save(engine, release, root, client, current_sid, name, skip, certific
         "guard_hashes": {filename: file_hash(data / filename) for filename in service.DATA_GUARD_NAMES},
         "data_root": str(data), "store_path": settings_config["path"], "ttl_seconds": 900,
         "deployment_instance": deployment_spec, "client_adapter_manifest": adapter_spec}
+    if sqlite:
+        # The profile and JSON are private bootstrap inputs, never a published
+        # fallback. Migration validates the same identity and cold/warm wire.
+        database = data / "save.sqlite3"
+        if restored:
+            sql_config = settings_config
+        else:
+            private = reference / "private-bootstrap"
+            private.mkdir()
+            legacy_profile = json_new(private / "profile.json", profile)
+            helper = app / "tools/deploy/migrate_sqlite_save.py"
+            helper_row = next(row for row in release["files"]
+                              if row["path"] == "application/tools/deploy/migrate_sqlite_save.py")
+            require(file_hash(helper) == helper_row["sha256"], "fresh-migration-helper-pin")
+            spec = importlib.util.spec_from_file_location("fresh_sqlite_migration", helper)
+            migration = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(migration)
+            migrated = migration.migrate(legacy_profile["path"], database)
+            require(migrated["passed"] is True and migrated["target_save_id"] == installation_id,
+                    "fresh-sqlite-migration-invalid")
+            sql_config = migrated["config"]
+        require(sql_config["path"] == str(database) and sql_config["save_id"] == installation_id
+                and sql_config["binding"] == settings_config["binding"], "fresh-sqlite-binding-invalid")
+        config_spec = json_new(reference / "h09-settings-store-config-v8.json", sql_config)
+        sql_phase = sqlite_baseline(control, phase, config_spec)
+        sql_binding = json_new(control / "sqlite-phase-manifest.json", sql_phase)
+        template.update(manifest_sha256=sql_binding["sha256"],
+                        settings_store_config_sha256=config_spec["sha256"])
+        template_spec = json_new(control / "sqlite-client-plan-template.json", template)
+        replace_private(data / local_service_binding.SETTINGS_CONFIG_NAME, encode(sql_config))
+        replace_private(data / local_service_binding.MANIFEST_NAME, encode(sql_phase))
+        replace_private(data / local_service_binding.PLAN_NAME, encode(template))
+        if not restored:
+            Path(settings_config["path"]).rename(private / "settings.json")
+            Path(migrated["work"]).rename(private / "migration")
+        profile.update(format_version=4, store_kind="sqlite-events-v1", store_path=str(database),
+                       approved_manifest=sql_binding, client_plan_template=template_spec)
     profile_spec = json_new(control / "profile.json", profile)
     runtime_spec = json_new(control / "desktop-runtime.json", {"version": 1, "profilePath": profile_spec["path"],
         "profileSha256": profile_spec["sha256"], "entryPoint": str(app / "tools/lab/run_local_service.py")})
@@ -638,9 +786,11 @@ def create_save(engine, release, root, client, current_sid, name, skip, certific
     initialized_state = parse(initialized.stdout)
     require(initialized_state.get("initialized") is True and initialized_state.get("client_started") is False,
             "private-client-state-initialization")
-    json_new(control / "save.json", {"format_version": 1, "id": installation_id, "name": name,
+    marker = control / (".save-" + str(uuid.uuid4()) + ".tmp")
+    json_new(marker, {"format_version": 1, "id": installation_id, "name": name,
         "skip_prologue": skip, "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "runtime": runtime_spec})
+    marker.rename(control / "save.json")
     return {"valid": True, "id": installation_id, "name": name, "skip_prologue": skip,
         "instance_directory": str(instance), "runtime_path": runtime_spec["path"],
         "runtime_sha256": runtime_spec["sha256"], "profile_sha256": profile_spec["sha256"],
@@ -655,13 +805,17 @@ def main():
     parser.add_argument("--parent", type=Path)
     parser.add_argument("--name", required=True)
     parser.add_argument("--skip-prologue", action="store_true")
+    parser.add_argument("--restore-archive", type=Path)
+    parser.add_argument("--restore-sha256")
     parser.add_argument("--progress", action="store_true")
     args = parser.parse_args()
     global _progress_enabled, _progress_output_open
     _progress_enabled = args.progress
     _progress_output_open = True
     try:
-        result = create(args.bundle, args.bundle_sha256, args.client, args.parent, args.name, args.skip_prologue)
+        require((args.restore_archive is None) == (args.restore_sha256 is None), "restore-pin-required")
+        result = create(args.bundle, args.bundle_sha256, args.client, args.parent, args.name, args.skip_prologue,
+                        restore_archive=args.restore_archive, restore_sha=args.restore_sha256)
         print(json.dumps(result, ensure_ascii=True, separators=(",", ":")))
         return 0
     except Exception as error:

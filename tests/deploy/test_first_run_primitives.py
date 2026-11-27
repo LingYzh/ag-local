@@ -9,6 +9,44 @@ from tools.deploy import first_run
 
 
 class FirstRunPrimitiveTests(unittest.TestCase):
+    def test_device_reuse_requires_existing_pointer_without_provisioning(self):
+        with tempfile.TemporaryDirectory() as temporary, patch.object(first_run, 'powershell') as invoke:
+            root = Path(temporary)
+            with self.assertRaisesRegex(ValueError, 'device-binding'):
+                first_run.device_certificates(root, 'S-1-5-21-1-2-3-1001', reuse_only=True)
+            invoke.assert_not_called()
+            self.assertFalse((root / 'device.json').exists())
+
+    def test_sqlite_release_selects_exact_legacy_launch_set_for_json_factory(self):
+        from tools.lab.run_local_service import V3_LAUNCH_PATHS, V4_LAUNCH_PATHS
+        rows = [{'path':'application/' + name, 'sha256':'a'*64} for name in V4_LAUNCH_PATHS]
+        launch = first_run.factory_launch_files(rows, V3_LAUNCH_PATHS, V4_LAUNCH_PATHS)
+        self.assertEqual(set(launch), set(V3_LAUNCH_PATHS))
+        self.assertNotIn('tools/deploy/save_storage.py', launch)
+        with self.assertRaises(ValueError):
+            first_run.factory_launch_files(rows + [{'path':'application/unreviewed.py','sha256':'a'*64}], V3_LAUNCH_PATHS, V4_LAUNCH_PATHS)
+        with self.assertRaises(ValueError):
+            first_run.factory_launch_files(rows + [rows[0]], V3_LAUNCH_PATHS, V4_LAUNCH_PATHS)
+
+    def test_factory_requires_current_module_closure_and_pinned_helper(self):
+        from tools.lab.local_service_binding import CURRENT_SQLITE_MODULE_NAMES
+        from tools.lab.run_local_service import V3_LAUNCH_PATHS, V4_LAUNCH_PATHS
+        helper = 'application/tools/deploy/migrate_sqlite_save.py'
+        release = {'modules': {name: {} for name in CURRENT_SQLITE_MODULE_NAMES}}
+        files = {helper: {'path': helper, 'sha256': 'a' * 64}}
+        self.assertTrue(first_run.factory_sqlite_capable(release, files, CURRENT_SQLITE_MODULE_NAMES))
+        self.assertFalse(first_run.factory_sqlite_capable(release, {}, CURRENT_SQLITE_MODULE_NAMES))
+        incomplete = {'modules': dict(release['modules'])}
+        incomplete['modules'].pop('v5_server.business.h09_actual_login')
+        self.assertFalse(first_run.factory_sqlite_capable(incomplete, files, CURRENT_SQLITE_MODULE_NAMES))
+        self.assertFalse(first_run.factory_sqlite_capable(release, files, ()))
+        self.assertFalse(first_run.factory_sqlite_capable(release, {helper: {'path': helper, 'sha256': 'bad'}},
+                                                          CURRENT_SQLITE_MODULE_NAMES))
+        rows = [{'path': 'application/' + name, 'sha256': 'a' * 64} for name in V4_LAUNCH_PATHS]
+        self.assertEqual(set(first_run.factory_launch_files(rows, V3_LAUNCH_PATHS, V4_LAUNCH_PATHS, sqlite=True)),
+                         set(V4_LAUNCH_PATHS))
+        with self.assertRaises(ValueError):
+            first_run.factory_launch_files(rows[:-1], V3_LAUNCH_PATHS, V4_LAUNCH_PATHS, sqlite=True)
     def test_interrupted_engine_can_retry_without_overwriting_partial_attempt(self):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)

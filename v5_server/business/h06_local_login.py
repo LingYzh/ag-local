@@ -429,6 +429,7 @@ def _validated_manifest_binding(context, contract: StageContract = DEFAULT_CONTR
         expected_authentication_handlers = (
             (10042,) if contract.broker_mode == "gateway" else (10042, 10200)
         )
+        allowed_authentication_handlers = (expected_authentication_handlers,)
     else:
         if contract.broker_mode != "authentication":
             _config_error("h06-stage-contract-invalid")
@@ -457,9 +458,73 @@ def _validated_manifest_binding(context, contract: StageContract = DEFAULT_CONTR
             58002, 58058, 63000, 58054, 12024, 58010, 58180, 58216,
             58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100, 58012, 58138,
         )
+        # Keep the published 205-command stage intact. The candidate PC core
+        # uses exact tuples paired with its full module closure by the deployment validator.
+        core_additions = (
+            16010, 14016, 50006, 50016, 14512, 14514, 14516,
+            58130, 58132, 58134, 58136, 58166, 44026,
+            24030, 24032, 24034, 24036, 24038, 24062, 24064, 24066, 24068,
+            14110, 14122, 34110, 11081, 61048, 61050,
+            45108, 45110, 45004, 45006, 44010, 44012, 59002, 59006,
+            49002, 49004, 49006, 49008, 49016, 49024,
+            18010, 18012, 18014, 18016, 18018, 18020, 18022, 18024, 18026, 18028, 18030, 18032,
+            66000, 66002, 66004, 66034, 66036, 66038,
+            12120, 89402, 89404, 88030, 88100, 88306, 88300, 88316, 88008, 88200, 88202, 88218,
+            88004, 88024, 88102, 88222, 88224, 24052, 24054, 59012, 59014, 89422, 89424, 89426,
+        )
+        original_core = (*expected_authentication_handlers, *core_additions, 75006, 75010, 75012,
+                         89018, 89030, 89434, 89804, 89016, 89022, 89028, 89034,
+                         89432, 89436, 89802, 89806, 89014, 89026)
+        season_tip_core = (*original_core, 89036, 89038, 89438)
+        allowed_authentication_handlers = (
+            expected_authentication_handlers,
+            (*expected_authentication_handlers, *core_additions),
+            (*expected_authentication_handlers, *core_additions, 75006, 75010, 75012),
+            (*expected_authentication_handlers, *core_additions, 75006, 75010, 75012,
+             89018, 89030, 89434, 89804),
+            original_core,
+            season_tip_core,
+            (*season_tip_core, 88212),
+            (*season_tip_core, 88212, 23012),
+            (*season_tip_core, 88212, 23012, 12030),
+            (*season_tip_core, 88212, 23012, 12030, 89702, 89704, 89706, 89708),
+            (*season_tip_core, 88212, 23012, 12030, 89702, 89704, 89706, 89708, 89002, 89004, 89006, 89008, 84332, 84334),
+            (*season_tip_core, 88212, 23012, 12030, 89702, 89704, 89706, 89708, 89002, 89004, 89006, 89008, 84332, 84334,
+             89102, 89104, 89108, 89116, 89118, 89120, 89122, 89126, 89128, 89130, 89138, 89142, 89144, 89146, 89148),
+            (*season_tip_core, 88212, 23012, 12030, 89702, 89704, 89706, 89708, 89002, 89004, 89006, 89008, 84332, 84334,
+             89102, 89104, 89108, 89116, 89118, 89120, 89122, 89126, 89128, 89130, 89138, 89142, 89144, 89146, 89148,
+             85000, 85010, 85012, 85014, 85016, 85018, 85020, 85022, 85024, 85026, 85028, 85036, 85038),
+            (*season_tip_core, 88212, 23012, 12030, 89702, 89704, 89706, 89708, 89002, 89004, 89006, 89008, 84332, 84334,
+             89102, 89104, 89108, 89116, 89118, 89120, 89122, 89126, 89128, 89130, 89138, 89142, 89144, 89146, 89148,
+             85000, 85010, 85012, 85014, 85016, 85018, 85020, 85022, 85024, 85026, 85028, 85036, 85038, 58198),
+            (*season_tip_core, 88212, 23012, 12030, 89702, 89704, 89706, 89708, 89002, 89004, 89006, 89008, 84332, 84334,
+             89102, 89104, 89108, 89116, 89118, 89120, 89122, 89126, 89128, 89130, 89138, 89142, 89144, 89146, 89148,
+             85000, 85010, 85012, 85014, 85016, 85018, 85020, 85022, 85024, 85026, 85028, 85036, 85038, 58198, 32058),
+            (*season_tip_core, 88212, 23012, 12030, 89702, 89704, 89706, 89708, 89002, 89004, 89006, 89008, 84332, 84334,
+             89102, 89104, 89108, 89116, 89118, 89120, 89122, 89126, 89128, 89130, 89138, 89142, 89144, 89146, 89148,
+             85000, 85010, 85012, 85014, 85016, 85018, 85020, 85022, 85024, 85026, 85028, 85036, 85038, 58198, 32058, 32068, 32070),
+            (*season_tip_core, 88212, 23012, 12030, 89702, 89704, 89706, 89708, 89002, 89004, 89006, 89008, 84332, 84334,
+             89102, 89104, 89108, 89116, 89118, 89120, 89122, 89126, 89128, 89130, 89138, 89142, 89144, 89146, 89148,
+             85000, 85010, 85012, 85014, 85016, 85018, 85020, 85022, 85024, 85026, 85028, 85036, 85038, 58198, 32058, 32068, 32070, 32122, 32124, 32126, 32128, 32130),
+            (*season_tip_core, 88212, 23012, 12030, 89702, 89704, 89706, 89708, 89002, 89004, 89006, 89008, 84332, 84334,
+             89102, 89104, 89108, 89116, 89118, 89120, 89122, 89126, 89128, 89130, 89138, 89142, 89144, 89146, 89148,
+             85000, 85010, 85012, 85014, 85016, 85018, 85020, 85022, 85024, 85026, 85028, 85036, 85038, 58198, 32058, 32068, 32070, 32122, 32124, 32126, 32128, 32130, 79602, 28820, 28822, 28830, 28832, 28834),
+        )
+        with_special_view = (*allowed_authentication_handlers[-1], 32134)
+        with_common_plan = (*with_special_view, 13042)
+        with_rogue_card = (*with_common_plan, 89602, 89604, 89606, 89608, 89610, 89612, 89616, 89618, 89620, 89622, 89624, 89626, 89628)
+        with_expiry = (*with_rogue_card, 32040, 32060, 32064, 32112, 32206, 32208)
+        with_sphero = (*with_expiry, 83003, 83005, 83007, 83009, 83011, 83013, 83018, 83022, 83024, 83040, 83126, 59016, 59018, 59020, 59022, 59024)
+        with_dorm_templates = (*with_sphero, 58040, 58142, 58144)
+        allowed_authentication_handlers += (with_special_view, with_common_plan, with_rogue_card, with_expiry,
+            with_sphero, with_dorm_templates, (*with_dorm_templates, 58146), (*with_dorm_templates, 58146, 58174),
+            (*with_dorm_templates, 58146, 58174, 58024), (*with_dorm_templates, 58146, 58174, 58024, 62012, 62016), (*with_dorm_templates, 58146, 58174, 58024, 62012, 62016, 62020),
+            (*with_dorm_templates, 58146, 58174, 58024, 62012, 62016, 62020, 76152, 76154),
+            (*with_dorm_templates, 58146, 58174, 58024, 62012, 62016, 62020, 76152, 76154, 58154, 58192, 68152, 68186))
+        allowed_authentication_handlers += ((*allowed_authentication_handlers[-1], 64078, 64084, 58116, 58108, 58120, 63006),)
     if (
         contract.gateway_handlers != expected_gateway_handlers
-        or contract.authentication_handlers != expected_authentication_handlers
+        or contract.authentication_handlers not in allowed_authentication_handlers
     ):
         _config_error("h06-stage-contract-invalid")
     if type(context) is not dict:
@@ -559,6 +624,7 @@ def prepare_common(
     *,
     contract: StageContract = DEFAULT_CONTRACT,
     stage_resources=None,
+    renew_local_login=False,
 ):
     """Prepare an H06-family stage from its actual, contract-bound context."""
     manifest, artifacts, rows, cwd = _validated_manifest_binding(context, contract)
@@ -612,7 +678,8 @@ def prepare_common(
     binding = _resources._ContextBinding(
         MappingProxyType(dict(rows["sdk"])), artifacts, cwd
     )
-    prepared = _mix_login.prepare_from_binding(context, binding)
+    mix_options = {'renew_local_login': True} if renew_local_login else {}
+    prepared = _mix_login.prepare_from_binding(context, binding, **mix_options)
     local_mix = prepared.extension.local_mix_identity
     if (
         local.account != str(local_mix.mix_user_id)

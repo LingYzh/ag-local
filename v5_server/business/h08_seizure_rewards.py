@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from v5_server.business import h08_seizure_rules as rules
 from v5_server.network.battle_report import BattleReport
 
 
 PROVIDER_COMMAND = 35011
+LOCAL_SCHEDULE_SEED_KEY = -83
 TRANSACTION_KINDS = frozenset({"seizure_reward", "seizure_battle_result"})
 NO_TASK_EFFECT = True
 NOTIFY_PROVIDER = True
@@ -16,6 +17,10 @@ RULES_SHA256 = rules.RULES_SHA256
 _UINT32_MAX = 0xFFFFFFFF
 _COLLECTION_TARGET = 1
 _UTC8 = timezone(timedelta(seconds=rules.UTC8_OFFSET_SECONDS))
+_UNIX_DAY = date(1970, 1, 1)
+_STAGE_EPOCH = (date(2026, 1, 1) - _UNIX_DAY).days
+_AFFIX_EPOCH = (date(2026, 1, 5) - _UNIX_DAY).days
+_DAY_SECONDS = rules.WEEK_SECONDS // 7
 _SOURCE_FIELDS = {15009: "currency_list", 17009: "material_list"}
 
 RPC_SPECS = {
@@ -48,6 +53,37 @@ def _challenge_rate_for_day(day: int) -> float:
             else rules.WEEKDAY_CHALLENGE_RATE)
 
 
+def _local_schedule(day: int) -> dict:
+    """APC 5.0.5 stage and affix rotations using the fixed UTC+8 score day."""
+    week, weekday = divmod(day - _AFFIX_EPOCH, 7)
+    period = 0 if weekday < 3 else 1 if weekday < 5 else 2
+    element = (week * 3 + period) % 8
+    next_affix_day = day - weekday + (3, 5, 7)[period]
+    return {
+        "stage_id": rules.SUPPORTED_STAGE_IDS[(day - _STAGE_EPOCH) % len(rules.SUPPORTED_STAGE_IDS)],
+        "affix_info": {
+            "affix_id_list": [9201 + element, 9215 + element],
+            "refresh_timestamp": next_affix_day * _DAY_SECONDS - rules.SCORE_DAY_SHIFT_SECONDS,
+        },
+    }
+
+
+def fresh_provider(timestamp: int) -> dict:
+    if not _uint(timestamp, minimum=1):
+        _fail("timestamp-invalid")
+    day = _logical_score_day(timestamp)
+    weekday = (day + 3) % 7
+    next_reset_day = day + ((rules.WEEKLY_RESET_WEEKDAY - weekday) % 7 or 7)
+    return _validated_provider({
+        **_local_schedule(day),
+        "challenge_rate": _challenge_rate_for_day(day),
+        "today_max_score": 0,
+        "sum_score": 0,
+        "refresh_timestamp": next_reset_day * _DAY_SECONDS - rules.SCORE_DAY_SHIFT_SECONDS,
+        "got_reward_id_list": [],
+    })
+
+
 def _score_for_wave(wave_index: int, day: int) -> int | None:
     base = rules.SCORE_PER_WAVE * wave_index
     iso_weekday = ((day + 3) % 7) + 1
@@ -66,9 +102,10 @@ def _normalized_score_request(request: object) -> dict | None:
     wave_index = request["wave_index"]
     elapsed_ms = request["elapsed_ms"]
     outcome = request["outcome"]
-    if (not _uint64(battle_id, minimum=1) or not _uint(wave_index, minimum=1)
+    if (not _uint64(battle_id, minimum=1) or not _uint(wave_index)
             or wave_index > _UINT32_MAX // rules.SCORE_PER_WAVE
-            or not _uint(elapsed_ms) or type(outcome) is not int or outcome not in (1, 3)):
+            or not _uint(elapsed_ms) or type(outcome) is not int or outcome not in (1, 2, 3)
+            or (outcome == 1 and wave_index == 0)):
         return None
     return {"battle_id": battle_id, "wave_index": wave_index,
             "elapsed_ms": elapsed_ms, "outcome": outcome}
@@ -178,7 +215,9 @@ def allowed_targets(values: object) -> dict[str, set[int]]:
     provider = values[PROVIDER_COMMAND]
     result = {kind: set() for kind in TRANSACTION_KINDS}
     result["seizure_reward"] = {_COLLECTION_TARGET}
-    if (type(provider.get("stage_id")) is int
+    if values.get(LOCAL_SCHEDULE_SEED_KEY) is True:
+        result["seizure_battle_result"] = set(rules.SUPPORTED_STAGE_IDS)
+    elif (type(provider.get("stage_id")) is int
             and provider["stage_id"] in rules.SUPPORTED_STAGE_IDS):
         result["seizure_battle_result"] = {provider["stage_id"]}
     return result
@@ -327,13 +366,13 @@ class Projector:
         self._settled_battles: dict[int, tuple[int, int, int, int]] = {}
         self._response: dict = {"result": 0, "reward_list": []}
 
-    def advance(self, now: int) -> None:
+    def advance(self, now: int, *, local_schedule: bool = False) -> None:
         """Advance detached weekly/daily score metadata to the observation clock."""
-        provider, score_day = _advance_score_clock(
+        self._provider, self._score_day = _advance_score_clock(
             self._provider, now, self._score_day, require_score_day=False,
         )
-        self._provider = provider
-        self._score_day = score_day
+        if local_schedule:
+            self._provider.update(_local_schedule(_logical_score_day(now)))
 
     def preview(self, transaction: object, own: object, values: object,
                 *, shared: bool = False) -> tuple["Projector", dict, dict[int, int], dict[int, int]]:
@@ -341,15 +380,18 @@ class Projector:
         if type(own) is not dict or type(values) is not dict:
             _fail("projection-invalid")
         source = self._provider if self._provider is not None else values.get(PROVIDER_COMMAND)
-        if transaction["kind"] == "seizure_battle_result":
-            if (type(source) is not dict or type(source.get("stage_id")) is not int
-                    or source["stage_id"] not in rules.SUPPORTED_STAGE_IDS
-                    or transaction["target_id"] != source["stage_id"]):
+        battle_result = transaction["kind"] == "seizure_battle_result"
+        timestamp = transaction["timestamp"]
+        provider, score_day = _advance_score_clock(
+            source, timestamp, self._score_day, require_score_day=battle_result,
+        )
+        if values.get(LOCAL_SCHEDULE_SEED_KEY) is True:
+            provider.update(_local_schedule(_logical_score_day(timestamp)))
+        if battle_result:
+            if (type(provider.get("stage_id")) is not int
+                    or provider["stage_id"] not in rules.SUPPORTED_STAGE_IDS
+                    or transaction["target_id"] != provider["stage_id"]):
                 _fail("score-stage-mismatch")
-            provider, score_day = _advance_score_clock(
-                source, transaction["timestamp"], self._score_day,
-                require_score_day=True,
-            )
             request = transaction["request"]
             battle_id = request["battle_id"]
             signature = (request["wave_index"], request["elapsed_ms"],
@@ -358,7 +400,11 @@ class Projector:
             if previous is not None:
                 _fail("score-battle-conflicting" if previous != signature
                       else "score-battle-duplicate")
-            if len(self._settled_battles) >= rules.SCORE_SETTLED_BATTLE_LIMIT:
+            # The cap preserves the legacy JSON projector's bounded in-memory
+            # compatibility path. SQLite stores this ledger in a persistent
+            # keyed index, so its lifetime count is not a gameplay limit.
+            if (type(self._settled_battles) is dict
+                    and len(self._settled_battles) >= rules.SCORE_SETTLED_BATTLE_LIMIT):
                 _fail("score-battle-ledger-limit")
             score = _score_for_wave(request["wave_index"], score_day)
             if score is None:
@@ -372,16 +418,16 @@ class Projector:
             trial = deepcopy(self)
             trial._provider = provider
             trial._score_day = score_day
-            trial._settled_battles = dict(self._settled_battles)
+            if type(self._settled_battles) is dict:
+                trial._settled_battles = dict(self._settled_battles)
+            else:
+                from v5_server.business.h09_runtime_state import copy_index
+                trial._settled_battles = copy_index(self._settled_battles)
             trial._settled_battles[battle_id] = signature
             trial._response = _score_response(score, provider)
             own_candidate = own if shared else deepcopy(own)
             return trial, own_candidate, {}, {}
 
-        provider, score_day = _advance_score_clock(
-            source, transaction["timestamp"], self._score_day,
-            require_score_day=False,
-        )
         request_ids = transaction["request"]["id_list"]
         claimed = set(provider["got_reward_id_list"])
         if any(reward_id in claimed for reward_id in request_ids):

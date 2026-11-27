@@ -31,6 +31,59 @@ def apply(projector, tx, own, values, balances, sources):
 
 
 class RefreshMealTests(unittest.TestCase):
+    def test_single_owned_only_and_fresh_group_skips_locked_directory(self):
+        from v5_server.business.h08_backhome_details import fresh_backhome
+        own = {'hero_info_list': [{'hero_base_info': {'id': 1084}, 'unlock': 1}],
+               'archives': [{'archive_id': 1084}]}
+        provider, _detail = fresh_backhome(own, NOW)
+        hero = next(row for row in provider['backhome_hero'] if row['archives_id'] == 1084)
+        hero['fatigue'] = 100
+        values = {0: {'fresh_policy_version': 10}, 10503: {'timestamp': 0}, 58001: provider}
+        projector = canteen.Projector(values)
+        tx = canteen.make_transaction(58138, {'type': 2, 'hero_id': 1084}, NOW)
+        apply(projector, tx, own, values, {}, {})
+        self.assertEqual(projector.private_response_dto()['response']['fatigue_list'],
+                         [{'archives_id': 1084, 'fatigue': 120}])
+        displayed = hero['hero_id']
+        self.assertNotEqual(displayed, 1084)
+        alternate = canteen.make_transaction(58138, {'type': 2, 'hero_id': displayed}, NOW)
+        other_projector = canteen.Projector(values)
+        before_own = copy.deepcopy(own)
+        apply(other_projector, alternate, own, values, {}, {})
+        self.assertEqual(other_projector.private_response_dto()['response']['fatigue_list'],
+                         [{'archives_id': 1084, 'fatigue': 120}])
+        self.assertEqual(own, before_own)
+        with self.assertRaises(ValueError):
+            apply(projector, tx, own, values, {}, {})
+        other = canteen.make_transaction(58138, {'type': 2, 'hero_id': 1095}, NOW)
+        with self.assertRaises(ValueError):
+            apply(canteen.Projector(values), other, own, values, {}, {})
+        group = canteen.make_transaction(58138, {'type': 1, 'hero_id': 0}, NOW)
+        projector = canteen.Projector(values)
+        apply(projector, group, own, values, {}, {})
+        self.assertEqual(projector.private_response_dto()['response']['fatigue_list'],
+                         [{'archives_id': 1084, 'fatigue': 120}])
+
+    def test_single_full_120_meal_reaches_140_and_cannot_repeat(self):
+        from v5_server.business.h08_backhome_details import fresh_backhome
+        own = {'hero_info_list':[{'hero_base_info':{'id':1084},'unlock':1}],
+               'archives':[{'archive_id':1084}]}
+        provider,_ = fresh_backhome(own,NOW)
+        hero = next(row for row in provider['backhome_hero'] if row['archives_id']==1084)
+        hero['fatigue']=120
+        values={0:{'fresh_policy_version':10},10503:{'timestamp':0},58001:provider}
+        p=canteen.Projector(values)
+        tx=canteen.make_transaction(58138,{'type':2,'hero_id':1084},NOW)
+        apply(p,tx,own,values,{}, {})
+        self.assertEqual(p.private_response_dto()['response']['fatigue_list'],[{'archives_id':1084,'fatigue':140}])
+        with self.assertRaises(ValueError): apply(p,tx,own,values,{}, {})
+        later=canteen.make_transaction(58138,{'type':2,'hero_id':1084},NOW+86400)
+        with self.assertRaises(ValueError): apply(p,later,own,values,{}, {})
+        p.advance(NOW+86400)
+        rows=p.render_into(copy.deepcopy(values))[58001]['backhome_hero']
+        actual=next(row for row in rows if row['archives_id']==1084)
+        self.assertEqual((actual['fatigue'],actual['feed_times'],actual['total_feed_times']),(140,0,1))
+
     def test_capture_group_meal_and_cold_values(self):
         values, own, balances, sources = setup()
         evidence = CAPTURE["fatigue_changes"]

@@ -239,10 +239,12 @@ def _load_source_profile(profile_value: str, profile_sha256: str) -> dict:
     if actual_profile_sha != profile_sha256:
         fail("profile-sha-mismatch")
     preliminary = _IMPORTER.parse_json(profile_raw, MAX_PROFILE_BYTES)
-    if (type(preliminary) is not dict or preliminary.get("format_version") != 3
+    sqlite = type(preliminary) is dict and preliminary.get("format_version") == 4
+    if (type(preliminary) is not dict or preliminary.get("format_version") not in (3, 4)
             or type(preliminary.get("launch_files")) is not dict
-            or set(preliminary.get("launch_files", {})) != set(_IMPORTER.V3_LAUNCH_PATHS)):
-        fail("profile-v3-required")
+            or set(preliminary.get("launch_files", {})) != set(_IMPORTER.V4_LAUNCH_PATHS if sqlite else _IMPORTER.V3_LAUNCH_PATHS)
+            or (sqlite and preliminary.get("store_kind") != "sqlite-events-v1")):
+        fail("profile-v3-or-v4-required")
     if profile_path.parent.name.lower() != "control":
         fail("profile-control-location-invalid")
     source_app = _IMPORTER.existing_path(profile_path.parent.parent / "application", directory=True)
@@ -251,7 +253,7 @@ def _load_source_profile(profile_value: str, profile_sha256: str) -> dict:
     if not HASH.fullmatch(expected_loader_sha or "") or _IMPORTER.digest_file(loader_path) != expected_loader_sha:
         fail("profile-loader-pin-mismatch")
     store_path = _IMPORTER.existing_path(preliminary.get("store_path"))
-    store_sha_before = _IMPORTER.digest_file(store_path)
+    store_sha_before = None if sqlite else _IMPORTER.digest_file(store_path)
     raw_loader = _IMPORTER.read_stable(loader_path, 2 * 1024 * 1024)
     loader = types.ModuleType("verified_portable_source_loader")
     loader.__file__ = str(loader_path)
@@ -262,7 +264,7 @@ def _load_source_profile(profile_value: str, profile_sha256: str) -> dict:
         layout = loader._deployment_from_module(loaded_profile, deployment_module)
     except Exception:
         fail("profile-loader-rejected")
-    if (_IMPORTER.digest_file(store_path) != store_sha_before
+    if ((not sqlite and _IMPORTER.digest_file(store_path) != store_sha_before)
             or loaded_sha != actual_profile_sha or loaded_profile != preliminary):
         fail("profile-or-store-drift")
     if (type(layout) is not dict or layout.get("format_version") != 2
@@ -298,7 +300,7 @@ def _load_source_profile(profile_value: str, profile_sha256: str) -> dict:
     if (type(template_raw) is not bytes or len(template_raw) > 128 * 1024
             or type(network_receipt) is not dict):
         fail("source-profile-context-invalid")
-    return {
+    result = {
         "profile_path": profile_path, "profile_sha256": actual_profile_sha,
         "profile": loaded_profile, "approved": approved, "layout": layout,
         "app_root": source_app, "control_root": profile_path.parent,
@@ -306,6 +308,14 @@ def _load_source_profile(profile_value: str, profile_sha256: str) -> dict:
         "loader_module": loader, "deployment_module": deployment_module,
         "adapter_manifest": adapter_manifest, "network_receipt": network_receipt,
     }
+    result["sqlite_summary"] = _sqlite_summary(result) if sqlite else None
+    return result
+
+
+def _sqlite_summary(context: dict) -> dict:
+    """Revalidate a pinned SQLite source without reading or copying database bytes."""
+    return _IMPORTER.inspect_sqlite_reference(context["profile_path"], context["profile_sha256"],
+                                              context["profile"], context["app_root"])
 
 
 def _validated_source_context(profile_path: str, profile_sha256: str,
@@ -314,9 +324,13 @@ def _validated_source_context(profile_path: str, profile_sha256: str,
                               launch_updates: dict[str, str] | None = None) -> dict:
     source = _load_source_profile(profile_path, profile_sha256)
     profile, approved, layout = source["profile"], source["approved"], source["layout"]
-    launch_paths, expected_modules, supported_client_sha = _IMPORTER.workspace_contract()
+    launch_paths, expected_modules, supported_client_sha = (
+        _IMPORTER.workspace_contract(sqlite=True) if profile["format_version"] == 4
+        else _IMPORTER.workspace_contract())
+    expected_modules, additions = _IMPORTER.select_source_modules(
+        expected_modules, approved['modules'], module_updates, allow_upgrade=profile['format_version'] == 4)
     if (set(launch_paths) != set(profile["launch_files"])
-            or set(approved["modules"]) != set(expected_modules)):
+            or (set(approved["modules"]) | additions != set(expected_modules))):
         fail("workspace-source-contract-mismatch")
     launch_updates = validate_launch_updates(launch_updates, launch_paths)
     launch_sources, launch_hashes = {}, {}
@@ -342,6 +356,12 @@ def _validated_source_context(profile_path: str, profile_sha256: str,
             fail("module-name-invalid")
         relative = _portable_relative(relative)
         spec = approved["modules"].get(name)
+        if name in additions:
+            workspace_module = _IMPORTER.existing_path(ROOT / Path(relative))
+            if _IMPORTER.digest_file(workspace_module) != updates[name]:
+                fail('workspace-module-pin-mismatch')
+            modules[name] = {'source': workspace_module, 'sha256': updates[name], 'relative': relative}
+            continue
         if (type(spec) is not dict or set(spec) != {"path", "sha256"}
                 or spec["path"] != str(source["app_root"] / Path(relative))
                 or not HASH.fullmatch(spec["sha256"])):
@@ -483,6 +503,33 @@ def _plain_initialization_metadata(approved: dict) -> tuple[list[dict], dict]:
     return [by_capability[key] for key in order], {key: list(handlers[key]) for key in order}
 
 
+def core_handlers_for_modules(module_names, handlers, *, upgrade=False):
+    """Pair the new business closure with its exact reviewed command tuple."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('_portable_core_binding', ROOT/'tools/lab/local_service_binding.py')
+    binding = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(binding)
+    names = set(module_names)
+    if not names & binding.CORE_BUSINESS_MODULE_NAMES:
+        return handlers
+    if names != binding.CORE_SQLITE_MODULE_NAMES:
+        fail('bundle-core-module-closure-invalid')
+    result = {key:list(value) for key,value in handlers.items()}
+    auth = tuple(result.get('authentication', ()))
+    if upgrade and auth in (binding.CURRENT_AUTHENTICATION_HANDLERS, binding.PRE_VEHICLE_AUTHENTICATION_HANDLERS, binding.PRE_SUMMER_AUTHENTICATION_HANDLERS, binding.PRE_KADAS_AUTHENTICATION_HANDLERS, binding.PRE_AUTOCHESS_AUTHENTICATION_HANDLERS, binding.PRE_BOARD_AUTHENTICATION_HANDLERS, binding.PRE_DANCE_SAVE_AUTHENTICATION_HANDLERS, binding.PRE_STICKER_SUIT_AUTHENTICATION_HANDLERS, binding.PRE_LOBBY_AUTHENTICATION_HANDLERS, binding.PRE_RANDOM_DISPLAY_AUTHENTICATION_HANDLERS, binding.PRE_QUANZHOU_AUTHENTICATION_HANDLERS, binding.PRE_SPECIAL_VIEW_AUTHENTICATION_HANDLERS, binding.PRE_COMMON_PLAN_AUTHENTICATION_HANDLERS, binding.PRE_ROGUE_CARD_AUTHENTICATION_HANDLERS, binding.PRE_EXPIRY_NOTICE_AUTHENTICATION_HANDLERS, binding.PRE_SPHERO_AUTHENTICATION_HANDLERS,
+            binding.PRE_DORM_TEMPLATES_AUTHENTICATION_HANDLERS, binding.PRE_ROOM_POSITIONS_AUTHENTICATION_HANDLERS,
+            binding.PRE_IDOL_CAMP_AUTHENTICATION_HANDLERS, binding.PRE_CANTEEN_SLOT_AUTHENTICATION_HANDLERS,
+            binding.PRE_RETURN_AUTHENTICATION_HANDLERS, binding.PRE_RETURN_POPUP_AUTHENTICATION_HANDLERS, binding.PRE_PT_AUTHENTICATION_HANDLERS, binding.PRE_IDOL_WEEKLY_HANDLERS,
+            binding.PRE_BUSINESS_INTEGRATION_AUTHENTICATION_HANDLERS, *binding.PRE_CORE_HANDLER_CONTRACTS):
+        result['authentication'] = list(binding.CORE_AUTHENTICATION_HANDLERS)
+    elif auth != binding.CORE_AUTHENTICATION_HANDLERS:
+        fail('bundle-core-handler-closure-invalid')
+    if (tuple(result.get('gateway', ())) != (10038,10050)
+            or tuple(result.get('battle_udp', ())) != binding.CURRENT_BATTLE_UDP_HANDLERS):
+        fail('bundle-core-handler-closure-invalid')
+    return result
+
+
 def build_portable_plan(profile_path: str, profile_sha256: str, adapter_build_path: str,
                         output: str, *, module_updates: dict[str, str] | None = None,
                         extra_files: dict[str, str] | None = None,
@@ -584,6 +631,7 @@ def build_portable_plan(profile_path: str, profile_sha256: str, adapter_build_pa
         extra_records.append({"path": row["path"], "sha256": row["sha256"]})
 
     listeners, handlers = _plain_initialization_metadata(context["approved"])
+    handlers = core_handlers_for_modules(module_records,handlers,upgrade=True)
     plan = {
         "destination": destination, "copies": copies,
         "launch_records": launch_records, "module_records": module_records,
@@ -602,6 +650,8 @@ def build_portable_plan(profile_path: str, profile_sha256: str, adapter_build_pa
             "profile_sha256": context["profile_sha256"],
             "store_path": context["store_path"],
             "store_sha256": context["store_sha256"],
+            "profile": context["profile"], "app_root": context["app_root"],
+            "sqlite_summary": context.get("sqlite_summary"),
         },
     }
     plan["manifest"] = _manifest_from_plan(plan)
@@ -689,6 +739,7 @@ def validate_manifest_shape(value: object) -> dict:
             fail("bundle-manifest-module-name-invalid")
         if not require_ref(spec, "module").startswith("application/v5_server/"):
             fail("bundle-manifest-module-path-invalid")
+    core_handlers_for_modules(modules,value['handlers'])
     bootstrap_path = require_ref(value.get("bootstrap"), "bootstrap")
     if bootstrap_path != "application/v5_server/bootstrap/phase_runtime.py":
         fail("bundle-manifest-bootstrap-path-invalid")
@@ -845,7 +896,10 @@ def _assert_sources_unchanged(plan: dict) -> None:
     if context is not None:
         if _IMPORTER.digest_file(context["profile_path"]) != context["profile_sha256"]:
             fail("profile-changed-during-plan")
-        if _IMPORTER.digest_file(context["store_path"]) != context["store_sha256"]:
+        if context.get("sqlite_summary") is not None:
+            if _sqlite_summary(context) != context["sqlite_summary"]:
+                fail("formal-store-changed-during-plan")
+        elif _IMPORTER.digest_file(context["store_path"]) != context["store_sha256"]:
             fail("formal-store-changed-during-plan")
 
 
@@ -946,6 +1000,30 @@ def plan_summary(plan: dict, *, applied: bool = False, verification: dict | None
     }
 
 
+SQLITE_ACTIVATION_HELPERS = (
+    'tools/deploy/first_run.py',
+    'tools/deploy/save_archive.py',
+    'tools/deploy/save_inventory.py',
+    'tools/deploy/save_inventory_catalog.py',
+    'tools/deploy/migrate_sqlite_save.py',
+    'tools/deploy/legacy_json_bridge.py',
+    'tools/deploy/activate_sqlite_instance.py',
+    'tools/deploy/sqlite_activation_journal.py',
+    'tools/deploy/sqlite_promotion_source.py',
+    'tools/deploy/sqlite_promotion_verify.py',
+)
+
+
+def sqlite_activation_helpers():
+    """Exact reviewed historical reader closure, shared by CLI and build QA."""
+    from tools.deploy.legacy_json_bridge import verify_reader
+    legacy = verify_reader()
+    return (*SQLITE_ACTIVATION_HELPERS,
+            'tools/deploy/legacy_v1/legacy-manifest.json',
+            'tools/deploy/legacy_v1/README.md',
+            *('tools/deploy/legacy_v1/' + row['path'] for row in legacy['files']))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", required=True)
@@ -955,6 +1033,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--module-update", action="append", default=[])
     parser.add_argument("--launch-update", action="append", default=[])
     parser.add_argument("--extra-file", action="append", default=[])
+    parser.add_argument("--include-sqlite-activation", action="store_true",
+                        help="Include reviewed offline activation helpers in the immutable plan.")
     parser.add_argument("--apply", action="store_true",
                         help="create the new output directory; default is plan-only")
     args = parser.parse_args(argv)
@@ -962,9 +1042,17 @@ def main(argv: list[str] | None = None) -> int:
         updates = _IMPORTER.parse_module_updates(args.module_update)
         launch_updates = parse_launch_updates(args.launch_update)
         extras = parse_extra_files(args.extra_file)
+        if args.include_sqlite_activation:
+            for relative in sqlite_activation_helpers():
+                digest = _IMPORTER.digest_file(_IMPORTER.existing_path(ROOT / relative))
+                if relative in extras and extras[relative] != digest:
+                    fail("activation-helper-pin-mismatch")
+                extras[relative] = digest
         plan = build_portable_plan(args.profile, args.profile_sha, args.adapter_build,
                                    args.output, module_updates=updates, extra_files=extras,
                                    launch_updates=launch_updates)
+        if args.include_sqlite_activation and not set(_IMPORTER.SQLITE_MODULE_PATHS) <= set(plan['module_records']):
+            fail("activation-sqlite-modules-required")
         verification = None
         applied = False
         if args.apply:

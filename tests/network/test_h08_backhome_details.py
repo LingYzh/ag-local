@@ -249,6 +249,20 @@ class H08BackhomeDetailsTests(unittest.TestCase):
             self.codec, document=document, seed_records=[_record(self.seed_home)],
         )
 
+    def test_existing_capture_keeps_original_rooms_with_accepted_new_room(self):
+        current = _home(self.codec)
+        current['dorm'].append({'id': 11, 'pos_id': 201, 'archives_id': [],
+                                'exp': 0, 'liked_num': 0, 'give_furnitures': []})
+        with self.assertRaises(ValueError):
+            self.catalog.render(current)
+        details = _detail(self.codec)
+        details['dorms'].append({'id': 11, 'pos_id': 201, 'archives_id': [], 'exp': 0,
+            'liked_num': 0, 'give_furnitures': [], 'layout': {'temp_id': 0, 'furniture_pos_list': []}})
+        rendered = self.catalog.render(current, accepted_details=details)
+        self.assertEqual({row['id'] for row in rendered['dorms']}, set(range(5, 12)))
+        self.assertEqual(next(row for row in rendered['dorms'] if row['id'] == 5)['layout']['temp_id'], 701)
+        self.assertEqual(next(row for row in rendered['dorms'] if row['id'] == 11)['layout']['temp_id'], 0)
+
     def test_renders_one_canteen_and_six_dorms_over_current_provider(self):
         output = self.catalog.render(self.current_home)
         self.assertEqual(len(output["canteens"]), 1)

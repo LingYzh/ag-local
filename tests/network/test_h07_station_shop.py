@@ -319,6 +319,32 @@ class H07StationShopTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "purchase-limit"):
                     projector.apply(self._transaction(goods_id, values[10503]["timestamp"] + 2), balances, sources)
 
+    def test_sqlite_preview_borrows_shelf_until_purchase_or_monthly_refresh(self):
+        from v5_server.business.h09_runtime_state import RuntimeCheckpoint
+
+        values = _shop_values()
+        balances, sources = _balances(values)
+        original = shop.ShopProjector(values)
+        role = {'shop_projector': original}
+        initial = original.values()
+        candidate = deepcopy(role, RuntimeCheckpoint._readonly_memo(role))['shop_projector']
+        self.assertIsNot(candidate, original)
+        self.assertIs(candidate._shop_provider, original._shop_provider)
+        self.assertIs(candidate._currency_provider, original._currency_provider)
+        candidate.apply(self._transaction(99000001, _epoch() + 1), balances, sources)
+        self.assertNotEqual(candidate.values(), initial)
+        self.assertEqual(original.values(), initial)
+        bought = candidate.values()
+        role = {'shop_projector': candidate}
+        later = deepcopy(role, RuntimeCheckpoint._readonly_memo(role))['shop_projector']
+        later.advance(_NEXT_MONTH)
+        self.assertNotEqual(later.values(), bought)
+        public = later.render_into({})
+        public[20009].clear()
+        self.assertTrue(later.values()[20009])
+        self.assertEqual(candidate.values(), bought)
+        self.assertEqual(original.values(), initial)
+
     def test_monthly_rows_reset_at_utc8_first_0500_and_unlimited_rows_do_not(self):
         anchor = _epoch(2026, 10, 31, 4, 50)
         values = _shop_values(anchor=anchor)

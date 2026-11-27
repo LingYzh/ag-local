@@ -2,12 +2,22 @@
 from __future__ import annotations
 
 from copy import copy, deepcopy
+from types import MappingProxyType
 
 from v5_server.business import h07_chips_rules as rules
 from v5_server.business.h07_archive_texts import ARCHIVE_HERO_IDS, MINIMUM_EXP
+from v5_server.network.codec import Codec, CodecError, Field
 
 PROVIDER_COMMAND = 50001
-TRANSACTION_KINDS = frozenset({"chip_unlock", "chip_install"})
+REPLAY_KEY = (50001, "chips")
+# Reserved internal values namespace: protocol command IDs are positive and
+# fresh-policy markers use zero, so this private key stays JSON-sortable beside
+# them and can never be rendered as a wire provider.
+MIMIR_PRIVATE_KEY = -50001
+TRANSACTION_KINDS = frozenset({
+    "chip_unlock", "chip_install", "mimir_chip_manage", "mimir_chip_reset",
+    "mimir_plan_apply",
+})
 RULES_SHA256 = rules.RULES_SHA256
 NOTIFY_PROVIDER = False
 RESULT_ONLY_RESPONSE = True
@@ -16,6 +26,12 @@ RPC_SPECS = {
     50002: ("chip_unlock", "p50_pb.cs_50002", "p50_pb.sc_50003", {"id"}, set()),
     50018: ("chip_install", "p50_pb.cs_50018", "p50_pb.sc_50019",
             {"hero_id", "slot_id", "secondary"}, set()),
+    50006: ("mimir_chip_manage", "p50_pb.cs_50006", "p50_pb.sc_50007",
+            {"kernel_id", "secondary_id", "oper"}, set()),
+    50014: ("mimir_plan_apply", "p50_pb.cs_50014", "p50_pb.sc_50015",
+            {"kernel_chip_id", "proposal_id"}, set()),
+    50016: ("mimir_chip_reset", "p50_pb.cs_50016", "p50_pb.sc_50017",
+            {"kernel_id"}, set()),
 }
 _FIELDS = {1: "unlock_kernel_chip", 2: "unlock_secondary_chip",
            3: "unlock_hero_chip", 4: "unlock_reviser_chip"}
@@ -24,6 +40,101 @@ for _chip_id, _config in rules.CHIPS.items():
     if _config[0] == 3:
         _HERO_SLOTS.setdefault(_config[1], set()).add(_config[2])
 _HERO_IDS = frozenset(_HERO_SLOTS)
+_PROVIDER_FIELDS = frozenset((*_FIELDS.values(), "hero_chip_state"))
+_MIMIR_KERNEL_IDS = frozenset(
+    chip_id for chip_id, config in rules.CHIPS.items() if config[0] == 1
+)
+_MIMIR_SECONDARY_IDS = frozenset(
+    chip_id for chip_id, config in rules.CHIPS.items() if config[0] == 2
+)
+
+# Fixed compatibility extension for the reviewed current client. Codec itself
+# remains closed to unknown messages and fields; only initialization's
+# controlled codec clone receives these exact descriptors.
+CODEC_EXTENSIONS = MappingProxyType({
+    "p50_pb.cs_50006": (
+        Field("kernel_id", 1, "uint32", "required", None),
+        Field("secondary_id", 2, "uint32", "required", None),
+        Field("oper", 3, "uint32", "required", None),
+    ),
+    "p50_pb.sc_50007": (Field("result", 1, "uint32", "required", None),),
+    "p50_pb.cs_50016": (Field("kernel_id", 1, "uint32", "required", None),),
+    "p50_pb.sc_50017": (Field("result", 1, "uint32", "required", None),),
+})
+
+
+def apply_codec_extensions(codec):
+    """Return a strict codec clone with only reviewed Mimir messages added."""
+    if not isinstance(codec, Codec) or type(getattr(codec, "messages", None)) is not MappingProxyType:
+        raise CodecError("invalid extension codec")
+    messages = dict(codec.messages)
+    for name, extension_fields in CODEC_EXTENSIONS.items():
+        current = messages.get(name)
+        if current is None:
+            messages[name] = extension_fields
+            continue
+        if current == extension_fields:
+            continue
+        by_number = {field.number: field for field in current}
+        by_name = {field.name: field for field in current}
+        for field in extension_fields:
+            if field.number in by_number or field.name in by_name:
+                raise CodecError("Mimir codec extension collision")
+        # A partial pre-existing definition would create a message that is
+        # neither the frozen contract nor the complete reviewed extension.
+        raise CodecError("Mimir codec extension collision")
+    clone = copy(codec)
+    clone.messages = MappingProxyType(messages)
+    return clone
+
+
+def _provider_with_owned_fields(base, source, *, detached):
+    if type(source) is not dict:
+        _fail("provider-invalid")
+    result = deepcopy(base) if detached and type(base) is dict else (
+        dict(base) if type(base) is dict else {}
+    )
+    for field in _PROVIDER_FIELDS:
+        if field in source:
+            result[field] = deepcopy(source[field]) if detached else source[field]
+        else:
+            result.pop(field, None)
+    return result
+
+
+def export_mimir_loadouts(projector):
+    """Copy the current private loadout DTO, preserving legacy unknown state."""
+    value = getattr(projector, "_mimir_loadouts", None)
+    if type(value) is not dict:
+        return None
+    return deepcopy(value)
+
+
+def fresh_mimir_loadouts(provider):
+    """Mark only currently owned configured kernels known-empty on a fresh save."""
+    if type(provider) is not dict or type(provider.get("unlock_kernel_chip")) is not list:
+        return {}
+    return {
+        kernel: [] for kernel in provider["unlock_kernel_chip"]
+        if _uint(kernel, 1) and kernel in _MIMIR_KERNEL_IDS
+    }
+
+
+def mimir_loadout_for_kernel(values, kernel_id):
+    """Return an explicitly known current loadout, or None for unknown."""
+    if type(values) is not dict or MIMIR_PRIVATE_KEY not in values:
+        return None
+    loadouts = values[MIMIR_PRIVATE_KEY]
+    if type(loadouts) is not dict:
+        _fail("mimir-loadouts-invalid")
+    provider = values.get(PROVIDER_COMMAND)
+    if type(provider) is not dict:
+        _fail("mimir-provider-unavailable")
+    loadouts = _validate_mimir_loadouts(loadouts, provider)
+    if kernel_id not in loadouts:
+        return None
+    row = loadouts[kernel_id]
+    return list(row)
 
 
 def _fail(code):
@@ -76,6 +187,71 @@ def _provider(value):
                 _fail("provider-invalid")
             seen_slots.add(config[2])
     return value
+
+
+def _fresh_policy_v10(values):
+    marker = values.get(0) if type(values) is dict else None
+    return type(marker) is dict and marker.get("fresh_policy_version") == 10
+
+
+def _validate_mimir_secondary(chips, provider, *, require_owned):
+    if (type(chips) is not list or len(chips) > 2
+            or any(not _uint(chip, 1) or chip not in _MIMIR_SECONDARY_IDS for chip in chips)
+            or len(chips) != len(set(chips))):
+        _fail("mimir-secondary-invalid")
+    unlocked = provider.get("unlock_secondary_chip", [])
+    if (type(unlocked) is not list
+            or any(not _uint(chip, 1) or chip not in _MIMIR_SECONDARY_IDS
+                   for chip in unlocked)
+            or len(unlocked) != len(set(unlocked))):
+        _fail("mimir-secondary-provider-invalid")
+    if require_owned and any(chip not in unlocked for chip in chips):
+        _fail("mimir-secondary-unowned")
+    seen_spec_chars = set()
+    for chip in chips:
+        # In the pinned ChipCfg projection, tuple[1] is spec_char. It is zero
+        # for all currently supported type-2 chips, but remains enforced for
+        # any future reviewed row with a nonzero restriction.
+        spec_char = rules.CHIPS[chip][1]
+        if spec_char and spec_char in seen_spec_chars:
+            _fail("mimir-secondary-mutually-exclusive")
+        if spec_char:
+            seen_spec_chars.add(spec_char)
+    return list(chips)
+
+
+def _validate_mimir_loadouts(value, provider):
+    if type(value) is not dict:
+        _fail("mimir-loadouts-invalid")
+    unlocked_kernels = provider.get("unlock_kernel_chip", [])
+    if (type(unlocked_kernels) is not list
+            or any(not _uint(kernel, 1) or kernel not in _MIMIR_KERNEL_IDS
+                   for kernel in unlocked_kernels)
+            or len(unlocked_kernels) != len(set(unlocked_kernels))):
+        _fail("mimir-kernel-provider-invalid")
+    result = {}
+    for kernel, chips in value.items():
+        if (not _uint(kernel, 1) or kernel not in _MIMIR_KERNEL_IDS
+                or kernel not in unlocked_kernels):
+            _fail("mimir-loadouts-invalid")
+        result[kernel] = _validate_mimir_secondary(chips, provider, require_owned=True)
+    return result
+
+
+def _current_provider(values, stored):
+    base = values.get(PROVIDER_COMMAND) if type(values) is dict else None
+    if base is None:
+        base = stored
+    if type(base) is not dict:
+        _fail("provider-invalid")
+    result = deepcopy(base)
+    # The two 50001 domains have disjoint DTO fields. Keep proposal rows from
+    # h07_mimir_plans while taking chip fields from this projector's state.
+    if type(stored) is dict:
+        for field in _PROVIDER_FIELDS:
+            if field in stored:
+                result[field] = deepcopy(stored[field])
+    return _provider(result)
 
 
 def _heroes(own):
@@ -149,7 +325,19 @@ def allowed_targets(values):
     if type(values) is not dict or type(values.get(PROVIDER_COMMAND)) is not dict:
         return {}
     # Eligibility is re-evaluated at execution, using the current replayed hero.
-    return {"chip_unlock": set(rules.CHIPS), "chip_install": set(_HERO_IDS)}
+    kernel_rows = values[PROVIDER_COMMAND].get("unlock_kernel_chip", [])
+    if (type(kernel_rows) is not list
+            or any(not _uint(kernel, 1) or kernel not in _MIMIR_KERNEL_IDS
+                   for kernel in kernel_rows)
+            or len(kernel_rows) != len(set(kernel_rows))):
+        return {}
+    kernels = {chip for chip in kernel_rows
+               if chip in _MIMIR_KERNEL_IDS}
+    return {
+        "chip_unlock": set(rules.CHIPS), "chip_install": set(_HERO_IDS),
+        "mimir_chip_manage": kernels, "mimir_chip_reset": kernels,
+        "mimir_plan_apply": kernels,
+    }
 
 
 def validate_intent(transaction):
@@ -160,6 +348,32 @@ def validate_intent(transaction):
             or type(transaction.get("request")) is not dict):
         _fail("intent-invalid")
     request = transaction["request"]
+    kind = transaction["kind"]
+    if kind == "mimir_chip_manage":
+        if (set(request) != {"kernel_id", "secondary_id", "oper"}
+                or not _uint(request.get("kernel_id"), 1)
+                or request["kernel_id"] != transaction["target_id"]
+                or request["kernel_id"] not in _MIMIR_KERNEL_IDS
+                or not _uint(request.get("secondary_id"), 1)
+                or request["secondary_id"] not in _MIMIR_SECONDARY_IDS
+                or type(request.get("oper")) is not int
+                or request["oper"] not in (1, 2)):
+            _fail("intent-invalid")
+        return
+    if kind == "mimir_chip_reset":
+        if (set(request) != {"kernel_id"} or not _uint(request.get("kernel_id"), 1)
+                or request["kernel_id"] != transaction["target_id"]
+                or request["kernel_id"] not in _MIMIR_KERNEL_IDS):
+            _fail("intent-invalid")
+        return
+    if kind == "mimir_plan_apply":
+        if (set(request) != {"kernel_chip_id", "proposal_id"}
+                or not _uint(request.get("kernel_chip_id"), 1)
+                or request["kernel_chip_id"] != transaction["target_id"]
+                or request["kernel_chip_id"] not in _MIMIR_KERNEL_IDS
+                or not _uint(request.get("proposal_id"), 1)):
+            _fail("intent-invalid")
+        return
     if transaction["kind"] == "chip_unlock":
         if (set(request) != {"id"} or not _uint(request.get("id"), 1)
                 or request["id"] != transaction["target_id"]
@@ -193,6 +407,15 @@ def make_transaction(command, request, now):
     elif command == 50018:
         kind = "chip_install"
         target_id = request.get("hero_id") if type(request) is dict else None
+    elif command == 50006:
+        kind = "mimir_chip_manage"
+        target_id = request.get("kernel_id") if type(request) is dict else None
+    elif command == 50014:
+        kind = "mimir_plan_apply"
+        target_id = request.get("kernel_chip_id") if type(request) is dict else None
+    elif command == 50016:
+        kind = "mimir_chip_reset"
+        target_id = request.get("kernel_id") if type(request) is dict else None
     else:
         return None
     candidate = {"kind": kind, "target_id": target_id, "items": [],
@@ -205,17 +428,89 @@ def make_transaction(command, request, now):
 
 
 class Projector:
+    PROVIDER_COMMAND = PROVIDER_COMMAND
+    REPLAY_KEY = REPLAY_KEY
+
     def __init__(self, values):
         self._provider = deepcopy(values.get(PROVIDER_COMMAND)) if type(values) is dict else None
+        if type(values) is dict and MIMIR_PRIVATE_KEY in values:
+            if type(values[MIMIR_PRIVATE_KEY]) is not dict:
+                _fail("mimir-loadouts-invalid")
+            self._mimir_loadouts = deepcopy(values[MIMIR_PRIVATE_KEY])
+        else:
+            self._mimir_loadouts = {}
+            if (_fresh_policy_v10(values) and type(self._provider) is dict
+                    and type(self._provider.get("unlock_kernel_chip")) is list):
+                self._mimir_loadouts = {
+                    kernel: [] for kernel in self._provider["unlock_kernel_chip"]
+                    if kernel in _MIMIR_KERNEL_IDS
+                }
+        if type(self._provider) is dict:
+            _provider(self._provider)
+            self._mimir_loadouts = _validate_mimir_loadouts(
+                self._mimir_loadouts, self._provider,
+            )
+
+    def replay_into(self, values):
+        if self._provider is not None:
+            base = values.get(PROVIDER_COMMAND)
+            if type(base) is not dict:
+                base = self._provider
+            values[PROVIDER_COMMAND] = _provider_with_owned_fields(
+                base, self._provider, detached=False,
+            )
+        values[MIMIR_PRIVATE_KEY] = deepcopy(
+            getattr(self, "_mimir_loadouts", {}),
+        )
+        return values
+
+    def private_response_dto(self):
+        return {"mimir_loadouts": deepcopy(getattr(self, "_mimir_loadouts", {}))}
 
     def preview(self, transaction, own, values, *, shared=False):
         validate_intent(transaction)
         if type(own) is not dict or type(values) is not dict:
             _fail("projection-invalid")
         trial = copy(self)
-        provider = deepcopy(self._provider if self._provider is not None else values.get(PROVIDER_COMMAND))
-        _provider(provider)
+        provider = _current_provider(values, getattr(self, "_provider", None))
+        loadouts = _validate_mimir_loadouts(
+            getattr(self, "_mimir_loadouts", values.get(MIMIR_PRIVATE_KEY, {})),
+            provider,
+        )
+        trial._mimir_loadouts = deepcopy(loadouts)
         own_candidate = own if shared else deepcopy(own)
+        if transaction["kind"] in {"mimir_chip_manage", "mimir_chip_reset", "mimir_plan_apply"}:
+            request = transaction["request"]
+            kernel_id = request.get("kernel_id", request.get("kernel_chip_id"))
+            if kernel_id not in provider["unlock_kernel_chip"]:
+                _fail("mimir-kernel-unowned")
+            current = loadouts.get(kernel_id)
+            if transaction["kind"] == "mimir_chip_manage":
+                if current is None:
+                    _fail("mimir-loadout-unknown-clear-first")
+                oper, secondary = request["oper"], request["secondary_id"]
+                if oper == 1 and secondary not in provider["unlock_secondary_chip"]:
+                    _fail("mimir-secondary-unowned")
+                desired = list(current)
+                if oper == 1:
+                    if secondary not in desired:
+                        desired.append(secondary)
+                elif secondary in desired:
+                    desired.remove(secondary)
+                _validate_mimir_secondary(desired, provider, require_owned=True)
+                trial._mimir_loadouts[kernel_id] = desired
+            elif transaction["kind"] == "mimir_chip_reset":
+                trial._mimir_loadouts[kernel_id] = []
+            else:
+                from v5_server.business import h07_mimir_plans
+                h07_mimir_plans.validate_apply_request(provider, request)
+                proposal = next(row for row in provider.get("proposals", [])
+                                if row["id"] == request["proposal_id"])
+                trial._mimir_loadouts[kernel_id] = _validate_mimir_secondary(
+                    list(proposal.get("secondary", [])), provider, require_owned=True,
+                )
+            trial._provider = provider
+            return trial, own_candidate, {}, {}
         if transaction["kind"] == "chip_install":
             hero_id = transaction["target_id"]
             request = transaction["request"]
@@ -286,6 +581,10 @@ class Projector:
                 _fail("cost-unconfigured")
             costs[item_id] = costs.get(item_id, 0) + amount
         provider[field].append(chip)
+        if chip_type == 1:
+            # A genuinely acquired kernel starts with an explicitly empty
+            # list. Duplicate unlock RPCs above never create a known state.
+            trial._mimir_loadouts[chip] = []
         trial._provider = provider
         return trial, own_candidate, costs, {}
 
@@ -302,6 +601,7 @@ class Projector:
                 _fail("inventory-insufficient-or-invalid")
             next_balances[item_id], next_sources[item_id] = current - amount, 15009
         self._provider = trial._provider
+        self._mimir_loadouts = trial._mimir_loadouts
         balances.clear()
         balances.update(next_balances)
         sources.clear()
@@ -310,5 +610,10 @@ class Projector:
 
     def render_into(self, values):
         if self._provider is not None:
-            values[PROVIDER_COMMAND] = deepcopy(self._provider)
+            base = values.get(PROVIDER_COMMAND)
+            if type(base) is not dict:
+                base = self._provider
+            values[PROVIDER_COMMAND] = _provider_with_owned_fields(
+                base, self._provider, detached=True,
+            )
         return values

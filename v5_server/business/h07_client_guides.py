@@ -109,6 +109,36 @@ def render_guide_overlay(values: Any, settings: Any,
     if type(settings) is not dict:
         _fail("settings-shape")
     transactions = settings.get("role_transactions", [])
+    if type(transactions) is not list:
+        from v5_server.business.h09_history import HistoryView
+        if not isinstance(transactions, HistoryView):
+            _fail("transaction-ledger")
+        backend = getattr(transactions._reader, "__self__", None)
+        if backend is None or backend.heads.get("role") != transactions.head:
+            _fail("transaction-ledger")
+        if now is not None and len(transactions) and transactions[-1]["timestamp"] > now:
+            _fail("transaction-order")
+        index = backend.index_set("weak-guide-finished")
+        rows = backend.query_facts("role", kind="weak_guide_finish", limit=len(WEAK_GUIDE_IDS) + 1)
+        if len(rows) > len(WEAK_GUIDE_IDS):
+            _fail("transaction-ledger")
+        pending = [row for row in transactions.iter_pending()
+                   if type(row) is dict and row.get("kind") == "weak_guide_finish"]
+        guides = [row for _, row in rows] + pending
+        if 12111 not in values and not guides:
+            return None
+        history = _checked_history(values, required=True)
+        assert history is not None
+        seen, projected = set(history), list(history)
+        for offset, transaction in enumerate(guides):
+            validate_guide_transaction(transaction)
+            target = transaction["target_id"]
+            if target in seen or (offset < len(rows) and target not in index) or (offset >= len(rows) and target in index):
+                _fail("duplicate-transaction")
+            seen.add(target)
+            projected.append(target)
+        values[12111]["mod_guide_list"] = projected
+        return None
     if type(transactions) is not list or len(transactions) > _MAX_ROLE_TRANSACTIONS:
         _fail("transaction-ledger")
 
@@ -120,6 +150,12 @@ def render_guide_overlay(values: Any, settings: Any,
         from v5_server.business.h07_gear_rpc import module_for_kind, validate_transaction
         if module_for_kind(transaction.get("kind")) is not None:
             validate_transaction(transaction)
+        elif transaction.get('kind') == 'hero_proficiency':
+            from v5_server.business.h07_role_transactions import validate_proficiency_transaction
+            validate_proficiency_transaction(transaction)
+        elif transaction.get('kind') == 'mainline_instance_reward':
+            from v5_server.business.h08_item_grants import validate_mainline_instance_transaction
+            validate_mainline_instance_transaction(transaction)
         elif transaction.get("kind") in ("hero_one_key", "weapon_one_key"):
             from v5_server.business.h07_character_growth import validate_intent_shape
             if not validate_intent_shape(transaction):

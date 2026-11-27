@@ -46,7 +46,9 @@ try {
     $taskProfileSha=Get-FileSha $taskProfilePath
     if ($ExpectedProfileSha256 -and $taskProfileSha -cne $ExpectedProfileSha256) { throw 'profile-pin' }
     $taskProfile=Read-Json $taskProfilePath
-    if ($taskProfile.format_version -ne 3 -or $taskProfile.deployment_instance.path -cne $taskDeployment -or
+    if (($taskProfile.format_version -ne 3 -and $taskProfile.format_version -ne 4) -or
+        ($taskProfile.format_version -eq 4 -and $taskProfile.store_kind -cne 'sqlite-events-v1') -or
+        $taskProfile.deployment_instance.path -cne $taskDeployment -or
         $taskProfile.deployment_instance.sha256 -cne $DeploymentSha256) { throw 'profile-binding' }
     $taskPython=Plain-Path $taskProfile.python.path $false
     $taskRuntime=Plain-Path $taskLayout.runtime_root $true

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 from collections import deque
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from datetime import datetime, timedelta, timezone
 import hashlib
 import http.client
@@ -19,6 +19,7 @@ import os
 from pathlib import Path
 import queue
 import re
+import signal
 import socket
 import subprocess
 import sys
@@ -67,12 +68,14 @@ V3_LAUNCH_PATHS = V2_LAUNCH_PATHS + (
     "tools/lab/current_user_client.py", "tools/lab/current_user_runtime.py",
     "tools/lab/start-current-user-client.ps1", "tools/lab/login_state_policy.py",
 )
+V4_LAUNCH_PATHS = V3_LAUNCH_PATHS + ("tools/deploy/save_storage.py",)
 DATA_GUARD_NAMES = {
     "SDK-cache-ownership.json", "local-sdk-cache-seed.json", "local-initialization-session.json",
     "local-hall-seed-v5.json", "h07-content-config-v5.json", "sdk-initialization-login-config.json",
 }
 _HASH = re.compile(r"[0-9a-f]{64}\Z", re.ASCII)
 _UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\Z", re.ASCII)
+_DIAGNOSTIC_CODE = re.compile(r"[a-zA-Z][a-zA-Z0-9_-]{0,127}\Z", re.ASCII)
 MAX_CONTROL_BYTES = 64 * 1024
 # Catalog replies are larger than commands. Keep the input boundary unchanged.
 MAX_CONTROL_RESPONSE_BYTES = 1024 * 1024
@@ -102,6 +105,24 @@ def _json(raw):
                           parse_constant=lambda _value: _fail("invalid-json-number"))
     except (UnicodeError, ValueError, RecursionError):
         _fail("invalid-json")
+
+
+def _verified_pre_listener_rejection(raw, instance, phase):
+    if not raw.endswith(b"\n") or raw.count(b"\n") != 1:
+        return False
+    try:
+        value = _json(raw)
+    except ServiceError:
+        return False
+    if value == {"event": "admission_failed", "code": "MODULE_PATH_MISMATCH"}:
+        return True
+    if (type(value) is not dict or set(value) != {"event", "instance", "phase", "code"}
+            or value.get("event") != "phase_rejected" or value.get("instance") != instance
+            or value.get("phase") != phase):
+        return False
+    code = value.get("code")
+    return (type(code) is str and 1 <= len(code) <= 128
+            and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", code) is not None)
 
 
 def _plain(path, *, directory=False):
@@ -149,7 +170,8 @@ class DesktopControl:
         self.owner = owner
         # The controller protocol is UTF-8 JSON bytes. Avoid decoding through
         # sys.stdin's locale-dependent text wrapper (CP936 on some Windows hosts).
-        self.input = input_stream if input_stream is not None else getattr(sys.stdin, "buffer", sys.stdin)
+        buffered = getattr(sys.stdin, "buffer", sys.stdin)
+        self.input = input_stream if input_stream is not None else getattr(buffered, "raw", buffered)
         self.output = output_stream if output_stream is not None else sys.stdout
         self.requests = queue.Queue(maxsize=32)
         self.closed = False
@@ -234,7 +256,6 @@ class DesktopControl:
         if stage not in {"checking", "preparing", "starting", "binding", "stopping"}:
             _fail("desktop-stage-invalid")
         self.send("progress", stage=stage, at=datetime.now(timezone.utc).isoformat())
-
     def check_parent(self):
         if self.error:
             _fail("desktop-control-invalid")
@@ -248,6 +269,12 @@ class DesktopControl:
         self.send("gm-response", requestId=request_id, result=result)
 
 
+class _OwnedParser:
+    """Translate producer validation failures into the bounded owner protocol."""
+    def error(self, _message):
+        raise ServiceError("startup-preparation-invalid")
+
+
 def _progress(desktop, stage, message):
     if desktop is None:
         print(message, flush=True)
@@ -258,18 +285,28 @@ def _progress(desktop, stage, message):
 def _service_snapshot(profile, manifest, binding, instance, started_at, expiry, state):
     config = _json(_verified(manifest["artifacts"]["settings_store_config"]))
     store_path = _plain(Path(profile["store_path"]))
-    with store_path.open("rb") as stream:
-        before = os.fstat(stream.fileno())
-        raw = stream.read(MAX_STORE_BYTES + 1)
-        after = os.fstat(stream.fileno())
-    if len(raw) > MAX_STORE_BYTES or (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
-        _fail("store-metadata-drift")
-    store = _json(raw)
-    if (type(store) is not dict or store.get("format_version") != 7
-            or store.get("binding") != config.get("binding")
-            or type(store.get("revision")) is not int or not 0 <= store["revision"] <= 2**53 - 1
-            or type(store.get("role_transactions")) is not list):
-        _fail("store-metadata-invalid")
+    if profile.get("format_version") == 4:
+        from tools.deploy.save_storage import read_sqlite_save
+        summary = read_sqlite_save(store_path, config["binding"], config["save_id"])
+        revision, count = summary["revision"], summary["transaction_count"]
+        updated_at = datetime.fromtimestamp(summary["updated_at_ms"] / 1000, timezone.utc).isoformat()
+        if not 0 <= revision <= 2**53 - 1 or not 0 <= count <= 2**53 - 1:
+            _fail("store-metadata-invalid")
+    else:
+        with store_path.open("rb") as stream:
+            before = os.fstat(stream.fileno())
+            raw = stream.read(MAX_STORE_BYTES + 1)
+            after = os.fstat(stream.fileno())
+        if len(raw) > MAX_STORE_BYTES or (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
+            _fail("store-metadata-drift")
+        store = _json(raw)
+        if (type(store) is not dict or store.get("format_version") != 7
+                or store.get("binding") != config.get("binding")
+                or type(store.get("revision")) is not int or not 0 <= store["revision"] <= 2**53 - 1
+                or type(store.get("role_transactions")) is not list):
+            _fail("store-metadata-invalid")
+        revision, count = store["revision"], len(store["role_transactions"])
+        updated_at = datetime.fromtimestamp(before.st_mtime, timezone.utc).isoformat()
     ready = state == "READY"
     listeners = [{"capability": row["capability"], "address": row["address"],
                   "port": row["port"], "ready": ready} for row in manifest["listeners"]]
@@ -279,9 +316,8 @@ def _service_snapshot(profile, manifest, binding, instance, started_at, expiry, 
         "manifestSha256": binding["sha256"], "profileSha256": profile["_desktop_profile_sha256"],
         "startedAt": started_at.isoformat(), "expiresAt": None,
         "outputDirectory": manifest["cwd"], "listeners": listeners,
-        "save": {"verified": True, "revision": store["revision"],
-                 "transactionCount": len(store["role_transactions"]),
-                 "updatedAt": datetime.fromtimestamp(before.st_mtime, timezone.utc).isoformat()},
+        "save": {"verified": True, "revision": revision,
+                 "transactionCount": count, "updatedAt": updated_at},
     }
 
 
@@ -323,6 +359,15 @@ def _deployment(profile):
     return _deployment_from_module(profile, _deployment_module(profile))
 
 
+def _cli_client_runtime(profile):
+    relative = "tools/lab/current_user_runtime.py"
+    source = ROOT / relative
+    raw = _verified({"path": str(source), "sha256": profile["launch_files"][relative]})
+    module = types.ModuleType("verified_cli_client_runtime")
+    exec(compile(raw, str(source), "exec"), module.__dict__)
+    return module
+
+
 def _inside(path, root):
     try:
         Path(path).relative_to(Path(root))
@@ -343,12 +388,17 @@ def load_profile(path):
     elif version == 2:
         fields = PROFILE_FIELDS | {"deployment_instance"}
         launch_paths = V2_LAUNCH_PATHS
-    elif version == 3:
+    elif version in (3, 4):
         fields = PROFILE_FIELDS | {"deployment_instance", "client_adapter_manifest"}
-        launch_paths = V3_LAUNCH_PATHS
+        if version == 4:
+            fields |= {"store_kind"}
+        launch_paths = V4_LAUNCH_PATHS if version == 4 else V3_LAUNCH_PATHS
     else:
         _fail("profile-contract-invalid")
     if (set(profile) != fields
+            or (version == 4 and (profile.get("store_kind") != "sqlite-events-v1"
+                                  or type(profile.get("store_path")) is not str
+                                  or Path(profile.get("store_path", "")).suffix not in (".sqlite3", ".db")))
             or (profile["ttl_seconds"] is not None and (
                 type(profile["ttl_seconds"]) is not int or not 30 <= profile["ttl_seconds"] <= 3600))
             or type(profile["data_root"]) is not str
@@ -421,18 +471,49 @@ def load_profile(path):
     # Verify source and immutable inputs before importing any project module.
     for spec in [approved["bootstrap"], *approved["modules"].values(), *approved["artifacts"].values()]:
         _verified(spec)
+    if version == 4:
+        names = ("h09_history", "h09_sqlite_schema", "h09_sqlite_store", "h09_state_schema",
+                     "h09_state_codec", "h09_state_parts", "h09_runtime_state", "h09_settings_store", "h09_receipts",
+                     "h09_confirmed_effects")
+        if 'v5_server.business.h09_actual_login' in approved['modules']:
+            names += ('h09_actual_login',)
+        for name in names:
+            spec = approved["modules"].get("v5_server.business." + name)
+            if type(spec) is not dict or spec.get("path") != str(ROOT / "v5_server" / "business" / (name + ".py")):
+                _fail("sqlite-module-binding-invalid")
+        for name, relative in (("v5_server", "v5_server/__init__.py"),
+                               ("v5_server.business", "v5_server/business/__init__.py"),
+                               ("v5_server.business.h06_session", "v5_server/business/h06_session.py")):
+            spec = approved["modules"].get(name)
+            if type(spec) is not dict or spec.get("path") != str(ROOT / relative):
+                _fail("sqlite-module-binding-invalid")
+        sys.path.insert(0, str(ROOT))
     template_raw = _verified(profile["client_plan_template"])
     template = _json(template_raw)
     if type(template) is not dict or len(template) != 38:
         _fail("client-template-invalid")
     _validate_client_template_artifacts(template, approved)
     config = _json(_verified(approved["artifacts"]["settings_store_config"]))
-    if config.get("format_version") != 7 or config.get("path") != profile["store_path"]:
+    if config.get("format_version") != (8 if version == 4 else 7) or config.get("path") != profile["store_path"]:
         _fail("store-config-invalid")
     store_path = _plain(Path(profile["store_path"]))
-    state = _json(_read(store_path, MAX_STORE_BYTES))
-    if type(state) is not dict or state.get("format_version") != 7 or state.get("binding") != config.get("binding"):
-        _fail("store-binding-invalid")
+    if version == 4:
+        from tools.lab import local_service_binding
+        try:
+            local_service_binding._validate_settings_config(config, store_path, approved, "store-config-invalid")
+        except local_service_binding.BindingError:
+            _fail("store-config-invalid")
+        if config.get("storage_kind") != "sqlite-events-v1" or config.get("save_id") != layout["installation_id"]:
+            _fail("store-config-invalid")
+        from tools.deploy.save_storage import read_sqlite_save
+        try:
+            read_sqlite_save(store_path, config.get("binding"), config["save_id"])
+        except (OSError, ValueError, RuntimeError):
+            _fail("store-binding-invalid")
+    else:
+        state = _json(_read(store_path, MAX_STORE_BYTES))
+        if type(state) is not dict or state.get("format_version") != 7 or state.get("binding") != config.get("binding"):
+            _fail("store-binding-invalid")
     guards = profile["guard_hashes"]
     if type(guards) is not dict or set(guards) != DATA_GUARD_NAMES:
         _fail("guard-set-invalid")
@@ -805,11 +886,11 @@ class OwnedPhase:
         stderr_path = self.output / "service-stderr.txt"
         if cleanup_kind == "admission-rejected-no-listener":
             raw = _read(stderr_path, 4096)
-            try:
-                if (not raw.endswith(b"\n") or raw.count(b"\n") != 1 or
-                        _json(raw) != {"event": "admission_failed", "code": "MODULE_PATH_MISMATCH"}):
-                    _fail("admission-rejection-unverified")
-            except (ValueError, UnicodeError):
+            # The approved initialization runner emits phase_rejected from its
+            # prepare-exception path before entering serve(). Require the exact
+            # bound phase identity in addition to the drained/exited child below.
+            if not _verified_pre_listener_rejection(
+                    raw, self.instance, self.manifest.get("phase")):
                 _fail("admission-rejection-unverified")
         elif stderr_path.stat().st_size:
             _fail("service-stderr-not-empty")
@@ -835,7 +916,16 @@ def _preview_launcher(deployment=None):
     result = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True,
                             encoding="utf-8-sig", timeout=60, env=environment)
     if result.returncode != 0:
-        _fail("client-launcher-preview-failed")
+        error = ServiceError("client-launcher-preview-failed")
+        if len(result.stdout) <= 4096:
+            try:
+                detail = _json(result.stdout.encode("utf-8"))
+                code = detail.get("error") if type(detail) is dict else None
+                if type(code) is str and _DIAGNOSTIC_CODE.fullmatch(code):
+                    error.preview_code = code
+            except ServiceError:
+                pass
+        raise error
     value = _json(result.stdout.encode("utf-8"))
     if (type(value) is not dict or value.get("mode") != "Preview"
             or any(value.get(flag) is not True for flag in
@@ -852,12 +942,176 @@ def _input_commands(commands):
         commands.put("stop")
 
 
-def run(profile_path, check=False, desktop=None):
+class CliConsole:
+    """One foreground owner with JSON output and bounded command lines."""
+
+    def __init__(self):
+        self.closed = False
+        self.interrupted = False
+        self.stage = None
+
+    def send(self, event, **payload):
+        if not self.closed:
+            try:
+                print(json.dumps({"version": 1, "event": event, **payload},
+                                 ensure_ascii=True, allow_nan=False, separators=(",", ":")), flush=True)
+            except (OSError, ValueError):
+                self.closed = True
+
+    def progress(self, stage):
+        self.stage = stage
+        self.send("progress", stage=stage)
+
+    def interrupt(self, _signal, _frame):
+        self.interrupted = True
+
+    @staticmethod
+    def read_commands(commands):
+        buffered = getattr(sys.stdin, "buffer", sys.stdin)
+        stream = getattr(buffered, "raw", buffered)
+        newline = "\n" if stream is sys.stdin else b"\n"
+        try:
+            while True:
+                line = stream.readline(64)
+                if not line:
+                    break
+                if not line.endswith(newline) and len(line) == 64:
+                    while line and not line.endswith(newline):
+                        line = stream.readline(64)
+                    commands.put("invalid")
+                else:
+                    if isinstance(line, bytes):
+                        line = line.decode("ascii", errors="replace")
+                    commands.put(line.strip().lower())
+        except OSError:
+            pass
+        finally:
+            commands.put(None)
+
+
+def _cli_loop(cli, phase, client_runtime, state_root, seed_id, snapshot, shutdown_guards):
+    commands = queue.Queue(maxsize=8)
+    threading.Thread(target=cli.read_commands, args=(commands,), daemon=True).start()
+    owner_closed = False
+    stop_block = None
+    while True:
+        if phase.process.poll() is not None:
+            _fail("owned-process-exited")
+        try:
+            if cli.closed or owner_closed:
+                command = None
+            elif cli.interrupted:
+                cli.interrupted = False
+                command = "stop"
+            else:
+                command = commands.get(timeout=0.5)
+        except queue.Empty:
+            continue
+        except KeyboardInterrupt:
+            command = "stop"
+        if command is None or command == "stop":
+            owner_closed = command is None
+            try:
+                shutdown_guards.enter_context(client_runtime.Lease(state_root))
+            except (OSError, client_runtime.ClientError) as error:
+                code = "client-lease-busy" if str(error) == "client-lease-busy" else "client-lease-unavailable"
+                if not owner_closed or code != stop_block:
+                    cli.send("stop-blocked", code=code)
+                stop_block = code
+                if owner_closed:
+                    time.sleep(1)
+                continue
+            return "eof" if owner_closed else "command"
+        if command == "status":
+            try:
+                phase.status()
+                phase.health(seed_id)
+                cli.send("status", snapshot=snapshot())
+            except (ServiceError, OSError, http.client.HTTPException):
+                cli.send("command-rejected", code="cli-service-status-unverified")
+        elif command == "diagnostics":
+            try:
+                cli.send("diagnostics", **_cli_timings(phase.output))
+            except (ServiceError, OSError):
+                cli.send("command-rejected", code="cli-diagnostics-unavailable")
+        elif command:
+            cli.send("command-rejected", code="cli-command-invalid")
+
+
+def _cli_timings(output):
+    result = {"outputDirectory": str(output)}
+    timings = output / "startup-timings.json"
+    if timings.exists():
+        row = _json(_read(timings, 4096))
+        if type(row) is not dict or type(row.get("durations_ms")) is not dict:
+            _fail("cli-startup-timings-invalid")
+        durations = {key: row["durations_ms"].get(key) for key in STARTUP_TIMING_STAGES}
+        failed_stage = row.get("failed_stage")
+        if (any(value is not None and (type(value) is not int or value < 0) for value in durations.values())
+                or failed_stage not in (None, *STARTUP_TIMING_STAGES, "cleanup", "startup")):
+            _fail("cli-startup-timings-invalid")
+        result["startup"] = {"durations_ms": durations, "failed_stage": failed_stage}
+    stderr = output / "service-stderr.txt"
+    if stderr.exists() and stderr.stat().st_size <= 4096:
+        raw = _read(stderr, 4096)
+        instance = output.name.removeprefix("initialization-login-manual-")
+        if _verified_pre_listener_rejection(raw, instance, "initialization"):
+            result["rejectionCode"] = _json(raw)["code"]
+    return result
+
+
+def _cli_inspect(profile_path, cli, action):
+    profile, approved, _, profile_digest = load_profile(profile_path)
+    if profile["format_version"] not in (3, 4):
+        _fail("cli-current-user-profile-required")
+    layout = _deployment(profile)
+    control = _plain(Path(layout["control_root"]), directory=True)
+    record_path = control / "manual-service-current.json"
+    if not record_path.exists():
+        cli.send(action, state="unobserved", profileSha256=profile_digest)
+        return 0
+    record = _json(_read(record_path, 128 * 1024))
+    instance = record.get("instance") if type(record) is dict else None
+    if (instance is None or record.get("profile_sha256") != profile_digest or type(instance) is not str
+            or not _UUID.fullmatch(instance) or record.get("status") not in ("running", "stopped", "failed")):
+        _fail("cli-service-record-invalid")
+    output = _plain(control / ("initialization-login-manual-" + instance), directory=True)
+    if record.get("output") != str(output):
+        _fail("cli-service-record-invalid")
+    state = record["status"]
+    diagnostics = _cli_timings(output)
+    if action == "status" and state == "running":
+        digest = record.get("manifest_sha256")
+        raw = _read(output / "binding/phase-manifest.json")
+        if record.get("private_identity_verified") is not True or _sha(raw) != digest:
+            _fail("cli-service-record-invalid")
+        manifest = _json(raw)
+        sys.path.insert(0, str(ROOT))
+        from tools.lab.local_service_binding import BindingError, validate_prepared_manifest
+        try:
+            validate_prepared_manifest(manifest, approved)
+            seed = _json(_verified(approved["artifacts"]["local_sdk_cache_seed"]))
+            OwnedPhase(manifest, {"sha256": digest}, output, instance).health(seed["seed_id"])
+        except (BindingError, ServiceError, OSError, http.client.HTTPException):
+            _fail("cli-service-status-unverified")
+        diagnostics["verification"] = "bound-health"
+    for field in ("failure_code", "cleanup_failure_class", "preview_code"):
+        value = record.get(field)
+        if type(value) is str and _DIAGNOSTIC_CODE.fullmatch(value):
+            diagnostics[field] = value
+    if type(record.get("graceful_shutdown_exit_code")) is int:
+        diagnostics["graceful_shutdown_exit_code"] = record["graceful_shutdown_exit_code"]
+    diagnostics["listener_closed_by_exclusive_bind"] = record.get("listener_closed_by_exclusive_bind") is True
+    cli.send(action, state=state, instanceId=instance, profileSha256=profile_digest, **diagnostics)
+    return 0
+
+
+def run(profile_path, check=False, desktop=None, cli=None):
     startup_started = time.monotonic()
     startup_durations = {}
     startup_timing_written = False
     failed_stage = None
-    _progress(desktop, "checking", "Checking the approved local startup package...")
+    _progress(desktop or cli, "checking", "Checking the approved local startup package...")
     stage_started = time.monotonic()
     try:
         profile, approved, template_raw, profile_digest = load_profile(profile_path)
@@ -868,7 +1122,11 @@ def run(profile_path, check=False, desktop=None):
     if desktop is not None:
         profile["_desktop_profile_sha256"] = profile_digest
         desktop.check_parent()
-    layout = _deployment(profile) if profile.get("format_version") in (2, 3) else None
+    if cli is not None:
+        if profile["format_version"] not in (3, 4):
+            _fail("cli-current-user-profile-required")
+        profile["_desktop_profile_sha256"] = profile_digest
+    layout = _deployment(profile) if profile.get("format_version") in (2, 3, 4) else None
     data_root = Path(layout["data_root"]) if layout else DATA_ROOT
     control_root = Path(layout["control_root"]) if layout else PRIVATE_ROOT
     assert_ports_free(approved["listeners"])
@@ -876,33 +1134,46 @@ def run(profile_path, check=False, desktop=None):
         # Full runtime set/content checks remain at manifest creation and the
         # isolated bootstrap before it opens listeners. A read-only Check does
         # not repeat thousands of filesystem ancestry walks.
-        print("Check passed. Startup files and save binding are valid; all service ports are free. Full runtime verification runs at startup.")
+        if cli is not None:
+            cli.send("check", profileSha256=profile_digest, portsFree=True, runtimeVerified=False)
+        else:
+            print("Check passed. Startup files and save binding are valid; all service ports are free. Full runtime verification runs at startup.")
         return 0
+    if cli is not None:
+        client_runtime = _cli_client_runtime(profile)
+        if client_runtime.actual_sid() != layout["current_user_sid"]:
+            _fail("cli-current-user-binding-invalid")
+        client_state_root = _plain(Path(layout["state_root"]), directory=True)
     sys.path.insert(0, str(ROOT))
     from tools.lab import run_sdk_initialization_login as controller
     from tools.lab import local_service_binding as binding_helper
-    with owner_lock(Path(profile["store_path"]), control_root):
+    with owner_lock(Path(profile["store_path"]), control_root), ExitStack() as shutdown_guards:
         instance = str(uuid.uuid4())
         output = control_root / ("initialization-login-manual-" + instance)
         stage_started = time.monotonic()
         try:
             args = build_arguments(profile, approved, _json(template_raw), output)
             controller._validate_module_contract()
-            _progress(desktop, "preparing", "Preparing a new service instance...")
+            _progress(desktop or cli, "preparing", "Preparing a new service instance...")
             prepare_kwargs = {"approved_runtime": approved["runtime"]}
             if layout is not None:
                 prepare_kwargs["output_root"] = control_root
-            prepared = controller._prepare(args, argparse.ArgumentParser(), **prepare_kwargs)
+            prepared = controller._prepare(args, _OwnedParser(), **prepare_kwargs)
             manifest, binding = prepared["manifest"], prepared["binding"]
             try:
                 binding_helper.validate_prepared_manifest(manifest, approved)
             finally:
                 prepared["initialization_plan"].close()
-        except BaseException:
+        except BaseException as error:
             startup_durations["prepare"] = max(0, round((time.monotonic() - stage_started) * 1000))
             if output.is_dir():
                 startup_timing_written = _record_startup_timings(
                     output / "startup-timings.json", startup_started, startup_durations, "prepare")
+                if cli is not None:
+                    failure_code = str(error) if isinstance(error, ServiceError) else "cli-startup-preparation-failed"
+                    _write_record(control_root / "manual-service-current.json", {
+                        "format_version": 1, "status": "failed", "profile_sha256": profile_digest,
+                        "instance": instance, "output": str(output), "failure_code": failure_code})
             raise
         startup_durations["prepare"] = max(0, round((time.monotonic() - stage_started) * 1000))
         phase = OwnedPhase(manifest, binding, output, instance)
@@ -924,7 +1195,7 @@ def run(profile_path, check=False, desktop=None):
                 desktop.check_parent()
             stage_started = time.monotonic()
             try:
-                _progress(desktop, "starting", "Starting the verified local service...")
+                _progress(desktop or cli, "starting", "Starting the verified local service...")
                 phase.start()
             finally:
                 startup_durations["phase_start"] = max(0, round((time.monotonic() - stage_started) * 1000))
@@ -940,9 +1211,18 @@ def run(profile_path, check=False, desktop=None):
                 if desktop is not None:
                     desktop.check_parent()
                     desktop.progress("binding")
-                receipt = binding_helper.install_client_binding(
-                    data_root, manifest, _read(Path(binding["path"])), instance, template_raw,
-                    profile["guard_hashes"], Path(profile["store_path"]))
+                elif cli is not None:
+                    cli.progress("binding")
+                if profile.get("format_version") == 4:
+                    from tools.deploy.save_storage import read_sqlite_save
+                    receipt = binding_helper.install_sqlite_client_binding(
+                        data_root, manifest, _read(Path(binding["path"])), instance, template_raw,
+                        profile["guard_hashes"], Path(profile["store_path"]),
+                        save_id=layout["installation_id"], read_header=read_sqlite_save)
+                else:
+                    receipt = binding_helper.install_client_binding(
+                        data_root, manifest, _read(Path(binding["path"])), instance, template_raw,
+                        profile["guard_hashes"], Path(profile["store_path"]))
                 for name, digest in profile["guard_hashes"].items():
                     _verified({"path": str(data_root / name), "sha256": digest})
             finally:
@@ -968,7 +1248,14 @@ def run(profile_path, check=False, desktop=None):
             _write_record(output / "manual-session.json", {**report, "status": "running"})
             _write_record(control_root / "manual-service-current.json",
                           {**report, "status": "running", "output": str(output)})
-            if desktop is not None:
+            if cli is not None:
+                def snapshot():
+                    return _service_snapshot(profile, manifest, binding, instance, started_at, expiry, "READY")
+                cli.send("ready", snapshot=snapshot())
+                stop_reason = _cli_loop(cli, phase, client_runtime, client_state_root,
+                                        prepared["seed"].seed_id, snapshot, shutdown_guards)
+                report["passed"] = True
+            elif desktop is not None:
                 desktop.check_parent()
                 desktop_ready_sent = desktop.send("ready", snapshot=_service_snapshot(
                     profile, manifest, binding, instance, started_at, expiry, "READY"))
@@ -981,7 +1268,7 @@ def run(profile_path, check=False, desktop=None):
                 commands = queue.Queue()
                 threading.Thread(target=_input_commands, args=(commands,), daemon=True).start()
             try:
-                while True:
+                while cli is None:
                     if phase.process.poll() is not None:
                         _fail("owned-process-exited")
                     if desktop is not None and desktop.error:
@@ -1030,6 +1317,8 @@ def run(profile_path, check=False, desktop=None):
             report["failure_class"] = type(error).__name__
             if isinstance(error, (ServiceError, binding_helper.BindingError)):
                 report["failure_code"] = str(error)
+            if getattr(error, "preview_code", None):
+                report["preview_code"] = error.preview_code
             raise
         finally:
             if not startup_timing_written:
@@ -1040,6 +1329,8 @@ def run(profile_path, check=False, desktop=None):
             try:
                 if desktop is not None:
                     desktop.progress("stopping")
+                elif cli is not None:
+                    cli.progress("stopping")
                 cleanup_kind = phase.close()
                 if desktop is not None and startup_error and cleanup_kind in (
                         "verified-phase-shutdown", "admission-rejected-no-listener"):
@@ -1066,6 +1357,9 @@ def run(profile_path, check=False, desktop=None):
             desktop.send("stopped", snapshot=snapshot, reason=stop_reason)
             if stop_request is not None:
                 desktop.respond(stop_request, snapshot)
+        elif cli is not None:
+            cli.send("stopped", reason=stop_reason, snapshot=_service_snapshot(
+                profile, manifest, binding, instance, started_at, expiry, "STOPPED"))
         else:
             print("Service stopped normally. Saved progress is preserved.", flush=True)
         return 0
@@ -1076,28 +1370,47 @@ def main():
     parser.add_argument("--profile", required=True, type=Path)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--desktop-control", metavar="OWNER_UUID")
+    parser.add_argument("action", nargs="?", choices=("start", "check", "status", "diagnostics"))
     args = parser.parse_args()
     if args.check and args.desktop_control:
         parser.error("--check and --desktop-control cannot be combined")
+    if args.action and (args.check or args.desktop_control):
+        parser.error("CLI actions cannot be combined with --check or --desktop-control")
     desktop = None
+    cli = CliConsole() if args.action else None
     try:
+        if args.action in ("status", "diagnostics"):
+            return _cli_inspect(args.profile, cli, args.action)
         if args.desktop_control:
             desktop = DesktopControl(args.desktop_control)
             desktop.start()
-        return run(args.profile, args.check, desktop)
+        if cli is None:
+            return run(args.profile, args.check, desktop)
+        previous_handler = signal.signal(signal.SIGINT, cli.interrupt) if args.action == "start" else None
+        try:
+            return run(args.profile, args.check or args.action == "check", desktop, cli)
+        finally:
+            if previous_handler is not None:
+                signal.signal(signal.SIGINT, previous_handler)
     except ServiceError as error:
         if desktop is not None:
             desktop.send("failure", code=str(error))
+        elif cli is not None:
+            cli.send("failure", code=str(error), stage=cli.stage)
         else:
             print("Local service unavailable: " + str(error) + ".", file=sys.stderr)
     except KeyboardInterrupt:
         if desktop is not None:
             desktop.send("failure", code="desktop-startup-interrupted")
+        elif cli is not None:
+            cli.send("failure", code="cli-interrupted", stage=cli.stage)
         else:
             print("Startup interrupted; inspect this session's run directory before retrying.", file=sys.stderr)
     except Exception as error:
         if desktop is not None:
             desktop.send("failure", code="desktop-controller-failed")
+        elif cli is not None:
+            cli.send("failure", code="cli-controller-failed", stage=cli.stage)
         else:
             print("Local service failed (" + type(error).__name__ + "); inspect the private run directory.", file=sys.stderr)
     if desktop is not None:

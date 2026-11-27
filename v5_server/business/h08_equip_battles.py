@@ -251,7 +251,7 @@ def _reservation_set(value: object) -> set[int]:
     return set(result)
 
 
-def _allocate_ids(values: dict, reserved: object, count: int) -> list[int]:
+def _allocate_ids(values: dict, reserved: object, count: int, *, reserved_highwater: int | None = None) -> list[int]:
     if not _uint(count):
         _fail("allocation-count-invalid")
     _rows, by_id = _equipment_rows(values.get(13009))
@@ -259,7 +259,9 @@ def _allocate_ids(values: dict, reserved: object, count: int) -> list[int]:
     used.update(_reservation_set(reserved))
     if not count:
         return []
-    first = max(used, default=0) + 1
+    if reserved_highwater is not None and not _uint(reserved_highwater):
+        _fail("reservation-invalid")
+    first = max(max(used, default=0), reserved_highwater or 0) + 1
     if first > _MAX or count - 1 > _MAX - first:
         _fail("equipment-id-overflow")
     return list(range(first, first + count))
@@ -269,7 +271,7 @@ def make_transaction(stage_id: int, battle_id: int, now: int, *, hero_ids=(),
                      battle_times: int = 1, sweep: bool = False,
                      elapsed_ms: int = 0, dead_count: int = 0,
                      values: dict | None = None,
-                     reserved_equipment_ids=()) -> dict | None:
+                     reserved_equipment_ids=(), reserved_equipment_highwater=None) -> dict | None:
     if (type(hero_ids) not in (tuple, list) or type(sweep) is not bool
             or not _uint(now, minimum=1) or not _uint(battle_id, minimum=1, maximum=_MAX_U64)
             or not _uint(battle_times, minimum=1, maximum=rules.MAX_BATTLE_TIMES)
@@ -284,7 +286,8 @@ def make_transaction(stage_id: int, battle_id: int, now: int, *, hero_ids=(),
         rng_seed = secrets.token_hex(16)
         groups, _next_counter = _roll_batch(stage_id, rng_seed, battle_times, provider, can_melt)
         gear_count = sum(len(group["new_gear"]) for group in groups)
-        ids = _allocate_ids(values, reserved_equipment_ids, gear_count)
+        ids = _allocate_ids(values, reserved_equipment_ids, gear_count,
+                            reserved_highwater=reserved_equipment_highwater)
         transaction = {
             "kind": "equip_sweep" if sweep else "equip_battle",
             "target_id": stage_id,
@@ -485,8 +488,16 @@ class Projector:
 
         trial = copy(self) if shared else deepcopy(self)
         if shared:
-            trial._settled_battles = dict(self._settled_battles)
-        trial._reserved_ids = set(self._reserved_ids)
+            if type(self._settled_battles) is dict:
+                trial._settled_battles = dict(self._settled_battles)
+            else:
+                from v5_server.business.h09_runtime_state import copy_index
+                trial._settled_battles = copy_index(self._settled_battles)
+        if type(self._reserved_ids) is set:
+            trial._reserved_ids = set(self._reserved_ids)
+        else:
+            from v5_server.business.h09_runtime_state import copy_index
+            trial._reserved_ids = copy_index(self._reserved_ids)
         trial._provider = progress_provider
         trial._provider_updates = {15009: fatigue, 13009: gear_provider,
                                    43001: target_provider}

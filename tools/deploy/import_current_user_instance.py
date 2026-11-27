@@ -19,6 +19,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import types
 import uuid
 
@@ -57,6 +58,91 @@ V3_LAUNCH_PATHS = V2_LAUNCH_PATHS + (
     "tools/lab/current_user_client.py", "tools/lab/current_user_runtime.py",
     "tools/lab/start-current-user-client.ps1", "tools/lab/login_state_policy.py",
 )
+V4_LAUNCH_PATHS = V3_LAUNCH_PATHS + ("tools/deploy/save_storage.py",)
+SQLITE_MODULE_PATHS = {
+    "v5_server.business." + name: "v5_server/business/" + name + ".py"
+    for name in ("h09_history", "h09_sqlite_schema", "h09_sqlite_store", "h09_state_schema",
+                 "h09_state_codec", "h09_state_parts", "h09_runtime_state", "h09_settings_store", "h09_receipts",
+                 "h09_confirmed_effects", "h09_actual_login")
+}
+CORE_BUSINESS_MODULE_PATHS = {
+    'v5_server.business.' + name: 'v5_server/business/' + name + '.py'
+    for name in ('h09_draw_rules', 'h08_chapter19_map', 'h08_chapter19_rules',
+                 'h08_chapter_v2_map', 'h08_chapter_v2_map_rules',
+                 'h09_hero_appearance', 'h09_hero_appearance_rules',
+                 'h09_resident_music', 'h09_resident_music_rules',
+                 'h09_newbie_task_data', 'h09_newbie_lifecycle',
+                 'h09_ash', 'h09_ash_data', 'h09_ash_projector', 'h09_ash_adapter',
+                 'h09_ash_battle', 'h09_ash_receipts', 'h09_ash_shared_progress',
+                 'h09_skuld', 'h09_skuld_data', 'h09_skuld_projector', 'h09_skuld_adapter',
+                 'h09_skuld_battle', 'h09_skuld_receipts', 'h09_skuld_shared_progress',
+                 'h09_osiris', 'h09_osiris_data', 'h09_osiris_seed', 'h09_osiris_projector', 'h09_osiris_adapter', 'h09_osiris_battle', 'h09_osiris_receipts', 'h09_osiris_shared_progress',
+                 'h09_newbie_v3', 'h09_newbie_v3_data', 'h09_newbie_v3_grants', 'h09_newbie_v3_tasks', 'h09_newbie_v3_facts', 'h09_newbie_v3_events', 'h09_newbie_v3_projector', 'h09_newbie_v3_adapter', 'h09_newbie_v3_receipts',
+                 'h09_newbie_v3_completion',
+    'h09_hodur_data', 'h09_hodur', 'h09_hodur_projector', 'h09_hodur_tasks', 'h09_hodur_adapter', 'h09_hodur_battle', 'h09_hodur_receipts',
+    'h09_tower_data', 'h09_tower', 'h09_tower_grants', 'h09_tower_projector', 'h09_tower_tasks', 'h09_tower_adapter', 'h09_tower_battle', 'h09_tower_receipts',
+    'h09_teaching_data', 'h09_teaching_player', 'h09_teaching_progress', 'h09_teaching_owner', 'h09_teaching_tasks', 'h09_teaching_adapter', 'h09_teaching_battle', 'h09_teaching_receipts',
+    'h09_birthday_rules',
+    'h09_profile_expiry',
+    'h09_core_verification_data', 'h09_core_verification_grants', 'h09_core_normal',
+    'h09_core_normal_projector', 'h09_core_normal_receipts', 'h09_core_normal_adapter', 'h09_core_normal_battle',
+    'h09_core_verification_conditions', 'h09_core_challenge_scope', 'h09_core_challenge',
+    'h09_core_challenge_projector', 'h09_core_challenge_adapter', 'h09_core_challenge_battle',
+                 'h09_dream_advance_rules', 'h09_dream_normal_data', 'h09_dream_normal_rules', 'h09_mythic_normal_rules', 'h09_newbie_sign',
+                 'h09_warchess', 'h09_warchess_rules', 'h09_warchess_hex_rules', 'h09_warchess_data_rules',
+                 'h09_warchess_data_maps_a', 'h09_warchess_data_maps_b',
+                 'h09_warchess_adapter', 'h09_warchess_battle',
+                 'h09_backhome_skill_rules', 'h09_backhome_skills', 'h09_canteen_human',
+                 'h09_canteen_human_receipts', 'h09_canteen_staff',
+                 'h09_polyhedron', 'h09_polyhedron_rules', 'h09_polyhedron_data_contract',
+                 'h09_polyhedron_data_cfg', 'h09_polyhedron_data_catalog', 'h09_polyhedron_data_trials',
+                 'h09_polyhedron_projector', 'h09_polyhedron_adapter', 'h09_polyhedron_receipts', 'h09_polyhedron_battle',
+                 'h09_polyhedron_task_rules', 'h09_pinball', 'h09_pinball_rules',
+                 'h09_pinball_projector', 'h09_pinball_adapter', 'h09_pinball_receipts', 'h09_pinball_task_rules',
+                 'h09_dorm_skill_effects', 'h09_pinball_battle_rules', 'h09_pinball_battle', 'h09_chapter_empty_team',
+                 'h09_rogueteam_activity_rules', 'h09_rogueteam_intents',
+                 'h09_rogueteam_outside', 'h09_rogueteam_point_rules',
+                 'h09_rogueteam_progression', 'h09_rogueteam_progression_data',
+                 'h09_rogueteam_projector', 'h09_rogueteam_random',
+                 'h09_rogueteam_receipts', 'h09_rogueteam_adapter',
+                 'h09_rogueteam_rules', 'h09_rogueteam_data', 'h09_rogueteam_event_data',
+                 'h09_rogueteam', 'h09_rogueteam_events', 'h09_rogueteam_pool301',
+                 'h09_rogueteam_heroes', 'h09_rogueteam_trial_rules', 'h09_rogueteam_controls',
+                 'h09_rogueteam_preparation', 'h09_rogueteam_tactics', 'h09_rogueteam_tactic_bag',
+                 'h09_rogueteam_task_data', 'h09_rogueteam_task_rules', 'h09_rogueteam_active',
+                 'h09_rogueteam_run_state', 'h09_rogueteam_run_actions', 'h09_rogueteam_shared_progress',
+                 'h09_rogueteam_run_facts', 'h09_rogueteam_presentation', 'h09_rogueteam_battle_actions',
+                 'h09_rogueteam_window_actions', 'h09_rogueteam_player', 'h09_rogueteam_battle',
+                 'h09_rogueteam_room_actions', 'h09_birthday_mail',
+                 'h09_vehicle_ball', 'h09_vehicle_ball_adapter', 'h09_vehicle_ball_data',
+                 'h09_vehicle_ball_projector', 'h09_vehicle_ball_receipts', 'h09_vehicle_ball_rules', 'h09_vehicle_ball_task_rules',
+                 'h09_summer_pub', 'h09_summer_pub_adapter', 'h09_summer_pub_battle', 'h09_summer_pub_data',
+                 'h09_summer_pub_projector', 'h09_summer_pub_receipts', 'h09_summer_pub_tasks', 'h09_summer_pub_teams',
+                 'h08_chapter_eleven_rules', 'h08_ordinary_chapters',
+    'h09_kadas_adapter', 'h09_kadas_data', 'h09_kadas_projector', 'h09_kadas_race', 'h09_kadas_task_rules',
+    'h09_autochess_adapter', 'h09_autochess_battle', 'h09_autochess_combat',
+    'h09_autochess_combat_data', 'h09_autochess_enemy', 'h09_autochess_enemy_data',
+    'h09_autochess_positions', 'h09_autochess_preparation', 'h09_autochess_progress',
+    'h09_autochess_progress_data', 'h09_autochess_projector', 'h09_autochess_props',
+    'h09_autochess_receipts', 'h09_autochess_round', 'h09_autochess_session',
+    'h09_autochess_shop', 'h09_autochess_shop_data',
+    'h09_summer_board_activity', 'h09_summer_board_adapter', 'h09_summer_board_battle',
+    'h09_summer_board_board', 'h09_summer_board_chance', 'h09_summer_board_data',
+    'h09_summer_board_games', 'h09_summer_board_movement', 'h09_summer_board_nested',
+    'h09_summer_board_npc', 'h09_summer_board_points', 'h09_summer_board_progress',
+    'h09_summer_board_projector', 'h09_summer_board_props', 'h09_summer_board_session',
+    'h09_summer_board_support',
+                 'h09_quanzhou', 'h09_quanzhou_adapter', 'h09_quanzhou_battle', 'h09_quanzhou_data',
+                 'h09_quanzhou_projector', 'h09_quanzhou_receipts', 'h09_quanzhou_trial_data',
+                 'h09_quanzhou_contract_data',
+                 'h09_rogue_card_adapter', 'h09_rogue_card_data', 'h09_rogue_card_projector',
+                 'h09_rogue_card_receipts', 'h09_rogue_card_rules', 'h09_rogue_card_task_rules', 'h09_profile_expiry_notices',
+                 'h09_sphero_adapter', 'h09_sphero_battle', 'h09_sphero_data',
+                 'h09_sphero_leisure_data', 'h09_sphero_projector', 'h09_sphero_receipts',
+                 'h08_return_rewards', 'h08_return_rewards_rules',
+    'h09_pt_scroll', 'h09_pt_scroll_battle', 'h09_pt_scroll_data', 'h09_pt_scroll_rules', 'h08_idol_rank', 'h08_idol_weekly', 'h09_rhythm_game', 'h09_limited_draw', 'h09_limited_draw_data',
+    'h09_cultivate_data', 'h09_cultivate_hero', 'h09_cultivate_adapter', 'h09_canteen_manual_receipts')
+}
 PROVENANCE_TOOLS = (
     "tools/lab/initialize-client-sdk-cache.ps1", "tools/lab/client-certificate-trust.ps1",
     "tools/lab/client-startup-certificate-trust.ps1",
@@ -453,12 +539,13 @@ def _tuple_constant(node, assignments: dict[str, ast.AST]):
     fail("source-constant-contract-invalid")
 
 
-def workspace_contract() -> tuple[tuple[str, ...], dict[str, str], str]:
+def workspace_contract(*, sqlite: bool = False) -> tuple[tuple[str, ...], dict[str, str], str]:
     service_path = ROOT / "tools/lab/run_local_service.py"
     service_tree = ast.parse(read_stable(service_path, 2 * 1024 * 1024))
-    assignments = {name: _ast_named_value(service_tree, name) for name in ("LAUNCH_PATHS", "V2_LAUNCH_PATHS", "V3_LAUNCH_PATHS")}
-    launch_paths = _tuple_constant(assignments["V3_LAUNCH_PATHS"], assignments)
-    if len(set(launch_paths)) != len(launch_paths) or set(launch_paths) != set(V3_LAUNCH_PATHS):
+    names = ("LAUNCH_PATHS", "V2_LAUNCH_PATHS", "V3_LAUNCH_PATHS", "V4_LAUNCH_PATHS")
+    assignments = {name: _ast_named_value(service_tree, name) for name in names}
+    launch_paths = _tuple_constant(assignments["V4_LAUNCH_PATHS" if sqlite else "V3_LAUNCH_PATHS"], assignments)
+    if len(set(launch_paths)) != len(launch_paths) or set(launch_paths) != set(V4_LAUNCH_PATHS if sqlite else V3_LAUNCH_PATHS):
         fail("workspace-v3-launch-set-invalid")
     module_path = ROOT / "tools/lab/run_sdk_initialization_login.py"
     module_tree = ast.parse(read_stable(module_path, 2 * 1024 * 1024))
@@ -466,12 +553,103 @@ def workspace_contract() -> tuple[tuple[str, ...], dict[str, str], str]:
     if (type(expected_modules) is not dict or not expected_modules
             or any(type(name) is not str or type(path) is not str for name, path in expected_modules.items())):
         fail("module-contract-invalid")
+    if any(expected_modules.get(name) != path for name, path in SQLITE_MODULE_PATHS.items()):
+        fail("sqlite-module-contract-invalid")
+    if any(expected_modules.get(name) != path for name, path in CORE_BUSINESS_MODULE_PATHS.items()):
+        fail('core-module-contract-invalid')
     policy = read_stable(ROOT / SUPPORTED_CLIENT_POLICY, 512 * 1024).decode("utf-8-sig")
     pattern = re.compile(r"@\{Name='game';\s*Path=\(Join-Path \$taskRoot 'AetherGazer\.exe'\);\s*SHA='([0-9a-f]{64})'\}")
     matches = pattern.findall(policy)
     if len(matches) != 1:
         fail("supported-client-policy-invalid")
     return launch_paths, expected_modules, matches[0]
+
+
+def select_source_modules(expected_modules, source_modules, updates, *, allow_upgrade=False):
+    """Recognize only complete published closures; require every added pin."""
+    expected, actual = set(expected_modules), set(source_modules)
+    if actual == expected:
+        return expected_modules, set()
+    legacy_core = expected - set(CORE_BUSINESS_MODULE_PATHS)
+    candidates = [legacy_core, legacy_core - {'v5_server.business.h09_actual_login'},
+                  legacy_core - set(SQLITE_MODULE_PATHS)]
+    previous = expected - {
+        'v5_server.business.h09_cultivate_data', 'v5_server.business.h09_cultivate_hero',
+        'v5_server.business.h09_cultivate_adapter', 'v5_server.business.h09_canteen_manual_receipts',
+    }
+    candidates.append(previous)
+    previous = previous - {'v5_server.business.h08_ordinary_chapters'}
+    candidates.append(previous)
+    previous = previous - {'v5_server.business.h08_idol_rank', 'v5_server.business.h08_idol_weekly', 'v5_server.business.h09_rhythm_game', 'v5_server.business.h09_limited_draw', 'v5_server.business.h09_limited_draw_data'}
+    candidates.append(previous)
+    for prefix in ('h09_pt_scroll', 'h08_return_rewards', 'h09_sphero_', 'h09_profile_expiry_notices', 'h09_rogue_card_', 'h09_quanzhou', 'h09_summer_board_', 'h09_autochess_', 'h09_kadas',
+                   'h08_chapter_eleven_rules', 'h09_summer_pub', 'h09_vehicle_ball',
+                   'h09_birthday_mail', 'h09_birthday_rules'):
+        previous = {name for name in previous
+                    if not name.startswith('v5_server.business.' + prefix)}
+        candidates.append(previous)
+    if actual not in candidates:
+        fail('workspace-source-contract-mismatch')
+    additions = expected - actual
+    requested = set(updates or {})
+    if allow_upgrade and additions & requested:
+        if not additions <= requested:
+            fail('workspace-module-upgrade-incomplete')
+        return expected_modules, additions
+    return {name:path for name,path in expected_modules.items() if name in actual}, set()
+
+
+def _run_sqlite_reader(arguments: list[str]) -> bytes:
+    process = subprocess.Popen(arguments, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                               stderr=subprocess.DEVNULL,
+                               creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
+    captured = []
+    def read_output():
+        raw = process.stdout.read(16 * 1024 + 1)
+        captured.append(raw)
+        if len(raw) > 16 * 1024:
+            try:
+                process.kill()
+            except ProcessLookupError:
+                pass
+    reader = threading.Thread(target=read_output, daemon=True)
+    reader.start()
+    try:
+        process.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+        raise
+    finally:
+        reader.join(timeout=2)
+        process.stdout.close()
+    if reader.is_alive() or process.returncode != 0 or not captured or len(captured[0]) > 16 * 1024:
+        fail("sqlite-reference-invalid")
+    return captured[0]
+
+
+def inspect_sqlite_reference(profile_path: Path, profile_sha256: str, profile: dict, app_root: Path) -> dict:
+    """Inspect a pinned existing v4 save without copying, rewriting or activating it."""
+    if (type(profile) is not dict or profile.get("format_version") != 4
+            or profile.get("store_kind") != "sqlite-events-v1"):
+        fail("sqlite-reference-profile-invalid")
+    helper = existing_path(app_root / "tools/deploy/save_storage.py")
+    pin = profile.get("launch_files", {}).get("tools/deploy/save_storage.py")
+    if type(pin) is not str or not HASH.fullmatch(pin) or digest_file(helper) != pin:
+        fail("sqlite-helper-pin-invalid")
+    interpreter, _ = verified_file(profile.get("python"))
+    try:
+        raw = _run_sqlite_reader([str(interpreter), "-I", "-S", "-B", "-X", "utf8", str(helper),
+                                  "--profile", str(profile_path), "--profile-sha", profile_sha256])
+        value = parse_json(raw, 16 * 1024)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        fail("sqlite-reference-invalid")
+    if (type(value) is not dict or set(value) != {"verified", "revision", "transactionCount", "updatedAt"}
+            or value["verified"] is not True or type(value["revision"]) is not int
+            or not 0 <= value["revision"] <= 2**53 - 1 or type(value["transactionCount"]) is not int
+            or not 0 <= value["transactionCount"] <= 2**53 - 1 or type(value["updatedAt"]) is not str):
+        fail("sqlite-reference-invalid")
+    return value
 
 
 def require_source_runtime(profile: dict) -> None:
@@ -837,6 +1015,7 @@ def build_import_plan(source_profile: str, source_profile_sha256: str, destinati
     source_client_root = existing_path(layout_source["client_root"], directory=True)
     selected_client_root = existing_path(client_root, directory=True) if process_network else source_client_root
     launch_paths, expected_modules, supported_client_sha = workspace_contract()
+    expected_modules, _additions = select_source_modules(expected_modules, source['approved']['modules'], module_updates)
     actual_client_sha = _supported_client_sha(layout_source, supported_client_sha, selected_client_root)
     module_updates = _validate_module_updates(module_updates, expected_modules)
     sid = current_token_sid() if sid is None else sid

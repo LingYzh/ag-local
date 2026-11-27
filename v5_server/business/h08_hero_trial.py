@@ -2,9 +2,11 @@
 from copy import deepcopy
 from hashlib import sha256
 import json
+from . import h09_teaching_owner as teaching
 
 PROVIDER_COMMAND = 47003
-TRANSACTION_KINDS = frozenset({'hero_trial_first_clear'})
+EXTRA_PROVIDER_COMMANDS = (47001,)
+TRANSACTION_KINDS = frozenset({'hero_trial_first_clear', teaching.KIND})
 TASK_TRANSACTION_KINDS = TRANSACTION_KINDS
 NO_TASK_EFFECT = True
 RPC_SPECS = {}
@@ -42,9 +44,18 @@ RULES_DOCUMENT = {
 }
 RULES_SHA256 = sha256(json.dumps(RULES_DOCUMENT, sort_keys=True, separators=(',', ':'),
                                   ensure_ascii=True).encode('ascii')).hexdigest()
+LEGACY_RULES_SHA256 = RULES_SHA256
+RULES_DOCUMENT = {'version': 2, 'legacy_captured_rules_sha256': LEGACY_RULES_SHA256,
+    'teaching_rules_sha256': teaching.RULES_SHA256,
+    'owner': 'one47003 Projector with optional47001; old first intent and35-skill player unchanged',
+    'repeat': 'SQL4031170 after original first may use teaching lease without first drops'}
+RULES_SHA256 = sha256(json.dumps(RULES_DOCUMENT, sort_keys=True, separators=(',', ':'),
+                                  ensure_ascii=True).encode('ascii')).hexdigest()
 
 
 def validate_intent(tx):
+    if type(tx) is dict and tx.get('kind') == teaching.KIND:
+        return teaching.validate_intent(tx)
     if (type(tx) is not dict or set(tx) != {'kind', 'target_id', 'items', 'timestamp', 'request'}
             or tx['kind'] != 'hero_trial_first_clear' or type(tx['target_id']) is not int
             or tx['target_id'] != STAGE or tx['items'] != [] or type(tx['items']) is not list
@@ -56,8 +67,11 @@ def validate_intent(tx):
 
 
 def allowed_targets(values):
-    return {'hero_trial_first_clear': {STAGE} if type(values) is dict and
-            type(values.get(PROVIDER_COMMAND)) is dict else set()}
+    known = type(values) is dict and (type(values.get(PROVIDER_COMMAND)) is dict
+        or values.get(0) == {'fresh_policy_version': 10})
+    result = {'hero_trial_first_clear': {STAGE} if known else set()}
+    result.update(teaching.allowed_targets(values if type(values) is dict else {}))
+    return result
 
 
 def make_transaction(battle_id, now):
@@ -103,14 +117,20 @@ def validate_entry_state(values):
 
 def task_progress(transaction, refunds):
     validate_intent(transaction)
+    if transaction['kind'] == teaching.KIND:
+        return {}
     return {6002: 1, 6004: 1}
 
 
 class Projector:
     def __init__(self, values):
         self._provider = deepcopy(values.get(PROVIDER_COMMAND)) if type(values) is dict else None
+        if type(values) is dict and (47001 in values or values.get(0) == {'fresh_policy_version': 10}):
+            teaching.bootstrap(self, values)
 
     def preview(self, transaction, own, values, *, shared=False):
+        if type(transaction) is dict and transaction.get('kind') == teaching.KIND:
+            return teaching.preview(self, transaction, own, values, shared)
         validate_intent(transaction)
         if type(own) is not dict or type(values) is not dict:
             raise ValueError('hero-trial-projection-invalid')
@@ -133,6 +153,8 @@ class Projector:
         return trial, own if shared else deepcopy(own), {}, {}
 
     def apply(self, transaction, own, values, balances, sources):
+        if type(transaction) is dict and transaction.get('kind') == teaching.KIND:
+            return teaching.apply(self, transaction, own, values, balances, sources)
         if type(balances) is not dict or type(sources) is not dict or balances is sources:
             raise ValueError('hero-trial-wallet-invalid')
         trial, _, _, _ = self.preview(transaction, own, values, shared=True)
@@ -156,5 +178,7 @@ class Projector:
         return deepcopy(list(REWARDS))
 
     def render_into(self, values):
-        values[PROVIDER_COMMAND] = deepcopy(self._provider)
-        return values
+        return teaching.render_into(self, values)
+
+    def replay_into(self, values):
+        return teaching.render_into(self, values)

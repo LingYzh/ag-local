@@ -10,8 +10,9 @@ from v5_server.business import h07_hero_star_rules as star_rules
 
 PROVIDER_COMMAND = 14009
 REPLAY_KEY = "hero_fragment_exchange"
-TRANSACTION_KINDS = frozenset({"hero_fragment_exchange"})
+TRANSACTION_KINDS = frozenset({"hero_fragment_exchange", "hero_fragment_unlock"})
 RPC_SPECS = {}
+EXTRA_PROVIDER_COMMANDS = (32009,)
 NO_TASK_EFFECT = True
 
 _UINT32_MAX = 0xFFFFFFFF
@@ -167,12 +168,18 @@ SOURCE_BUNDLE_SHA256 = "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585
 
 
 def _rules_document() -> dict:
+    from v5_server.business import h08_hero_choice_rules, h08_item_grant_rules
     return {
         "sources": SOURCE_EVIDENCE_SHA256,
         "source_table_sha256": SOURCE_TABLE_SHA256,
         "source_bundle_sha256": SOURCE_BUNDLE_SHA256,
         "heroes": [[hero_id, *rule] for hero_id, rule in sorted(HERO_FRAGMENT_RULES.items())],
         "fragment_break_num": [list(row) for row in FRAGMENT_BREAK_REWARDS],
+        "fragment_unlock": {"request": 14016, "response": 14017,
+                            "cost_by_hero_rare": [[1, 20], [2, 30], [3, 50]],
+                            "hero_rules_sha256": h08_hero_choice_rules.RULES_SHA256,
+                            "grant_rules_sha256": h08_item_grant_rules.RULES_SHA256,
+                            "policy": "local APC compatibility; no official success capture"},
         "fragment_rare_index": "fragment_item_rare_minus_2",
         "fragment_mapping_basis": "HeroCfg hero IDs joined to ItemCfg and ItemCfg2 type-3 icon rows",
         "star_reserve": {
@@ -257,7 +264,11 @@ def allowed_targets(values: object) -> dict[str, set[int]]:
             or type(own.get("piece_list")) is not list
             or type(inventory) is not dict or type(inventory.get("material_list")) is not list):
         return {}
-    return {"hero_fragment_exchange": {_TARGET_ID}}
+    from v5_server.business.h08_hero_choice_rules import DEFAULT_PORTRAITS, HERO_TEMPLATES
+    unlockable = {hero_id for hero_id, (rare, private, fragment, _fr) in HERO_FRAGMENT_RULES.items()
+                  if rare in (1, 2, 3) and not private and fragment is not None
+                  and hero_id in HERO_TEMPLATES and hero_id in DEFAULT_PORTRAITS}
+    return {"hero_fragment_exchange": {_TARGET_ID}, "hero_fragment_unlock": unlockable}
 
 
 def validate_intent(transaction: object) -> None:
@@ -266,7 +277,8 @@ def validate_intent(transaction: object) -> None:
             or type(transaction.get("kind")) is not str
             or transaction["kind"] not in TRANSACTION_KINDS
             or type(transaction.get("target_id")) is not int
-            or transaction["target_id"] != _TARGET_ID
+            or (transaction["kind"] == "hero_fragment_exchange" and transaction["target_id"] != _TARGET_ID)
+            or (transaction["kind"] == "hero_fragment_unlock" and transaction["target_id"] not in unlockable_heroes())
             or type(transaction.get("items")) is not list
             or transaction["items"] != []
             or not _uint(transaction.get("timestamp"), minimum=1)):
@@ -274,6 +286,11 @@ def validate_intent(transaction: object) -> None:
 
 
 def make_transaction(command: object, request: object, now: object) -> dict | None:
+    if (command == 14016 and type(command) is int and type(request) is dict
+            and set(request) == {"id"} and type(request["id"]) is int
+            and request["id"] in unlockable_heroes() and _uint(now, minimum=1)):
+        return {"kind": "hero_fragment_unlock", "target_id": request["id"],
+                "items": [], "timestamp": now}
     if (type(command) is not int or command != 14032 or type(request) is not dict
             or request != {} or type(now) is not int or not 1 <= now <= _UINT32_MAX):
         return None
@@ -281,6 +298,32 @@ def make_transaction(command: object, request: object, now: object) -> dict | No
                    "items": [], "timestamp": now}
     validate_intent(transaction)
     return transaction
+
+
+def unlockable_heroes() -> set[int]:
+    from v5_server.business.h08_hero_choice_rules import DEFAULT_PORTRAITS, HERO_TEMPLATES
+    return {hero_id for hero_id, (rare, private, fragment, _fr) in HERO_FRAGMENT_RULES.items()
+            if rare in (1, 2, 3) and not private and fragment is not None
+            and hero_id in HERO_TEMPLATES and hero_id in DEFAULT_PORTRAITS}
+
+
+def preview_hero_unlock(transaction, own, values):
+    """Pure projection; returns the shared acquisition result and remaining pieces."""
+    validate_intent(transaction)
+    if transaction["kind"] != "hero_fragment_unlock":
+        _fail("intent-invalid")
+    candidate, heroes, pieces = _scan_own(own, allow_incomplete_locked=True)
+    hero_id = transaction["target_id"]
+    if hero_id in heroes and heroes[hero_id][1]:
+        _fail("already-owned")
+    row = pieces.get(hero_id)
+    cost = {1: 20, 2: 30, 3: 50}[HERO_FRAGMENT_RULES[hero_id][0]]
+    if row is None or row["num"] < cost:
+        _fail("pieces-insufficient")
+    next(row for row in candidate["piece_list"] if row["id"] == hero_id)["num"] -= cost
+    from v5_server.business.h08_hero_choice import first_hero_acquisition
+    result = first_hero_acquisition(candidate, values, hero_id, transaction["timestamp"])
+    return result
 
 
 def _validate_static_table() -> None:
@@ -313,7 +356,7 @@ def _validate_static_table() -> None:
         _fail("static-rules-invalid")
 
 
-def _scan_own(own: object) -> tuple[dict, dict[int, int], dict[int, int]]:
+def _scan_own(own: object, *, allow_incomplete_locked: bool = False) -> tuple[dict, dict[int, int], dict[int, int]]:
     _validate_static_table()
     if type(own) is not dict:
         _fail("owned-state-invalid")
@@ -331,7 +374,7 @@ def _scan_own(own: object) -> tuple[dict, dict[int, int], dict[int, int]]:
         base = row["hero_base_info"]
         hero_id = base.get("id")
         unlock = row.get("unlock")
-        stage = base.get("star")
+        stage = base.get("star", 0) if allow_incomplete_locked and unlock == 0 else base.get("star")
         if (not _uint(hero_id, minimum=1) or hero_id in hero_rows
                 or type(unlock) is not int or unlock not in (0, 1)
                 or not _uint(stage)):
@@ -423,9 +466,15 @@ def _preview(transaction: object, own: object, values: object) -> tuple[dict, di
 class Projector:
     def __init__(self, values: object):
         self._provider = None
+        self._provider_updates = {}
 
     def preview(self, transaction: object, own: object, values: object,
                 *, shared: bool = False) -> tuple["Projector", dict, dict[int, int], dict[int, int]]:
+        if transaction.get("kind") == "hero_fragment_unlock":
+            result = preview_hero_unlock(transaction, own, values)
+            trial = copy(self)
+            trial._provider_updates = result.provider_updates
+            return trial, result.own, {}, {}
         own_candidate, rewards, _changed = _preview(transaction, own, values)
         return copy(self), own_candidate, {}, rewards
 
@@ -435,6 +484,13 @@ class Projector:
                 or type(balances) is not dict or type(sources) is not dict
                 or balances is sources or set(balances) != set(sources)):
             _fail("inventory-invalid")
+        if transaction.get("kind") == "hero_fragment_unlock":
+            result = preview_hero_unlock(transaction, own, values)
+            own.clear()
+            own.update(result.own)
+            self._provider_updates = result.provider_updates
+            return []
+        self._provider_updates = {}
         own_candidate, rewards, _changed = _preview(transaction, own, values)
         next_balances, next_sources = dict(balances), dict(sources)
         for item_id, current in next_balances.items():
@@ -480,16 +536,97 @@ class Projector:
 
 
 def _failure_reply(connection, frame):
+    if frame.command == 14016:
+        return connection._encode_owned_rpc_reply(
+            frame, 14017, "p14_pb.sc_14017", "hero_fragment_unlock_rejected",
+            response_values={"result": 2}, notifications=[])
     return connection._encode_owned_rpc_reply(
         frame, 14033, "p14_pb.sc_14033", "hero_fragment_exchange_rejected",
         response_values={"result": 2}, notifications=[],
     )
 
 
+def _handle_unlock_rpc(connection, frame):
+    from v5_server.business.h07_account_snapshot import InitializationError
+    from v5_server.business.h07_settings_store import SettingsStoreError
+    from v5_server.business.h09_history import is_history
+    plan = connection._plan
+    try:
+        request = connection._decode_owned_rpc(frame, "p14_pb.cs_14016",
+            "hero-fragment-unlock-payload-invalid", {"id"})
+    except LookupError:
+        return None
+    now = plan._now()
+    transaction = make_transaction(frame.command, request, now)
+    store = getattr(plan, "_settings_store", None)
+    if store is None or transaction is None:
+        return _failure_reply(connection, frame)
+    try:
+        settings = store.snapshot()
+        ledger = settings.get("role_transactions")
+        if (type(settings.get("revision")) is not int or not is_history(ledger)
+                or (type(ledger) is list and len(ledger) >= 1024)):
+            _fail("settings-invalid")
+        _, _, base_balances, base_sources = plan._daily_sign_snapshot(
+            now, settings, include_role_transactions=False)
+        before_overlays = {}
+        before_own, before_balances, before_sources, rows = plan._role_projection(
+            now, settings, dict(base_balances), dict(base_sources), provider_overlays=before_overlays)
+        if len(rows) != len(ledger):
+            _fail("projection-incomplete")
+        hero_id = transaction["target_id"]
+        matches = [row for row in before_own.get("hero_info_list", [])
+                   if row.get("hero_base_info", {}).get("id") == hero_id]
+        if len(matches) > 1:
+            _fail("hero-row-invalid")
+        if matches and matches[0].get("unlock") == 1:
+            return connection._encode_owned_rpc_reply(frame, 14017, "p14_pb.sc_14017",
+                "hero_fragment_unlock_already_owned", response_values={"result": 0}, notifications=[])
+        candidate = deepcopy(settings)
+        candidate["role_transactions"].append(transaction)
+        after_overlays = {}
+        after_own, after_balances, after_sources, after_rows = plan._role_projection(
+            now, candidate, dict(base_balances), dict(base_sources), provider_overlays=after_overlays)
+        if (len(after_rows) != len(candidate["role_transactions"]) or after_rows[-1] != []
+                or before_balances != after_balances or before_sources != after_sources):
+            _fail("projection-invalid")
+        seed_values = {row["command"]: row["values"] for row in plan._seed["records"]}
+        live_values = {**seed_values, **before_overlays}
+        grant = preview_hero_unlock(transaction, before_own, live_values)
+        if grant.own != after_own:
+            _fail("projection-mismatch")
+        after_pieces = {row["id"]: row["num"] for row in after_own["piece_list"]}
+        notifications = [(14019, "p14_pb.sc_14019",
+                          {"piece_list": [{"id": hero_id, "num": after_pieces[hero_id]}]})]
+        normal = []
+        for command, message, payload in grant.notifications:
+            if command != 17023 or message != "p17_pb.sc_17023" or set(payload) != {"normal_items"}:
+                _fail("notification-invalid")
+            normal.extend(payload["normal_items"])
+        normal.append({"id": hero_id, "num": 1})
+        notifications.append((17023, "p17_pb.sc_17023", {"normal_items": normal}))
+        if 53001 in seed_values:
+            from v5_server.business.h08_achievement import progress_notification
+            note = progress_notification(before_overlays.get(53001, seed_values[53001]),
+                                         after_overlays.get(53001, seed_values[53001]))
+            if note is not None:
+                notifications.append(note)
+    except (ValueError, InitializationError, SettingsStoreError):
+        return _failure_reply(connection, frame)
+    try:
+        return connection._encode_owned_rpc_reply(frame, 14017, "p14_pb.sc_14017",
+            "hero_fragment_unlocked", setting=("role_transaction", (transaction, settings["revision"])),
+            response_values={"result": 0}, notifications=notifications)
+    except (InitializationError, SettingsStoreError):
+        return _failure_reply(connection, frame)
+
+
 def handle_rpc(connection, frame):
-    if (getattr(frame, "command", None) != 14032
+    if (getattr(frame, "command", None) not in (14016, 14032)
             or not getattr(connection._plan, "_role_transactions_enabled", False)):
         return None
+    if frame.command == 14016:
+        return _handle_unlock_rpc(connection, frame)
     from v5_server.business.h07_account_snapshot import InitializationError
     from v5_server.business.h07_settings_store import SettingsStoreError
 
@@ -507,10 +644,16 @@ def handle_rpc(connection, frame):
 
     try:
         settings = store.snapshot()
+        ledger = settings.get("role_transactions") if type(settings) is dict else None
+        if type(ledger) is not list:
+            if type(ledger).__module__ != "v5_server.business.h09_history":
+                raise ValueError("hero-fragment-exchange-settings-invalid")
+            from v5_server.business.h09_history import HistoryView
+            if not isinstance(ledger, HistoryView):
+                raise ValueError("hero-fragment-exchange-settings-invalid")
         if (type(settings) is not dict or type(settings.get("revision")) is not int
                 or not 0 <= settings["revision"] <= 0xFFFFFFFFFFFFFFFF
-                or type(settings.get("role_transactions")) is not list
-                or len(settings["role_transactions"]) >= 1024):
+                or (type(ledger) is list and len(ledger) >= 1024)):
             raise ValueError("hero-fragment-exchange-settings-invalid")
         now = plan._now()
         _day, _days, base_balances, base_sources = plan._daily_sign_snapshot(

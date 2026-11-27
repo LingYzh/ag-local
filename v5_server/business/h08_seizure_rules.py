@@ -46,6 +46,7 @@ DEFAULT_SCORE_STAGE_ID = 3070120
 SCORE_STAGE_ID = DEFAULT_SCORE_STAGE_ID
 SCORE_STAT_ID = 42
 SCORE_PER_WAVE = 300
+# Legacy JSON projector guard only; SQLite stores battle ids in a persistent index.
 SCORE_SETTLED_BATTLE_LIMIT = 1024
 SCORE_DAY_SHIFT_SECONDS = 3 * 60 * 60
 WEEKDAY_CHALLENGE_RATE = 1.0
@@ -94,7 +95,11 @@ _RULES_DOCUMENT = {
         "weekend_challenge_rate": WEEKEND_CHALLENGE_RATE,
         "weekday_challenge_rate": WEEKDAY_CHALLENGE_RATE,
         "weekend_score_rate_policy": "base-300-per-wave-times-6/5-with-exact-integer-result",
-        "settled_battle_id_limit": SCORE_SETTLED_BATTLE_LIMIT,
+        "settled_battle_id_capacity": {
+            "legacy_json_dict_max_entries": SCORE_SETTLED_BATTLE_LIMIT,
+            "sqlite_persistent_index_lifetime_count_limit": None,
+            "sqlite_persistent_index_storage_policy": "bounded-by-global-store-limits",
+        },
         "battle_id_policy": "positive-uint64-unique-across-local-ledger-replay",
         "evidence_sha256": {
             "stage_map_bundle": SCORE_MAP_BUNDLE_SHA256,

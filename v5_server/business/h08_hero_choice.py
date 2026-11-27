@@ -39,6 +39,63 @@ def unlock_hero(own, hero_id):
     return candidate
 
 
+def unlock_fragment_shadow(own, hero_id):
+    """Apply the same owned-hero transition to task-only replay."""
+    from v5_server.business.h08_item_grants import _locked_hero_row
+    if (type(own) is not dict or type(own.get("hero_info_list")) is not list
+            or hero_id not in HERO_TEMPLATES or hero_id not in DEFAULT_PORTRAITS):
+        raise ValueError("hero-choice-template-or-provider-invalid")
+    candidate = deepcopy(own)
+    star, skills = HERO_TEMPLATES[hero_id]
+    template = {"star": star, "skill_ids": list(skills)}
+    matches = [row for row in candidate["hero_info_list"]
+               if type(row) is dict and type(row.get("hero_base_info")) is dict
+               and row["hero_base_info"].get("id") == hero_id]
+    if len(matches) > 1:
+        raise ValueError("hero-choice-id-invalid")
+    if not matches:
+        candidate["hero_info_list"].append(_locked_hero_row(hero_id, template=template))
+    else:
+        row = matches[0]
+        if row.get("unlock") != 0 or type(row.get("unlock")) is not int:
+            raise ValueError("hero-choice-locked-row-incomplete")
+        defaults = _locked_hero_row(hero_id, template=template)
+        def fill_missing(target, template):
+            for key, value in template.items():
+                if key not in target:
+                    target[key] = deepcopy(value)
+                elif type(value) is dict and type(target[key]) is dict:
+                    fill_missing(target[key], value)
+        fill_missing(row, defaults)
+        base = row["hero_base_info"]
+        for field in ("level", "star"):
+            if base.get(field) == 0:
+                base[field] = defaults["hero_base_info"][field]
+        if base.get("skill") == []:
+            base["skill"] = deepcopy(defaults["hero_base_info"]["skill"])
+    candidate = unlock_hero(candidate, hero_id)
+    base = next(row["hero_base_info"] for row in candidate["hero_info_list"]
+                if row["hero_base_info"]["id"] == hero_id)
+    for field in ("using_skin", "battle_using_skin"):
+        if base[field] == 0:
+            base[field] = hero_id
+    return candidate
+
+
+def first_hero_acquisition(own, values, hero_id, timestamp):
+    """Create or unlock a hero once and grant its default portrait atomically."""
+    from v5_server.business.h08_item_grants import grant_rewards
+    from v5_server.business import h07_favor_gifts, h07_role_archive_rules
+    candidate = unlock_fragment_shadow(own, hero_id)
+    h07_favor_gifts.ensure_owned_archives(candidate)
+    h07_role_archive_rules.sync_archive_unlocks(candidate)
+    grant = grant_rewards(candidate, values,
+                          [{"id": DEFAULT_PORTRAITS[hero_id], "num": 1}], timestamp)
+    if grant.wallet_rewards or grant.wallet_sources:
+        raise ValueError("hero-choice-portrait-wallet-invalid")
+    return grant
+
+
 def earned_hero_targets(transaction):
     """Derive ledger ID capabilities from one validated prior acquisition.
 
@@ -59,13 +116,13 @@ def earned_hero_targets(transaction):
     return hero_targets(hero_id)
 
 
-def hero_targets(hero_id):
+def hero_targets(hero_id, *, allow_choice_templates=False):
     """Capabilities for a known hero; replay still validates ownership."""
     from v5_server.business import h07_character_growth_rules as growth
     from v5_server.business import h07_servants_rules as servants, h07_trust_gifts as trust
     from v5_server.business import h08_dorm_preferences as dorm
     from v5_server.business.h08_item_grant_rules import HERO_TEMPLATES as GRANT_TEMPLATES
-    if hero_id not in GRANT_TEMPLATES:
+    if hero_id not in GRANT_TEMPLATES and not (allow_choice_templates and hero_id in HERO_TEMPLATES):
         raise ValueError("hero-choice-acquisition-invalid")
     kinds = {"equip_wear", "equip_unload_all", "dorm_hero_lock"}
     if hero_id in dorm.BACKHOME_HERO_SKIN_HERO.values():

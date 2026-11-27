@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from hashlib import sha256
+import json
 from pathlib import Path
 import sys
 import unittest
@@ -9,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from v5_server.business import h07_astrolabe_rules as astrolabe_rules
 from v5_server.business import h07_equipment as equipment
 from v5_server.business import h07_equipment_rules as rules
 
@@ -1023,6 +1026,106 @@ class EquipmentTransactionTests(unittest.TestCase):
             "mat_list": [{"id": 40803, "num": 1}],
         }, 100)
         self.assertIsNone(tx)
+
+
+class EngravingRecommendationTests(unittest.TestCase):
+    def test_source_fingerprint_preserves_recommendation_values_and_order(self):
+        payload = rules.engraving_recommendations()
+        actual = sha256(json.dumps(
+            payload, separators=(",", ":"), ensure_ascii=True,
+        ).encode("ascii")).hexdigest()
+        self.assertEqual(
+            rules.ENGRAVING_RECOMMENDATION_SOURCE_COMMIT,
+            "9702320e9e33bae80e06d411d55520b2bdec2584",
+        )
+        self.assertEqual(
+            rules.ENGRAVING_RECOMMENDATION_SOURCE_FILE,
+            "v5_server/data/culture_gravure_12097.json",
+        )
+        self.assertEqual(rules.ENGRAVING_RECOMMENDATION_LICENSE, "NCR-1.0")
+        self.assertEqual(
+            rules.ENGRAVING_RECOMMENDATION_SOURCE_SHA256,
+            "108e85f431815cc08e862e918edfef25843ce609936c6736842770537ca744e9",
+        )
+        self.assertEqual(
+            rules.ENGRAVING_RECOMMENDATION_DATA_SHA256,
+            "7fb981dac6dccb472b62d61ff83350f80977f9272876efb97a626fb73718ec63",
+        )
+        self.assertEqual(actual, rules.ENGRAVING_RECOMMENDATION_DATA_SHA256)
+        self.assertEqual(
+            rules.RULES_SHA256,
+            "f9c7ff5b6b869833ea305c3212a83845f1cbe25b9a32a06952d80ff607b91d1d",
+        )
+
+    def test_wire_shape_is_nonempty_and_includes_the_fresh_starter_role(self):
+        payload = rules.engraving_recommendations()
+        fields = ("astro", "common_equip", "omega_equip")
+        self.assertEqual(tuple(payload), fields)
+        role_sets = []
+        for field in fields:
+            rows = payload[field]
+            self.assertEqual(len(rows), 84)
+            self.assertEqual(rows[0]["id"], 1013)
+            self.assertEqual(rows[-1]["id"], 1132)
+            role_ids = [row["id"] for row in rows]
+            self.assertEqual(len(role_ids), len(set(role_ids)))
+            role_sets.append(set(role_ids))
+            for row in rows:
+                self.assertEqual(set(row), {"id", "rate_list"})
+                self.assertIs(type(row["id"]), int)
+                self.assertGreater(row["id"], 0)
+                self.assertTrue(row["rate_list"])
+                for rate_row in row["rate_list"]:
+                    self.assertEqual(set(rate_row), {"rate", "id_list"})
+                    self.assertIs(type(rate_row["rate"]), int)
+                    self.assertGreaterEqual(rate_row["rate"], 0)
+                    self.assertLessEqual(rate_row["rate"], 0xFFFFFFFF)
+                    self.assertIs(type(rate_row["id_list"]), list)
+                    self.assertTrue(rate_row["id_list"])
+                    self.assertTrue(all(type(value) is int and value > 0
+                                        for value in rate_row["id_list"]))
+        self.assertEqual(role_sets[0], role_sets[1])
+        self.assertEqual(role_sets[0], role_sets[2])
+        self.assertEqual({
+            field: len(next(row["rate_list"] for row in payload[field]
+                            if row["id"] == 1084))
+            for field in fields
+        }, {"astro": 3, "common_equip": 1, "omega_equip": 1})
+
+    def test_recommendations_close_over_fixed_307_321_role_astro_and_prefab_tables(self):
+        payload = rules.engraving_recommendations()
+        for field in ("astro", "common_equip", "omega_equip"):
+            for row in payload[field]:
+                hero_id = row["id"]
+                self.assertIn(hero_id, astrolabe_rules.HEROES)
+                for rate_row in row["rate_list"]:
+                    ids = rate_row["id_list"]
+                    self.assertEqual(len(ids), len(set(ids)))
+                    if field == "astro":
+                        for node_id in ids:
+                            self.assertIn(node_id, astrolabe_rules.NODES)
+                            self.assertIn(hero_id, astrolabe_rules.NODES[node_id][0])
+                    else:
+                        self.assertEqual(len(ids), 6)
+                        self.assertTrue(all(prefab_id in rules.PREFABS
+                                            for prefab_id in ids))
+                        self.assertTrue(all(prefab_id in rules.PREFAB_SUITS
+                                            for prefab_id in ids))
+                        self.assertEqual(
+                            {rules.PREFABS[prefab_id]["pos"] for prefab_id in ids},
+                            {1, 2, 3, 4, 5, 6},
+                        )
+        # Recommendation lists intentionally mix suits; no same-suit requirement applies.
+
+    def test_builder_returns_detached_wire_values(self):
+        first = rules.engraving_recommendations()
+        second = rules.engraving_recommendations()
+        baseline = deepcopy(second)
+        first["astro"][0]["rate_list"][0]["id_list"][0] = 0
+        first["common_equip"].clear()
+        first["omega_equip"][0]["id"] = 0
+        self.assertEqual(second, baseline)
+        self.assertEqual(rules.engraving_recommendations(), baseline)
 
 
 if __name__ == "__main__":

@@ -40,8 +40,8 @@ _EXPECTED = {
 class PassportWeeklyTaskConfigTests(unittest.TestCase):
     def test_weekly_task_rules_match_independent_expected_whitelist(self):
         self.assertEqual(PASSPORT_WEEKLY_TASK_IDS, frozenset(_EXPECTED))
-        self.assertEqual(WEEKLY_TASK_TYPES, frozenset({5, 8}))
-        self.assertEqual(PERMANENT_TASK_TYPES, frozenset({3, 4, 801}))
+        self.assertEqual(WEEKLY_TASK_TYPES, frozenset({5, 8, 902}))
+        self.assertEqual(PERMANENT_TASK_TYPES, frozenset({3, 4, 10, 603, 604, 605, 606, 801}))
         for task_id, (_condition, need, _additional, xp) in _EXPECTED.items():
             with self.subTest(task_id=task_id):
                 self.assertEqual(TASK_RULES[task_id], (8, need, ((14, xp),), 0))
@@ -81,7 +81,6 @@ class PassportWeeklyTaskConfigTests(unittest.TestCase):
         }
         self.assertTrue(type9_ids)
         self.assertTrue(type9_ids.isdisjoint(TASK_RULES))
-        self.assertFalse(any(rule[0] == 9 for rule in TASK_RULES.values()))
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ if str(ROOT) not in sys.path:
 
 from v5_server.business.h06_session import SCHEMA_SHA256
 from v5_server.business import h07_chips_rules, h07_formations_rules
+from v5_server.business import h08_chapter19_map, h08_chapter_v2_map
 from v5_server.business.h08_battle_player import (
     BattlePlayerError,
     build_player,
@@ -165,6 +166,27 @@ def _prologue_common(stage_id: int, *, owner_id: int = 0,
         ],
         "cooperate_unique_skill_id": entry["cooperate_unique_skill_id"],
         "cooperate_unique_skill_level": entry_combo_level,
+        "mimir_info": deepcopy(list(entry["mimir_info"])),
+    }
+
+
+def _configured_trial_common(stage_id: int, slots) -> dict:
+    entry = h08_prologue_rules.ENTRY_RULES[stage_id]
+    combo_level = entry["cooperate_unique_skill_level"]
+    if combo_level is None:
+        combo_level = 1
+    return {
+        "dest": stage_id,
+        "type": entry["type"],
+        "activity_id": entry["activity_id"],
+        "battle_times": entry["battle_times"],
+        "battle_vs": entry["battle_vs"],
+        "hero_list": [
+            {"hero_id": options[0], "hero_type": entry["hero_type"], "owner_id": 0}
+            for options in slots
+        ],
+        "cooperate_unique_skill_id": entry["cooperate_unique_skill_id"],
+        "cooperate_unique_skill_level": combo_level,
         "mimir_info": deepcopy(list(entry["mimir_info"])),
     }
 
@@ -445,28 +467,61 @@ class BattlePlayerTests(unittest.TestCase):
         with self.assertRaisesRegex(BattlePlayerError, "user-level-invalid"):
             build_player(missing_level, _common(_entry(1001)), PLAYER_ID, channel=9, server=1)
 
-    def test_builds_configured_prologue_trial_templates_and_encodes(self):
+    def test_builds_fixed_prologue_trial_templates_and_encodes(self):
         values = {
             12009: {"user_level": 46},
             73001: {"info": {"skill_list": [{"id": 5, "level": 2}]}},
         }
         before = deepcopy(values)
+        stage_ids = set(range(1030001, 1030008))
+        owned_ids = ({1030108, 1030109}
+                     | set(h08_chapter19_map.OWNED_STAGES)
+                     | set(h08_chapter_v2_map.OWNED_STAGES)
+                     | set(h08_prologue_rules.CHAPTER_SIX_OWNED_STAGES))
+        chapter_mainline_owned_ids = set(h08_prologue_rules.CHAPTER_MAINLINE_OWNED_STAGES)
+        chapter_seven_eight_owned_ids = set(
+            h08_prologue_rules.CHAPTER_SEVEN_EIGHT_OWNED_STAGES,
+        )
+        later_trial_ids = (set(h08_chapter19_map.TRIAL_STAGES)
+                           | set(h08_chapter_v2_map.TRIAL_STAGES))
+        empty_team_ids = set(h08_prologue_rules.EMPTY_TEAM_STAGES)
+        legacy_supported_ids = stage_ids | owned_ids | later_trial_ids
+        self.assertEqual(len(legacy_supported_ids), 89)
+        self.assertFalse(stage_ids & owned_ids)
+        self.assertFalse(stage_ids & later_trial_ids)
+        self.assertFalse(owned_ids & later_trial_ids)
+        self.assertFalse(empty_team_ids & legacy_supported_ids)
+        chapter_trials = {
+            1030203, 1030206, 1030303, 1030304, 1030305,
+            1030401, 1030402, 1030404, 1030405, 1030408, 1030409,
+            1030410, 1030411, 1030412,
+            1030501, 1030503, 1030504, 1030505, 1030506, 1030507,
+            1010602, 1010603, 1010610, 1010611, 1010612, 1010613,
+        }
+        chapter_trials.update(
+            set(h08_prologue_rules.CHAPTER_SEVEN_EIGHT_BATTLE_RULES)
+            - chapter_seven_eight_owned_ids
+        )
+        chapter_trials.update(
+            set(h08_prologue_rules.CHAPTER_MAINLINE_BATTLE_RULES)
+            - chapter_mainline_owned_ids
+        )
+        self.assertEqual(set(h08_prologue_rules.STAGES),
+                         legacy_supported_ids | empty_team_ids | chapter_trials
+                         | chapter_seven_eight_owned_ids | chapter_mainline_owned_ids)
 
-        for stage_id, stage in h08_prologue_rules.STAGES.items():
-            if stage_id == 1030108:
-                continue  # The owned-team chapter contract has separate coverage.
+        for stage_id in sorted(stage_ids):
+            stage = h08_prologue_rules.STAGES[stage_id]
             expected_ids = list(stage["standard_ids"])
             entry = h08_prologue_rules.ENTRY_RULES[stage_id]
             combo_level = entry["cooperate_unique_skill_level"]
             if combo_level is None:
                 combo_level = 2
             with self.subTest(stage_id=stage_id):
-                result = build_prologue_player(
-                    values, _prologue_common(
-                        stage_id, owner_id=PLAYER_ID, combo_level=combo_level,
-                    ), PLAYER_ID,
-                    channel=9, server=1,
-                )
+                common = _prologue_common(stage_id, owner_id=PLAYER_ID,
+                                          combo_level=combo_level)
+                result = build_prologue_player(values, common, PLAYER_ID,
+                                               channel=9, server=1)
                 self.codec.encode("p54_pb.sc_54003", result)
                 player = result["player_info"]
                 battle = player["player_battle_info"]
@@ -478,7 +533,8 @@ class BattlePlayerTests(unittest.TestCase):
                 heroes = battle["hero_list"]
                 self.assertEqual([row["hero_base_info"]["id"] for row in heroes],
                                  expected_ids)
-                self.assertEqual([row["hero_type"] for row in heroes], [2] * len(heroes))
+                self.assertEqual([row["hero_type"] for row in heroes],
+                                 [entry["hero_type"]] * len(heroes))
                 self.assertEqual(
                     [set(row) for row in heroes],
                     [{"hero_base_info", "hero_type", "dorm_level", "main_damage_type"}]
@@ -515,7 +571,149 @@ class BattlePlayerTests(unittest.TestCase):
                     self.assertNotIn("equip_list", row)
                     self.assertNotIn("trust", row)
 
+                wrong_team = deepcopy(common)
+                for hero in wrong_team["hero_list"]:
+                    hero["hero_type"] = 1
+                with self.assertRaisesRegex(BattlePlayerError, "standard-id-or-order"):
+                    build_prologue_player(values, wrong_team, PLAYER_ID,
+                                          channel=9, server=1)
+
         self.assertEqual(values, before)
+
+    def test_builds_configured_owned_chapter_teams_and_encodes(self):
+        stage_ids = ({1030108, 1030109}
+                     | set(h08_chapter19_map.OWNED_STAGES)
+                     | set(h08_chapter_v2_map.OWNED_STAGES)
+                     | set(h08_prologue_rules.CHAPTER_MAINLINE_OWNED_STAGES))
+        values = _values(self.codec)
+        before = deepcopy(values)
+
+        for stage_id in sorted(stage_ids):
+            common = _common(_entry(1002), _entry(1001, owner_id=PLAYER_ID))
+            common.update(dest=stage_id, type=1, activity_id=0,
+                          battle_times=1, battle_vs=305)
+            with self.subTest(stage_id=stage_id):
+                result = build_prologue_player(values, common, PLAYER_ID,
+                                               channel=9, server=1)
+                self.codec.encode("p54_pb.sc_54003", result)
+                heroes = result["player_info"]["player_battle_info"]["hero_list"]
+                self.assertEqual([row["hero_base_info"]["id"] for row in heroes],
+                                 [1002, 1001])
+                self.assertEqual([row["hero_type"] for row in heroes], [1, 1])
+                self.assertEqual([[equip["equip_id"] for equip in row["equip_list"]]
+                                  for row in heroes], [[9003], [9001, 9002]])
+                self.assertTrue(all("trust" in row for row in heroes))
+
+                wrong_trial_team = deepcopy(common)
+                for hero in wrong_trial_team["hero_list"]:
+                    hero["hero_type"] = 2
+                with self.assertRaisesRegex(BattlePlayerError,
+                                            "team-hero-type-unsupported"):
+                    build_prologue_player(values, wrong_trial_team, PLAYER_ID,
+                                          channel=9, server=1)
+
+        self.assertEqual(values, before)
+
+    def test_chapter_nine_ten_trial_templates_and_optional_owned_slots(self):
+        values = _values(self.codec)
+        data = h08_prologue_rules.CHAPTER_NINE_TEN_TRIAL_DATA
+        battle_rules = h08_prologue_rules.CHAPTER_NINE_TEN_BATTLE_RULES
+        for stage_id in sorted(set(battle_rules) - set(h08_prologue_rules.CHAPTER_NINE_TEN_OWNED_STAGES)):
+            common = _prologue_common(stage_id, owner_id=PLAYER_ID)
+            with self.subTest(stage_id=stage_id):
+                result = build_prologue_player(values, common, PLAYER_ID, channel=9, server=1)
+                self.codec.encode("p54_pb.sc_54003", result)
+                cards = result["player_info"]["player_battle_info"]["hero_list"]
+                expected_heroes = [
+                    standard_id
+                    for standard_id in h08_prologue_rules.STAGES[stage_id]["standard_ids"]
+                ]
+                self.assertEqual([card["hero_base_info"]["id"] for card in cards], expected_heroes)
+                self.assertTrue(all(card["hero_type"] == 2 for card in cards))
+
+        common = _prologue_common(1011011, owner_id=PLAYER_ID)
+        common["hero_list"].extend([
+            {"hero_id": 1001, "hero_type": 1, "owner_id": PLAYER_ID},
+            {"hero_id": 1002, "hero_type": 1, "owner_id": PLAYER_ID},
+        ])
+        mixed = build_prologue_player(values, common, PLAYER_ID, channel=9, server=1)
+        self.codec.encode("p54_pb.sc_54003", mixed)
+        cards = mixed["player_info"]["player_battle_info"]["hero_list"]
+        self.assertEqual([card["hero_base_info"]["id"] for card in cards], [1000601, 1001, 1002])
+        self.assertEqual([card["hero_type"] for card in cards], [2, 1, 1])
+
+        duplicate = deepcopy(common)
+        duplicate["hero_list"][1]["hero_id"] = 10006
+        with self.assertRaisesRegex(BattlePlayerError, "trial-owned-hero-duplicate"):
+            build_prologue_player(values, duplicate, PLAYER_ID, channel=9, server=1)
+
+        unowned = deepcopy(common)
+        unowned["hero_list"][1]["hero_id"] = 999999
+        with self.assertRaisesRegex(BattlePlayerError, "hero-not-owned"):
+            build_prologue_player(values, unowned, PLAYER_ID, channel=9, server=1)
+
+    def test_builds_later_configured_trial_teams_with_equipment_and_encodes(self):
+        chapter19_trials = h08_chapter19_map.TRIAL_STAGES
+        chapter_v2_trials = h08_chapter_v2_map.TRIAL_STAGES
+        trial_stages = {**chapter19_trials, **chapter_v2_trials}
+        values = {12009: {"user_level": 46}}
+
+        for stage_id in sorted(trial_stages):
+            slots = trial_stages[stage_id]
+            data = (h08_chapter19_map.rules.TRIAL_DATA if stage_id in chapter19_trials
+                    else h08_chapter_v2_map.rules.TRIAL_DATA)
+            common = _configured_trial_common(stage_id, slots)
+            expected_ids = [options[0] for options in slots]
+            with self.subTest(stage_id=stage_id):
+                result = build_prologue_player(values, common, PLAYER_ID,
+                                               channel=9, server=1)
+                self.codec.encode("p54_pb.sc_54003", result)
+                heroes = result["player_info"]["player_battle_info"]["hero_list"]
+                self.assertEqual([row["hero_base_info"]["id"] for row in heroes],
+                                 expected_ids)
+                self.assertEqual([row["hero_type"] for row in heroes], [2] * len(heroes))
+
+                for standard_id, row in zip(expected_ids, heroes):
+                    template = data["standard"][str(standard_id)]
+                    base = row["hero_base_info"]
+                    self.assertEqual(base["level"], template["hero_lv"])
+                    self.assertEqual(base["star"], template["star_lv"])
+                    self.assertEqual(base["using_skin"], template["skin_id"])
+                    self.assertEqual(base["weapon"]["breakthrough"],
+                                     template["weapon_break"])
+                    self.assertEqual(base["weapon"]["servant_uid"], 0)
+
+                    expected_equipment = []
+                    for index, prefab_id in enumerate(template["equip_list"]):
+                        if not prefab_id:
+                            continue
+                        star = data["equip_stars"][str(prefab_id)]
+                        expected_exp = data["equip_exp_by_level"][str(template["equip_lv"])][
+                            f"exp_sum_{star}"]
+                        expected_equipment.append((
+                            standard_id * 100 + index + 1,
+                            prefab_id,
+                            template["hero_id"],
+                            expected_exp,
+                            max(0, template["break_lv"] - 1),
+                            template["hero_id"],
+                        ))
+                    self.assertIn("equip_list", row)
+                    self.assertEqual([
+                        (equip["equip_id"], equip["prefab_id"], equip["hero_id"],
+                         equip["exp"], equip["now_break_level"], equip["race"])
+                        for equip in row["equip_list"]
+                    ], expected_equipment)
+                    self.assertEqual([equip["is_lock"] for equip in row["equip_list"]],
+                                     [True] * len(expected_equipment))
+                    self.assertNotIn("trust", row)
+
+                wrong_owned_team = deepcopy(common)
+                for hero in wrong_owned_team["hero_list"]:
+                    hero["hero_type"] = 1
+                with self.assertRaisesRegex(ValueError, "chapter19-map-invalid"):
+                    build_prologue_player(values, wrong_owned_team, PLAYER_ID,
+                                          channel=9, server=1)
 
     def test_prologue_extension_preserves_first_two_stage_rules(self):
         common_stage = {
@@ -706,6 +904,147 @@ class BattlePlayerTests(unittest.TestCase):
         with self.assertRaisesRegex(BattlePlayerError, "session-location-invalid"):
             build_prologue_player({12009: {"user_level": 22}}, common, PLAYER_ID,
                                   channel=True, server=2)
+
+    def test_chapter_five_trial_templates_encode_and_keep_trial_heroes_temporary(self):
+        values = {12009: {"user_level": 46}}
+        before = deepcopy(values)
+        expected_teams = {
+            1030501: (107,),
+            1030503: (305, 109, 104),
+            1030504: (116603,),
+            1030505: (305, 109, 104),
+            1030506: (305,),
+            1030507: (305, 109, 116603),
+        }
+        expected_new_templates = {
+            107: (1037, 25, 17610, 25, 7300, 10, 1800, 1, 1,
+                  (514001, 524001, 534001, 544001, 554001, 564001),
+                  (1037101, 1037201, 1037202, 1037203, 1037209, 1037305)),
+            305: (1019, 30, 28110, 30, 9800, 20, 4300, 1, 2,
+                  (512001, 522001, 532001, 542001, 552001, 562001),
+                  (1019101, 1019201, 1019202, 1019203, 1019209, 1019305)),
+        }
+
+        for stage_id, standard_ids in expected_teams.items():
+            slots = tuple((standard_id,) for standard_id in standard_ids)
+            common = _configured_trial_common(stage_id, slots)
+            with self.subTest(stage_id=stage_id):
+                result = build_prologue_player(values, common, PLAYER_ID,
+                                               channel=9, server=1)
+                self.codec.encode("p54_pb.sc_54003", result)
+                heroes = result["player_info"]["player_battle_info"]["hero_list"]
+                self.assertEqual([hero["hero_base_info"]["id"] for hero in heroes],
+                                 list(standard_ids))
+                self.assertEqual([hero["hero_type"] for hero in heroes],
+                                 [2] * len(standard_ids))
+
+                for standard_id, hero in zip(standard_ids, heroes, strict=True):
+                    if standard_id not in expected_new_templates:
+                        continue
+                    (hero_id, level, hero_exp, weapon_level, weapon_exp, equip_level,
+                     equip_exp, hero_break, equip_break_level, prefab_ids, skill_ids) = expected_new_templates[standard_id]
+                    base = hero["hero_base_info"]
+                    self.assertEqual((base["level"], base["exp"], base["star"],
+                                      base["using_skin"], base["break_level"]),
+                                     (level, hero_exp, 600, hero_id, hero_break))
+                    self.assertEqual((base["weapon"]["exp"], base["weapon"]["breakthrough"]),
+                                     (weapon_exp, 1))
+                    self.assertEqual([skill["skill_id"] for skill in base["skill"]],
+                                     list(skill_ids))
+                    self.assertEqual([skill["skill_level"] for skill in base["skill"]],
+                                     [1 if skill_id == skill_ids[-1] else
+                                      (7 if standard_id == 107 else 10)
+                                      for skill_id in skill_ids])
+                    equipment = hero["equip_list"]
+                    self.assertEqual([equip["prefab_id"] for equip in equipment],
+                                     list(prefab_ids))
+                    self.assertEqual([equip["exp"] for equip in equipment],
+                                     [equip_exp] * len(prefab_ids))
+                    self.assertEqual([equip["equip_id"] for equip in equipment],
+                                     [standard_id * 100 + index
+                                      for index in range(1, len(prefab_ids) + 1)])
+                    self.assertEqual([equip["now_break_level"] for equip in equipment],
+                                     [equip_break_level - 1] * len(prefab_ids))
+                    self.assertEqual(hero["equip_list"][0]["hero_id"], hero_id)
+                    self.assertEqual(hero["equip_list"][0]["race"], hero_id)
+
+        self.assertEqual(values, before)
+
+    def test_chapter_six_fixed_templates_and_optional_owned_slots(self):
+        values = _values(self.codec)
+        original = deepcopy(values)
+        teams = {
+            1010602: (111, 113), 1010603: (111,), 1010610: (112,),
+            1010611: (113,), 1010612: (113,), 1010613: (113, 115),
+        }
+        trial_data = h08_prologue_rules.CHAPTER_SIX_TRIAL_DATA
+        for stage_id, standard_ids in teams.items():
+            common = _prologue_common(stage_id)
+            result = build_prologue_player(values, common, PLAYER_ID, channel=9, server=1)
+            self.codec.encode("p54_pb.sc_54003", result)
+            heroes = result["player_info"]["player_battle_info"]["hero_list"]
+            self.assertEqual([hero["hero_base_info"]["id"] for hero in heroes],
+                             list(standard_ids))
+            self.assertEqual([hero["hero_type"] for hero in heroes], [2] * len(standard_ids))
+            for standard_id, battle_hero in zip(standard_ids, heroes, strict=True):
+                template = trial_data["standard"][str(standard_id)]
+                hero = trial_data["heroes"][str(template["hero_id"])]
+                base = battle_hero["hero_base_info"]
+                self.assertEqual((base["level"], base["exp"], base["star"], base["using_skin"]),
+                                 (template["hero_lv"],
+                                  trial_data["levels"][str(template["hero_lv"])]["hero_exp"],
+                                  template["star_lv"], template["skin_id"]))
+                self.assertEqual((base["weapon"]["exp"], base["weapon"]["breakthrough"]),
+                                 (trial_data["levels"][str(template["weapon_level"])]["weapon_exp"],
+                                  template["weapon_break"]))
+                self.assertEqual([skill["skill_id"] for skill in base["skill"]],
+                                 [skill_id for skill_id in hero["skills"] if skill_id])
+                self.assertEqual([skill["skill_level"] for skill in base["skill"]],
+                                 [1 if skill_id in hero["avoid"] else template["skill_lv"]
+                                  for skill_id in hero["skills"] if skill_id])
+                equipment = battle_hero["equip_list"]
+                self.assertEqual([item["prefab_id"] for item in equipment],
+                                 template["equip_list"])
+                self.assertEqual([item["exp"] for item in equipment], [4300] * 6)
+
+        mixed = _prologue_common(1010602)
+        mixed["hero_list"].append(_entry(1001, hero_type=1, owner_id=PLAYER_ID))
+        mixed_result = build_prologue_player(
+            values, mixed, PLAYER_ID, channel=9, server=1,
+        )
+        mixed_heroes = mixed_result["player_info"]["player_battle_info"]["hero_list"]
+        self.assertEqual([hero["hero_base_info"]["id"] for hero in mixed_heroes],
+                         [111, 113, 1001])
+        self.assertEqual([hero["hero_type"] for hero in mixed_heroes], [2, 2, 1])
+        self.codec.encode("p54_pb.sc_54003", mixed_result)
+
+        duplicate_real_hero = _prologue_common(1010602)
+        duplicate_real_hero["hero_list"].append(
+            _entry(1050, hero_type=1, owner_id=PLAYER_ID),
+        )
+        with self.assertRaisesRegex(
+                BattlePlayerError, "team-trial-owned-hero-duplicate"):
+            build_prologue_player(values, duplicate_real_hero, PLAYER_ID,
+                                  channel=9, server=1)
+
+        unowned = _prologue_common(1010603)
+        unowned["hero_list"].append(_entry(9999, hero_type=1, owner_id=PLAYER_ID))
+        with self.assertRaisesRegex(BattlePlayerError, "hero-not-owned"):
+            build_prologue_player(values, unowned, PLAYER_ID, channel=9, server=1)
+
+        wrong_fixed = _prologue_common(1010602)
+        wrong_fixed["hero_list"][0]["hero_id"] = 112
+        with self.assertRaisesRegex(BattlePlayerError, "team-standard-id-or-order-invalid"):
+            build_prologue_player(values, wrong_fixed, PLAYER_ID, channel=9, server=1)
+
+        owned = _prologue_common(1010604)
+        owned["hero_list"] = [_entry(1001, hero_type=1, owner_id=PLAYER_ID)]
+        own_result = build_prologue_player(values, owned, PLAYER_ID, channel=9, server=1)
+        own_heroes = own_result["player_info"]["player_battle_info"]["hero_list"]
+        self.assertEqual([hero["hero_base_info"]["id"] for hero in own_heroes], [1001])
+        self.assertEqual([hero["hero_type"] for hero in own_heroes], [1])
+        self.codec.encode("p54_pb.sc_54003", own_result)
+        self.assertEqual(values, original)
 
 
 if __name__ == "__main__":

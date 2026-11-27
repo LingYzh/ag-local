@@ -3,18 +3,22 @@ from __future__ import annotations
 
 from copy import copy, deepcopy
 
+from v5_server.business import h07_chips
 from v5_server.business import h07_chips_rules as chip_rules
 from v5_server.business import h07_formations_rules as rules
+from v5_server.business.h09_warchess_rules import MULTI_BATTLES
 
 
 PROVIDER_COMMAND = 63005
-TRANSACTION_KINDS = frozenset({"formation_save", "formation_delete", "formation_battle", "formation_current_save"})
+TRANSACTION_KINDS = frozenset({"formation_save", "formation_delete", "formation_battle", "formation_current_save", "formation_multi_chess"})
 RULES_SHA256 = rules.RULES_SHA256
 NO_TASK_EFFECT = True
 NOTIFY_PROVIDER = False
 RESULT_ONLY_RESPONSE = True
 
 RPC_SPECS = {
+    63006: ("formation_multi_chess", "p63_pb.cs_63006", "p63_pb.sc_63007",
+            {"team_type", "cont_team", "data"}, set()),
     63000: ("formation_current_save", "p63_pb.cs_63000", "p63_pb.sc_63001",
             {"team_type", "cont_team"}, set()),
     63010: ("formation_save", "p63_pb.cs_63010", "p63_pb.sc_63011",
@@ -123,13 +127,18 @@ def _normalize_team(value: object) -> dict | None:
         return None
     normalized_chips = []
     seen_chips = set()
+    seen_spec_chars = set()
     for chip_id in chips:
         if (not _uint(chip_id) or chip_id not in _MIMIR_CHIP_IDS
                 or chip_id in seen_chips):
             return None
+        spec_char = chip_rules.CHIPS[chip_id][1]
+        if spec_char and spec_char in seen_spec_chars:
+            return None
+        if spec_char:
+            seen_spec_chars.add(spec_char)
         normalized_chips.append(chip_id)
         seen_chips.add(chip_id)
-
     return {
         "team_index": team_index,
         "hero_list": normalized_heroes,
@@ -192,11 +201,41 @@ def _normalize_save(request: dict) -> dict | None:
     }
 
 
+def _normalize_chess(request):
+    if set(request) != {"team_type", "cont_team", "data"} or request["team_type"] != rules.MULTI_CHESS_TEAM_TYPE:
+        return None
+    cont, data = request["cont_team"], request["data"]
+    if (type(cont) is not dict or set(cont) != {"cont_id", "teams"} or not _uint(cont["cont_id"], maximum=0)
+            or type(data) is not dict or set(data) - {"chess_data_info_1", "chess_data_info_2"}
+            or data.get("chess_data_info_2", []) != []):
+        return None
+    coords = data.get("chess_data_info_1")
+    if type(coords) is not list or len(coords) != 1:
+        return None
+    pos = coords[0]
+    if (type(pos) is not dict or set(pos) != {"cont_id", "x", "z"} or
+            not all(_uint(v) for v in pos.values()) or pos["cont_id"] != cont["cont_id"]):
+        return None
+    if type(cont["teams"]) is not list or not any(
+            point[1:] == (pos["x"], pos["z"]) and len(cont["teams"]) == len(stages)
+            for point, stages in MULTI_BATTLES.items()):
+        return None
+    teams = [_normalize_team(team) for team in cont["teams"]]
+    if any(not t or not t["hero_list"] for t in teams):
+        return None
+    if [t["team_index"] for t in teams] != list(range(1, len(teams)+1)):
+        return None
+    return {"team_type": rules.MULTI_CHESS_TEAM_TYPE, "cont_team": {"cont_id": cont["cont_id"], "teams": teams},
+            "data": {"chess_data_info_1": [dict(pos)], "chess_data_info_2": []}}
+
+
 def _normalized_request(command: object, request: object) -> dict | None:
     if type(command) is not int or command not in RPC_SPECS or type(request) is not dict:
         return None
     if command == 63010:
         return _normalize_save(request)
+    if command == 63006:
+        return _normalize_chess(request)
     if command == 63000:
         return _normalized_current_request(request)
     if (set(request) != {"team_type", "cont_id"}
@@ -298,6 +337,7 @@ def allowed_targets(values: object) -> dict[str, set[int]]:
         "formation_delete": {_COLLECTION_TARGET},
         "formation_battle": set(rules.SEIZURE_STAGE_IDS),
         "formation_current_save": {rules.CURRENT_CONT_ID},
+        "formation_multi_chess": {_COLLECTION_TARGET},
     }
 
 
@@ -342,10 +382,16 @@ def _validate_ownership(request: dict, own: object, values: dict) -> None:
         unlocks[field] = set(rows)
     for team in request["cont_team"]["teams"]:
         mimir = team["mimir_info"]
+        if mimir["mimir_id"] == 0 and mimir["chip_list"]:
+            _fail("mimir-chip-unowned")
         if mimir["mimir_id"] and mimir["mimir_id"] not in unlocks["unlock_kernel_chip"]:
             _fail("mimir-unowned")
         if any(chip not in unlocks["unlock_secondary_chip"] for chip in mimir["chip_list"]):
             _fail("mimir-chip-unowned")
+        if mimir["mimir_id"]:
+            current = h07_chips.mimir_loadout_for_kernel(values, mimir["mimir_id"])
+            if current is not None and current != mimir["chip_list"]:
+                _fail("mimir-chip-loadout-mismatch")
 
 
 def _proposal_group(provider: dict, *, create: bool) -> dict | None:
@@ -559,6 +605,26 @@ class Projector:
             trial._response = {"result": 0}
             return trial, own_candidate, {}, {}
 
+        if transaction["kind"] == "formation_multi_chess":
+            _validate_ownership(request, own, values)
+            groups = provider.setdefault("chess_teams_info_list", [])
+            group = next((g for g in groups if g.get("team_type") == rules.MULTI_CHESS_TEAM_TYPE), None)
+            if group is None:
+                group = {"team_type": rules.MULTI_CHESS_TEAM_TYPE, "cont_teams": [], "data": {}}
+                groups.append(group)
+            cont = request["cont_team"]
+            for rows, replacement in ((group.setdefault("cont_teams", []), cont),
+                                      (group.setdefault("data", {}).setdefault("chess_data_info_1", []),
+                                       request["data"]["chess_data_info_1"][0])):
+                match = next((i for i,r in enumerate(rows) if r["cont_id"] == cont["cont_id"]), None)
+                if match is None:
+                    rows.append(deepcopy(replacement))
+                else:
+                    rows[match] = deepcopy(replacement)
+            trial._provider = provider
+            trial._response = {"result": 0}
+            return trial, own_candidate, {}, {}
+
         if transaction["kind"] == "formation_battle":
             _validate_ownership(request, own, values)
             _apply_battle_team(
@@ -683,16 +749,17 @@ def make_battle_transaction(
             or type(mimir_rows[0]) is not dict):
         _fail("battle-loadout-invalid")
     mimir = mimir_rows[0]
+    chip_list = mimir.get("chip_list", [])
     if (set(mimir) - {"mimir_id", "chip_list", "hero_id", "hero_chip_list"}
             or not _uint(mimir.get("mimir_id"))
             or type(mimir.get("hero_id")) is not int or mimir["hero_id"] != 0
-            or type(mimir.get("chip_list")) is not list
+            or type(chip_list) is not list
             or type(mimir.get("hero_chip_list", [])) is not list
             or mimir.get("hero_chip_list", [])):
         _fail("battle-loadout-invalid")
     selected_hero_ids = {row["hero_id"] for row in normalized_heroes}
     mimir_chips = []
-    for chip_id in mimir["chip_list"]:
+    for chip_id in chip_list:
         if not _uint(chip_id) or chip_id == 0:
             _fail("battle-loadout-invalid")
         chip = chip_rules.CHIPS.get(chip_id)

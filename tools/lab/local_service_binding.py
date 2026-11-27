@@ -428,6 +428,12 @@ CURRENT_CANTEEN_BUSINESS_MODULE_NAMES = frozenset({
     "v5_server.business.h08_canteen_business_rules",
 })
 CURRENT_MODULE_NAMES = PRE_CANTEEN_BUSINESS_MODULE_NAMES | CURRENT_CANTEEN_BUSINESS_MODULE_NAMES
+PRE_ACTUAL_LOGIN_SQLITE_MODULE_NAMES = CURRENT_MODULE_NAMES | frozenset(
+    "v5_server.business." + name for name in (
+        "h09_history", "h09_sqlite_schema", "h09_sqlite_store", "h09_state_schema",
+        "h09_state_codec", "h09_state_parts", "h09_runtime_state", "h09_settings_store", "h09_receipts",
+        "h09_confirmed_effects"))
+CURRENT_SQLITE_MODULE_NAMES = PRE_ACTUAL_LOGIN_SQLITE_MODULE_NAMES | frozenset({'v5_server.business.h09_actual_login'})
 CURRENT_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS = (58104, 58114, 58106)
 CURRENT_AUTHENTICATION_HANDLERS = (*PRE_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS,
                                    *CURRENT_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS, 58100)
@@ -435,6 +441,184 @@ PRE_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS = CURRENT_AUTHENTICATION_HANDLE
 CURRENT_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS = (58012, 58138)
 CURRENT_AUTHENTICATION_HANDLERS = (*PRE_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS,
                                    *CURRENT_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS)
+# Published 151/161/162-module and 205-command contracts above remain frozen.
+# Current PC business additions are a separate, exact paired contract.
+CORE_BUSINESS_MODULE_NAMES = frozenset('v5_server.business.' + name for name in (
+    'h09_draw_rules', 'h08_chapter19_map', 'h08_chapter19_rules',
+    'h08_chapter_v2_map', 'h08_chapter_v2_map_rules',
+    'h09_hero_appearance', 'h09_hero_appearance_rules',
+    'h09_resident_music', 'h09_resident_music_rules',
+    'h09_newbie_task_data', 'h09_newbie_lifecycle',
+    'h09_ash', 'h09_ash_data', 'h09_ash_projector', 'h09_ash_adapter',
+    'h09_ash_battle', 'h09_ash_receipts', 'h09_ash_shared_progress',
+    'h09_skuld', 'h09_skuld_data', 'h09_skuld_projector', 'h09_skuld_adapter',
+    'h09_skuld_battle', 'h09_skuld_receipts', 'h09_skuld_shared_progress',
+    'h09_osiris', 'h09_osiris_data', 'h09_osiris_seed', 'h09_osiris_projector', 'h09_osiris_adapter', 'h09_osiris_battle', 'h09_osiris_receipts', 'h09_osiris_shared_progress',
+    'h09_newbie_v3', 'h09_newbie_v3_data', 'h09_newbie_v3_grants', 'h09_newbie_v3_tasks', 'h09_newbie_v3_facts', 'h09_newbie_v3_events', 'h09_newbie_v3_projector', 'h09_newbie_v3_adapter', 'h09_newbie_v3_receipts',
+    'h09_newbie_v3_completion',
+    'h09_hodur_data', 'h09_hodur', 'h09_hodur_projector', 'h09_hodur_tasks', 'h09_hodur_adapter', 'h09_hodur_battle', 'h09_hodur_receipts',
+    'h09_tower_data', 'h09_tower', 'h09_tower_grants', 'h09_tower_projector', 'h09_tower_tasks', 'h09_tower_adapter', 'h09_tower_battle', 'h09_tower_receipts',
+    'h09_teaching_data', 'h09_teaching_player', 'h09_teaching_progress', 'h09_teaching_owner', 'h09_teaching_tasks', 'h09_teaching_adapter', 'h09_teaching_battle', 'h09_teaching_receipts',
+    'h09_birthday_rules',
+    'h09_profile_expiry',
+    'h09_core_verification_data', 'h09_core_verification_grants', 'h09_core_normal',
+    'h09_core_normal_projector', 'h09_core_normal_receipts', 'h09_core_normal_adapter', 'h09_core_normal_battle',
+    'h09_core_verification_conditions', 'h09_core_challenge_scope', 'h09_core_challenge',
+    'h09_core_challenge_projector', 'h09_core_challenge_adapter', 'h09_core_challenge_battle',
+    'h09_dream_advance_rules', 'h09_dream_normal_data', 'h09_dream_normal_rules', 'h09_mythic_normal_rules', 'h09_newbie_sign',
+    'h09_warchess', 'h09_warchess_rules', 'h09_warchess_hex_rules', 'h09_warchess_data_rules',
+    'h09_warchess_data_maps_a', 'h09_warchess_data_maps_b',
+    'h09_warchess_adapter', 'h09_warchess_battle',
+    'h09_backhome_skill_rules', 'h09_backhome_skills', 'h09_canteen_human', 'h09_canteen_staff', 'h09_canteen_human_receipts',
+    'h09_polyhedron', 'h09_polyhedron_rules', 'h09_polyhedron_data_contract',
+    'h09_polyhedron_data_cfg', 'h09_polyhedron_data_catalog', 'h09_polyhedron_data_trials',
+    'h09_polyhedron_projector', 'h09_polyhedron_adapter', 'h09_polyhedron_receipts', 'h09_polyhedron_battle',
+    'h09_polyhedron_task_rules', 'h09_pinball', 'h09_pinball_rules',
+    'h09_pinball_projector', 'h09_pinball_adapter', 'h09_pinball_receipts', 'h09_pinball_task_rules',
+    'h09_dorm_skill_effects', 'h09_pinball_battle_rules', 'h09_pinball_battle', 'h09_chapter_empty_team',
+    'h09_rogueteam_activity_rules', 'h09_rogueteam_intents',
+    'h09_rogueteam_outside', 'h09_rogueteam_point_rules',
+    'h09_rogueteam_progression', 'h09_rogueteam_progression_data',
+    'h09_rogueteam_projector', 'h09_rogueteam_random',
+    'h09_rogueteam_receipts', 'h09_rogueteam_adapter',
+    'h09_rogueteam_rules', 'h09_rogueteam_data', 'h09_rogueteam_event_data',
+    'h09_rogueteam', 'h09_rogueteam_events', 'h09_rogueteam_pool301',
+    'h09_rogueteam_heroes', 'h09_rogueteam_trial_rules', 'h09_rogueteam_controls',
+    'h09_rogueteam_preparation', 'h09_rogueteam_tactics', 'h09_rogueteam_tactic_bag',
+    'h09_rogueteam_task_data', 'h09_rogueteam_task_rules', 'h09_rogueteam_active',
+    'h09_rogueteam_run_state', 'h09_rogueteam_run_actions', 'h09_rogueteam_shared_progress',
+    'h09_rogueteam_run_facts', 'h09_rogueteam_presentation', 'h09_rogueteam_battle_actions',
+    'h09_rogueteam_window_actions', 'h09_rogueteam_player', 'h09_rogueteam_battle',
+    'h09_rogueteam_room_actions', 'h09_birthday_mail',
+    'h09_vehicle_ball', 'h09_vehicle_ball_adapter', 'h09_vehicle_ball_data',
+    'h09_vehicle_ball_projector', 'h09_vehicle_ball_receipts', 'h09_vehicle_ball_rules', 'h09_vehicle_ball_task_rules',
+    'h09_summer_pub', 'h09_summer_pub_adapter', 'h09_summer_pub_battle', 'h09_summer_pub_data',
+    'h09_summer_pub_projector', 'h09_summer_pub_receipts', 'h09_summer_pub_tasks', 'h09_summer_pub_teams',
+    'h08_chapter_eleven_rules', 'h08_ordinary_chapters',
+    'h09_kadas_adapter', 'h09_kadas_data', 'h09_kadas_projector', 'h09_kadas_race', 'h09_kadas_task_rules',
+    'h09_autochess_adapter', 'h09_autochess_battle', 'h09_autochess_combat',
+    'h09_autochess_combat_data', 'h09_autochess_enemy', 'h09_autochess_enemy_data',
+    'h09_autochess_positions', 'h09_autochess_preparation', 'h09_autochess_progress',
+    'h09_autochess_progress_data', 'h09_autochess_projector', 'h09_autochess_props',
+    'h09_autochess_receipts', 'h09_autochess_round', 'h09_autochess_session',
+    'h09_autochess_shop', 'h09_autochess_shop_data',
+    'h09_summer_board_activity', 'h09_summer_board_adapter', 'h09_summer_board_battle',
+    'h09_summer_board_board', 'h09_summer_board_chance', 'h09_summer_board_data',
+    'h09_summer_board_games', 'h09_summer_board_movement', 'h09_summer_board_nested',
+    'h09_summer_board_npc', 'h09_summer_board_points', 'h09_summer_board_progress',
+    'h09_summer_board_projector', 'h09_summer_board_props', 'h09_summer_board_session',
+    'h09_summer_board_support', 'h09_quanzhou', 'h09_quanzhou_contract_data', 'h09_quanzhou_adapter',
+    'h09_quanzhou_battle', 'h09_quanzhou_data', 'h09_quanzhou_projector', 'h09_quanzhou_receipts', 'h09_quanzhou_trial_data',
+    'h09_rogue_card_adapter', 'h09_rogue_card_data', 'h09_rogue_card_projector',
+    'h09_rogue_card_receipts', 'h09_rogue_card_rules', 'h09_rogue_card_task_rules',
+    'h09_profile_expiry_notices',
+    'h09_sphero_adapter', 'h09_sphero_battle', 'h09_sphero_data',
+    'h09_sphero_leisure_data', 'h09_sphero_projector', 'h09_sphero_receipts',
+    'h08_return_rewards', 'h08_return_rewards_rules',
+    'h09_pt_scroll', 'h09_pt_scroll_battle', 'h09_pt_scroll_data', 'h09_pt_scroll_rules', 'h08_idol_rank', 'h08_idol_weekly', 'h09_rhythm_game', 'h09_limited_draw', 'h09_limited_draw_data',
+    'h09_cultivate_data', 'h09_cultivate_hero', 'h09_cultivate_adapter',
+    'h09_canteen_manual_receipts'))
+CORE_SQLITE_MODULE_NAMES = CURRENT_SQLITE_MODULE_NAMES | CORE_BUSINESS_MODULE_NAMES
+BUSINESS_INTEGRATION_MODULE_NAMES = frozenset({
+    'v5_server.business.h09_cultivate_data',
+    'v5_server.business.h09_cultivate_hero',
+    'v5_server.business.h09_cultivate_adapter',
+    'v5_server.business.h09_canteen_manual_receipts',
+})
+PRE_BUSINESS_INTEGRATION_SQLITE_MODULE_NAMES = CORE_SQLITE_MODULE_NAMES - BUSINESS_INTEGRATION_MODULE_NAMES
+PRE_CULTIVATE_SQLITE_MODULE_NAMES = PRE_BUSINESS_INTEGRATION_SQLITE_MODULE_NAMES
+PRE_ORDINARY_CHAPTER_MODULES = PRE_BUSINESS_INTEGRATION_SQLITE_MODULE_NAMES - {'v5_server.business.h08_ordinary_chapters'}
+PRE_IDOL_WEEKLY_MODULES = PRE_ORDINARY_CHAPTER_MODULES - {'v5_server.business.h08_idol_rank', 'v5_server.business.h08_idol_weekly', 'v5_server.business.h09_rhythm_game', 'v5_server.business.h09_limited_draw', 'v5_server.business.h09_limited_draw_data'}
+PRE_PT_SQLITE_MODULE_NAMES = frozenset(n for n in PRE_IDOL_WEEKLY_MODULES if not n.startswith('v5_server.business.h09_pt_scroll'))
+PRE_RETURN_SQLITE_MODULE_NAMES = frozenset(n for n in PRE_PT_SQLITE_MODULE_NAMES if not n.startswith('v5_server.business.h08_return_rewards'))
+PRE_SPHERO_SQLITE_MODULE_NAMES = frozenset(n for n in PRE_RETURN_SQLITE_MODULE_NAMES if not n.startswith('v5_server.business.h09_sphero_'))
+PRE_EXPIRY_NOTICE_SQLITE_MODULE_NAMES = PRE_SPHERO_SQLITE_MODULE_NAMES - {'v5_server.business.h09_profile_expiry_notices'}
+PRE_ROGUE_CARD_SQLITE_MODULE_NAMES = frozenset(n for n in PRE_EXPIRY_NOTICE_SQLITE_MODULE_NAMES if not n.startswith('v5_server.business.h09_rogue_card_'))
+PRE_QUANZHOU_SQLITE_MODULE_NAMES = frozenset(n for n in PRE_ROGUE_CARD_SQLITE_MODULE_NAMES if not n.startswith('v5_server.business.h09_quanzhou'))
+PRE_BOARD_SQLITE_MODULE_NAMES = frozenset(n for n in PRE_QUANZHOU_SQLITE_MODULE_NAMES if not n.startswith('v5_server.business.h09_summer_board_'))
+PRE_AUTOCHESS_SQLITE_MODULE_NAMES = frozenset(n for n in PRE_BOARD_SQLITE_MODULE_NAMES if not n.startswith('v5_server.business.h09_autochess_'))
+PRE_KADAS_SQLITE_MODULE_NAMES = frozenset(n for n in PRE_AUTOCHESS_SQLITE_MODULE_NAMES if not n.startswith('v5_server.business.h09_kadas'))
+PRE_CHAPTER_ELEVEN_SQLITE_MODULE_NAMES = PRE_KADAS_SQLITE_MODULE_NAMES - {'v5_server.business.h08_chapter_eleven_rules'}
+PRE_SUMMER_SQLITE_MODULE_NAMES = frozenset(n for n in PRE_CHAPTER_ELEVEN_SQLITE_MODULE_NAMES if not n.startswith('v5_server.business.h09_summer_pub'))
+PRE_VEHICLE_SQLITE_MODULE_NAMES = frozenset(n for n in PRE_SUMMER_SQLITE_MODULE_NAMES if not n.startswith('v5_server.business.h09_vehicle_ball'))
+PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES = PRE_VEHICLE_SQLITE_MODULE_NAMES - {'v5_server.business.h09_birthday_mail'}
+PRE_BIRTHDAY_SQLITE_MODULE_NAMES = PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES - {'v5_server.business.h09_birthday_rules'}
+PRE_CORE_SEASON_TIP_BUSINESS_HANDLERS = (
+    16010, 14016, 50006, 50016, 14512, 14514, 14516,
+    58130, 58132, 58134, 58136, 58166, 44026,
+    24030, 24032, 24034, 24036, 24038, 24062, 24064, 24066, 24068,
+    14110, 14122, 34110, 11081, 61048, 61050,
+    45108, 45110, 45004, 45006, 44010, 44012, 59002, 59006,
+    49002, 49004, 49006, 49008, 49016, 49024,
+    18010, 18012, 18014, 18016, 18018, 18020, 18022, 18024, 18026, 18028, 18030, 18032,
+    66000, 66002, 66004, 66034, 66036, 66038,
+    12120, 89402, 89404, 88030, 88100, 88306, 88300, 88316, 88008, 88200, 88202, 88218,
+    88004, 88024, 88102, 88222, 88224, 24052, 24054, 59012, 59014, 89422, 89424, 89426,
+    75006, 75010, 75012,
+    89018, 89030, 89434, 89804,
+    89016, 89022, 89028, 89034, 89432, 89436, 89802, 89806,
+    89014, 89026,
+)
+PRE_CORE_SEASON_TIP_AUTHENTICATION_HANDLERS = (
+    *CURRENT_AUTHENTICATION_HANDLERS, *PRE_CORE_SEASON_TIP_BUSINESS_HANDLERS,
+)
+PRE_ROGUE_DISCARD_BUSINESS_HANDLERS = (*PRE_CORE_SEASON_TIP_BUSINESS_HANDLERS, 89036, 89038, 89438)
+PRE_ROGUE_DISCARD_AUTHENTICATION_HANDLERS = (*CURRENT_AUTHENTICATION_HANDLERS, *PRE_ROGUE_DISCARD_BUSINESS_HANDLERS)
+PRE_BIRTHDAY_AUTHENTICATION_HANDLERS = (*PRE_ROGUE_DISCARD_AUTHENTICATION_HANDLERS, 88212, 23012)
+PRE_CORE_HANDLER_CONTRACTS = (PRE_CORE_SEASON_TIP_AUTHENTICATION_HANDLERS, PRE_ROGUE_DISCARD_AUTHENTICATION_HANDLERS,
+                              PRE_BIRTHDAY_AUTHENTICATION_HANDLERS)
+PRE_VEHICLE_AUTHENTICATION_HANDLERS = (*PRE_BIRTHDAY_AUTHENTICATION_HANDLERS, 12030)
+PRE_SUMMER_AUTHENTICATION_HANDLERS = (*PRE_VEHICLE_AUTHENTICATION_HANDLERS, 89702, 89704, 89706, 89708)
+PRE_KADAS_AUTHENTICATION_HANDLERS = (*PRE_SUMMER_AUTHENTICATION_HANDLERS, 89002, 89004, 89006, 89008)
+PRE_AUTOCHESS_AUTHENTICATION_HANDLERS = (*PRE_KADAS_AUTHENTICATION_HANDLERS, 84332, 84334)
+PRE_BOARD_AUTHENTICATION_HANDLERS = (*PRE_AUTOCHESS_AUTHENTICATION_HANDLERS, 89102, 89104, 89108, 89116, 89118, 89120, 89122, 89126, 89128, 89130, 89138, 89142, 89144, 89146, 89148)
+_BUSINESS_BEFORE_DANCE_SAVE = (*PRE_ROGUE_DISCARD_BUSINESS_HANDLERS, 88212, 23012, 12030,
+                                         89702, 89704, 89706, 89708, 89002, 89004, 89006, 89008, 84332, 84334,
+                                         89102, 89104, 89108, 89116, 89118, 89120, 89122, 89126, 89128, 89130, 89138, 89142, 89144, 89146, 89148,
+                                         85000, 85010, 85012, 85014, 85016, 85018, 85020, 85022, 85024, 85026, 85028, 85036, 85038)
+PRE_DANCE_SAVE_AUTHENTICATION_HANDLERS = (*CURRENT_AUTHENTICATION_HANDLERS, *_BUSINESS_BEFORE_DANCE_SAVE)
+PRE_STICKER_SUIT_AUTHENTICATION_HANDLERS = (*PRE_DANCE_SAVE_AUTHENTICATION_HANDLERS, 58198)
+PRE_LOBBY_AUTHENTICATION_HANDLERS = (*PRE_STICKER_SUIT_AUTHENTICATION_HANDLERS, 32058)
+PRE_RANDOM_DISPLAY_AUTHENTICATION_HANDLERS = (*PRE_LOBBY_AUTHENTICATION_HANDLERS, 32068, 32070)
+_PRE_QUANZHOU_BUSINESS = (*_BUSINESS_BEFORE_DANCE_SAVE, 58198, 32058, 32068, 32070, 32122, 32124, 32126, 32128, 32130)
+PRE_QUANZHOU_AUTHENTICATION_HANDLERS = (*CURRENT_AUTHENTICATION_HANDLERS, *_PRE_QUANZHOU_BUSINESS)
+_SPECIAL_VIEW_PREVIOUS_BUSINESS = (*_PRE_QUANZHOU_BUSINESS, 79602, 28820, 28822, 28830, 28832, 28834)
+PRE_SPECIAL_VIEW_AUTHENTICATION_HANDLERS = (*CURRENT_AUTHENTICATION_HANDLERS, *_SPECIAL_VIEW_PREVIOUS_BUSINESS)
+_COMMON_PLAN_PREVIOUS_BUSINESS = (*_SPECIAL_VIEW_PREVIOUS_BUSINESS, 32134)
+PRE_COMMON_PLAN_AUTHENTICATION_HANDLERS = (*CURRENT_AUTHENTICATION_HANDLERS, *_COMMON_PLAN_PREVIOUS_BUSINESS)
+_ROGUE_CARD_PREVIOUS_BUSINESS = (*_COMMON_PLAN_PREVIOUS_BUSINESS, 13042)
+PRE_ROGUE_CARD_AUTHENTICATION_HANDLERS = (*CURRENT_AUTHENTICATION_HANDLERS, *_ROGUE_CARD_PREVIOUS_BUSINESS)
+_EXPIRY_NOTICE_PREVIOUS_BUSINESS = (*_ROGUE_CARD_PREVIOUS_BUSINESS,
+    89602, 89604, 89606, 89608, 89610, 89612, 89616, 89618, 89620, 89622, 89624, 89626, 89628)
+PRE_EXPIRY_NOTICE_AUTHENTICATION_HANDLERS = (*CURRENT_AUTHENTICATION_HANDLERS, *_EXPIRY_NOTICE_PREVIOUS_BUSINESS)
+_SPHERO_PREVIOUS_BUSINESS = (*_EXPIRY_NOTICE_PREVIOUS_BUSINESS, 32040, 32060, 32064, 32112, 32206, 32208)
+PRE_SPHERO_AUTHENTICATION_HANDLERS = (*CURRENT_AUTHENTICATION_HANDLERS, *_SPHERO_PREVIOUS_BUSINESS)
+_DORM_TEMPLATES_PREVIOUS_BUSINESS = (*_SPHERO_PREVIOUS_BUSINESS, 83003, 83005, 83007, 83009, 83011, 83013, 83018, 83022, 83024, 83040, 83126, 59016, 59018, 59020, 59022, 59024)
+PRE_DORM_TEMPLATES_AUTHENTICATION_HANDLERS = (*CURRENT_AUTHENTICATION_HANDLERS, *_DORM_TEMPLATES_PREVIOUS_BUSINESS)
+_ROOM_POSITIONS_PREVIOUS_BUSINESS = (*_DORM_TEMPLATES_PREVIOUS_BUSINESS, 58040, 58142, 58144)
+PRE_ROOM_POSITIONS_AUTHENTICATION_HANDLERS = (*CURRENT_AUTHENTICATION_HANDLERS, *_ROOM_POSITIONS_PREVIOUS_BUSINESS)
+_IDOL_CAMP_PREVIOUS_BUSINESS = (*_ROOM_POSITIONS_PREVIOUS_BUSINESS, 58146)
+PRE_IDOL_CAMP_AUTHENTICATION_HANDLERS = (*CURRENT_AUTHENTICATION_HANDLERS, *_IDOL_CAMP_PREVIOUS_BUSINESS)
+_CANTEEN_SLOT_PREVIOUS_BUSINESS = (*_IDOL_CAMP_PREVIOUS_BUSINESS, 58174)
+PRE_CANTEEN_SLOT_AUTHENTICATION_HANDLERS = (*CURRENT_AUTHENTICATION_HANDLERS, *_CANTEEN_SLOT_PREVIOUS_BUSINESS)
+_RETURN_PREVIOUS_BUSINESS = (*_CANTEEN_SLOT_PREVIOUS_BUSINESS, 58024)
+PRE_RETURN_AUTHENTICATION_HANDLERS = (*CURRENT_AUTHENTICATION_HANDLERS, *_RETURN_PREVIOUS_BUSINESS)
+_RETURN_POPUP_PREVIOUS_BUSINESS = (*_RETURN_PREVIOUS_BUSINESS, 62012, 62016)
+PRE_RETURN_POPUP_AUTHENTICATION_HANDLERS = (*CURRENT_AUTHENTICATION_HANDLERS, *_RETURN_POPUP_PREVIOUS_BUSINESS)
+_PT_PREVIOUS_BUSINESS = (*_RETURN_POPUP_PREVIOUS_BUSINESS, 62020)
+PRE_PT_AUTHENTICATION_HANDLERS = (*CURRENT_AUTHENTICATION_HANDLERS, *_PT_PREVIOUS_BUSINESS)
+_PRE_IDOL_WEEKLY_BUSINESS = (*_PT_PREVIOUS_BUSINESS, 76152, 76154)
+PRE_IDOL_WEEKLY_HANDLERS = (*CURRENT_AUTHENTICATION_HANDLERS, *_PRE_IDOL_WEEKLY_BUSINESS)
+_PRE_BUSINESS_INTEGRATION_BUSINESS_HANDLERS = (*_PRE_IDOL_WEEKLY_BUSINESS, 58154, 58192, 68152, 68186)
+PRE_BUSINESS_INTEGRATION_BUSINESS_HANDLERS = _PRE_BUSINESS_INTEGRATION_BUSINESS_HANDLERS
+PRE_BUSINESS_INTEGRATION_AUTHENTICATION_HANDLERS = (
+    *CURRENT_AUTHENTICATION_HANDLERS, *PRE_BUSINESS_INTEGRATION_BUSINESS_HANDLERS,
+)
+BUSINESS_INTEGRATION_AUTHENTICATION_HANDLERS = (64078, 64084, 58116, 58108, 58120, 63006)
+CORE_BUSINESS_AUTHENTICATION_HANDLERS = (
+    *PRE_BUSINESS_INTEGRATION_BUSINESS_HANDLERS, *BUSINESS_INTEGRATION_AUTHENTICATION_HANDLERS,
+)
+CORE_AUTHENTICATION_HANDLERS = (*CURRENT_AUTHENTICATION_HANDLERS, *CORE_BUSINESS_AUTHENTICATION_HANDLERS)
 CURRENT_BATTLE_UDP_HANDLERS = (100, 123, 130, 132)
 PRE_LOADOUT_MODULE_NAMES = PRE_SEIZURE_MODULE_NAMES - {
     "v5_server.business.h07_astrolabe",
@@ -806,6 +990,48 @@ def _manifest_shape(manifest: object, *, previous_binding: bool = False) -> None
     roles = manifest.get("required_roles")
     artifacts = manifest.get("artifacts")
     modules = manifest.get("modules")
+    core_modules = CORE_SQLITE_MODULE_NAMES
+    core_auth = CORE_AUTHENTICATION_HANDLERS
+    if previous_binding and type(modules) is dict and set(modules) == PRE_ORDINARY_CHAPTER_MODULES:
+        core_modules = PRE_ORDINARY_CHAPTER_MODULES
+        core_auth = PRE_BUSINESS_INTEGRATION_AUTHENTICATION_HANDLERS
+    elif previous_binding and type(modules) is dict and set(modules) == PRE_BUSINESS_INTEGRATION_SQLITE_MODULE_NAMES:
+        core_modules = PRE_BUSINESS_INTEGRATION_SQLITE_MODULE_NAMES
+        core_auth = PRE_BUSINESS_INTEGRATION_AUTHENTICATION_HANDLERS
+    elif previous_binding and type(modules) is dict and set(modules) == PRE_IDOL_WEEKLY_MODULES:
+        core_modules, core_auth = PRE_IDOL_WEEKLY_MODULES, PRE_IDOL_WEEKLY_HANDLERS
+    elif (previous_binding and type(modules) is dict and set(modules) == PRE_PT_SQLITE_MODULE_NAMES
+            and type(manifest.get('handlers')) is dict):
+        core_modules = PRE_PT_SQLITE_MODULE_NAMES
+        core_auth = PRE_PT_AUTHENTICATION_HANDLERS
+        if manifest['handlers'].get('authentication') == list(PRE_RETURN_POPUP_AUTHENTICATION_HANDLERS):
+            core_auth = PRE_RETURN_POPUP_AUTHENTICATION_HANDLERS
+    elif (previous_binding and type(modules) is dict and set(modules) == PRE_RETURN_SQLITE_MODULE_NAMES
+            and type(manifest.get('handlers')) is dict):
+        core_modules = PRE_RETURN_SQLITE_MODULE_NAMES
+        core_auth = PRE_RETURN_AUTHENTICATION_HANDLERS
+        for historical in (PRE_DORM_TEMPLATES_AUTHENTICATION_HANDLERS, PRE_ROOM_POSITIONS_AUTHENTICATION_HANDLERS,
+                           PRE_IDOL_CAMP_AUTHENTICATION_HANDLERS, PRE_CANTEEN_SLOT_AUTHENTICATION_HANDLERS):
+            if manifest['handlers'].get('authentication') == list(historical):
+                core_auth = historical
+                break
+    elif previous_binding and type(modules) is dict and set(modules) == PRE_SPHERO_SQLITE_MODULE_NAMES:
+        core_modules = PRE_SPHERO_SQLITE_MODULE_NAMES
+        core_auth = PRE_SPHERO_AUTHENTICATION_HANDLERS
+    elif previous_binding and type(modules) is dict and set(modules) == PRE_EXPIRY_NOTICE_SQLITE_MODULE_NAMES:
+        core_modules = PRE_EXPIRY_NOTICE_SQLITE_MODULE_NAMES
+        core_auth = PRE_EXPIRY_NOTICE_AUTHENTICATION_HANDLERS
+    elif previous_binding and type(modules) is dict and set(modules) == PRE_QUANZHOU_SQLITE_MODULE_NAMES:
+        core_modules = PRE_QUANZHOU_SQLITE_MODULE_NAMES
+        core_auth = PRE_QUANZHOU_AUTHENTICATION_HANDLERS
+    elif (previous_binding and type(modules) is dict and set(modules) == PRE_ROGUE_CARD_SQLITE_MODULE_NAMES
+          and type(manifest.get('handlers')) is dict):
+        core_modules = PRE_ROGUE_CARD_SQLITE_MODULE_NAMES
+        core_auth = PRE_ROGUE_CARD_AUTHENTICATION_HANDLERS
+        for historical in (PRE_SPECIAL_VIEW_AUTHENTICATION_HANDLERS, PRE_COMMON_PLAN_AUTHENTICATION_HANDLERS):
+            if manifest['handlers'].get('authentication') == list(historical):
+                core_auth = historical
+                break
     allowed_previous_module_counts = (
         32, 33, 34, 38, 39, 44, 48, 50,
         len(PRE_SEIZURE_MODULE_NAMES), len(PRE_BATTLE_MODULE_NAMES),
@@ -825,6 +1051,10 @@ def _manifest_shape(manifest: object, *, previous_binding: bool = False) -> None
         len(PRE_SDK_IMAGES_MODULE_NAMES), len(PRE_SDK_PRODUCERS_MODULE_NAMES),
         len(PRE_CANTEEN_DISPATCH_MODULE_NAMES), len(PRE_NORMAL_GUIDES_MODULE_NAMES),
         len(PRE_CANTEEN_BUSINESS_MODULE_NAMES),
+        len(CURRENT_SQLITE_MODULE_NAMES),
+        len(PRE_ACTUAL_LOGIN_SQLITE_MODULE_NAMES),
+        len(PRE_BIRTHDAY_SQLITE_MODULE_NAMES), len(PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES), len(PRE_VEHICLE_SQLITE_MODULE_NAMES), len(PRE_SUMMER_SQLITE_MODULE_NAMES),
+        len(PRE_CHAPTER_ELEVEN_SQLITE_MODULE_NAMES), len(PRE_KADAS_SQLITE_MODULE_NAMES), len(PRE_AUTOCHESS_SQLITE_MODULE_NAMES), len(PRE_BOARD_SQLITE_MODULE_NAMES), len(core_modules),
     )
     if (
         type(roles) is not list
@@ -837,9 +1067,63 @@ def _manifest_shape(manifest: object, *, previous_binding: bool = False) -> None
         or type(modules) is not dict
         or len(modules) not in (
             allowed_previous_module_counts if previous_binding
-            else (len(CURRENT_MODULE_NAMES),)
+            else (len(CURRENT_MODULE_NAMES), len(PRE_ACTUAL_LOGIN_SQLITE_MODULE_NAMES), len(CURRENT_SQLITE_MODULE_NAMES), len(core_modules))
         )
-        or (not previous_binding and set(modules) != CURRENT_MODULE_NAMES)
+        or (not previous_binding and set(modules) not in (CURRENT_MODULE_NAMES, PRE_ACTUAL_LOGIN_SQLITE_MODULE_NAMES, CURRENT_SQLITE_MODULE_NAMES, core_modules))
+        or (previous_binding and len(modules) == len(PRE_BOARD_SQLITE_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_BOARD_SQLITE_MODULE_NAMES
+                 or type(manifest.get('handlers')) is not dict
+                 or tuple(manifest['handlers'].get('authentication', ())) != PRE_BOARD_AUTHENTICATION_HANDLERS))
+        or (previous_binding and len(modules) == len(PRE_AUTOCHESS_SQLITE_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_AUTOCHESS_SQLITE_MODULE_NAMES
+                 or type(manifest.get('handlers')) is not dict
+                 or tuple(manifest['handlers'].get('authentication', ())) != PRE_AUTOCHESS_AUTHENTICATION_HANDLERS))
+        or (previous_binding and len(modules) in (len(PRE_CHAPTER_ELEVEN_SQLITE_MODULE_NAMES), len(PRE_KADAS_SQLITE_MODULE_NAMES))
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) not in (PRE_CHAPTER_ELEVEN_SQLITE_MODULE_NAMES, PRE_KADAS_SQLITE_MODULE_NAMES)
+                 or type(manifest.get('handlers')) is not dict
+                 or tuple(manifest['handlers'].get('authentication', ())) != PRE_KADAS_AUTHENTICATION_HANDLERS))
+        or (len(modules) == len(core_modules)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != core_modules
+                 or type(manifest.get('handlers')) is not dict
+                 or tuple(manifest['handlers'].get('authentication', ())) not in (
+                     (core_auth, PRE_RANDOM_DISPLAY_AUTHENTICATION_HANDLERS, PRE_LOBBY_AUTHENTICATION_HANDLERS, PRE_STICKER_SUIT_AUTHENTICATION_HANDLERS, PRE_DANCE_SAVE_AUTHENTICATION_HANDLERS, PRE_BOARD_AUTHENTICATION_HANDLERS, PRE_AUTOCHESS_AUTHENTICATION_HANDLERS, PRE_KADAS_AUTHENTICATION_HANDLERS, PRE_SUMMER_AUTHENTICATION_HANDLERS, PRE_VEHICLE_AUTHENTICATION_HANDLERS, *PRE_CORE_HANDLER_CONTRACTS)
+                     if previous_binding else (core_auth,))))
+        or (previous_binding and len(modules) == len(PRE_BIRTHDAY_SQLITE_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_BIRTHDAY_SQLITE_MODULE_NAMES
+                 or type(manifest.get('handlers')) is not dict
+                 or tuple(manifest['handlers'].get('authentication', ())) not in PRE_CORE_HANDLER_CONTRACTS))
+        or (previous_binding and len(modules) == len(PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES
+                 or type(manifest.get('handlers')) is not dict
+                 or tuple(manifest['handlers'].get('authentication', ())) != PRE_VEHICLE_AUTHENTICATION_HANDLERS))
+        or (previous_binding and len(modules) == len(PRE_SUMMER_SQLITE_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_SUMMER_SQLITE_MODULE_NAMES
+                 or type(manifest.get('handlers')) is not dict
+                 or tuple(manifest['handlers'].get('authentication', ())) not in (
+                     PRE_SUMMER_AUTHENTICATION_HANDLERS, PRE_VEHICLE_AUTHENTICATION_HANDLERS, *PRE_CORE_HANDLER_CONTRACTS)))
+        or (previous_binding and len(modules) == len(PRE_VEHICLE_SQLITE_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_VEHICLE_SQLITE_MODULE_NAMES
+                 or type(manifest.get('handlers')) is not dict
+                 or tuple(manifest['handlers'].get('authentication', ())) not in (
+                     PRE_VEHICLE_AUTHENTICATION_HANDLERS, *PRE_CORE_HANDLER_CONTRACTS)))
+        or (previous_binding and len(modules) == len(PRE_ACTUAL_LOGIN_SQLITE_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != PRE_ACTUAL_LOGIN_SQLITE_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or tuple(manifest["handlers"].get("authentication", ())) != CURRENT_AUTHENTICATION_HANDLERS))
+        or (previous_binding and len(modules) == len(CURRENT_SQLITE_MODULE_NAMES)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != CURRENT_SQLITE_MODULE_NAMES
+                 or type(manifest.get("handlers")) is not dict
+                 or tuple(manifest["handlers"].get("authentication", ())) != CURRENT_AUTHENTICATION_HANDLERS))
         or (previous_binding and len(modules) == len(PRE_BATTLE_MODULE_NAMES)
             and (format_version != LEGACY_MANIFEST_FORMAT_VERSION
                  or set(modules) != PRE_BATTLE_MODULE_NAMES
@@ -1097,11 +1381,68 @@ def _manifest_shape(manifest: object, *, previous_binding: bool = False) -> None
              len(PRE_NORMAL_GUIDES_AUTHENTICATION_HANDLERS),
              len(PRE_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS),
              len(PRE_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS),
-             len(CURRENT_AUTHENTICATION_HANDLERS))
-            if previous_binding else (len(CURRENT_AUTHENTICATION_HANDLERS),)
+             len(CURRENT_AUTHENTICATION_HANDLERS), len(PRE_VEHICLE_AUTHENTICATION_HANDLERS), len(PRE_SUMMER_AUTHENTICATION_HANDLERS), len(PRE_KADAS_AUTHENTICATION_HANDLERS), len(PRE_AUTOCHESS_AUTHENTICATION_HANDLERS), len(PRE_BOARD_AUTHENTICATION_HANDLERS), len(PRE_DANCE_SAVE_AUTHENTICATION_HANDLERS), len(PRE_STICKER_SUIT_AUTHENTICATION_HANDLERS), len(PRE_LOBBY_AUTHENTICATION_HANDLERS), len(PRE_RANDOM_DISPLAY_AUTHENTICATION_HANDLERS), *(len(handlers) for handlers in PRE_CORE_HANDLER_CONTRACTS),
+             len(core_auth))
+            if previous_binding else (len(CURRENT_AUTHENTICATION_HANDLERS), len(core_auth))
         )
         or any(type(handler) is not int for handler in handlers["authentication"])
-        or (not previous_binding and tuple(handlers["authentication"]) != CURRENT_AUTHENTICATION_HANDLERS)
+        or (not previous_binding and tuple(handlers['authentication']) != (
+            core_auth if set(modules) == core_modules else CURRENT_AUTHENTICATION_HANDLERS))
+        or (len(handlers['authentication']) == len(core_auth)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != core_modules
+                 or tuple(handlers['authentication']) != core_auth
+                 or tuple(handlers.get('battle_udp', ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and len(handlers['authentication']) == len(PRE_RANDOM_DISPLAY_AUTHENTICATION_HANDLERS)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != core_modules
+                 or tuple(handlers['authentication']) != PRE_RANDOM_DISPLAY_AUTHENTICATION_HANDLERS
+                 or tuple(handlers.get('battle_udp', ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and len(handlers['authentication']) == len(PRE_LOBBY_AUTHENTICATION_HANDLERS)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != core_modules
+                 or tuple(handlers['authentication']) != PRE_LOBBY_AUTHENTICATION_HANDLERS
+                 or tuple(handlers.get('battle_udp', ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and len(handlers['authentication']) == len(PRE_STICKER_SUIT_AUTHENTICATION_HANDLERS)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != core_modules
+                 or tuple(handlers['authentication']) != PRE_STICKER_SUIT_AUTHENTICATION_HANDLERS
+                 or tuple(handlers.get('battle_udp', ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and len(handlers['authentication']) == len(PRE_DANCE_SAVE_AUTHENTICATION_HANDLERS)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) != core_modules
+                 or tuple(handlers['authentication']) != PRE_DANCE_SAVE_AUTHENTICATION_HANDLERS
+                 or tuple(handlers.get('battle_udp', ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and len(handlers['authentication']) == len(PRE_BOARD_AUTHENTICATION_HANDLERS)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) not in (PRE_BOARD_SQLITE_MODULE_NAMES, core_modules)
+                 or tuple(handlers['authentication']) != PRE_BOARD_AUTHENTICATION_HANDLERS
+                 or tuple(handlers.get('battle_udp', ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and len(handlers['authentication']) == len(PRE_AUTOCHESS_AUTHENTICATION_HANDLERS)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) not in (PRE_AUTOCHESS_SQLITE_MODULE_NAMES, PRE_BOARD_SQLITE_MODULE_NAMES, core_modules)
+                 or tuple(handlers['authentication']) != PRE_AUTOCHESS_AUTHENTICATION_HANDLERS
+                 or tuple(handlers.get('battle_udp', ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and len(handlers['authentication']) == len(PRE_KADAS_AUTHENTICATION_HANDLERS)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) not in (PRE_CHAPTER_ELEVEN_SQLITE_MODULE_NAMES, PRE_KADAS_SQLITE_MODULE_NAMES, PRE_AUTOCHESS_SQLITE_MODULE_NAMES, PRE_BOARD_SQLITE_MODULE_NAMES, core_modules)
+                 or tuple(handlers['authentication']) != PRE_KADAS_AUTHENTICATION_HANDLERS
+                 or tuple(handlers.get('battle_udp', ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and len(handlers['authentication']) == len(PRE_SUMMER_AUTHENTICATION_HANDLERS)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) not in (PRE_SUMMER_SQLITE_MODULE_NAMES, core_modules)
+                 or tuple(handlers['authentication']) != PRE_SUMMER_AUTHENTICATION_HANDLERS
+                 or tuple(handlers.get('battle_udp', ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and len(handlers['authentication']) == len(PRE_VEHICLE_AUTHENTICATION_HANDLERS)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) not in (PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES, PRE_VEHICLE_SQLITE_MODULE_NAMES, PRE_SUMMER_SQLITE_MODULE_NAMES, core_modules)
+                 or tuple(handlers['authentication']) != PRE_VEHICLE_AUTHENTICATION_HANDLERS
+                 or tuple(handlers.get('battle_udp', ())) != CURRENT_BATTLE_UDP_HANDLERS))
+        or (previous_binding and any(len(handlers['authentication']) == len(contract) for contract in PRE_CORE_HANDLER_CONTRACTS)
+            and (format_version != CURRENT_MANIFEST_FORMAT_VERSION
+                 or set(modules) not in (PRE_BIRTHDAY_SQLITE_MODULE_NAMES, PRE_VEHICLE_SQLITE_MODULE_NAMES, PRE_SUMMER_SQLITE_MODULE_NAMES, core_modules)
+                 or tuple(handlers['authentication']) not in PRE_CORE_HANDLER_CONTRACTS
+                 or tuple(handlers.get('battle_udp', ())) != CURRENT_BATTLE_UDP_HANDLERS))
         or (previous_binding and format_version == LEGACY_MANIFEST_FORMAT_VERSION
             and len(handlers["authentication"]) == len(PRE_BATTLE_AUTHENTICATION_HANDLERS)
             and (tuple(handlers["authentication"]) != PRE_BATTLE_AUTHENTICATION_HANDLERS
@@ -1408,14 +1749,22 @@ def _validate_plan_matches_manifest(plan: dict, manifest: dict, code: str) -> No
 
 
 def _validate_settings_config(config: object, expected_path: Path, manifest: dict, code: str) -> dict:
+    sqlite = type(config) is dict and config.get("format_version") == 8
     if (
         type(config) is not dict
-        or set(config) != SETTINGS_CONFIG_FIELDS
+        or set(config) != (SETTINGS_CONFIG_FIELDS | {"storage_kind", "save_id"} if sqlite else SETTINGS_CONFIG_FIELDS)
         or type(config.get("format_version")) is not int
-        or config.get("format_version") != 7
+        or config.get("format_version") != (8 if sqlite else 7)
+        or (sqlite and (config.get("storage_kind") != "sqlite-events-v1"
+                        or type(config.get("save_id")) is not str
+                        or not re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", config["save_id"])
+                        or expected_path.suffix not in (".sqlite3", ".db")
+                        or set(manifest.get("modules", {})) not in (PRE_ACTUAL_LOGIN_SQLITE_MODULE_NAMES, CURRENT_SQLITE_MODULE_NAMES, PRE_CULTIVATE_SQLITE_MODULE_NAMES, PRE_ORDINARY_CHAPTER_MODULES, PRE_BIRTHDAY_SQLITE_MODULE_NAMES, PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES, PRE_VEHICLE_SQLITE_MODULE_NAMES, PRE_SUMMER_SQLITE_MODULE_NAMES, PRE_CHAPTER_ELEVEN_SQLITE_MODULE_NAMES, PRE_KADAS_SQLITE_MODULE_NAMES, PRE_AUTOCHESS_SQLITE_MODULE_NAMES, PRE_BOARD_SQLITE_MODULE_NAMES, PRE_QUANZHOU_SQLITE_MODULE_NAMES, PRE_ROGUE_CARD_SQLITE_MODULE_NAMES, PRE_EXPIRY_NOTICE_SQLITE_MODULE_NAMES, PRE_SPHERO_SQLITE_MODULE_NAMES, PRE_CULTIVATE_SQLITE_MODULE_NAMES, CORE_SQLITE_MODULE_NAMES)))
     ):
         _fail(code)
-    config_path = _check_path_text(config.get("path"), must_exist="file")
+    config_path = _check_path_text(config.get("path"), must_exist=None if sqlite else "file")
+    if sqlite:
+        _check_regular_file(config_path, 2**63 - 1)
     if not _path_equal(config_path, expected_path):
         _fail(code)
     artifacts = manifest["artifacts"]
@@ -1639,6 +1988,9 @@ def install_client_binding(
     template_raw: bytes,
     guard_hashes: dict[str, str],
     store_path: Path,
+    *,
+    _sqlite_reader=None,
+    _sqlite_save_id=None,
 ) -> dict:
     """CAS-install a prepared manifest and its format-7 config into DATA.
 
@@ -1650,7 +2002,17 @@ def install_client_binding(
         _fail("path-input-invalid")
     _check_directory(data_root)
     _check_path_text(str(data_root), must_exist="directory")
-    _check_regular_file(store_path, MAX_SAVE_BYTES)
+    # The legacy rebinding transaction snapshots raw JSON and is not a SQLite backup.
+    sqlite = _sqlite_reader is not None
+    if store_path.suffix in (".sqlite3", ".db") and not sqlite:
+        _fail("sqlite-binding-upgrade-unsupported")
+    if sqlite:
+        if (not callable(_sqlite_reader) or not _valid_uuid(_sqlite_save_id)
+                or store_path.suffix not in (".sqlite3", ".db")):
+            _fail("sqlite-binding-invalid")
+        _check_path_text(str(store_path), must_exist="file")
+    else:
+        _check_regular_file(store_path, MAX_SAVE_BYTES)
     if not _valid_uuid(instance):
         _fail("instance-invalid")
     guard_map = _validate_guard_map(guard_hashes)
@@ -1673,6 +2035,8 @@ def install_client_binding(
         _fail("manifest-settings-config-drift")
     master_config = _strict_json(master_config_raw, MAX_CONFIG_BYTES, "settings-config-json-invalid")
     _validate_settings_config(master_config, store_path, manifest, "settings-config-invalid")
+    if sqlite and (master_config.get("format_version") != 8 or master_config.get("save_id") != _sqlite_save_id):
+        _fail("sqlite-binding-invalid")
     new_plan = dict(template)
     new_plan.update(
         {
@@ -1726,6 +2090,10 @@ def install_client_binding(
     _validate_settings_config(
         current_settings, store_path, current_manifest, "current-settings-config-invalid"
     )
+    if sqlite and (current_settings.get("format_version") != 8
+                   or current_settings.get("save_id") != _sqlite_save_id
+                   or current_settings.get("binding") != master_config.get("binding")):
+        _fail("sqlite-binding-invalid")
     if current_manifest["artifacts"]["settings_store_config"]["sha256"] != old_settings_hash:
         _fail("current-settings-config-drift")
     _validate_plan_matches_manifest(old_plan, current_manifest, "current-plan-artifact-mismatch")
@@ -1740,17 +2108,23 @@ def install_client_binding(
     )
     if type(seed_value) is not dict or seed_value.get("seed_id") != template.get("local_seed_id"):
         _fail("guard-template-mismatch")
-    save_raw = _stable_read(store_path, MAX_SAVE_BYTES)
-    save_value = _strict_json(save_raw, MAX_SAVE_BYTES, "save-json-invalid")
-    if (
-        type(save_value) is not dict
-        or type(save_value.get("format_version")) is not int
-        or save_value.get("format_version") != 7
-        or type(save_value.get("revision")) is not int
-        or save_value.get("revision") < 0
-    ):
-        _fail("save-schema-invalid")
-    save_hash = _sha256(save_raw)
+    if sqlite:
+        try:
+            save_value = _sqlite_reader(store_path, master_config["binding"], _sqlite_save_id)
+        except Exception:
+            _fail("sqlite-save-invalid")
+        if (type(save_value) is not dict or type(save_value.get("revision")) is not int
+                or save_value["revision"] < 0 or type(save_value.get("commit_id")) is not str):
+            _fail("sqlite-save-invalid")
+        save_raw, save_hash = None, None
+    else:
+        save_raw = _stable_read(store_path, MAX_SAVE_BYTES)
+        save_value = _strict_json(save_raw, MAX_SAVE_BYTES, "save-json-invalid")
+        if (type(save_value) is not dict or type(save_value.get("format_version")) is not int
+                or save_value.get("format_version") != 7 or type(save_value.get("revision")) is not int
+                or save_value.get("revision") < 0):
+            _fail("save-schema-invalid")
+        save_hash = _sha256(save_raw)
 
     cwd = Path(manifest["cwd"])
     backup_dir = cwd / "previous-client-binding"
@@ -1776,10 +2150,9 @@ def install_client_binding(
     try:
         backup_dir.mkdir(parents=False, exist_ok=False)
         created_backup = True
-        backup_payload = {
-            **raw_by_name,
-            f"save-{store_path.name}": save_raw,
-        }
+        backup_payload = dict(raw_by_name)
+        if not sqlite:
+            backup_payload[f"save-{store_path.name}"] = save_raw
         for name, raw in backup_payload.items():
             backup_file = backup_dir / name
             _write_exclusive(backup_file, raw)
@@ -1820,7 +2193,14 @@ def install_client_binding(
         guard_hashes_after = {name: _sha256(raw) for name, raw in guard_raw_after.items()}
         if guard_hashes_after != guard_hashes_before:
             _fail("guard-changed-during-install")
-        if _read_hash(store_path, MAX_SAVE_BYTES) != save_hash:
+        if sqlite:
+            try:
+                after_save = _sqlite_reader(store_path, master_config["binding"], _sqlite_save_id)
+            except Exception:
+                _fail("sqlite-save-invalid")
+            if (after_save.get("revision"), after_save.get("commit_id")) != (save_value["revision"], save_value["commit_id"]):
+                _fail("save-changed-during-install")
+        elif _read_hash(store_path, MAX_SAVE_BYTES) != save_hash:
             _fail("save-changed-during-install")
 
         installed_plan_raw = _stable_read(data_paths[PLAN_NAME], MAX_PLAN_BYTES)
@@ -1844,8 +2224,11 @@ def install_client_binding(
             "authentication_handler_count": len(manifest["handlers"]["authentication"]),
             "save_unchanged": True,
         }
+        if sqlite:
+            receipt.update(format_version=2, save_kind="sqlite-events-v1", save_commit_id=save_value["commit_id"])
+            del receipt["save_sha256"]
         _write_exclusive(receipt_path, _serialised_json(receipt))
-        return {
+        result = {
             "instance": instance,
             "manifest_sha256": manifest_hash,
             "plan_sha256": plan_hash,
@@ -1859,6 +2242,10 @@ def install_client_binding(
             "authentication_handler_count": len(manifest["handlers"]["authentication"]),
             "save_unchanged": True,
         }
+        if sqlite:
+            result.update(save_kind="sqlite-events-v1", save_commit_id=save_value["commit_id"])
+            del result["save_sha256"]
+        return result
     except BindingError as exc:
         _rollback_targets(tuple(replaced), old_raw_by_path, old_hash_by_path, new_hash_by_path)
         for temp in temp_paths.values():
@@ -1883,8 +2270,17 @@ def install_client_binding(
         _fail("install-failed")
 
 
+def install_sqlite_client_binding(data_root, manifest, manifest_raw, instance, template_raw,
+                                  guard_hashes, store_path, *, save_id, read_header):
+    """CAS-install immutable controls after bounded identity/commit checks; never copy the DB."""
+    return install_client_binding(data_root, manifest, manifest_raw, instance, template_raw,
+                                  guard_hashes, store_path, _sqlite_reader=read_header,
+                                  _sqlite_save_id=save_id)
+
+
 __all__ = [
     "BindingError",
     "install_client_binding",
+    "install_sqlite_client_binding",
     "validate_prepared_manifest",
 ]

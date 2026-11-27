@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from copy import copy as shallow_copy
+from itertools import batched
 import hashlib
 import json
 import math
@@ -188,6 +189,10 @@ class NavigationCatalog:
             expected_keys = expected_keys | {"additional_mails"}
         if version == 3:
             expected_keys = expected_keys | {"backhome_details"}
+        if version == 4 and 'backhome_details' in value:
+            expected_keys = expected_keys | {'backhome_details'}
+            if type(value['backhome_details']) is not dict or value['backhome_details'].get('format_version') != 2:
+                _fail('navigation-backhome-details-invalid')
         if set(value) != expected_keys:
             _fail("navigation-catalog-shape-invalid")
         tuple_value = value["tuple"]
@@ -264,7 +269,7 @@ class NavigationCatalog:
             self._add_bound_mails(codec, value["additional_mails"])
         self._wire_perpetual_mail_ids = frozenset(self._wire_perpetual_mail_ids)
         self._backhome_details = None
-        if version == 3:
+        if version == 3 or version == 4 and 'backhome_details' in value:
             from v5_server.business.h08_backhome_details import BackhomeDetailsCatalog
             try:
                 self._backhome_details = BackhomeDetailsCatalog(
@@ -365,6 +370,12 @@ class NavigationCatalog:
             validate_intent(transaction)
         except ValueError:
             _fail("gm-mail-ledger-invalid")
+        from v5_server.business.h09_birthday_mail import (
+            TEMPLATE_ID, is_official_birthday_transaction,
+        )
+        mail_template_id = (
+            TEMPLATE_ID if is_official_birthday_transaction(transaction) else 0
+        )
         mail_id = transaction["mail_id"]
         if mail_id in self._mail_ids or len(self._inbox["mail_list"]) >= MAX_MAIL_COUNT + 100:
             _fail("gm-mail-catalog-limit")
@@ -380,14 +391,14 @@ class NavigationCatalog:
             "attachment_list": deepcopy(attachments),
             "timeout_timestamp": transaction["deadline"],
             "star_state": 0,
-            "mail_template_id": 0,
+            "mail_template_id": mail_template_id,
         })
         detail = {
             "id": mail_id,
             "content_list": [{"content_type": 2, "text": transaction["body"]}],
             "attachment_list": deepcopy(attachments),
             "sender": transaction["sender"],
-            "mail_template_id": 0,
+            "mail_template_id": mail_template_id,
             "sender_format": [],
             "content_format": [],
             "i18n_info": [],
@@ -421,6 +432,18 @@ class NavigationCatalog:
 
     def with_gm(self, settings: dict):
         """Return a stable detached catalog clone with validated GM mail rows."""
+        transactions = settings.get("role_transactions") if type(settings) is dict else None
+        if type(transactions) is not list and transactions is not None:
+            if type(transactions).__module__ != "v5_server.business.h09_history":
+                _fail("gm-settings-invalid")
+            from v5_server.business.h09_history import HistoryView
+            if not isinstance(transactions, HistoryView):
+                _fail("gm-settings-invalid")
+            from v5_server.business.h09_runtime_state import lookup_runtime
+            runtime = lookup_runtime(transactions)
+            if runtime is None:
+                _fail("gm-settings-invalid")
+            return runtime.catalog_for(settings)
         if type(settings) is not dict or type(settings.get("role_transactions")) is not list:
             _fail("gm-settings-invalid")
         transactions = settings["role_transactions"]
@@ -466,13 +489,45 @@ class NavigationCatalog:
         item = next((row for row in self._inbox["mail_list"] if row["id"] == mail_id), None)
         return None if item is None else deepcopy(item)
 
-    def _claimed_attachment_ids(self, settings):
+    def _claimed_attachment_ids(self, settings, *, candidates=None):
+        indexed = self._indexed_mail_ids(settings, "mail-attachment-claimed", "mail_attachment_claim", candidates)
+        if indexed is not None:
+            return indexed
         return {row["target_id"] for row in settings.get("role_transactions", [])
                 if row.get("kind") == "mail_attachment_claim"}
 
-    def deleted_mail_ids(self, settings):
+    def deleted_mail_ids(self, settings, *, candidates=None):
+        indexed = self._indexed_mail_ids(settings, "mail-deleted", "mail_delete", candidates)
+        if indexed is not None:
+            return indexed
         return {row["target_id"] for row in settings.get("role_transactions", [])
                 if type(row) is dict and row.get("kind") == "mail_delete"}
+
+    @staticmethod
+    def _indexed_mail_ids(settings, namespace, kind, candidates=None):
+        transactions = settings.get("role_transactions", [])
+        if type(transactions) is list:
+            return None
+        if type(transactions).__module__ != "v5_server.business.h09_history":
+            return None
+        from v5_server.business.h09_history import HistoryView
+        if not isinstance(transactions, HistoryView):
+            return None
+        backend = getattr(transactions._reader, "__self__", None)
+        if backend is None or backend.heads.get("role") != transactions.head:
+            _fail("navigation-settings-invalid")
+        pending = {row["target_id"] for row in transactions.iter_pending()
+                   if type(row) is dict and row.get("kind") == kind}
+        index = backend.index_set(namespace)
+        if candidates is not None:
+            for batch in batched(candidates, 128):
+                present = index.get_many(batch)
+                pending.update(key for key, exists in zip(batch, present, strict=True) if exists)
+            return pending
+        class Membership:
+            def __contains__(self, value):
+                return value in pending or value in index
+        return Membership()
 
     def delete_source_eligible(self, mail_id):
         item = self.attachment_claim_rule(mail_id)
@@ -582,7 +637,7 @@ class NavigationCatalog:
     def decoded_sha256(self) -> str:
         return self._decoded_sha256
 
-    def _read_ids(self, settings: object) -> set[int]:
+    def _saved_read_ids(self, settings: object) -> set[int]:
         if type(settings) is not dict:
             _fail("navigation-settings-invalid")
         saved = settings.get("mail_reads")
@@ -592,7 +647,14 @@ class NavigationCatalog:
             or len(saved) != len(set(saved))
         ):
             _fail("navigation-settings-invalid")
-        return set(saved) | set(self._initial_mail_reads) | self._claimed_attachment_ids(settings)
+        return set(saved) | self._initial_mail_reads
+
+    def _read_ids(self, settings: object) -> set[int]:
+        read_ids = self._saved_read_ids(settings)
+        claimed = self._claimed_attachment_ids(settings)
+        if type(claimed) is set:
+            return read_ids | claimed
+        return read_ids | {mail_id for mail_id in self._mail_ids if mail_id in claimed}
 
     def effective_timeout_timestamp(self, mail_id: int) -> int | None:
         """Return the deadline sent to the client, including fixture-only overlay."""
@@ -612,29 +674,39 @@ class NavigationCatalog:
         timeout_timestamp = self.effective_timeout_timestamp(mail_id)
         return None if timeout_timestamp is None else timeout_timestamp <= now
 
-    def render_summary(self, settings: dict, *, now: int | None = None) -> dict:
-        inbox = self.render_inbox(settings, now=now)
-        unread = sum(1 for item in inbox["mail_list"] if item["read_flag"] == 1)
-        return {"total_number": inbox["total_num"], "unread_number": unread}
-
-    def render_inbox(self, settings: dict, *, now: int | None = None) -> dict:
+    def _visible_mail(self, settings, now):
         if now is not None and (type(now) is not int or not 1 <= now <= _UINT32_MAX):
             _fail("navigation-clock-invalid")
-        read_ids = self._read_ids(settings)
-        claimed = self._claimed_attachment_ids(settings)
-        deleted = self.deleted_mail_ids(settings)
-        mail_list = []
+        deleted = self.deleted_mail_ids(settings, candidates=self._mail_ids)
         for source in self._inbox["mail_list"]:
-            if source["id"] in deleted:
+            mail_id = source["id"]
+            deadline = _UINT32_MAX if mail_id in self._wire_perpetual_mail_ids else source["timeout_timestamp"]
+            if (now is not None and deadline <= now) or mail_id in deleted:
                 continue
+            yield source, deadline
+
+    def render_summary(self, settings: dict, *, now: int | None = None) -> dict:
+        read_ids = self._saved_read_ids(settings)
+        claimed = self._claimed_attachment_ids(settings, candidates=self._mail_ids - read_ids)
+        total = unread = 0
+        for source, _ in self._visible_mail(settings, now):
+            total += 1
+            mail_id = source["id"]
+            if mail_id not in read_ids and mail_id not in claimed:
+                unread += 1
+        return {"total_number": total, "unread_number": unread}
+
+    def render_inbox(self, settings: dict, *, now: int | None = None) -> dict:
+        read_ids = self._saved_read_ids(settings)
+        claimed = self._claimed_attachment_ids(settings, candidates=self._mail_ids)
+        mail_list = []
+        for source, deadline in self._visible_mail(settings, now):
             item = deepcopy(source)
-            item["read_flag"] = 2 if item["id"] in read_ids else 1
-            if item["id"] in claimed:
+            is_claimed = item["id"] in claimed
+            item["read_flag"] = 2 if is_claimed or item["id"] in read_ids else 1
+            if is_claimed:
                 item["attach_flag"] = 2
-            if item["id"] in self._wire_perpetual_mail_ids:
-                item["timeout_timestamp"] = _UINT32_MAX
-            if now is not None and item["timeout_timestamp"] <= now:
-                continue
+            item["timeout_timestamp"] = deadline
             mail_list.append(item)
         return {"mail_list": mail_list, "total_num": len(mail_list)}
 

@@ -1,10 +1,12 @@
 """Configured shop purchases backed by frozen client tables and provider 20009.
 
-The rule catalog contains the reviewed static and captured remote shop rows.
-Runtime stock always comes from the bound seed's current 20009 rows; this module
-never creates a missing shop or good.
+The rule catalog contains reviewed static and captured remote shop rows.
+Tracked stock comes from provider 20009. Permanent engraving research uses the
+fixed client shelf and has no purchase counter on the wire.
 """
 from __future__ import annotations
+
+from contextlib import nullcontext
 
 from v5_server.business.h07_gear_rpc import clone_provider_value as deepcopy
 from datetime import datetime, time, timedelta, timezone
@@ -14,9 +16,10 @@ from v5_server.business import h08_configured_shop_rules as rules
 
 PROVIDER_COMMAND = 20009
 REPLAY_KEY = (20009, "configured_shop")
+TRANSIENT_PROVIDER_UPDATES = True
 TRANSACTION_KINDS = frozenset({"configured_shop_purchase"})
-DEPENDENCY_PROVIDER_COMMANDS = (10503, 11001, 12009, 15009, 17009, 32009, 46011, 58001)
-EXTRA_PROVIDER_COMMANDS = (46011, 32009, 58001)
+DEPENDENCY_PROVIDER_COMMANDS = (10503, 11001, 12009, 13009, 15009, 17009, 32009, 46011, 58001)
+EXTRA_PROVIDER_COMMANDS = (13009, 46011, 32009, 58001)
 RPC_SPECS = {}
 NO_TASK_EFFECT = True
 REPLAY_TASK_STATE = True
@@ -64,11 +67,14 @@ def _validated_items(transaction: dict) -> tuple[int, list[tuple[int, int]]]:
             or transaction["target_id"] not in rules.SHOP_IDS
             or not _uint(transaction.get("timestamp"), minimum=1)
             or type(transaction.get("request")) is not dict
-            or set(transaction["request"]) != {"servant_uids"}
             or type(transaction["items"]) is not list
             or not 1 <= len(transaction["items"]) <= _MAX_BATCH_SIZE):
         _fail("intent-invalid")
     shop_id = transaction["target_id"]
+    request_fields = ({"servant_uids", "equipment_uids"}
+                      if shop_id == rules.STATIC_ENGRAVING_SHOP_ID else {"servant_uids"})
+    if set(transaction["request"]) != request_fields:
+        _fail("intent-invalid")
     items = []
     last_id = 0
     for item in transaction["items"]:
@@ -249,6 +255,15 @@ def validate_intent(transaction: object) -> None:
     rewards = transaction_rewards(transaction)
     if len(servant_uids) != _servant_reward_count(rewards):
         _fail("servant-uids-count-invalid")
+    if shop_id == rules.STATIC_ENGRAVING_SHOP_ID:
+        from v5_server.business.h08_item_grants import equipment_reward_count
+
+        equipment_uids = transaction["request"]["equipment_uids"]
+        if (type(equipment_uids) is not list or len(equipment_uids) > 4096
+                or any(not _uint(uid, minimum=1) for uid in equipment_uids)
+                or equipment_uids != sorted(set(equipment_uids))
+                or len(equipment_uids) != equipment_reward_count(rewards)):
+            _fail("equipment-uids-invalid")
     # Validate every configured quote against the timestamp and frozen price
     # fields before either replay or RPC projection.
     for goods_id, _quantity in items:
@@ -260,7 +275,7 @@ def validate_transaction(transaction: object) -> None:
 
 
 def allowed_targets(values: dict | None = None) -> dict[str, set[int]]:
-    """Expose only stores with a well-formed current row in provider 20009."""
+    """Expose the fixed engraving shelf and stores with validated 20009 stock."""
     if type(values) is not dict:
         return {}
     try:
@@ -272,15 +287,13 @@ def allowed_targets(values: dict | None = None) -> dict[str, set[int]]:
             if type(row) is not dict:
                 return {}
             shop_id = row.get("shop_id")
-            if type(shop_id) is not int or shop_id not in rules.SHOP_IDS:
+            if type(shop_id) is not int or shop_id not in rules.STOCKED_SHOP_IDS:
                 continue
             if shop_id in found or set(row) != _SHOP_FIELDS:
                 return {}
             _shop_goods_map(row, shop_id)
             found[shop_id] = row
-        if not found:
-            return {}
-        return {"configured_shop_purchase": set(found)}
+        return {"configured_shop_purchase": {rules.STATIC_ENGRAVING_SHOP_ID, *found}}
     except (KeyError, TypeError, ValueError):
         return {}
 
@@ -315,15 +328,13 @@ def _owned_shop_rows(values: dict) -> tuple[dict, set[int]]:
         if type(row) is not dict or type(row.get("shop_id")) is not int:
             _fail("provider-shop-invalid")
         shop_id = row["shop_id"]
-        if shop_id not in rules.SHOP_IDS:
+        if shop_id not in rules.STOCKED_SHOP_IDS:
             continue
         if shop_id in ids:
             _fail("provider-shop-duplicate")
         _shop_goods_map(row, shop_id)
         rows.append(deepcopy(row))
         ids.add(shop_id)
-    if not ids:
-        _fail("provider-scope-empty")
     return {"shop_item_list": rows}, ids
 
 
@@ -696,6 +707,21 @@ def _wallet_rows(values: dict, provider_id: int, item_id: int) -> bool:
     )
 
 
+def _candidate_settings_with_transaction(settings: dict, ledger, transaction: dict) -> dict:
+    candidate_settings = dict(settings)
+    if type(ledger) is list:
+        # Task projection only reads history. Reuse immutable rows and copy the
+        # list shell instead of cloning every historical purchase.
+        candidate_ledger = [*ledger, transaction]
+    else:
+        # HistoryView keeps committed rows behind a reader; deepcopy only
+        # forks its small pending tail, then append the candidate row.
+        candidate_ledger = deepcopy(ledger)
+        candidate_ledger.append(transaction)
+    candidate_settings["role_transactions"] = candidate_ledger
+    return candidate_settings
+
+
 def _apply_wallet_delta(
     balances: dict,
     sources: dict,
@@ -734,12 +760,17 @@ def _apply_wallet_delta(
     return updated_balances, updated_sources
 
 
-def _grant(own: dict, values: dict, transaction: dict) -> tuple[tuple[dict, dict, dict, list], dict]:
-    from v5_server.business.h08_item_grants import grant_rewards
+def _grant(own: dict, values: dict, transaction: dict, *, share_unchanged_own: bool = False,
+           reusable_equipment_provider: dict | None = None
+           ) -> tuple[tuple[dict, dict, dict, list], dict]:
+    from v5_server.business.h08_item_grants import _grant_rewards_impl
     rewards = transaction_rewards(transaction)
-    result = grant_rewards(
-        deepcopy(own), values, rewards, transaction["timestamp"],
+    result = _grant_rewards_impl(
+        own, values, rewards, transaction["timestamp"],
         servant_uids=transaction["request"]["servant_uids"],
+        equipment_uids=transaction["request"].get("equipment_uids", []),
+        share_unchanged_own=share_unchanged_own,
+        _reusable_equipment_provider=reusable_equipment_provider,
     )
     if (type(result.own) is not dict or type(result.provider_updates) is not dict
             or type(result.wallet_rewards) is not dict
@@ -748,6 +779,24 @@ def _grant(own: dict, values: dict, transaction: dict) -> tuple[tuple[dict, dict
         _fail("grant-result-invalid")
     return (result.own, result.wallet_rewards, result.wallet_sources,
             result.notifications), result.provider_updates
+
+
+def _verified_reusable_equipment_provider(values: dict, owner: object) -> dict | None:
+    """Return an append-only source only when the reducer borrows its exact owner."""
+    from .h07_gear_rpc import _GrantedProvider
+
+    if type(owner) is not _GrantedProvider or owner._command != 13009:
+        return None
+    provider = owner._provider
+    if (type(provider) is not dict
+            or set(provider) != {"equip_list", "is_init"}
+            or type(provider.get("equip_list")) is not list
+            or type(provider.get("is_init")) is not int
+            or provider["is_init"] != 0
+            or type(values) is not dict
+            or values.get(13009) is not provider):
+        return None
+    return provider
 
 
 class Projector:
@@ -760,7 +809,10 @@ class Projector:
             _fail("projection-invalid")
         provider, self._shop_ids = _owned_shop_rows(values)
         self._provider = provider
-        self._seed_timestamp = _clock_timestamp(values)
+        # A generated seed has no observed clock yet. Keep the established
+        # integer-zero sentinel in the closed checkpoint DTO, while retaining
+        # unknown period keys until the first actual observation.
+        self._seed_timestamp = _clock_timestamp(values) or 0
         self._last_advance = self._seed_timestamp or 0
         self._period_keys: dict[tuple[int, int], tuple[int, ...] | None] = {}
         shops = {row["shop_id"]: row for row in provider["shop_item_list"]}
@@ -803,6 +855,7 @@ class Projector:
         # its period keys too, so one read cannot advance the checkpoint clock
         # while leaving that checkpoint's purchase counters in the old period.
         period_keys = dict(self._period_keys)
+        periods = {}
         for shop in candidate["shop_item_list"]:
             shop_id = shop["shop_id"]
             goods = _shop_goods_map(shop, shop_id)
@@ -810,30 +863,46 @@ class Projector:
                 rule = _shop_rules(shop_id)[goods_id]
                 cycle = rule["config"].get("refresh_cycle")
                 if cycle in _PERIOD_CYCLES:
-                    current_key = _period_key(timestamp, cycle)
+                    if cycle not in periods:
+                        periods[cycle] = (_period_key(timestamp, cycle),
+                                          _next_period_boundary(timestamp, cycle))
+                    current_key, next_boundary = periods[cycle]
                     seed_key = period_keys.get((shop_id, goods_id))
                     if seed_key is not None and current_key != seed_key:
                         row["buy_times"] = 0
                     period_keys[(shop_id, goods_id)] = current_key
-                    row["next_refresh_timestamp"] = _next_period_boundary(timestamp, cycle)
+                    row["next_refresh_timestamp"] = next_boundary
         self._provider = candidate
         self._period_keys = period_keys
         self._last_advance = timestamp
 
     def _advance_copy(self, timestamp: int) -> "Projector":
-        trial = deepcopy(self)
-        trial.advance(timestamp)
+        # advance() already detaches the provider before changing refresh
+        # counters. Clone only the projector shell here so previews do not
+        # deep-copy the full provider twice.
+        trial = object.__new__(type(self))
+        trial.__dict__ = self.__dict__.copy()
+        if self._last_advance and timestamp < self._last_advance:
+            # advance() is a no-op for an older timestamp, but preview will
+            # still mutate the purchased row on the trial projector.
+            trial._provider = deepcopy(self._provider)
+            trial._period_keys = dict(self._period_keys)
+        else:
+            trial.advance(timestamp)
         return trial
 
     def _check_row(self, shop_id: int, goods_id: int, own: dict, values: dict,
-                   timestamp: int, *, check_activity: bool) -> dict:
-        shop = self._shops().get(shop_id)
-        if shop is None:
-            _fail("shop-not-in-current-provider")
-        goods = _shop_goods_map(shop, shop_id)
-        row = goods.get(goods_id)
-        if row is None:
-            _fail("good-not-in-current-stock")
+                   timestamp: int, *, check_activity: bool) -> dict | None:
+        goods = {}
+        row = None
+        if shop_id != rules.STATIC_ENGRAVING_SHOP_ID:
+            shop = self._shops().get(shop_id)
+            if shop is None:
+                _fail("shop-not-in-current-provider")
+            goods = _shop_goods_map(shop, shop_id)
+            row = goods.get(goods_id)
+            if row is None:
+                _fail("good-not-in-current-stock")
         rule = _shop_rules(shop_id)[goods_id]
         config = rule.get("config")
         if type(config) is not dict:
@@ -871,12 +940,14 @@ class Projector:
         if check_activity and not _activity_available(values, shop_id, timestamp):
             _fail("shop-activity-closed")
         cycle = config.get("refresh_cycle")
-        if cycle == 5 and row["next_refresh_timestamp"] and timestamp >= row["next_refresh_timestamp"]:
+        if (cycle == 5 and row is not None and row["next_refresh_timestamp"]
+                and timestamp >= row["next_refresh_timestamp"]):
             _fail("good-expired")
         return row
 
     def _preview(self, transaction: dict, own: dict, values: dict,
-                 *, shared: bool, check_activity: bool, settle_wallet: bool = True):
+                 *, shared: bool, check_activity: bool, settle_wallet: bool = True,
+                 reusable_equipment_provider: dict | None = None):
         validate_intent(transaction)
         if type(own) is not dict or type(values) is not dict:
             _fail("projection-invalid")
@@ -902,6 +973,8 @@ class Projector:
                 shop_id, goods_id, own, values, transaction["timestamp"],
                 check_activity=check_activity,
             )
+            if row is None:
+                continue
             rule = _shop_rules(shop_id)[goods_id]
             limit = rule["config"].get("limit_num", -1)
             if type(limit) is not int or limit < -1:
@@ -911,7 +984,10 @@ class Projector:
             if row["buy_times"] > _UINT32_MAX - quantity:
                 _fail("buy-times-overflow")
             row["buy_times"] += quantity
-        grant_tuple, provider_updates = _grant(own, values, transaction)
+        grant_tuple, provider_updates = _grant(
+            own, values, transaction, share_unchanged_own=shared,
+            reusable_equipment_provider=reusable_equipment_provider,
+        )
         own_candidate, wallet_rewards, wallet_sources, notifications = grant_tuple
         trial._provider_updates = provider_updates
         trial._notifications = notifications
@@ -920,16 +996,16 @@ class Projector:
         trial._main_rewards = _main_rewards_for_items(shop_id, items)
         if type(wallet_rewards) is not dict or type(wallet_sources) is not dict:
             _fail("grant-wallet-invalid")
-        if shared and own_candidate is own:
-            candidate = own
-        else:
-            candidate = own_candidate
-        return trial, candidate, costs, wallet_rewards
+        return trial, own_candidate, costs, wallet_rewards
 
     def preview(self, transaction: dict, own: dict, values: dict, *, shared: bool = False):
         return self._preview(
             transaction, own, values, shared=shared, check_activity=True,
         )
+
+    def discard_provider_updates(self):
+        # Each asset owner now holds its grant. The next purchase starts fresh.
+        self._provider_updates = {}
 
     def preview_for_tasks(self, transaction: dict, own: dict, values: dict,
                           *, shared: bool = True):
@@ -937,14 +1013,26 @@ class Projector:
             transaction, own, values, shared=shared, check_activity=False, settle_wallet=False,
         )
 
-    def apply(self, transaction: dict, own: dict, values: dict,
-              balances: dict, sources: dict) -> list[dict]:
+    def _preview_for_task_replay(self, transaction: dict, own: dict, values: dict,
+                                 *, equipment_owner: object, shared: bool = True):
+        return self._preview(
+            transaction, own, values, shared=shared, check_activity=False,
+            settle_wallet=False,
+            reusable_equipment_provider=_verified_reusable_equipment_provider(
+                values, equipment_owner,
+            ),
+        )
+
+    def _apply_candidate(self, transaction: dict, own: dict, values: dict,
+                         balances: dict, sources: dict, *,
+                         reusable_equipment_provider: dict | None) -> list[dict]:
         if (type(own) is not dict or type(values) is not dict
                 or type(balances) is not dict or type(sources) is not dict
                 or balances is sources):
             _fail("inventory-invalid")
-        trial, own_candidate, costs, wallet_rewards = self.preview(
-            transaction, own, values, shared=False,
+        trial, own_candidate, costs, wallet_rewards = self._preview(
+            transaction, own, values, shared=False, check_activity=True,
+            reusable_equipment_provider=reusable_equipment_provider,
         )
         updated_balances, updated_sources = _apply_wallet_delta(
             balances, sources, costs, wallet_rewards, trial._grant_sources, values,
@@ -957,6 +1045,24 @@ class Projector:
         sources.clear()
         sources.update(updated_sources)
         return deepcopy(trial._main_rewards)
+
+    def apply(self, transaction: dict, own: dict, values: dict,
+              balances: dict, sources: dict) -> list[dict]:
+        return self._apply_candidate(
+            transaction, own, values, balances, sources,
+            reusable_equipment_provider=None,
+        )
+
+    def _apply_from_role_replay(self, transaction: dict, own: dict, values: dict,
+                                balances: dict, sources: dict, *,
+                                equipment_owner: object) -> list[dict]:
+        # Only reducers pass their published owner. The identity check rejects
+        # raw seed values, detached public inputs, and copied provider roots.
+        reusable_provider = _verified_reusable_equipment_provider(values, equipment_owner)
+        return self._apply_candidate(
+            transaction, own, values, balances, sources,
+            reusable_equipment_provider=reusable_provider,
+        )
 
     def observe_legacy_transaction(self, transaction: dict) -> None:
         """Carry old Shop10/11 purchase counts into the configured period state."""
@@ -1121,10 +1227,11 @@ def handle_configured_shop_rpc(connection, frame):
             and peek["shop_id"] not in rules.SHOP_IDS):
         return None
 
-    from v5_server.business.h07_account_snapshot import InitializationError
+    from v5_server.business.h07_account_snapshot import InitializationError, role_wallet_inputs
     from v5_server.business.h07_gear_rpc import (
         ReplayCheckpoint, _seed_values as task_seed_values,
-        next_instance_ids, preview_values_with_balances,
+        borrow_equipment_provider_for_readonly_lookup, next_instance_ids,
+        preview_values_with_balances,
     )
     from v5_server.business.h07_settings_store import SettingsStoreError
     from v5_server.business.h07_station_shop import (
@@ -1146,6 +1253,8 @@ def handle_configured_shop_rpc(connection, frame):
         return _failure(connection, frame, summary, "invalid-rows")
     store = getattr(plan, "_settings_store", None)
     if store is None:
+        return _failure(connection, frame, summary, "store-unavailable")
+    if shop_id == rules.STATIC_ENGRAVING_SHOP_ID and getattr(store, "runtime", None) is None:
         return _failure(connection, frame, summary, "store-unavailable")
 
     now = plan._now()
@@ -1184,13 +1293,21 @@ def handle_configured_shop_rpc(connection, frame):
         "timestamp": now,
         "request": {"servant_uids": []},
     }
+    if shop_id == rules.STATIC_ENGRAVING_SHOP_ID:
+        transaction["request"]["equipment_uids"] = []
     try:
         settings = store.snapshot()
+        ledger = settings.get("role_transactions") if type(settings) is dict else None
+        if type(ledger) is not list:
+            if type(ledger).__module__ != "v5_server.business.h09_history":
+                raise ValueError("configured-shop-settings-invalid")
+            from v5_server.business.h09_history import HistoryView
+            if not isinstance(ledger, HistoryView):
+                raise ValueError("configured-shop-settings-invalid")
         if (type(settings) is not dict
                 or type(settings.get("revision")) is not int
                 or settings["revision"] < 0
-                or type(settings.get("role_transactions")) is not list
-                or len(settings["role_transactions"]) >= 1024):
+                or (type(ledger) is list and len(ledger) >= 1024)):
             raise ValueError("configured-shop-settings-invalid")
         main_rewards = _main_rewards_for_items(
             shop_id, [(goods_id, items[goods_id]) for goods_id in sorted(items)],
@@ -1203,27 +1320,48 @@ def handle_configured_shop_rpc(connection, frame):
         transaction["request"]["servant_uids"] = next_instance_ids(
             plan, settings, servant_count, "servant",
         )
+        equipment_count = 0
+        if shop_id == rules.STATIC_ENGRAVING_SHOP_ID:
+            from v5_server.business.h08_item_grants import equipment_reward_count
+
+            equipment_count = equipment_reward_count(rewards)
+            if not _uint(equipment_count, maximum=4096):
+                raise ValueError("configured-shop-equipment-count-invalid")
+            transaction["request"]["equipment_uids"] = next_instance_ids(
+                plan, settings, equipment_count, "equip",
+            )
         # Revalidate after server-generated instance IDs are attached.
         validate_intent(transaction)
 
-        _day, _days, base_balances, base_sources = plan._daily_sign_snapshot(
-            now, settings, include_role_transactions=False,
-        )
-        before_overlays = {}
-        before_own, before_balances, before_sources, before_rewards = plan._role_projection(
-            now, settings, base_balances, base_sources,
-            provider_overlays=before_overlays,
-            provider_commands={PROVIDER_COMMAND, *DEPENDENCY_PROVIDER_COMMANDS,
-                               *EXTRA_PROVIDER_COMMANDS},
-        )
-        if len(before_rewards) != len(settings["role_transactions"]):
-            raise ValueError("configured-shop-before-projection-incomplete")
-
+        base_balances, base_sources = role_wallet_inputs(plan, now, settings)
         seed_values = _seed_values(plan)
+        runtime = getattr(plan, "_sqlite_runtime", None)
+        if (shop_id == rules.STATIC_ENGRAVING_SHOP_ID and runtime is not None
+                and type(ledger) is not list and ledger.head == runtime.store.heads["role"]
+                and len(ledger) == ledger.head.count):
+            # daily_wallet already includes this committed role and pending sign
+            # gains. The quote only reads currency/material rows. The purchase
+            # candidate below validates the equipment, eligibility and final wallet.
+            before_balances, before_sources = base_balances, base_sources
+            if len(runtime.role_state["row_rewards"]) != len(ledger):
+                raise ValueError("configured-shop-before-projection-incomplete")
+            before_values = {cmd: seed_values[cmd] for cmd in (15009, 17009) if cmd in seed_values}
+        else:
+            before_overlays = {}
+            provider_read = (borrow_equipment_provider_for_readonly_lookup()
+                             if equipment_count else nullcontext())
+            with provider_read:
+                before_own, before_balances, before_sources, before_rewards = plan._role_projection(
+                    now, settings, base_balances, base_sources,
+                    provider_overlays=before_overlays,
+                    provider_commands={PROVIDER_COMMAND, *DEPENDENCY_PROVIDER_COMMANDS,
+                                       *EXTRA_PROVIDER_COMMANDS},
+                )
+            if len(before_rewards) != len(ledger):
+                raise ValueError("configured-shop-before-projection-incomplete")
+            before_values = {**seed_values, **before_overlays}
         task_values = task_seed_values(plan)
-        live_values = preview_values_with_balances(
-            {**seed_values, **before_overlays}, before_balances, before_sources,
-        )
+        live_values = preview_values_with_balances(before_values, before_balances, before_sources)
         task_checkpoint = getattr(plan, "_task_replay_checkpoint", None)
         if task_checkpoint is None:
             task_checkpoint = ReplayCheckpoint()
@@ -1244,25 +1382,60 @@ def handle_configured_shop_rpc(connection, frame):
                 return _failure(connection, frame, summary, "cost-mismatch")
         costs = _purchase_costs(shop_id, sorted(items.items()), now, live_values)
 
-        candidate_settings = deepcopy(settings)
-        candidate_settings["role_transactions"].append(transaction)
-        _after_own, after_balances, after_sources, row_rewards = plan._role_projection(
-            now, candidate_settings, dict(base_balances), dict(base_sources),
-            provider_commands={PROVIDER_COMMAND, *DEPENDENCY_PROVIDER_COMMANDS,
-                              *EXTRA_PROVIDER_COMMANDS},
+        candidate_settings = _candidate_settings_with_transaction(
+            settings, ledger, transaction,
         )
-        if len(row_rewards) != len(candidate_settings["role_transactions"]):
-            raise ValueError("configured-shop-after-projection-incomplete")
-        if row_rewards[-1] != main_rewards:
-            raise ValueError("configured-shop-main-reward-mismatch")
 
-        grant_trial, _own_candidate, projected_costs, projected_refunds = Projector(
-            live_values,
-        ).preview(transaction, before_own, live_values)
-        if projected_costs != costs:
-            raise ValueError("configured-shop-cost-projection-mismatch")
+        if shop_id == rules.STATIC_ENGRAVING_SHOP_ID and runtime is not None:
+            # The request's canonical candidate is also the writer's input.
+            # Its shop projector already ran grant validation and retained the
+            # grant summary; use those results instead of running a second
+            # standalone shop preview.
+            plan._role_projection(
+                now, candidate_settings, base_balances, base_sources,
+                checkpoint_only=True,
+            )
+            from v5_server.business.h09_runtime_state import RewardRows
+
+            entry = runtime.role_checkpoint._entry
+            candidate_role = (entry[3] if type(entry) is tuple and len(entry) == 5
+                              else None)
+            candidate_rows = (candidate_role.get("row_rewards")
+                              if type(candidate_role) is dict else None)
+            projectors = (candidate_role.get("gear_projectors")
+                          if type(candidate_role) is dict else None)
+            grant_trial = (projectors.get(REPLAY_KEY)
+                           if type(projectors) is dict else None)
+            if (type(candidate_role) is not dict
+                    or type(candidate_rows) not in (list, RewardRows)
+                    or len(candidate_rows) != len(candidate_settings["role_transactions"])
+                    or candidate_rows[-1] != main_rewards
+                    or type(grant_trial) is not Projector
+                    or grant_trial._main_rewards != main_rewards
+                    or type(grant_trial._notifications) is not list
+                    or type(grant_trial._grant_sources) is not dict
+                    or type(grant_trial._grant_wallet_rewards) is not dict):
+                raise ValueError("configured-shop-candidate-grant-invalid")
+            projected_refunds = grant_trial._grant_wallet_rewards
+        else:
+            grant_trial, _own_candidate, projected_costs, projected_refunds = Projector(
+                live_values,
+            ).preview(transaction, before_own, live_values)
+            if projected_costs != costs:
+                raise ValueError("configured-shop-cost-projection-mismatch")
+        if grant_trial._main_rewards != main_rewards:
+            raise ValueError("configured-shop-main-reward-mismatch")
         grant_notifications = grant_trial._notifications
         grant_sources = grant_trial._grant_sources
+
+        after_balances, after_sources = _apply_wallet_delta(
+            before_balances, before_sources, costs, projected_refunds,
+            grant_sources, live_values,
+        )
+        if (runtime is not None and shop_id == rules.STATIC_ENGRAVING_SHOP_ID
+                and (candidate_role.get("balances") != after_balances
+                     or candidate_role.get("sources") != after_sources)):
+            raise ValueError("configured-shop-candidate-wallet-mismatch")
 
         expected_delta = dict(projected_refunds)
         for item_id, amount in costs.items():
@@ -1294,6 +1467,12 @@ def handle_configured_shop_rpc(connection, frame):
         )
         if task_notification is not None:
             notifications.append(task_notification)
+        if shop_id == rules.STATIC_ENGRAVING_SHOP_ID:
+            if runtime is not None:
+                # The writer commits this exact pending transaction under the
+                # same request lock. prepare() consumes this already-validated
+                # candidate without reducing the purchase again.
+                runtime.role_checkpoint.mark_role_preview(candidate_settings, now)
         return _shop_rpc_frames(
             connection, frame,
             {"result": 0, "give_items": main_rewards,

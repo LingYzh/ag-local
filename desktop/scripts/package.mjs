@@ -13,8 +13,13 @@ if (electronPackage.version !== metadata.devDependencies.electron
     throw new Error('Installed Electron checksum metadata does not match the locked package');
 }
 await import('./third-party-notices.mjs');
-const output = join(root, 'out');
-await mkdir(output, { recursive: true });
+const isolatedArgument = process.argv.find(value => value.startsWith('--isolated-output='));
+const isolatedOutput = isolatedArgument?.slice('--isolated-output='.length);
+if (isolatedArgument && (!isolatedOutput || !isAbsolute(isolatedOutput))) {
+    throw new Error('Isolated output requires an absolute directory');
+}
+const output = isolatedOutput ?? join(root, 'out');
+await mkdir(output, isolatedOutput ? { recursive: false } : { recursive: true });
 // Each run gets a fresh workspace-owned staging and destination; no existing package is deleted.
 const staging = await mkdtemp(join(output, 'stage-'));
 const destination = await mkdtemp(join(output, 'portable-'));
@@ -108,6 +113,6 @@ const report = {
     ...(runtime.version === 1 ? { profileSha256: runtime.profileSha256 }
         : { deployment: 'first-run', bundleManifestSha256: runtime.bundle.manifestSha256 })
 };
-await writeFile(join(output, candidate ? 'latest-setup-package.json' : 'latest-package.json'), JSON.stringify(report, null, 4));
-if (!candidate) buildDesktopLauncher();
+await writeFile(join(output, isolatedOutput ? 'package-report.json' : candidate ? 'latest-setup-package.json' : 'latest-package.json'), JSON.stringify(report, null, 4));
+if (!candidate && !isolatedOutput) buildDesktopLauncher();
 console.log(JSON.stringify(report, null, 4));

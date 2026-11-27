@@ -214,7 +214,7 @@ class DraftRpcTests(unittest.TestCase):
         again, _ = gear_support.GearAtomicRpcTests._send(self,connection,58186,{'stage_id':101})
         self.assertEqual(again,original)
 
-    def test_tie_does_not_reroll_or_commit(self):
+    def test_tie_is_committed_as_non_win(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         seed = base_values()
@@ -228,11 +228,12 @@ class DraftRpcTests(unittest.TestCase):
         plan = gear_support.GearAtomicRpcTests._plan(self,Path(temp.name)/'settings.json',seed)
         connection = gear_support.GearAtomicRpcTests._connection(self,plan)
         tie = {'sum_score':100,'peculiarity_score':50,'skill_add_score':0,'skill_decrease_score':0}
-        with patch.object(pve.secrets,'token_hex',return_value='01'*32) as draw, patch.object(pve,'_settlement',return_value=tie):
+        with patch.object(pve.secrets,'randbelow',return_value=0), patch.object(pve,'_settlement',return_value=tie):
             result, _ = gear_support.GearAtomicRpcTests._send(self,connection,58186,{'stage_id':101})
-        self.assertEqual(result['result'],2)
-        self.assertEqual(draw.call_count,1)
-        self.assertEqual(plan._settings_store.snapshot()['revision'],0)
+            done, _ = gear_support.GearAtomicRpcTests._send(self,connection,58164,FINISH)
+        self.assertEqual(result['result'],0)
+        self.assertEqual(done['battle_result'],2)
+        self.assertEqual(plan._settings_store.snapshot()['revision'],2)
 
     def test_unlocked_active_and_unsupported_finish_do_not_commit(self):
         temp = tempfile.TemporaryDirectory()
@@ -248,13 +249,13 @@ class DraftRpcTests(unittest.TestCase):
         seed[58169]['hero_list'][0]['attribute_list'] = [280]*5
         plan = gear_support.GearAtomicRpcTests._plan(self,Path(temp.name)/'settings.json',seed)
         connection = gear_support.GearAtomicRpcTests._connection(self,plan)
-        with patch.object(pve.secrets,'token_hex',return_value='01'*32):
-            rejected, _ = gear_support.GearAtomicRpcTests._send(self,connection,58186,{'stage_id':101})
-        self.assertEqual(rejected['result'],2)
+        with patch.object(pve.secrets,'randbelow',return_value=0):
+            accepted, _ = gear_support.GearAtomicRpcTests._send(self,connection,58186,{'stage_id':101})
+        self.assertEqual(accepted['result'],0)
         bad_finish = dict(FINISH,battle_type=2)
         rejected, _ = gear_support.GearAtomicRpcTests._send(self,connection,58164,bad_finish)
         self.assertEqual(rejected['result'],2)
-        self.assertEqual(plan._settings_store.snapshot()['revision'],0)
+        self.assertEqual(plan._settings_store.snapshot()['revision'],1)
 
     def test_finish_updates_only_existing_stage_task_progress(self):
         from v5_server.business.h07_account_snapshot import InitializationError

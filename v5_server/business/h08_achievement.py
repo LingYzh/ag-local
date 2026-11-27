@@ -7,6 +7,7 @@ from collections import Counter
 from v5_server.business import h08_achievement_rules as rules
 from v5_server.business import h07_character_growth_rules as growth_rules
 from v5_server.business import h07_archive_texts as archive_text_rules
+from v5_server.business import h07_chips_rules as chip_rules
 
 
 PROVIDER_COMMAND = 53001
@@ -21,6 +22,9 @@ RESULT_ONLY_RESPONSE = True
 _UINT32_MAX = 0xFFFFFFFF
 _TARGET_ID = 1
 _MAX_CLAIM_IDS = 128
+CORE_NORMAL_C495_ACHIEVEMENT_IDS = (
+    61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008,
+)
 _STORY_POINTS_ITEM_ID = 33
 _FRAME_PROVIDER_COMMAND = 32009
 _FRAME_FIELD = "icon_frame_list"
@@ -29,6 +33,16 @@ _LASTED_ITEM_FIELDS = frozenset({"icon_list", "icon_frame_list", "information_ba
 _RPC_MESSAGES = {
     53004: ("p53_pb.cs_53004", "p53_pb.sc_53005"),
     53006: ("p53_pb.cs_53006", "p53_pb.sc_53007"),
+}
+
+_MIMIR_ACHIEVEMENT_RULES = {
+    12601: (260, 1, 1, "unlock_kernel_chip"),
+    12602: (260, 5, 1, "unlock_kernel_chip"),
+    12701: (261, 1, 2, "unlock_secondary_chip"),
+    12702: (261, 10, 2, "unlock_secondary_chip"),
+    12703: (261, 20, 2, "unlock_secondary_chip"),
+    12704: (261, 50, 2, "unlock_secondary_chip"),
+    12705: (261, 100, 2, "unlock_secondary_chip"),
 }
 
 RULES_SHA256 = rules.RULES_SHA256
@@ -133,6 +147,28 @@ def _achievement_rows(provider: object) -> tuple[list[dict], dict[int, dict]]:
     return rows, by_id
 
 
+def _core_normal_c495_achievement_difficulty(achievement_id: int) -> int:
+    difficulty = achievement_id - 61000
+    rule = rules.ACHIEVEMENT_RULES.get(achievement_id)
+    if (achievement_id not in CORE_NORMAL_C495_ACHIEVEMENT_IDS
+            or not 1 <= difficulty <= 8 or type(rule) is not dict
+            or rule.get("condition") != 495 or rule.get("need") != 1
+            or rule.get("parameter") != [difficulty]):
+        _fail("achievement-core-normal-rule-mismatch")
+    return difficulty
+
+
+def core_normal_rows(provider: object) -> list[dict] | None:
+    """Return existing c495 achievement rows by identity, or None if absent."""
+    if provider is None:
+        return None
+    if type(provider) is not dict:
+        _fail("achievement-provider-unavailable")
+    _rows, existing = _achievement_rows(provider)
+    return [existing[ident] for ident in CORE_NORMAL_C495_ACHIEVEMENT_IDS
+            if ident in existing]
+
+
 def _story_ids(provider: object) -> tuple[list[int], set[int]]:
     if type(provider) is not dict or type(provider.get("story_line")) is not list:
         _fail("achievement-story-provider-unavailable")
@@ -234,6 +270,8 @@ def _derived_progress(
     rule: dict,
     heroes: list[tuple[int, dict, dict]],
     own: object,
+    values: object,
+    achievement_id: int,
 ) -> int | None:
     condition = rule["condition"]
     parameter = rule["parameter"]
@@ -329,6 +367,27 @@ def _derived_progress(
                 _fail("achievement-proficiency-value-invalid")
             clear_times.append(value)
         return sum(1 for value in clear_times if min(value, 100) >= threshold)
+    if condition in (260, 261):
+        expected = _MIMIR_ACHIEVEMENT_RULES.get(achievement_id)
+        if (expected is None or expected[:2] != (condition, rule["need"])
+                or parameter != [0]):
+            return None
+        if type(values) is not dict:
+            return None
+        provider = values.get(50001)
+        if type(provider) is not dict:
+            return None
+        field, chip_type = expected[3], expected[2]
+        rows = provider.get(field)
+        if rows is None:
+            return None
+        if (type(rows) is not list
+                or any(not _uint(chip_id, positive=True)
+                       or chip_rules.CHIPS.get(chip_id, (None,))[0] != chip_type
+                       for chip_id in rows)
+                or len(rows) != len(set(rows))):
+            _fail("achievement-mimir-owned-state-invalid")
+        return len(rows)
     return None
 
 
@@ -351,9 +410,35 @@ def advance_provider(values: object, own: object, now: object) -> dict:
     heroes = _owned_heroes(own)
     for row in rows:
         rule = rules.ACHIEVEMENT_RULES.get(row["id"])
-        if rule is None or rule["condition"] not in (101, 102, 105, 106, 109, 110):
+        if rule is None or rule["condition"] not in (101, 102, 105, 106, 109, 110, 260, 261):
             continue
-        derived = _derived_progress(rule, heroes, own)
+        derived = _derived_progress(rule, heroes, own, values, row["id"])
+        if derived is None:
+            continue
+        progress = max(row["progress"], derived)
+        if progress > _UINT32_MAX:
+            _fail("achievement-progress-overflow")
+        if progress != row["progress"]:
+            row["progress"] = progress
+        if progress >= rule["need"] and row["achieve_time"] == 0:
+            row["achieve_time"] = now
+    return result
+
+
+def advance_mimir_provider(values: object, now: object) -> dict:
+    """Advance only configured Mimir ownership counters from the live 50001 view."""
+    if type(values) is not dict or not _uint(now, positive=True):
+        _fail("achievement-advance-input-invalid")
+    provider = values.get(PROVIDER_COMMAND)
+    if type(provider) is not dict:
+        _fail("achievement-provider-unavailable")
+    result = deepcopy(provider)
+    rows, _by_id = _achievement_rows(result)
+    for row in rows:
+        rule = rules.ACHIEVEMENT_RULES.get(row["id"])
+        if rule is None or rule["condition"] not in (260, 261):
+            continue
+        derived = _derived_progress(rule, [], None, values, row["id"])
         if derived is None:
             continue
         progress = max(row["progress"], derived)
@@ -604,6 +689,164 @@ class Projector:
         changed = advanced != self._provider
         if changed:
             self._provider = advanced
+        return changed
+
+    def observe_draw(self, rows: object, timestamp: object) -> bool:
+        """Advance only recorded draw events, preserving imported progress."""
+        from collections import Counter
+        from v5_server.business import h09_draw_rules as draw, h07_servants_rules
+        if type(self._provider) is not dict or not _uint(timestamp, positive=True) or type(rows) is not list or len(rows) not in (1, 10):
+            _fail('achievement-draw-invalid')
+        provider = deepcopy(self._provider)
+        achievements, existing = _achievement_rows(provider)
+        # A fresh provider may have no rows. Introduce only configured draw
+        # counters, with no inferred history; this event supplies their first
+        # observed increment. Existing rows remain authoritative baselines.
+        for ident, rule in sorted(rules.ACHIEVEMENT_RULES.items()):
+            if rule['condition'] in (700, 780, 80001, 80002, 80003, 80004, 80005) and ident not in existing:
+                row = {'id': ident, 'progress': 0, 'complete_flag': 0, 'achieve_time': 0}
+                achievements.append(row)
+                existing[ident] = row
+        heroes = [row['id'] for row in rows if row['id'] in draw.STANDARD_S + draw.LIMITED_S + draw.A_HEROES + draw.B_HEROES]
+        servants = [row['id'] for row in rows if row['id'] >= 2000000]
+        races = Counter(h07_servants_rules.HERO_RACE.get(ident, 0) for ident in heroes)
+        races.pop(0, None)
+        hero_counts, servant_counts = Counter(heroes), Counter(servants)
+        rarity_heroes = Counter(row['rarity'] for row in rows if row['id'] in heroes)
+        rarity_servants = Counter(row['rarity'] for row in rows if row['id'] in servants)
+        changed = False
+        for achievement in achievements:
+            rule = rules.ACHIEVEMENT_RULES.get(achievement['id'])
+            if rule is None:
+                continue
+            condition, param = rule['condition'], rule['parameter']
+            delta = 0
+            if condition == 700 and param == [0]:
+                delta = len(rows)
+            elif condition == 780 and len(param) == 1:
+                delta = sum(1 for ident in servants if ident in draw.SERVANT_S and
+                            (param[0] == 0 or (ident // 10000) % 10 == param[0]))
+            elif len(rows) == 10:
+                if condition == 80001 and len(param) == 2:
+                    delta = int(rarity_heroes.get(param[1] + 2, 0) >= param[0])
+                elif condition == 80002 and len(param) == 1:
+                    delta = int(any(n >= param[0] for n in hero_counts.values()))
+                elif condition == 80003 and len(param) == 2 and param[1] == 0:
+                    delta = int(any(n >= param[0] for n in races.values()))
+                elif condition == 80004 and len(param) == 2:
+                    delta = int(rarity_servants.get(param[1], 0) >= param[0])
+                elif condition == 80005 and len(param) == 1:
+                    delta = int(any(n >= param[0] for n in servant_counts.values()))
+            if delta:
+                if achievement['progress'] > _UINT32_MAX - delta:
+                    _fail('achievement-progress-overflow')
+                achievement['progress'] += delta
+                if achievement['progress'] >= rule['need'] and achievement['achieve_time'] == 0:
+                    achievement['achieve_time'] = timestamp
+                changed = True
+        if changed:
+            self._provider = provider
+        return changed
+
+    def observe_mimir_owned(self, values: object, timestamp: object) -> bool:
+        """Refresh only Mimir achievement counters after a confirmed chip unlock."""
+        if type(values) is not dict or type(self._provider) is not dict:
+            _fail("achievement-observer-input-invalid")
+        source_values = dict(values)
+        source_values[PROVIDER_COMMAND] = self._provider
+        advanced = advance_mimir_provider(source_values, timestamp)
+        changed = advanced != self._provider
+        if changed:
+            self._provider = advanced
+        return changed
+
+    def observe_core_normal_transition(self, transaction, proof) -> bool:
+        """Advance existing c495 achievements from one proved Alpha result."""
+        from v5_server.business import h09_core_normal_projector as mode
+        from v5_server.business.h09_sqlite_store import canonical
+        if type(transaction) is not dict or type(proof) is not dict:
+            _fail("achievement-core-normal-transition-invalid")
+        after_projector = proof.get("after_projector")
+        proof_values = proof.get("values")
+        if (canonical(proof.get("transaction")) != canonical(transaction)
+                or type(after_projector) is not mode.Projector
+                or type(proof_values) is not dict):
+            _fail("achievement-core-normal-transition-invalid")
+        difficulty = mode.accepted_alpha_difficulty(transaction, after_projector)
+        if difficulty is None:
+            return False
+        if type(difficulty) is not int or not 1 <= difficulty <= 8:
+            _fail("achievement-core-normal-difficulty-invalid")
+        if type(self._provider) is not dict:
+            return False
+        timestamp = transaction["timestamp"]
+        provider = deepcopy(self._provider)
+        _rows, existing = _achievement_rows(provider)
+        changed = False
+        for achievement_id in CORE_NORMAL_C495_ACHIEVEMENT_IDS:
+            row = existing.get(achievement_id)
+            if row is None:
+                continue
+            threshold = _core_normal_c495_achievement_difficulty(achievement_id)
+            rule = rules.ACHIEVEMENT_RULES[achievement_id]
+            if (difficulty < threshold or row["complete_flag"] != 0
+                    or row["progress"] >= rule["need"]):
+                continue
+            row["progress"] = rule["need"]
+            if row["achieve_time"] == 0:
+                row["achieve_time"] = timestamp
+            changed = True
+        if changed:
+            self._provider = provider
+        return changed
+
+    def observe_rogueteam_transition(self, transaction, after_projector):
+        """Observe proved mode facts without changing any existing claim flag."""
+        from v5_server.business import h09_rogueteam_projector as mode
+        from v5_server.business import h09_rogueteam_shared_progress as shared_progress
+        from v5_server.business import h09_rogueteam_task_data as progress_catalog
+        from v5_server.business import h09_rogueteam_task_rules as progress_rules
+        mode.validate_intent(transaction)
+        if type(after_projector) is not mode.Projector:
+            _fail('achievement-rogueteam-transition-invalid')
+        after_projector.validate_current()
+        state = after_projector._state
+        if state is None or state['version'] != 2 or not after_projector._changed:
+            return False
+        timestamp = transaction['timestamp']
+        if type(self._provider) is not dict or not _uint(timestamp, positive=True):
+            _fail('achievement-rogueteam-provider-unavailable')
+        progress = progress_rules.evaluate_achievements(state['outside'], state['stats'])
+        planned = after_projector._effects.get('achievement_targets')
+        if planned is not None and progress != planned:
+            _fail('achievement-rogueteam-plan-mismatch')
+        provider = deepcopy(self._provider)
+        rows, existing = _achievement_rows(provider)
+        rogue_rows = [
+            {field: row[field] for field in (
+                'id', 'progress', 'complete_flag', 'achieve_time')}
+            for row in rows if row['id'] in progress_catalog.ACHIEVEMENT_IDS
+        ]
+        projected_rows = shared_progress.project_achievements(
+            state['outside'], state['stats'], rogue_rows, timestamp,
+        )
+        changed = False
+        for projected in projected_rows:
+            ident = projected['id']
+            row = existing.get(ident)
+            if row is None:
+                rows.append(deepcopy(projected))
+                row = rows[-1]
+                existing[ident] = row
+                changed = True
+                continue
+            if (row['progress'] != projected['progress']
+                    or row['achieve_time'] != projected['achieve_time']):
+                row['progress'] = projected['progress']
+                row['achieve_time'] = projected['achieve_time']
+                changed = True
+        if changed:
+            self._provider = provider
         return changed
 
     def preview(self, transaction: object, own: object, values: object,
@@ -879,9 +1122,11 @@ def handle_achievement_rpc(connection: object, frame: object):
 
 
 __all__ = [
+    "CORE_NORMAL_C495_ACHIEVEMENT_IDS",
     "DEPENDENCY_PROVIDER_COMMANDS", "EXTRA_PROVIDER_COMMANDS", "NO_TASK_EFFECT",
     "NOTIFY_PROVIDER", "PROVIDER_COMMAND", "RPC_SPECS", "RESULT_ONLY_RESPONSE",
-    "RULES_SHA256", "TRANSACTION_KINDS", "Projector", "advance_provider",
+    "RULES_SHA256", "TRANSACTION_KINDS", "Projector", "advance_mimir_provider",
+    "advance_provider", "core_normal_rows",
     "allowed_targets", "handle_achievement_rpc", "make_transaction",
     "validate_intent", "validate_transaction",
 ]

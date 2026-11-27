@@ -9,6 +9,7 @@ from v5_server.business import h07_chips_rules as chip_rules
 
 
 PROVIDER_COMMAND = 50001
+REPLAY_KEY = (50001, "mimir_plans")
 TRANSACTION_KINDS = frozenset({
     "mimir_plan_save", "mimir_plan_delete", "mimir_plan_rename",
 })
@@ -38,8 +39,8 @@ APPLY_RULES_DOCUMENT = {
     'kernel': 'unlocked configured type 1',
     'proposal': 'existing projected proposal, up to two unique unlocked type 2 chips',
     'role_restrictions': 'reject nonzero subject or role type',
-    'effect': 'stateless result-only; client callback updates temporary chipManagerList',
-    'persistence': 'no ledger, wallet, provider mutation or additional 50001 push',
+    'effect': 'result-only callback applies the selected proposal to the client ChipData cache',
+    'persistence': '50014 accepted full replacement is committed in h07_chips.Projector private current-loadout DTO; no wallet mutation or extra 50001 push',
     'caller': 'current scheme UI uses dataTemplate/sectionProxy, direct 50014 caller not proven',
     'chip_rules': chip_rules.RULES_SHA256,
     'source_sha256': {
@@ -87,11 +88,17 @@ def _normalized_secondary(value: object) -> list[int] | None:
     if type(value) is not list or len(value) > _SECONDARY_LIMIT:
         return None
     seen = set()
+    seen_spec_chars = set()
     result = []
     for chip_id in value:
         if (not _uint(chip_id, minimum=1) or chip_id in seen
                 or chip_rules.CHIPS.get(chip_id, (None,))[0] != 2):
             return None
+        spec_char = chip_rules.CHIPS[chip_id][1]
+        if spec_char and spec_char in seen_spec_chars:
+            return None
+        if spec_char:
+            seen_spec_chars.add(spec_char)
         seen.add(chip_id)
         result.append(chip_id)
     return result
@@ -210,31 +217,11 @@ def validate_apply_request(provider: object, request: object) -> None:
 
 
 def handle_apply_rpc(connection, frame):
-    """50014 acknowledges a validated selection; the client owns its live cache."""
+    """Route 50014 through the shared durable gear transaction boundary."""
     if frame.command != 50014 or not getattr(connection._plan, '_role_transactions_enabled', False):
         return None
-    from v5_server.business.h07_account_snapshot import InitializationError
-    from v5_server.business.h07_gear_rpc import _seed_values
-    from v5_server.business.h07_settings_store import SettingsStoreError
-    from v5_server.network.codec import CodecError
-    request = connection._decode_owned_rpc(frame, 'p50_pb.cs_50014',
-        'mimir-plan-apply-request-invalid', {'kernel_chip_id', 'proposal_id'})
-    result = 2
-    try:
-        plan, now = connection._plan, connection._plan._now()
-        settings = plan._settings_store.snapshot()
-        _day, _days, balances, sources = plan._daily_sign_snapshot(
-            now, settings, include_role_transactions=False)
-        overlays = {}
-        plan._role_projection(now, settings, balances, sources, provider_overlays=overlays,
-                              provider_commands={PROVIDER_COMMAND})
-        provider = overlays.get(PROVIDER_COMMAND, _seed_values(plan).get(PROVIDER_COMMAND))
-        validate_apply_request(provider, request)
-        result = 0
-    except (ValueError, KeyError, TypeError, CodecError, InitializationError, SettingsStoreError):
-        pass
-    return connection._encode_owned_rpc_reply(frame, 50015, 'p50_pb.sc_50015',
-        'mimir_plan_apply_replied', response_values={'result': result})
+    from v5_server.business.h07_gear_rpc import handle_gear_rpc
+    return handle_gear_rpc(connection, frame)
 
 
 def allowed_targets(values: object) -> dict[str, set[int]]:
@@ -260,17 +247,39 @@ def failure_response(command: int, request: object, result: int) -> dict:
 
 
 class Projector:
+    PROVIDER_COMMAND = PROVIDER_COMMAND
+    REPLAY_KEY = REPLAY_KEY
+
     def __init__(self, values: object):
         self._provider = deepcopy(values.get(PROVIDER_COMMAND)) if type(values) is dict else None
         self._response: dict = {"result": 0}
+
+    def replay_into(self, values):
+        if self._provider is not None:
+            base = values.get(PROVIDER_COMMAND)
+            result = dict(base) if type(base) is dict else {}
+            if "proposals" in self._provider:
+                result["proposals"] = self._provider["proposals"]
+            else:
+                result.pop("proposals", None)
+            values[PROVIDER_COMMAND] = result
+        return values
 
     def preview(self, transaction: object, own: object, values: object,
                 *, shared: bool = False) -> tuple["Projector", dict, dict[int, int], dict[int, int]]:
         validate_intent(transaction)
         if type(own) is not dict or type(values) is not dict:
             _fail("projection-invalid")
-        provider = deepcopy(self._provider if self._provider is not None
-                            else values.get(PROVIDER_COMMAND))
+        source = values.get(PROVIDER_COMMAND)
+        if type(source) is dict:
+            provider = deepcopy(source)
+        else:
+            provider = deepcopy(self._provider)
+        if self._provider is not None:
+            if "proposals" in self._provider:
+                provider["proposals"] = deepcopy(self._provider["proposals"])
+            else:
+                provider.pop("proposals", None)
         proposals = _proposal_rows(provider)
         request = transaction["request"]
         plan_id = request["id"] if "id" in request else None
@@ -330,5 +339,16 @@ class Projector:
         if type(values) is not dict:
             _fail("render-values-invalid")
         if self._provider is not None:
-            values[PROVIDER_COMMAND] = deepcopy(self._provider)
+            base = values.get(PROVIDER_COMMAND)
+            # Rendering into a detached/empty result still has to carry the
+            # provider snapshot this projector was created from. The provider
+            # is shared with h07_chips, so dropping its other fields here makes
+            # the next projector see an invalid 50001 DTO.
+            result = (deepcopy(base) if type(base) is dict else
+                      deepcopy(self._provider) if type(self._provider) is dict else {})
+            if "proposals" in self._provider:
+                result["proposals"] = deepcopy(self._provider["proposals"])
+            else:
+                result.pop("proposals", None)
+            values[PROVIDER_COMMAND] = result
         return values

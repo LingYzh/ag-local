@@ -207,6 +207,7 @@ def _mix_rejection_reason(
     seed: _seed.LocalSdkCacheSeed,
     identity: _mix.LocalMixIdentity,
     now_ms: int,
+    lease_issued_ms: int | None = None,
 ) -> str:
     if method != "POST":
         return "method"
@@ -250,9 +251,12 @@ def _mix_rejection_reason(
         return "sdk-identity-mismatch"
     if not _strict_equal(channel_response, expected):
         return "channel-response"
-    if not _seed_time_valid(seed, now_ms):
-        return "seed-window"
-    if not _identity_time_valid(identity, now_ms):
+    if lease_issued_ms is None:
+        if not _seed_time_valid(seed, now_ms):
+            return "seed-window"
+        if not _identity_time_valid(identity, now_ms):
+            return "identity-window"
+    elif not -MAX_CLOCK_SKEW_MS <= now_ms - lease_issued_ms <= min(MAX_SEED_AGE_MS, MAX_MIX_IDENTITY_AGE_MS):
         return "identity-window"
     return "none"
 
@@ -263,6 +267,7 @@ class _MixLoginExtension(_token._TokenLoginExtension):
     local_mix_identity_sha256: str
     mix_response: bytes = field(repr=False)
     _mix_sdk_seed: _seed.LocalSdkCacheSeed = field(repr=False)
+    lease_issued_ms: int | None = None
 
     MODE = MODE
 
@@ -381,6 +386,7 @@ class _MixLoginExtension(_token._TokenLoginExtension):
                 seed=self._mix_sdk_seed,
                 identity=self.local_mix_identity,
                 now_ms=time.time_ns() // 1_000_000,
+                lease_issued_ms=self.lease_issued_ms,
             )
         if rejection_reason not in _REJECTION_REASONS:
             rejection_reason = "parse"
@@ -416,7 +422,7 @@ class _MixLoginExtension(_token._TokenLoginExtension):
             status=400,
         )
 
-def prepare_from_binding(context, binding) -> _resources._Prepared:
+def prepare_from_binding(context, binding, *, renew_local_login=False) -> _resources._Prepared:
     """Prepare Mix-backed SDK responses from an already validated real context binding."""
     if (
         type(context) is not dict
@@ -462,10 +468,25 @@ def prepare_from_binding(context, binding) -> _resources._Prepared:
         )
     except (ValueError, TypeError, UnicodeError, RecursionError, OverflowError):
         raise ProbeError("h05-local-mix-identity-invalid") from None
-    if not _identity_time_valid(identity, time.time_ns() // 1_000_000):
+    now_ms = time.time_ns() // 1_000_000
+    lease_issued_ms = None
+    if renew_local_login:
+        # The bound save keeps its provisioned local identity. A verified
+        # local service startup issues a separate, finite login lease.
+        if seed.created_unix_ms > now_ms + MAX_CLOCK_SKEW_MS:
+            raise ProbeError("h05-local-seed-window")
+        if identity.created_unix_ms > now_ms + MAX_CLOCK_SKEW_MS:
+            raise ProbeError("h05-local-mix-identity-window")
+        lease_issued_ms = now_ms
+    elif not _identity_time_valid(identity, now_ms):
         raise ProbeError("h05-local-mix-identity-window")
 
     mix_response_object = _mix.build_mix_response(identity, seed, seed_hash)
+    if lease_issued_ms is not None:
+        mix_response_object["data"].update(
+            modifyDate=max(identity.created_unix_ms, lease_issued_ms),
+            expireDate=lease_issued_ms + MAX_MIX_IDENTITY_AGE_MS,
+        )
     mix_response = json.dumps(
         mix_response_object,
         ensure_ascii=True,
@@ -486,11 +507,12 @@ def prepare_from_binding(context, binding) -> _resources._Prepared:
         local_sdk_cache_seed_sha256=seed_hash,
         sdk_token_response_sha256=config["sdk_token_response_sha256"],
         local_seed_token=seed.sdk_token,
-        local_seed_created_unix_ms=seed.created_unix_ms,
+        local_seed_created_unix_ms=seed.created_unix_ms if lease_issued_ms is None else lease_issued_ms,
         local_mix_identity=identity,
         local_mix_identity_sha256=identity_hash,
         mix_response=mix_response,
         _mix_sdk_seed=seed,
+        lease_issued_ms=lease_issued_ms,
     )
     return replace(prepared, extension=extension)
 

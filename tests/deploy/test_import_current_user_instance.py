@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 import types
 import unittest
+import sys
 from unittest.mock import patch
 import uuid
 
@@ -32,6 +33,71 @@ def json_bytes(value):
 
 
 class CurrentUserImporterTests(unittest.TestCase):
+    def test_published_module_upgrades_require_complete_new_closure(self):
+        from tools.lab.local_service_binding import (CORE_SQLITE_MODULE_NAMES, CURRENT_SQLITE_MODULE_NAMES,
+            PRE_ACTUAL_LOGIN_SQLITE_MODULE_NAMES, CURRENT_MODULE_NAMES, PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES)
+        expected={name:name.replace('.','/')+'.py' for name in CORE_SQLITE_MODULE_NAMES}
+        for source in (CURRENT_MODULE_NAMES,PRE_ACTUAL_LOGIN_SQLITE_MODULE_NAMES,CURRENT_SQLITE_MODULE_NAMES):
+            selected,added=IMPORTER.select_source_modules(expected,source,{})
+            self.assertEqual(set(selected),set(source));self.assertEqual(added,set())
+            missing=set(expected)-set(source)
+            selected,added=IMPORTER.select_source_modules(expected,source,{name:'a'*64 for name in missing},allow_upgrade=True)
+            self.assertEqual(set(selected),set(expected));self.assertEqual(added,missing)
+            with self.assertRaisesRegex(ValueError,'workspace-module-upgrade-incomplete'):
+                IMPORTER.select_source_modules(expected,source,{next(iter(missing)):'a'*64},allow_upgrade=True)
+        self.assertEqual(len(PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES), 317)
+        selected, added = IMPORTER.select_source_modules(expected, PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES, {}, allow_upgrade=True)
+        self.assertEqual(set(selected), PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES)
+        self.assertEqual(added, set())
+        missing = set(expected) - PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES
+        selected, added = IMPORTER.select_source_modules(expected, PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES,
+                                                          {name: 'a' * 64 for name in missing}, allow_upgrade=True)
+        self.assertEqual(set(selected), set(expected))
+        self.assertEqual(added, missing)
+        from tools.lab.local_service_binding import PRE_BIRTHDAY_SQLITE_MODULE_NAMES
+        self.assertEqual(len(PRE_BIRTHDAY_SQLITE_MODULE_NAMES), 316)
+        selected, added = IMPORTER.select_source_modules(expected, PRE_BIRTHDAY_SQLITE_MODULE_NAMES, {}, allow_upgrade=True)
+        self.assertEqual(set(selected), PRE_BIRTHDAY_SQLITE_MODULE_NAMES)
+        self.assertEqual(added, set())
+        missing = set(expected) - PRE_BIRTHDAY_SQLITE_MODULE_NAMES
+        selected, added = IMPORTER.select_source_modules(expected, PRE_BIRTHDAY_SQLITE_MODULE_NAMES,
+                                                          {name: 'a' * 64 for name in missing}, allow_upgrade=True)
+        self.assertEqual(set(selected), set(expected))
+        self.assertEqual(added, missing)
+        with self.assertRaisesRegex(ValueError, 'workspace-module-upgrade-incomplete'):
+            IMPORTER.select_source_modules(expected, PRE_BIRTHDAY_SQLITE_MODULE_NAMES,
+                                           {'v5_server.business.h09_birthday_mail': 'a' * 64}, allow_upgrade=True)
+        unknown=set(CURRENT_SQLITE_MODULE_NAMES)-{'v5_server.business.h07_navigation'}
+        with self.assertRaisesRegex(ValueError,'workspace-source-contract-mismatch'):
+            IMPORTER.select_source_modules(expected,unknown,{},allow_upgrade=True)
+
+    def test_sqlite_reader_limits_output(self):
+        self.assertEqual(IMPORTER._run_sqlite_reader([sys.executable, "-c", "print('ok')"]).strip(), b"ok")
+        with self.assertRaisesRegex(ValueError, "sqlite-reference-invalid"):
+            IMPORTER._run_sqlite_reader([sys.executable, "-c", "print('x' * 20000)"])
+
+    def test_sqlite_reference_checks_pins_and_never_reads_store_bytes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            helper = write(root / "application/tools/deploy/save_storage.py", b"pinned helper")
+            interpreter = write(root / "python.exe", b"pinned interpreter")
+            save = write(root / "active.sqlite3", b"must not hash")
+            profile = {"format_version": 4, "store_kind": "sqlite-events-v1", "store_path": str(save),
+                       "launch_files": {"tools/deploy/save_storage.py": sha(helper.read_bytes())},
+                       "python": {"path": str(interpreter), "sha256": sha(interpreter.read_bytes())}}
+            result = {"verified": True, "revision": 3, "transactionCount": 22, "updatedAt": "2026-01-01T00:00:00Z"}
+            original_digest = IMPORTER.digest_file
+            def guarded(path):
+                self.assertNotEqual(Path(path), save)
+                return original_digest(path)
+            with patch.object(IMPORTER, "digest_file", side_effect=guarded), \
+                    patch.object(IMPORTER, "_run_sqlite_reader", return_value=json_bytes(result)):
+                self.assertEqual(result, IMPORTER.inspect_sqlite_reference(
+                    root / "profile.json", "1" * 64, profile, root / "application"))
+            profile["launch_files"]["tools/deploy/save_storage.py"] = "0" * 64
+            with self.assertRaisesRegex(ValueError, "sqlite-helper-pin-invalid"):
+                IMPORTER.inspect_sqlite_reference(root / "profile.json", "1" * 64, profile, root / "application")
+
     def test_current_layout_matches_deployment_reader_and_excludes_legacy_fields(self):
         deployment_path = ROOT / "tools/lab/deployment_instance.py"
         namespace = types.ModuleType("deployment_instance_fixture")

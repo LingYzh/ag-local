@@ -11,6 +11,7 @@ import hashlib
 import json
 from datetime import datetime, timedelta, timezone
 from typing import Any
+from types import MappingProxyType
 
 
 SOURCE_SHA256 = {
@@ -45,12 +46,22 @@ TASK_RULES: dict[int, tuple[int, int, tuple[tuple[int, int], ...], int]] = {
     100017: (5, 1, ((35, 30), (2, 500), (40202, 1)), 0),
     100018: (5, 100, ((40604, 1),), 0),
 }
-IDOL_STAGE_TASK_IDS = frozenset({10101, 10102, 10103})
+IDOL_STAGE_TASK_IDS = frozenset({10101, 10102, 10103, 10201, 10202, 10203, 10301, 10302, 10303})
 TASK_RULES.update({
     10101: (903, 1, ((1, 10), (39, 3000), (22003, 2)), 0),
     10102: (903, 1, ((1, 20), (39, 3000), (22003, 2)), 0),
     10103: (903, 1, ((41701, 50),), 0),
+    10201: (903, 1, ((1, 10), (39, 3000), (22003, 2)), 0),
+    10202: (903, 1, ((1, 20), (39, 3000), (22003, 2)), 0),
+    10203: (903, 1, ((41701, 50),), 0),
+    10301: (903, 1, ((1, 10), (39, 3000), (22003, 2)), 0),
+    10302: (903, 1, ((1, 20), (39, 3000), (22003, 2)), 0),
+    10303: (903, 1, ((41701, 50),), 0),
 })
+from v5_server.business.h09_resident_music_rules import TASKS as _RESIDENT_MUSIC_TASKS
+MUSIC_TASK_IDS = frozenset(_RESIDENT_MUSIC_TASKS)
+TASK_RULES.update({ident: (row['type'], row['need'], tuple(tuple(reward) for reward in row['reward']), row['activity_id'])
+                   for ident, row in _RESIDENT_MUSIC_TASKS.items()})
 
 # Current AssignmentCfg type=6, activity_id=0 daily assignments. Special
 # rewards 12 (absolute account EXP) and 22 (daily activity points) are
@@ -872,13 +883,1086 @@ ITEM_SOURCES: dict[int, int] = {
     40803: 17009,
     40701: 17009,
     41301: 17009,
+    40413: 17009, 40414: 17009, 40503: 17009, 40504: 17009,
+    41302: 17009, 41303: 17009,
 }
 _UINT32_MAX = 0xFFFFFFFF
 _TASK_FIELDS = frozenset({"id", "progress", "complete_flag", "expired_timestamp"})
 
 
+# Public task metadata extracted from the APC 503 configuration.
+FRESH_PLOT_SOURCE_SHA256 = '5eebb334fc938ade43eec5a7615525c8538a44fc12585543a1ebc92b01849e6c'
+FRESH_PLOT_PHASES = {1: (32900, 32901, 32902, 32903, 32904, 32905, 32906, 32907),
+ 2: (33000, 33001, 33002, 33003, 33004, 33005, 33006, 33007, 33008, 33009),
+ 3: (33100, 33101, 33102, 33103, 33104, 33105, 33106),
+ 4: (33200, 33201, 33202, 33203, 33204, 33205, 33206),
+ 5: (33300, 33301, 33302, 33303, 33304, 33305, 33306, 33307, 33308, 33309, 33310, 33311, 33312),
+ 6: (33400, 33401, 33402, 33403, 33404, 33405, 33406, 33407, 33408),
+ 7: (30600, 30601, 30602, 30603, 30604, 30605, 30606, 30607, 30608, 30609, 30610, 30611, 30612, 30613),
+ 8: (30700, 30701, 30702, 30703, 30704, 30705, 30706, 30707, 30708, 30709, 30710),
+ 9: (30800, 30801, 30802, 30803, 30804, 30805, 30806, 30807, 30808, 30809, 30810, 30811),
+ 10: (30900, 30901, 30902, 30903, 30904, 30905, 30906, 30907, 30908, 30909, 30910, 30911, 30912),
+ 11: (31300,
+      31301,
+      31302,
+      31303,
+      31304,
+      31305,
+      31306,
+      31307,
+      31308,
+      31309,
+      31310,
+      31311,
+      31312,
+      31313,
+      31314,
+      31315,
+      31316,
+      31317,
+      31318,
+      31319),
+ 12: (31400,
+      31401,
+      31402,
+      31403,
+      31404,
+      31405,
+      31406,
+      31407,
+      31408,
+      31409,
+      31410,
+      31411,
+      31412,
+      31413,
+      31414,
+      31415,
+      31416,
+      31417,
+      31418,
+      31419),
+ 13: (31500,
+      31501,
+      31502,
+      31503,
+      31504,
+      31505,
+      31506,
+      31507,
+      31508,
+      31509,
+      31510,
+      31511,
+      31512,
+      31513,
+      31514,
+      31515),
+ 14: (31516,
+      31517,
+      31518,
+      31519,
+      31520,
+      31521,
+      31522,
+      31523,
+      31524,
+      31525,
+      31526,
+      31527,
+      31528,
+      31529,
+      31530,
+      31531,
+      31532),
+ 15: (31533, 31534, 31535, 31536, 31537, 31538, 31539, 31540, 31541, 31542, 31543, 31544, 31545),
+ 16: (31600,
+      31601,
+      31602,
+      31603,
+      31604,
+      31605,
+      31606,
+      31607,
+      31608,
+      31609,
+      31610,
+      31611,
+      31612,
+      31613,
+      31614,
+      31615),
+ 17: (31616, 31617, 31618, 31619, 31620, 31621, 31622, 31623, 31624, 31625, 31626),
+ 18: (31627, 31628, 31629, 31630, 31631, 31632),
+ 19: (31700,
+      31701,
+      31702,
+      31703,
+      31704,
+      31705,
+      31706,
+      31707,
+      31708,
+      31709,
+      31710,
+      31711,
+      31712,
+      31713,
+      31714,
+      31715,
+      31716),
+ 20: (31800, 31801, 31802, 31803, 31804, 31805, 31806, 31807, 31808),
+ 21: (31809, 31810, 31811, 31812, 31813, 31814, 31815, 31816),
+ 22: (31817,
+      31818,
+      31819,
+      31820,
+      31821,
+      31822,
+      31823,
+      31824,
+      31825,
+      31826,
+      31827,
+      31828,
+      31829,
+      31830,
+      31831),
+ 23: (31900, 31901, 31902, 31903, 31904, 31905, 31906, 31907, 31908, 31909, 31910, 31911, 31912),
+ 24: (31913, 31914, 31915, 31916, 31917, 31918, 31919, 31920, 31921, 31922, 31923, 31924, 31925),
+ 25: (32000,
+      32001,
+      32002,
+      32003,
+      32004,
+      32005,
+      32006,
+      32007,
+      32008,
+      32009,
+      32010,
+      32011,
+      32012,
+      32013,
+      32014,
+      32015,
+      32016),
+ 26: (32017,
+      32018,
+      32019,
+      32020,
+      32021,
+      32022,
+      32023,
+      32024,
+      32025,
+      32026,
+      32027,
+      32028,
+      32029,
+      32030,
+      32031,
+      32032,
+      32033),
+ 27: (32100,
+      32101,
+      32102,
+      32103,
+      32104,
+      32105,
+      32106,
+      32107,
+      32108,
+      32109,
+      32110,
+      32111,
+      32112,
+      32113,
+      32114,
+      32115),
+ 28: (32116,
+      32117,
+      32118,
+      32119,
+      32120,
+      32121,
+      32122,
+      32123,
+      32124,
+      32125,
+      32126,
+      32127,
+      32128,
+      32129,
+      32130,
+      32131),
+ 29: (32300,
+      32301,
+      32302,
+      32303,
+      32304,
+      32305,
+      32306,
+      32307,
+      32308,
+      32309,
+      32310,
+      32311,
+      32312,
+      32313,
+      32314,
+      32315,
+      32316,
+      32317),
+ 30: (32318,
+      32319,
+      32320,
+      32321,
+      32322,
+      32323,
+      32324,
+      32325,
+      32326,
+      32327,
+      32328,
+      32329,
+      32330,
+      32331,
+      32332,
+      32333),
+ 31: (32400, 32401, 32402, 32403, 32404, 32405, 32406, 32407, 32408, 32409),
+ 32: (32410,
+      32411,
+      32412,
+      32413,
+      32414,
+      32415,
+      32416,
+      32417,
+      32418,
+      32419,
+      32420,
+      32421,
+      32422,
+      32423,
+      32424,
+      32425,
+      32426),
+ 33: (32427,
+      32428,
+      32429,
+      32430,
+      32431,
+      32432,
+      32433,
+      32434,
+      32435,
+      32436,
+      32437,
+      32438,
+      32439,
+      32440,
+      32441,
+      32442),
+ 34: (32500,
+      32501,
+      32502,
+      32503,
+      32504,
+      32505,
+      32506,
+      32507,
+      32508,
+      32509,
+      32510,
+      32511,
+      32512,
+      32513,
+      32514,
+      32515,
+      32516,
+      32517,
+      32518,
+      32519,
+      32520,
+      32521,
+      32522,
+      32523,
+      32524,
+      32525,
+      32526,
+      32527,
+      32528),
+ 35: (32600,
+      32601,
+      32602,
+      32603,
+      32604,
+      32605,
+      32606,
+      32607,
+      32608,
+      32609,
+      32610,
+      32611,
+      32612,
+      32613,
+      32614,
+      32615,
+      32616,
+      32617,
+      32618,
+      32619,
+      32620,
+      32621,
+      32622,
+      32623,
+      32624,
+      32625,
+      32626,
+      32627,
+      32628,
+      32629,
+      32630,
+      32631,
+      32632,
+      32633,
+      32634,
+      32635,
+      32636,
+      32637,
+      32638,
+      32639,
+      32640,
+      32641,
+      32642,
+      32643,
+      32644,
+      32645,
+      32646,
+      32647,
+      32648,
+      32649,
+      32650,
+      32651,
+      32652,
+      32653),
+ 36: (32700,
+      32701,
+      32702,
+      32703,
+      32704,
+      32705,
+      32706,
+      32707,
+      32708,
+      32709,
+      32710,
+      32711,
+      32712,
+      32713,
+      32714,
+      32715,
+      32716,
+      32717,
+      32718,
+      32719,
+      32720,
+      32721,
+      32722,
+      32723,
+      32724,
+      32725,
+      32726,
+      32727,
+      32728,
+      32729,
+      32730,
+      32731,
+      32732,
+      32733,
+      32734,
+      32735,
+      32736,
+      32737,
+      32738,
+      32739,
+      32740,
+      32741,
+      32742,
+      32743,
+      32744,
+      32745,
+      32746,
+      32747),
+ 37: (32800,
+      32801,
+      32802,
+      32803,
+      32804,
+      32805,
+      32806,
+      32807,
+      32808,
+      32809,
+      32810,
+      32811,
+      32812,
+      32813,
+      32814,
+      32815,
+      32816,
+      32817,
+      32818,
+      32819,
+      32820,
+      32821,
+      32822,
+      32823,
+      32824,
+      32825,
+      32826,
+      32827,
+      32828,
+      32829,
+      32830,
+      32831,
+      32832,
+      32833,
+      32834,
+      32835,
+      32836,
+      32837,
+      32838,
+      32839,
+      32840,
+      32841)}
+FRESH_PLOT_STAGES = {30601: 1010601,
+ 30602: 1010602,
+ 30603: 1010603,
+ 30604: 1010604,
+ 30605: 1010605,
+ 30606: 1010606,
+ 30607: 1010607,
+ 30608: 1010608,
+ 30609: 1010609,
+ 30610: 1010610,
+ 30611: 1010611,
+ 30612: 1010612,
+ 30613: 1010613,
+ 30701: 1010701,
+ 30702: 1010702,
+ 30703: 1010703,
+ 30704: 1010704,
+ 30705: 1010705,
+ 30706: 1010706,
+ 30707: 1010707,
+ 30708: 1010708,
+ 30709: 1010709,
+ 30710: 1010710,
+ 30801: 1010801,
+ 30802: 1010802,
+ 30803: 1010803,
+ 30804: 1010804,
+ 30805: 1010805,
+ 30806: 1010806,
+ 30807: 1010807,
+ 30808: 1010808,
+ 30809: 1010809,
+ 30810: 1010810,
+ 30811: 1010811,
+ 30901: 1010901,
+ 30902: 1010902,
+ 30903: 1010903,
+ 30904: 1010904,
+ 30905: 1010905,
+ 30906: 1010906,
+ 30907: 1010907,
+ 30908: 1010908,
+ 30909: 1010909,
+ 30910: 1010910,
+ 30911: 1010911,
+ 30912: 1010912,
+ 31301: 1011001,
+ 31302: 1011002,
+ 31303: 1011003,
+ 31304: 1011004,
+ 31305: 1011005,
+ 31306: 1011006,
+ 31307: 1011007,
+ 31308: 1011008,
+ 31309: 1011009,
+ 31310: 1011010,
+ 31311: 1011011,
+ 31312: 1011012,
+ 31313: 1011013,
+ 31314: 1011014,
+ 31315: 1011015,
+ 31316: 1011016,
+ 31317: 1011017,
+ 31318: 1011018,
+ 31319: 1011019,
+ 31401: 1011101,
+ 31402: 1011102,
+ 31403: 1011103,
+ 31404: 1011104,
+ 31405: 1011105,
+ 31406: 1011106,
+ 31407: 1011107,
+ 31408: 1011108,
+ 31409: 1011109,
+ 31410: 1011110,
+ 31411: 1011111,
+ 31412: 1011112,
+ 31413: 1011113,
+ 31414: 1011114,
+ 31415: 1011115,
+ 31416: 1011116,
+ 31417: 1011117,
+ 31418: 1011118,
+ 31419: 1011119,
+ 31501: 1011201,
+ 31502: 1011202,
+ 31503: 1011203,
+ 31504: 1011204,
+ 31505: 1011205,
+ 31506: 1011206,
+ 31507: 1011207,
+ 31508: 1011208,
+ 31509: 1011209,
+ 31510: 1011210,
+ 31511: 1011211,
+ 31512: 1011212,
+ 31513: 1011213,
+ 31514: 1011214,
+ 31515: 1011215,
+ 31517: 1011216,
+ 31518: 1011217,
+ 31519: 1011218,
+ 31520: 1011219,
+ 31521: 1011220,
+ 31522: 1011221,
+ 31523: 1011222,
+ 31524: 1011223,
+ 31525: 1011224,
+ 31526: 1011225,
+ 31527: 1011226,
+ 31528: 1011227,
+ 31529: 1011228,
+ 31530: 1011229,
+ 31531: 1011230,
+ 31532: 1011231,
+ 31534: 1011232,
+ 31535: 1011233,
+ 31536: 1011234,
+ 31537: 1011235,
+ 31538: 1011236,
+ 31539: 1011237,
+ 31540: 1011238,
+ 31541: 1011239,
+ 31542: 1011240,
+ 31543: 1011241,
+ 31544: 1011242,
+ 31545: 1011243,
+ 31601: 1011301,
+ 31602: 1011302,
+ 31603: 1011303,
+ 31604: 1011304,
+ 31605: 1011305,
+ 31606: 1011306,
+ 31607: 1011307,
+ 31608: 1011308,
+ 31609: 1011309,
+ 31610: 1011310,
+ 31611: 1011311,
+ 31612: 1011312,
+ 31613: 1011313,
+ 31614: 1011314,
+ 31615: 1011315,
+ 31617: 1011316,
+ 31618: 1011317,
+ 31619: 1011318,
+ 31620: 1011319,
+ 31621: 1011320,
+ 31622: 1011321,
+ 31623: 1011322,
+ 31624: 1011323,
+ 31625: 1011324,
+ 31626: 1011325,
+ 31628: 1011326,
+ 31629: 1011327,
+ 31630: 1011328,
+ 31631: 1011329,
+ 31632: 1011330,
+ 31701: 1011401,
+ 31702: 1011402,
+ 31703: 1011403,
+ 31704: 1011404,
+ 31705: 1011405,
+ 31706: 1011406,
+ 31707: 1011407,
+ 31708: 1011408,
+ 31709: 1011409,
+ 31710: 1011410,
+ 31711: 1011411,
+ 31712: 1011412,
+ 31713: 1011413,
+ 31714: 1011414,
+ 31715: 1011415,
+ 31716: 1011416,
+ 31801: 1011501,
+ 31802: 1011502,
+ 31803: 1011503,
+ 31804: 1011504,
+ 31805: 1011505,
+ 31806: 1011506,
+ 31807: 1011507,
+ 31808: 1011508,
+ 31810: 1011509,
+ 31811: 1011510,
+ 31812: 1011511,
+ 31813: 1011512,
+ 31814: 1011513,
+ 31815: 1011514,
+ 31816: 1011515,
+ 31818: 1011516,
+ 31819: 1011517,
+ 31820: 1011518,
+ 31821: 1011519,
+ 31822: 1011520,
+ 31823: 1011521,
+ 31824: 1011522,
+ 31825: 1011523,
+ 31826: 1011524,
+ 31827: 1011525,
+ 31828: 1011526,
+ 31829: 1011527,
+ 31830: 1011528,
+ 31831: 1011529,
+ 31901: 1011601,
+ 31902: 1011602,
+ 31903: 1011603,
+ 31904: 1011604,
+ 31905: 1011605,
+ 31906: 1011606,
+ 31907: 1011607,
+ 31908: 1011608,
+ 31909: 1011609,
+ 31910: 1011610,
+ 31911: 1011611,
+ 31912: 1011612,
+ 31914: 1011613,
+ 31915: 1011614,
+ 31916: 1011615,
+ 31917: 1011616,
+ 31918: 1011617,
+ 31919: 1011618,
+ 31920: 1011619,
+ 31921: 1011620,
+ 31922: 1011621,
+ 31923: 1011622,
+ 31924: 1011623,
+ 31925: 1011624,
+ 32001: 1031701,
+ 32002: 1031702,
+ 32003: 1031703,
+ 32004: 1031704,
+ 32005: 1031705,
+ 32006: 1031706,
+ 32007: 1031707,
+ 32008: 1031708,
+ 32009: 1031709,
+ 32010: 1031710,
+ 32011: 1031711,
+ 32012: 1031712,
+ 32013: 1031713,
+ 32014: 1031714,
+ 32015: 1031715,
+ 32016: 1031716,
+ 32018: 1031717,
+ 32019: 1031718,
+ 32020: 1031719,
+ 32021: 1031720,
+ 32022: 1031721,
+ 32023: 1031722,
+ 32024: 1031723,
+ 32025: 1031724,
+ 32026: 1031725,
+ 32027: 1031726,
+ 32028: 1031727,
+ 32029: 1031728,
+ 32030: 1031729,
+ 32031: 1031730,
+ 32032: 1031731,
+ 32033: 1031732,
+ 32101: 1031801,
+ 32102: 1031802,
+ 32103: 1031803,
+ 32104: 1031804,
+ 32105: 1031805,
+ 32106: 1031806,
+ 32107: 1031807,
+ 32108: 1031808,
+ 32109: 1031809,
+ 32110: 1031810,
+ 32111: 1031811,
+ 32112: 1031812,
+ 32113: 1031813,
+ 32114: 1031814,
+ 32115: 1031815,
+ 32117: 1031816,
+ 32118: 1031817,
+ 32119: 1031818,
+ 32120: 1031819,
+ 32121: 1031820,
+ 32122: 1031821,
+ 32123: 1031822,
+ 32124: 1031823,
+ 32125: 1031824,
+ 32126: 1031825,
+ 32127: 1031826,
+ 32128: 1031827,
+ 32129: 1031828,
+ 32130: 1031829,
+ 32131: 1031830,
+ 32301: 1032001,
+ 32302: 1032002,
+ 32303: 1032003,
+ 32304: 1032004,
+ 32305: 1032005,
+ 32306: 1032006,
+ 32307: 1032007,
+ 32308: 1032008,
+ 32309: 1032009,
+ 32310: 1032010,
+ 32311: 1032011,
+ 32312: 1032012,
+ 32313: 1032013,
+ 32314: 1032014,
+ 32315: 1032015,
+ 32316: 1032016,
+ 32317: 1032017,
+ 32319: 1032018,
+ 32320: 1032019,
+ 32321: 1032020,
+ 32322: 1032021,
+ 32323: 1032022,
+ 32324: 1032023,
+ 32325: 1032024,
+ 32326: 1032025,
+ 32327: 1032026,
+ 32328: 1032027,
+ 32329: 1032028,
+ 32330: 1032029,
+ 32331: 1032030,
+ 32332: 1032031,
+ 32333: 1032032,
+ 32401: 1032101,
+ 32402: 1032102,
+ 32403: 1032103,
+ 32404: 1032104,
+ 32405: 1032105,
+ 32406: 1032106,
+ 32407: 1032107,
+ 32408: 1032108,
+ 32409: 1032109,
+ 32411: 1032110,
+ 32412: 1032111,
+ 32413: 1032112,
+ 32414: 1032113,
+ 32415: 1032114,
+ 32416: 1032115,
+ 32417: 1032116,
+ 32418: 1032117,
+ 32419: 1032118,
+ 32420: 1032119,
+ 32421: 1032120,
+ 32422: 1032121,
+ 32423: 1032122,
+ 32424: 1032123,
+ 32425: 1032124,
+ 32426: 1032125,
+ 32428: 1032126,
+ 32429: 1032127,
+ 32430: 1032128,
+ 32431: 1032129,
+ 32432: 1032130,
+ 32433: 1032131,
+ 32434: 1032132,
+ 32435: 1032133,
+ 32436: 1032134,
+ 32437: 1032135,
+ 32438: 1032136,
+ 32439: 1032137,
+ 32440: 1032138,
+ 32441: 1032139,
+ 32442: 1032140,
+ 32501: 1032201,
+ 32502: 1032202,
+ 32503: 1032203,
+ 32504: 1032204,
+ 32505: 1032205,
+ 32506: 1032206,
+ 32507: 1032207,
+ 32508: 1032208,
+ 32509: 1032209,
+ 32510: 1032210,
+ 32511: 1032211,
+ 32512: 1032212,
+ 32513: 1032213,
+ 32514: 1032214,
+ 32515: 1032215,
+ 32516: 1032216,
+ 32517: 1032228,
+ 32518: 1032217,
+ 32519: 1032218,
+ 32520: 1032219,
+ 32521: 1032220,
+ 32522: 1032221,
+ 32523: 1032222,
+ 32524: 1032223,
+ 32525: 1032224,
+ 32526: 1032225,
+ 32527: 1032226,
+ 32528: 1032227,
+ 32601: 1032301,
+ 32602: 1032302,
+ 32603: 1032303,
+ 32604: 1032304,
+ 32605: 1032305,
+ 32606: 1032306,
+ 32607: 1032307,
+ 32608: 1032308,
+ 32609: 1032309,
+ 32610: 1032310,
+ 32611: 1032311,
+ 32612: 1032312,
+ 32613: 1032313,
+ 32614: 1032314,
+ 32615: 1032315,
+ 32616: 1032316,
+ 32617: 1032317,
+ 32618: 1032318,
+ 32619: 1032319,
+ 32620: 1032320,
+ 32621: 1032321,
+ 32622: 1032322,
+ 32623: 1032349,
+ 32624: 1032350,
+ 32625: 1032351,
+ 32626: 1032352,
+ 32627: 1032353,
+ 32628: 1032354,
+ 32629: 1032355,
+ 32630: 1032356,
+ 32631: 1032357,
+ 32632: 1032358,
+ 32633: 1032359,
+ 32634: 1032360,
+ 32635: 1032361,
+ 32636: 1032362,
+ 32637: 1032371,
+ 32638: 1032372,
+ 32639: 1032373,
+ 32640: 1032374,
+ 32641: 1032375,
+ 32642: 1032376,
+ 32643: 1032377,
+ 32644: 1032378,
+ 32645: 1032379,
+ 32646: 1032380,
+ 32647: 1032381,
+ 32648: 1032382,
+ 32649: 1032383,
+ 32650: 1032384,
+ 32651: 1032385,
+ 32652: 1032386,
+ 32653: 1032387,
+ 32701: 1032401,
+ 32702: 1032402,
+ 32703: 1032403,
+ 32704: 1032404,
+ 32705: 1032405,
+ 32706: 1032406,
+ 32707: 1032407,
+ 32708: 1032408,
+ 32709: 1032409,
+ 32710: 1032410,
+ 32711: 1032411,
+ 32712: 1032412,
+ 32713: 1032413,
+ 32714: 1032414,
+ 32715: 1032415,
+ 32716: 1032416,
+ 32717: 1032417,
+ 32718: 1032450,
+ 32719: 1032451,
+ 32720: 1032452,
+ 32721: 1032453,
+ 32722: 1032454,
+ 32723: 1032455,
+ 32724: 1032456,
+ 32725: 1032457,
+ 32726: 1032458,
+ 32727: 1032460,
+ 32728: 1032461,
+ 32729: 1032462,
+ 32730: 1032463,
+ 32731: 1032464,
+ 32732: 1032465,
+ 32733: 1032466,
+ 32734: 1032467,
+ 32735: 1032470,
+ 32736: 1032471,
+ 32737: 1032472,
+ 32738: 1032475,
+ 32739: 1032476,
+ 32740: 1032477,
+ 32741: 1032478,
+ 32742: 1032480,
+ 32743: 1032481,
+ 32744: 1032482,
+ 32745: 1032485,
+ 32746: 1032486,
+ 32747: 1032487,
+ 32801: 1032550,
+ 32802: 1032501,
+ 32803: 1032502,
+ 32804: 1032503,
+ 32805: 1032504,
+ 32806: 1032505,
+ 32807: 1032506,
+ 32808: 1032507,
+ 32809: 1032508,
+ 32810: 1032509,
+ 32811: 1032510,
+ 32812: 1032511,
+ 32813: 1032512,
+ 32814: 1032513,
+ 32815: 1032514,
+ 32816: 1032551,
+ 32817: 1032552,
+ 32818: 1032553,
+ 32819: 1032554,
+ 32820: 1032555,
+ 32821: 1032556,
+ 32822: 1032557,
+ 32823: 1032558,
+ 32824: 1032559,
+ 32825: 1032560,
+ 32826: 1032561,
+ 32827: 1032562,
+ 32828: 1032570,
+ 32829: 1032571,
+ 32830: 1032572,
+ 32831: 1032575,
+ 32832: 1032576,
+ 32833: 1032577,
+ 32834: 1032580,
+ 32835: 1032581,
+ 32836: 1032582,
+ 32837: 1032585,
+ 32838: 1032586,
+ 32839: 1032587,
+ 32840: 1032588,
+ 32841: 1032589,
+ 32901: 1030001,
+ 32902: 1030002,
+ 32903: 1030003,
+ 32904: 1030004,
+ 32905: 1030005,
+ 32906: 1030006,
+ 32907: 1030007,
+ 33001: 1030101,
+ 33002: 1030102,
+ 33003: 1030103,
+ 33004: 1030104,
+ 33005: 1030105,
+ 33006: 1030106,
+ 33007: 1030107,
+ 33008: 1030108,
+ 33009: 1030109,
+ 33101: 1030201,
+ 33102: 1030202,
+ 33103: 1030203,
+ 33104: 1030204,
+ 33105: 1030205,
+ 33106: 1030206,
+ 33201: 1030301,
+ 33202: 1030302,
+ 33203: 1030303,
+ 33204: 1030304,
+ 33205: 1030305,
+ 33206: 1030306,
+ 33301: 1030401,
+ 33302: 1030402,
+ 33303: 1030403,
+ 33304: 1030404,
+ 33305: 1030405,
+ 33306: 1030406,
+ 33307: 1030407,
+ 33308: 1030408,
+ 33309: 1030409,
+ 33310: 1030410,
+ 33311: 1030411,
+ 33312: 1030412,
+ 33401: 1030501,
+ 33402: 1030502,
+ 33403: 1030503,
+ 33404: 1030504,
+ 33405: 1030505,
+ 33406: 1030506,
+ 33407: 1030507,
+ 33408: 1030508}
+FRESH_PLOT_EXTRA_RULES = {30600: (3, 13, ((40203, 1), (460001, 1)), 0),
+ 30700: (3, 10, ((40203, 1), (410002, 1)), 0),
+ 30800: (3, 11, ((40203, 1), (410003, 1)), 0),
+ 30900: (3, 12, ((40203, 1), (410004, 1)), 0),
+ 31300: (3, 19, ((40203, 1), (420005, 1)), 0),
+ 32901: (3, 1, ((310002, 1), (40101, 1), (40802, 3)), 0),
+ 32902: (3, 1, ((320002, 1), (40101, 1), (40802, 3)), 0),
+ 32903: (3, 1, ((330002, 1), (40101, 1), (40802, 3)), 0),
+ 32904: (3, 1, ((340002, 1), (40101, 1), (40802, 3)), 0),
+ 32905: (3, 1, ((350002, 1), (40101, 1), (40802, 3)), 0),
+ 32906: (3, 1, ((360002, 1), (40101, 1), (40802, 3)), 0),
+ 33000: (3, 9, ((40203, 1), (2310001, 1)), 0),
+ 33001: (3, 1, ((410003, 1), (40101, 1), (40802, 3)), 0),
+ 33002: (3, 1, ((420003, 1), (40101, 1), (40802, 3)), 0),
+ 33003: (3, 1, ((430003, 1), (40101, 1), (40802, 3)), 0),
+ 33004: (3, 1, ((440003, 1), (40101, 1), (40802, 3)), 0),
+ 33005: (3, 1, ((450003, 1), (40101, 1), (40802, 3)), 0),
+ 33006: (3, 1, ((460003, 1), (40101, 1), (40802, 3)), 0),
+ 33100: (3, 6, ((40203, 1), (2320001, 1)), 0),
+ 33101: (3, 1, ((410004, 1), (40101, 1), (40802, 3)), 0),
+ 33102: (3, 1, ((420004, 1), (40101, 1), (40802, 3)), 0),
+ 33103: (3, 1, ((430004, 1), (40101, 1), (40802, 3)), 0),
+ 33104: (3, 1, ((440004, 1), (40101, 1), (40802, 3)), 0),
+ 33105: (3, 1, ((450004, 1), (40101, 1), (40802, 3)), 0),
+ 33106: (3, 1, ((460004, 1), (40101, 1), (40802, 3)), 0),
+ 33200: (3, 6, ((40203, 1), (2330001, 1)), 0),
+ 33201: (3, 1, ((410001, 1), (40101, 1), (40802, 3)), 0),
+ 33202: (3, 1, ((420001, 1), (40101, 1), (40802, 3)), 0),
+ 33203: (3, 1, ((430001, 1), (40101, 1), (40802, 3)), 0),
+ 33204: (3, 1, ((440001, 1), (40101, 1), (40802, 3)), 0),
+ 33205: (3, 1, ((450001, 1), (40101, 1), (40802, 3)), 0),
+ 33206: (3, 1, ((460001, 1), (40101, 1), (40802, 3)), 0),
+ 33300: (3, 12, ((40203, 1), (440001, 1)), 0),
+ 33301: (3, 1, ((410002, 1), (40101, 1), (40802, 3)), 0),
+ 33302: (3, 1, ((420002, 1), (40101, 1), (40802, 3)), 0),
+ 33303: (3, 1, ((430002, 1), (40101, 1), (40802, 3)), 0),
+ 33304: (3, 1, ((440002, 1), (40101, 1), (40802, 3)), 0),
+ 33305: (3, 1, ((450002, 1), (40101, 1), (40802, 3)), 0),
+ 33306: (3, 1, ((460002, 1), (40101, 1), (40802, 3)), 0),
+ 33400: (3, 8, ((40203, 1), (450001, 1)), 0)}
+
+TASK_RULES.update(FRESH_PLOT_EXTRA_RULES)
+
 def _rules_metadata() -> dict[str, Any]:
     return {
+        "fresh_plot_policy": {"version": 1, "source_sha256": FRESH_PLOT_SOURCE_SHA256,
+                              "phases": [[phase, list(ids)] for phase, ids in sorted(FRESH_PLOT_PHASES.items())],
+                              "stage_tasks": [[ident, stage] for ident, stage in sorted(FRESH_PLOT_STAGES.items())],
+                              "advance": "all tasks in previous phase claimed; derive progress from validated stage clears"},
         "task_rules": [
             [task_id, task_type, need, [list(item) for item in reward], activity_id]
             for task_id, (task_type, need, reward, activity_id) in sorted(TASK_RULES.items())
@@ -895,7 +1979,11 @@ def _rules_metadata() -> dict[str, Any]:
         "activity_point_provider_ids": [DAILY_ACTIVITY_POINT_ID, WEEKLY_ACTIVITY_POINT_ID],
         "activity_box_targets": sorted(ACTIVITY_BOX_TARGETS),
         "task_progress_events": {
-            "idol_stage101": {"condition":2012,"task_type":903,"thresholds":{10101:3400,10102:3700,10103:4500},
+            "warchess": {"task_ids": [40300, 40306, 40317, 40401, 40500],
+                          "policy": "verified current provider lower bounds; existing permanent unclaimed unexpired rows only"},
+            "hero_acquisition_shadow": {"kinds": ["hero_item_use", "hero_fragment_unlock", "newbie_sign_claim"],
+                                        "effect": "update growth ownership only; no task progress"},
+            "idol_stages": {"condition":2012,"task_type":903,"thresholds":{10101:3400,10102:3700,10103:4500,10201:4000,10202:4600,10203:6000,10301:4800,10302:5400,10303:7000},
                               "source_sha256":"732fa4fca90d5422097eac5f947f103dc4c892741d61d869c9dbc6307c097612"},
             "validated_character_growth": {"daily": [6013, 8, 1],
                                             "gold": [100014, 350, 2, 50000],
@@ -925,9 +2013,12 @@ def _rules_metadata() -> dict[str, Any]:
         "milestone_increment": 1,
         "milestone_saturates_at_need": True,
         "claim_sets_complete_flag": 1,
-        "supported_reward_item_types": [1, 6, 10],
-        "supported_task_types": [3, 4, 5, 6, 7, 8, 801, 903],
+        "supported_reward_item_types": [1, 6, 7, 9, 10, 22],
+        "supported_task_types": [3, 4, 5, 6, 7, 8, 801, 903, 3002],
         "idol_type903_claim_ids": sorted(IDOL_STAGE_TASK_IDS),
+        "resident_music_type3002_claim_ids": sorted(MUSIC_TASK_IDS),
+        "resident_music_provider_reward": 'only task 40601008 grants profile tag 7025 through the canonical provider grant',
+        "resident_music_task_production": 'policy10 initializes 13 zero rows; older saves create only the exact row from a newly accepted music record',
         "permanent_task_types": sorted(PERMANENT_TASK_TYPES),
         "weekly_task_types": sorted(WEEKLY_TASK_TYPES),
         "daily_task_types": [6, 7],
@@ -989,6 +2080,196 @@ RULES_SHA256 = hashlib.sha256(
     json.dumps(_rules_metadata(), sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")
 ).hexdigest()
 
+# Policy10 is an immutable seed contract. Runtime mode extensions have their
+# own complete rules hash and must not rewrite the old initialization pin.
+FRESH_INITIALIZATION_RULES_SHA256 = RULES_SHA256
+FRESH_INITIALIZATION_TASK_RULES = MappingProxyType(dict(TASK_RULES))
+from v5_server.business import h09_pinball_task_rules as _pinball_tasks
+PINBALL_TASK_IDS = _pinball_tasks.TASK_IDS
+from v5_server.business import h09_vehicle_ball_task_rules as _vehicle_ball_tasks
+VEHICLE_BALL_TASK_IDS = _vehicle_ball_tasks.TASK_IDS
+from . import h09_summer_pub_tasks as _summer_tasks
+from .h09_summer_board_board import CFG as _BOARD_CFG
+BOARD_TASKS = {int(k):r for k,r in _BOARD_CFG['external_tasks'].items()}
+BOARD_FRESH_IDS = frozenset(i for i,r in BOARD_TASKS.items() if r['type']==3002)
+from .h09_autochess_progress_data import TASKS as AUTOCHESS_TASKS
+AUTOCHESS_FRESH_IDS = frozenset(i for i,t in AUTOCHESS_TASKS.items() if t['activity_id'] == 3740601)
+SUMMER_TASK_IDS = frozenset(_summer_tasks.TASKS)
+SUMMER_FRESH_IDS = frozenset(i for i, rule in _summer_tasks.TASKS.items() if rule['activity_id'] == 3539101)
+from v5_server.business import h09_kadas_task_rules as _kadas_tasks
+KADAS_TASK_IDS = _kadas_tasks.TASK_IDS
+KADAS_FRESH_IDS = frozenset(i for i, row in _kadas_tasks.TASKS.items() if row['activity_id'] == 4343601)
+KADAS_LIMITED_TASK_IDS = _kadas_tasks.LIMITED_TASK_IDS
+from . import h09_rogue_card_rules as _rogue_card_rules
+from . import h09_rogue_card_task_rules as _rogue_card_tasks
+ROGUE_CARD_TASK_IDS = frozenset(_rogue_card_rules.TASK_IDS)
+from v5_server.business import h09_rogueteam_task_data as _rogue_task_data
+from v5_server.business import h09_rogueteam_task_rules as _rogue_tasks
+ROGUE_TASK_IDS = frozenset(_rogue_task_data.TASK_IDS)
+ROGUE_TASK_TYPES = frozenset(_rogue_task_data.get_task(ident)['type'] for ident in ROGUE_TASK_IDS)
+from . import h09_ash_data as _ash_data
+from . import h09_ash_shared_progress as _ash_progress
+ASH_TASK_IDS = frozenset(_ash_data.TASKS)
+from . import h09_skuld_data as _skuld_data
+from . import h09_skuld_shared_progress as _skuld_progress
+SKULD_TASK_IDS = frozenset(_skuld_data.TASKS)
+from . import h09_osiris_data as _osiris_data
+from . import h09_osiris_shared_progress as _osiris_progress
+OSIRIS_TASK_IDS = frozenset(_osiris_data.TASKS)
+from . import h09_hodur_tasks as _hodur_tasks
+HODUR_TASK_IDS = _hodur_tasks.TASK_IDS
+from . import h09_sphero_data as _sphero_data
+SPHERO_TASK_IDS = frozenset(_sphero_data.TASKS)
+RESIDENT_TASK_IDS = (frozenset(BOARD_TASKS) | frozenset(AUTOCHESS_TASKS) | SUMMER_TASK_IDS | MUSIC_TASK_IDS | PINBALL_TASK_IDS | VEHICLE_BALL_TASK_IDS | KADAS_TASK_IDS | ROGUE_TASK_IDS | ROGUE_CARD_TASK_IDS | ASH_TASK_IDS | SKULD_TASK_IDS | OSIRIS_TASK_IDS | HODUR_TASK_IDS | SPHERO_TASK_IDS)
+TASK_RULES.update({ident: (row['type'], row['need'], tuple(tuple(item) for item in row['reward']), row['activity_id'])
+                   for ident, row in _sphero_data.TASKS.items()})
+TASK_RULES.update({ident: (row['type'], row['need'], tuple(row['reward']), row['activity_id'])
+                   for ident, row in _pinball_tasks.TASKS.items()})
+TASK_RULES.update({ident: (row['type'], row['need'], tuple(tuple(item) for item in row['reward']), row['activity_id'])
+                   for ident, row in _vehicle_ball_tasks.TASKS.items()})
+TASK_RULES.update({ident: (row['type'], row['need'], tuple(tuple(item) for item in row['reward']), row['activity_id'])
+                   for ident, row in _kadas_tasks.TASKS.items()})
+TASK_RULES.update({ident: (row['type'], row['need'], tuple(tuple(item) for item in row['reward']), row['activity_id'])
+                   for ident, row in _rogue_card_tasks.TASKS.items()})
+for _ident, _source in _pinball_tasks.ITEM_SOURCES.items():
+    if _ident in ITEM_SOURCES and ITEM_SOURCES[_ident] != _source:
+        raise ValueError('pinball-task-item-source-conflict')
+    ITEM_SOURCES[_ident] = _source
+for _ident, _source in _vehicle_ball_tasks.ITEM_SOURCES.items():
+    if _ident in ITEM_SOURCES and ITEM_SOURCES[_ident] != _source:
+        raise ValueError('vehicle-ball-task-item-source-conflict')
+    ITEM_SOURCES[_ident] = _source
+for _ident, _source in _kadas_tasks.ITEM_SOURCES.items():
+    if _ident in ITEM_SOURCES and ITEM_SOURCES[_ident] != _source:
+        raise ValueError('kadas-task-item-source-conflict')
+    ITEM_SOURCES[_ident] = _source
+for _ident in ROGUE_TASK_IDS:
+    _row = _rogue_task_data.get_task(_ident)
+    TASK_RULES[_ident] = (_row['type'], _row['need'],
+                          tuple(tuple(reward) for reward in _row['reward']), _row['activity_id'])
+    for _item, _amount in _row['reward']:
+        if _item not in (1, 70, 71) or (_item in ITEM_SOURCES and ITEM_SOURCES[_item] != 15009):
+            raise ValueError('rogueteam-task-item-source-conflict')
+        ITEM_SOURCES[_item] = 15009
+from .h08_item_grant_rules import ITEM_RULES as _ash_item_rules
+from .h08_item_grants import wallet_provider as _task_wallet_provider
+for _task_id, _task_row in _rogue_card_rules.TASKS.items():
+    for _item_id, _amount in _task_row['reward']:
+        _source = _task_wallet_provider(_item_id)
+        if _source is None:
+            continue
+        if _item_id in ITEM_SOURCES and ITEM_SOURCES[_item_id] != _source:
+            raise ValueError('rogue-card-task-item-source-conflict')
+        ITEM_SOURCES[_item_id] = _source
+for _ident, _row in {**BOARD_TASKS, **AUTOCHESS_TASKS, **_summer_tasks.TASKS, **_ash_data.TASKS, **_skuld_data.TASKS, **_osiris_data.TASKS, **_hodur_tasks.TASKS}.items():
+    TASK_RULES[_ident] = (_row['type'], _row['need'],
+                          tuple(tuple(reward) for reward in _row['reward']), _row['activity_id'])
+    for _item, _amount in _row['reward']:
+        _kind = _ash_item_rules[_item]['type']
+        _source = 15009 if _kind == 1 else 17009 if _kind in (6, 10) or (_ident in SUMMER_TASK_IDS and _kind == 20) else None
+        if _ident in AUTOCHESS_TASKS and _kind == 15:
+            _source = 58001
+        if _source is not None:
+            if _item in ITEM_SOURCES and ITEM_SOURCES[_item] != _source:
+                raise ValueError('ash-task-item-source-conflict')
+            ITEM_SOURCES[_item] = _source
+from . import h09_newbie_v3_tasks as _newbie_tasks
+from . import h09_newbie_v3_facts as _newbie_facts
+from . import h09_newbie_v3_events as _newbie_events
+MODERN_NEWBIE_TASK_IDS = _newbie_tasks.ALL_IDS
+CORE_NORMAL_C495_TASK_IDS = (
+    172206, 172207, 172289, 172290, 172291, 172292, 172293, 172294,
+)
+_CORE_NORMAL_C495_TASK_DIFFICULTIES = {
+    172206: 1, 172207: 2, 172289: 3, 172290: 4,
+    172291: 5, 172292: 6, 172293: 7, 172294: 8,
+}
+_CORE_NORMAL_C495_FACT_KEY = -80
+PERMANENT_TASK_TYPES = PERMANENT_TASK_TYPES | frozenset((10, 603, 604, 605, 606))
+EXPLICIT_BATCH_TASK_TYPES = EXPLICIT_BATCH_TASK_TYPES | frozenset((10, 603, 604, 605, 606))
+TASK_RULES.update(_newbie_tasks.TASK_RULES)
+from . import h08_idol_weekly as idol_weekly
+TASK_RULES.update({i:(902, need, ((39,800),(61,tickets)),0)
+                   for i, (_,need,tickets) in idol_weekly.TASKS.items()})
+WEEKLY_TASK_TYPES = WEEKLY_TASK_TYPES | {902}
+EXPLICIT_BATCH_TASK_TYPES = EXPLICIT_BATCH_TASK_TYPES | {902}
+for _ident in MODERN_NEWBIE_TASK_IDS:
+    for _item, _amount in TASK_RULES[_ident][2]:
+        _kind = _ash_item_rules[_item]['type']
+        _source = 15009 if _kind == 1 else 17009 if _kind in (4, 5, 6) else None
+        if _source is not None:
+            if _item in ITEM_SOURCES and ITEM_SOURCES[_item] != _source:
+                raise ValueError('newbie-task-item-source-conflict')
+            ITEM_SOURCES[_item] = _source
+_runtime_metadata = _rules_metadata()
+_runtime_metadata['modern_newbie'] = {
+    'task_rules_sha256': _newbie_tasks.RULES_SHA256,
+    'stock_rules_sha256': _newbie_facts.RULES_SHA256,
+    'event_rules_sha256': _newbie_events.RULES_SHA256,
+    'owner': 'original TaskProjector.tasks; qualification requires actual modern state',
+    'fresh': 'exact policy11 only; old initialization contract remains frozen',
+    'poster_selection': 'native32016 accepted settings.poster actually changes effective owned poster; one existing118 row; no same-hero event or clock advancement',
+    'archive_story_read': 'local_compat_actual_new_story_completions_with_catalog_archive_id_and_owned_form; existing116_row; excludes14102_text_list',
+    'accepted_secondary_providers': 'stock and event facts see the primary projector plus only its accepted current provider_updates; no stale seed or asset regrant',
+}
+_runtime_metadata['pinball'] = _pinball_tasks.RULES_DOCUMENT
+_runtime_metadata['vehicle_ball'] = _vehicle_ball_tasks.RULES_DOCUMENT
+_runtime_metadata['rogue_card'] = {
+    'rules_document': _rogue_card_rules.RULES_DOCUMENT,
+    'task_progress_document': _rogue_card_tasks.RULES_DOCUMENT,
+    'task_progress_sha256': _rogue_card_tasks.RULES_SHA256,
+    'activated_rows_only': True,
+    'verified_wallet_items': {30013: 17009},
+}
+_runtime_metadata['rogueteam'] = {
+    'catalog_sha256': _rogue_task_data.DATA_SHA256,
+    'progress_rules_sha256': _rogue_tasks.RULES_SHA256,
+    'fresh': 'runtime policy10 zero rows only; immutable seed pin unchanged',
+    'inherited': 'only existing unclaimed/unexpired rows; absent claim history remains unknown',
+    'claims': 'sole task owner; exact native1006/1007 batches; real1/70/71 wallet rewards',
+}
+_runtime_metadata['resident_task_ids'] = sorted(RESIDENT_TASK_IDS)
+_runtime_metadata['resident_batch_scope'] = 'type211_and_explicit_type0_accept_only_registered_resident_ids; exact_native_type_activity_and_actual_claim_eligibility_still_required'
+_runtime_metadata['ash'] = {'catalog_sha256': _ash_data.DATA_SHA256,
+    'progress_sha256': _ash_progress.RULES_SHA256,
+    'claims': 'original task owner; fixed28 IDs, inactive limited tasks hidden and denied',
+    'fresh': 'only verified policy10 may create missing eligible rows; captured missing history remains unknown'}
+_runtime_metadata['skuld'] = {'catalog_sha256': _skuld_data.DATA_SHA256,
+    'progress_sha256': _skuld_progress.RULES_SHA256,
+    'claims': 'sole task owner; fixed25 limited IDs including40005003; real parent321001 window required',
+    'fresh': 'only verifiedpolicy10, native level gates and active historical parent; inherited missing rows remain unknown'}
+_runtime_metadata['osiris'] = {'catalog_sha256': _osiris_data.DATA_SHA256,
+    'progress_sha256': _osiris_progress.RULES_SHA256,
+    'claims': 'sole task owner;4 resident and25 limited IDs with real331001 window',
+    'fresh': 'policy10 and native level gates only; inherited missing rows remain unknown'}
+_runtime_metadata['hodur'] = {'progress_sha256': _hodur_tasks.RULES_SHA256,
+    'claims': 'four native resident tasks only; original task rewards and permanent receipts',
+    'progress': 'accepted normal historical stage keys; inherited missing rows stay unknown'}
+from . import h09_tower_tasks as _tower_tasks
+_runtime_metadata['tower'] = {'progress_sha256': _tower_tasks.RULES_SHA256,
+    'claims': 'original Task owner only; no new task or reward history synthesized',
+    'progress': 'finite accepted41001 prefix; current asset owners; modern active eligibility'}
+from . import h09_teaching_tasks as _teaching_tasks
+_runtime_metadata['teaching'] = {'progress_sha256': _teaching_tasks.RULES_SHA256,
+    'owner': 'original47003 owner also owns optional47001; accepted finite transition proof',
+    'rows': 'existing legacy tasks only; modern active eligibility; no synthetic claims'}
+_runtime_metadata['sqlite_task_projection'] = {
+    'owner': 'registered HistoryView runtime.task_checkpoint even when optional legacy cache is omitted',
+    'strict_foreign_checkpoint': 'reject; never replay a live committed prefix from seed',
+    'implicit_clock': 'persisted runtime projection watermark; no wall-clock access',
+    'legacy': 'plain lists and offline histories without a registered runtime retain the historical reader',
+}
+_runtime_metadata['core_normal_c495'] = {
+    'task_ids': list(CORE_NORMAL_C495_TASK_IDS),
+    'fact': 'maximum difficulty from accepted Alpha result transitions only',
+    'state': {'owner': 'TaskProjector._gear_projectors', 'slot': _CORE_NORMAL_C495_FACT_KEY,
+              'shape': {'alpha_difficulty': 'integer 1 through 8'}},
+    'progress': 'configured condition 495; only existing, unclaimed, unexpired rows; no reward or claim side effects',
+    'late_open': 'reuse the saved Alpha difficulty when an eligible task row first appears',
+}
+RULES_SHA256 = hashlib.sha256(json.dumps(_runtime_metadata, sort_keys=True,
+    separators=(',', ':'), ensure_ascii=True).encode('ascii')).hexdigest()
+
 
 def _fail(code: str) -> None:
     raise ValueError(f"task-{code}")
@@ -998,6 +2279,23 @@ def _uint(value: Any, code: str, *, positive: bool = False) -> int:
     if type(value) is not int or value < (1 if positive else 0) or value > _UINT32_MAX:
         _fail(code)
     return value
+
+
+def _core_normal_c495_task_difficulty(task_id: int) -> int:
+    difficulty = _CORE_NORMAL_C495_TASK_DIFFICULTIES.get(task_id)
+    if difficulty is None:
+        _fail('core-normal-task-id-invalid')
+    native = _newbie_tasks.native_task(task_id)
+    rule = TASK_RULES.get(task_id)
+    expected_type = 605 if difficulty <= 2 else 606
+    if (native.get('id') != task_id or native.get('condition') != 495
+            or native.get('type') != expected_type or native.get('need') != 1
+            or native.get('activity_id') != 0
+            or native.get('additional_parameter') != [difficulty]
+            or rule is None or rule[0] != expected_type or rule[1] != 1
+            or rule[3] != 0):
+        _fail('core-normal-task-rule-mismatch')
+    return difficulty
 
 
 def _task_row(value: Any) -> dict[str, int]:
@@ -1212,16 +2510,42 @@ class TaskObservationTrace:
                 and _task_public_snapshot(projector) == self.entry[2])
 
 
+def fresh_plot_rows(provider, phase):
+    """Derive unlocked rows from authenticated chapter state, never claims."""
+    if type(provider) is not dict or type(provider.get('user_chapter_list')) is not list:
+        _fail('fresh-chapter-provider')
+    cleared = {row['id'] for row in provider['user_chapter_list']
+               if type(row) is dict and type(row.get('id')) is int
+               and type(row.get('clear_times')) is int and row['clear_times'] > 0}
+    ids = FRESH_PLOT_PHASES[phase]
+    count = sum(FRESH_PLOT_STAGES[ident] in cleared for ident in ids if ident in FRESH_PLOT_STAGES)
+    return {ident: {'id': ident, 'progress': int(FRESH_PLOT_STAGES[ident] in cleared)
+                    if ident in FRESH_PLOT_STAGES else min(TASK_RULES[ident][1], count),
+                    'complete_flag': 0, 'expired_timestamp': 0} for ident in ids}
+
+
 class TaskProjector:
     """Replay task rows, cumulative account EXP, and activity point claims."""
 
     def __init__(self, values: Any):
         if type(values) is not dict:
             _fail("projection-values")
+        if 24009 in values or 25009 in values:
+            # Merged chapter views may contain descendants of a pinned seed
+            # root. A task checkpoint owns both merged views, for captured as
+            # well as fresh accounts. This changes identity, never progress.
+            values = dict(values)
+            for command in (24009, 25009):
+                if command in values:
+                    values[command] = clone_provider_value(values[command])
         task_provider = values.get(28001, {})
         if type(task_provider) is not dict:
             _fail("task-provider")
         self.tasks = initial_task_state(task_provider.get("assignment_list", []))
+        if values.get(0) == {'fresh_policy_version': 10}:
+            for ident in MUSIC_TASK_IDS:
+                self.tasks.setdefault(ident, {'id': ident, 'progress': 0, 'complete_flag': 0,
+                                              'expired_timestamp': 0})
         clock = values.get(10503)
         if clock is None:
             self.anchor = None
@@ -1253,6 +2577,44 @@ class TaskProjector:
         currency_rows = values.get(15009, {}).get("currency_list", [])
         self._station_experience = next((row["num"] for row in currency_rows
                                         if row.get("id") == 53), None)
+        self._ensure_fresh_plot()
+
+    def _ensure_sphero_tasks(self, *, played=False):
+        provider = self._growth_values.get(83016)
+        if not played and (not isinstance(provider, dict) or provider.get('activity_id') != _sphero_data.ACTIVITY_ID):
+            return []
+        changes = []
+        for ident in sorted(SPHERO_TASK_IDS - self.tasks.keys()):
+            row = {'id': ident, 'progress': 0, 'complete_flag': 0, 'expired_timestamp': 0}
+            self.tasks[ident] = row
+            changes.append(clone_provider_value(row))
+        return changes
+
+    def _ensure_fresh_plot(self):
+        changes = self._ensure_sphero_tasks()
+        if self._growth_values.get(0) != {'fresh_policy_version': 10}:
+            return changes
+        chapter = self._gear_projectors.get(24009)
+        provider = getattr(chapter, '_provider', None) if chapter is not None else self._growth_values.get(24009)
+        phase = 1
+        while phase < len(FRESH_PLOT_PHASES):
+            if not all(self.tasks.get(ident, {}).get('complete_flag') == 1 for ident in FRESH_PLOT_PHASES[phase]):
+                break
+            phase += 1
+        for ident in sorted(BOARD_FRESH_IDS | AUTOCHESS_FRESH_IDS | SUMMER_FRESH_IDS | KADAS_FRESH_IDS | PINBALL_TASK_IDS | VEHICLE_BALL_TASK_IDS | ROGUE_TASK_IDS):
+            if ident not in self.tasks:
+                self.tasks[ident] = {'id': ident, 'progress': 0,
+                    'complete_flag': 0, 'expired_timestamp': 0}
+                changes.append(clone_provider_value(self.tasks[ident]))
+        for ident, baseline in fresh_plot_rows(provider, phase).items():
+            row = self.tasks.get(ident)
+            if row is None:
+                self.tasks[ident] = baseline
+                changes.append(clone_provider_value(baseline))
+            elif row['complete_flag'] == 0 and row['progress'] < baseline['progress']:
+                row['progress'] = baseline['progress']
+                changes.append(clone_provider_value(row))
+        return changes
 
     def _own_for_growth_projection(self):
         """Detach the mutable own provider once before previews can share it."""
@@ -1263,6 +2625,77 @@ class TaskProjector:
             if type(seed_own) is dict:
                 self._growth_seed_own = clone_provider_value(seed_own)
         return self._growth_seed_own
+
+    def modern_newbie_state(self, timestamp):
+        from . import h09_newbie_v3 as claims
+        from . import h09_newbie_v3_projector as mode
+        projected = self._gear_projectors.get(mode.REPLAY_KEY)
+        if projected is not None:
+            if type(projected) is not mode.Projector:
+                _fail('newbie-projector-invalid')
+            projected.validate_current()
+            if projected._state is not None:
+                return claims.validate(projected._state)
+        identity = self._growth_values.get(-74)
+        provider = self._growth_values.get(59011)
+        if (type(identity) is not dict or set(identity) != {'save_id'}
+                or type(provider) is not dict or type(provider.get('version_id')) is not int
+                or provider['version_id'] != 3):
+            return None
+        owned = {key: value for key, value in provider.items() if key != 'newbie_recharge_reward'}
+        fresh = self._growth_values.get(-72) == {'version': 1, 'fresh': True}
+        return claims.init(identity['save_id'], 0, provider=owned, fresh=fresh)
+
+    def require_modern_newbie_claim(self, task_id, timestamp):
+        state = self.modern_newbie_state(timestamp)
+        if state is None:
+            _fail('newbie-activity-unknown')
+        rows = [clone_provider_value(self.tasks[ident]) for ident in sorted(MODERN_NEWBIE_TASK_IDS)
+                if ident in self.tasks]
+        level = self.user_level
+        if type(level) is not int or level < 1:
+            _fail('newbie-user-level-unknown')
+        if task_id not in _newbie_tasks.eligible_ids(state, rows, level, timestamp):
+            _fail('newbie-task-locked')
+
+    def _modern_newbie_stock_values(self, values=None):
+        """Use current accepted finite producers when assignments activate later."""
+        current = {} if values is None else dict(values)
+        if 41001 not in current:
+            from . import h09_tower_projector as tower_mode
+            tower = self._gear_projectors.get(tower_mode.REPLAY_KEY)
+            if tower is not None:
+                tower.render_into(current)
+            elif 41001 in self._growth_values:
+                current[41001] = self._growth_values[41001]
+        teaching = self._gear_projectors.get(47003)
+        if teaching is not None:
+            teaching.render_into(current)
+        else:
+            for command in (47001, 47003):
+                if command not in current and command in self._growth_values:
+                    current[command] = self._growth_values[command]
+        return current
+
+    def ensure_modern_newbie(self, timestamp, *, values=None, increments=None):
+        state = self.modern_newbie_state(timestamp)
+        if state is None:
+            return []
+        rows = [clone_provider_value(self.tasks[ident]) for ident in sorted(MODERN_NEWBIE_TASK_IDS)
+                if ident in self.tasks]
+        current = self._modern_newbie_stock_values(values)
+        own = self._own_for_growth_projection()
+        lower = _newbie_facts.stock_lower_bounds(current, self.user_level, own=own)
+        projected = _newbie_tasks.synchronize(state, rows, self.user_level, timestamp,
+            fresh=self._growth_values.get(-72) == {'version': 1, 'fresh': True},
+            lower_bounds=lower, increments=increments)
+        changes = []
+        for row in projected:
+            if self.tasks.get(row['id']) != row:
+                self.tasks[row['id']] = clone_provider_value(row)
+                changes.append(clone_provider_value(row))
+        changes.extend(self._project_core_normal_tasks(timestamp))
+        return changes
 
     def advance(self, timestamp: Any) -> None:
         timestamp = _uint(timestamp, "transaction-timestamp", positive=True)
@@ -1314,21 +2747,92 @@ class TaskProjector:
         if type(transaction) is not dict:
             _fail("transaction")
         kind = transaction.get("kind")
-        if kind == "hero_item_use":
+        if kind == 'idol_weekly_open':
+            from .h08_idol_rank import validate_intent
+            validate_intent(transaction)
+            now = transaction['timestamp']
+            end = idol_weekly.week_end(now)
+            existing = self.tasks.get(10003, {}).get('expired_timestamp')
+            seed = self._growth_values.get(10503, {}).get('timestamp', 0)
+            adopt = not existing and 0 < seed <= now and idol_weekly.week_end(seed) == end
+            self.advance(now)
+            idol_weekly.synchronize(self.tasks, now, previous_end=None if adopt else existing or 0)
+            return []
+        if kind == 'idol_train':
+            from . import h08_idol_pve
+            h08_idol_pve.validate_intent(transaction)
+            return idol_weekly.advance(self.tasks, transaction['timestamp'], 2009, 1)
+        if kind in ('return_task_adopt', 'return_task_credit'):
+            from .h08_return_rewards import observe_task
+            observe_task(self.tasks, transaction)
+            return []
+        if kind == _newbie_events.USER_ACTION_KIND:
+            return self.observe_modern_user_action(transaction)
+        from v5_server.business import h09_warchess
+        if kind in h09_warchess.TRANSACTION_KINDS:
+            _fail("warchess-transition-proof-required")
+        if kind in ('idol_daily_refresh', 'idol_camp_deploy'):
+            # The role projection validates these home changes. Only battle
+            # results advance score tasks.
+            return []
+        if kind == 'favor_gift':
+            return self._observe_modern_favor_gift(transaction)
+        if kind == 'draw_execute':
+            # Keep task-side ownership synchronized with the committed draw;
+            # duplicate results are already owned and do not unlock twice.
+            from v5_server.business.h08_hero_choice import unlock_fragment_shadow
+            from v5_server.business import h09_draw_rules as draw
+            own = self._own_for_growth_projection()
+            if type(own) is not dict:
+                _fail('growth-own-provider')
+            for result in transaction['request']['rows']:
+                ident = result['id']
+                if ident not in draw.STANDARD_S + draw.LIMITED_S + draw.A_HEROES + draw.B_HEROES:
+                    continue
+                existing = next((r for r in own['hero_info_list']
+                                 if r['hero_base_info']['id'] == ident), None)
+                if existing is None or existing.get('unlock') == 0:
+                    own = unlock_fragment_shadow(own, ident)
+            self._growth_own = own
+            if self.modern_newbie_state(transaction['timestamp']) is not None:
+                self.advance(transaction['timestamp'])
+                return self.ensure_modern_newbie(transaction['timestamp'],
+                    increments=_newbie_events.draw_increments(transaction))
+            return []
+        if kind == 'newbie_sign_claim':
+            from v5_server.business.h09_newbie_sign import REWARDS, HEROES
+            from v5_server.business.h08_hero_choice import unlock_fragment_shadow
+            target = transaction.get('target_id')
+            if type(target) is not int or not 1 <= target <= len(REWARDS):
+                _fail('newbie-sign-target')
+            ident = REWARDS[target - 1][0]
+            if ident in HEROES:
+                own = self._own_for_growth_projection()
+                if type(own) is not dict:
+                    _fail('growth-own-provider')
+                existing = next((r for r in own['hero_info_list'] if r['hero_base_info']['id'] == ident), None)
+                if existing is None or existing.get('unlock') == 0:
+                    self._growth_own = unlock_fragment_shadow(own, ident)
+            return []
+        if kind in {"hero_item_use", "hero_fragment_unlock"}:
             # Keep only the task shadow's existing hero row in step with an
             # acquisition. This carries no task event, clock or inventory effect.
-            from v5_server.business.h08_item_use import _effects
-            from v5_server.business.h08_hero_choice import unlock_hero
-            _costs, rewards = _effects(transaction)
-            if len(rewards) != 1:
-                _fail("hero-acquisition-invalid")
-            hero_id, count = next(iter(rewards.items()))
-            if count != 1:
-                _fail("hero-acquisition-invalid")
+            from v5_server.business.h08_hero_choice import unlock_hero, unlock_fragment_shadow
+            if kind == "hero_item_use":
+                from v5_server.business.h08_item_use import _effects
+                _costs, rewards = _effects(transaction)
+                if len(rewards) != 1:
+                    _fail("hero-acquisition-invalid")
+                hero_id, count = next(iter(rewards.items()))
+                if count != 1:
+                    _fail("hero-acquisition-invalid")
+            else:
+                hero_id = transaction.get("target_id")
             own = self._own_for_growth_projection()
             if type(own) is not dict:
                 _fail("growth-own-provider")
-            self._growth_own = unlock_hero(own, hero_id)
+            self._growth_own = (unlock_hero(own, hero_id) if kind == "hero_item_use"
+                                else unlock_fragment_shadow(own, hero_id))
             return []
         if kind == "hero_star":
             # Keep the growth shadow in sync and count actual gold spending;
@@ -1337,6 +2841,8 @@ class TaskProjector:
         if kind in {"hero_break", "weapon_break", "hero_skill", "hero_attribute", "hero_exp", "weapon_exp", "hero_one_key", "weapon_one_key"}:
             return self._observe_growth(transaction)
         from v5_server.business.h07_gear_rpc import module_for_kind
+        if kind in ('polyhedron_v1', 'pinball_v1', 'kadas_race_v1', 'rogue_card_v1'):
+            _fail(kind.split('_v1')[0] + '-transition-proof-required')
         module = module_for_kind(kind)
         if (module is not None and getattr(module, "NO_TASK_EFFECT", False)
                 and not getattr(module, "REPLAY_TASK_STATE", False)
@@ -1398,9 +2904,12 @@ class TaskProjector:
         if is_shop_purchase:
             from v5_server.business.h07_gear_rpc import observe_legacy_shop
             observe_legacy_shop(self._gear_projectors, self._growth_values, transaction)
+        modern_changes = (self.ensure_modern_newbie(timestamp,
+            increments=_newbie_events.shop_increments(transaction))
+            if is_shop_purchase and self.modern_newbie_state(timestamp) is not None else [])
         row = self.tasks.get(task_id)
         if row is None:
-            return []
+            return modern_changes
         if self.anchor is None:
             _fail("daily-anchor")
         rule = TASK_RULES.get(task_id)
@@ -1410,14 +2919,659 @@ class TaskProjector:
         if (row["complete_flag"] != 0 or
                 (kind == "stamina_purchase" and row["progress"] >= 1) or
                 (row["expired_timestamp"] != 0 and timestamp > row["expired_timestamp"])):
-            return []
+            return modern_changes
         updated = clone_provider_value(row)
         updated["progress"] = min(
             _UINT32_MAX if is_shop_purchase else 1,
             updated["progress"] + 1,
         )
         self.tasks[task_id] = updated
-        return [clone_provider_value(updated)]
+        return modern_changes + [clone_provider_value(updated)]
+
+    def observe_pinball_transition(self, transaction, proof):
+        progress = _pinball_tasks.transition_progress(transaction, proof)
+        timestamp = _uint(transaction['timestamp'], 'transaction-timestamp', positive=True)
+        self.advance(timestamp)
+        changes = self._ensure_fresh_plot()
+        for ident, value in progress.items():
+            row = self.tasks.get(ident)
+            if row is None:
+                # Missing inherited task rows do not prove unclaimed rewards.
+                continue
+            row = _task_row(row)
+            if row['complete_flag'] != 0 or (row['expired_timestamp'] != 0 and timestamp > row['expired_timestamp']):
+                continue
+            value = min(TASK_RULES[ident][1], max(row['progress'], value))
+            if row['progress'] != value:
+                row['progress'] = value
+                self.tasks[ident] = row
+                changes.append(clone_provider_value(row))
+        return changes
+
+    def observe_summer_board(self, transaction, proof):
+        state = proof['after_projector']._state
+        now = transaction['timestamp']
+        self.advance(now)
+        for ident,cfg in BOARD_TASKS.items():
+            row = self.tasks.get(ident)
+            if row is None or row['complete_flag'] or row['progress'] or (0 < row.get('expired_timestamp',0) <= now):
+                continue
+            facts = state['finished_tasks'] if cfg['condition']==163003 else state['completed']
+            if facts and all(i in facts for i in cfg['additional_parameter']):
+                self.tasks[ident] = dict(row,progress=1)
+
+    def observe_autochess(self, transaction, proof):
+        from .h09_autochess_progress import task_updates
+        after = proof['after_projector']
+        if after._first is None:
+            return []
+        now = transaction['timestamp']
+        self.advance(now)
+        changes = self._ensure_fresh_plot()
+        for ident, value in task_updates(after._provider, self.tasks, now=now, claimed=()).items():
+            self.tasks[ident] = dict(self.tasks[ident], progress=value)
+            changes.append(clone_provider_value(self.tasks[ident]))
+        return changes
+
+    def observe_summer_pub(self, transaction, proof):
+        from .h09_summer_pub_receipts import receipt_specs
+        from .h09_summer_pub_data import LEVELS
+        after = proof['after_projector']
+        rewards = [] if after._first_clear is None else [
+            {'id': item, 'num': amount} for item, amount in LEVELS[after._first_clear]['rewards']]
+        receipt_specs(transaction, proof, rewards)
+        now = transaction['timestamp']
+        self.advance(now)
+        changes = self._ensure_fresh_plot()
+        updates = _summer_tasks.progress_updates(after._provider, self.tasks, now=now,
+            limited_open=_summer_tasks.limited_active(self._growth_values.get(11001, {}), now))
+        for ident, value in updates.items():
+            self.tasks[ident] = dict(self.tasks[ident], progress=value)
+            changes.append(clone_provider_value(self.tasks[ident]))
+        return changes
+
+    def observe_sphero(self, transaction, proof):
+        from . import h09_sphero_data as data
+        from . import h09_sphero_projector as mode
+        from .h09_sphero_receipts import receipt_specs
+        after = proof.get('after_projector') if type(proof) is dict else None
+        if type(after) is not mode.Projector:
+            raise ValueError('sphero-task-proof-invalid')
+        receipt_specs(transaction, proof, after._last_rewards)
+        timestamp = _uint(transaction['timestamp'], 'transaction-timestamp', positive=True)
+        self.advance(timestamp)
+        changes = self._ensure_sphero_tasks(played=True)
+        values = {}
+        for ident, rule in data.TASKS.items():
+            condition = rule.get('condition')
+            params = rule.get('additional_parameter', [])
+            if condition == 160002 and len(params) == 1:
+                values[ident] = after._training.get(str(params[0]), 0)
+            elif condition == 160003 and len(params) == 2:
+                values[ident] = int(after._boss_scores.get(str(params[0]), 0) >= params[1])
+            elif condition == 160007 and len(params) == 1:
+                values[ident] = int(max(map(int, after._training.values()), default=0) >= params[0])
+        for ident, value in values.items():
+            row = self.tasks.get(ident)
+            if row is None:
+                continue
+            row = _task_row(row)
+            if row['complete_flag'] != 0 or (row['expired_timestamp'] != 0 and timestamp > row['expired_timestamp']):
+                continue
+            value = min(data.TASKS[ident]['need'], max(row['progress'], value))
+            if row['progress'] != value:
+                row['progress'] = value
+                self.tasks[ident] = row
+                changes.append(clone_provider_value(row))
+        return changes
+
+    def observe_kadas_transition(self, transaction, proof):
+        from v5_server.business import h09_kadas_projector
+        h09_kadas_projector.validate_transition(transaction, proof)
+        timestamp = _uint(transaction["timestamp"], "transaction-timestamp", positive=True)
+        self.advance(timestamp)
+        changes = self._ensure_fresh_plot()
+        if proof["after_projector"]._effects.get("action") != "settle":
+            return changes
+        progress = _kadas_tasks.transition_progress(transaction, proof, self.tasks, timestamp)
+        for ident, value in progress.items():
+            row = self.tasks.get(ident)
+            if row is None:
+                continue
+            row = _task_row(row)
+            if row["complete_flag"] != 0 or (row["expired_timestamp"] != 0 and timestamp > row["expired_timestamp"]):
+                continue
+            value = min(TASK_RULES[ident][1], max(row["progress"], value))
+            if row["progress"] != value:
+                row["progress"] = value
+                self.tasks[ident] = row
+                changes.append(clone_provider_value(row))
+        aggregates = _kadas_tasks.aggregate_progress(transaction, proof, self.tasks, timestamp)
+        for ident, value in aggregates.items():
+            row = self.tasks.get(ident)
+            if row is None:
+                continue
+            row = _task_row(row)
+            if row["complete_flag"] != 0 or (row["expired_timestamp"] != 0 and timestamp > row["expired_timestamp"]):
+                continue
+            value = min(TASK_RULES[ident][1], max(row["progress"], value))
+            if row["progress"] != value:
+                row["progress"] = value
+                self.tasks[ident] = row
+                changes.append(clone_provider_value(row))
+        return changes
+
+    def observe_rogue_card_transition(self, transaction, proof):
+        from v5_server.business import h09_rogue_card_projector as mode
+        from v5_server.business.h09_sqlite_store import canonical
+        if (type(proof) is not dict or canonical(proof.get('transaction')) != canonical(transaction)
+                or type(proof.get('before_projector')) is not mode.Projector
+                or type(proof.get('after_projector')) is not mode.Projector
+                or type(proof.get('values')) is not dict):
+            _fail('rogue-card-transition-proof-invalid')
+        values = proof['values']
+        before_rows = _rogue_card_tasks.select_rows(self.tasks)
+        if values.get('rogue_card_before_tasks') != before_rows:
+            _fail('rogue-card-before-task-owner-mismatch')
+        timestamp = _uint(transaction.get('timestamp'), 'transaction-timestamp', positive=True)
+        projected_rows = _rogue_card_tasks.transition_progress(
+            transaction, proof['before_projector'], proof['after_projector'], before_rows, timestamp)
+        self.advance(timestamp)
+        changes = []
+        for projected in projected_rows:
+            ident = projected['id']
+            current = self.tasks.get(ident)
+            if current is None:
+                _fail('rogue-card-task-row-manufactured')
+            if current != projected:
+                self.tasks[ident] = clone_provider_value(projected)
+                changes.append(clone_provider_value(projected))
+        values['rogue_card_after_published_tasks'] = _rogue_card_tasks.select_rows(self.tasks)
+        return changes
+
+    def observe_vehicle_ball_transition(self, transaction, proof):
+        progress = _vehicle_ball_tasks.transition_progress(transaction, proof)
+        timestamp = _uint(transaction['timestamp'], 'transaction-timestamp', positive=True)
+        self.advance(timestamp)
+        changes = self._ensure_fresh_plot()
+        activities = self._growth_values.get(11001, {'activity_list': []})
+        for ident, value in progress.items():
+            row = self.tasks.get(ident)
+            if row is None or not _vehicle_ball_tasks.claimable(ident, activities, timestamp):
+                continue
+            row = _task_row(row)
+            if (row['complete_flag'] != 0
+                    or (row['expired_timestamp'] != 0 and timestamp > row['expired_timestamp'])):
+                continue
+            value = min(TASK_RULES[ident][1], max(row['progress'], value))
+            if row['progress'] != value:
+                row['progress'] = value
+                self.tasks[ident] = row
+                changes.append(clone_provider_value(row))
+        return changes + self.refresh_vehicle_ball_dependencies(timestamp)
+
+    def refresh_vehicle_ball_dependencies(self, timestamp):
+        timestamp = _uint(timestamp, 'transaction-timestamp', positive=True)
+        activities = self._growth_values.get(11001, {'activity_list': []})
+        if not _vehicle_ball_tasks.limited_active(activities, timestamp):
+            return []
+        changes = []
+        for ident in sorted(_vehicle_ball_tasks.LIMITED_TASK_IDS):
+            rule = _vehicle_ball_tasks.TASKS[ident]
+            if rule['condition'] != 501:
+                continue
+            row = self.tasks.get(ident)
+            if row is None:
+                continue
+            row = _task_row(row)
+            if (row['complete_flag'] != 0
+                    or (row['expired_timestamp'] != 0 and timestamp > row['expired_timestamp'])):
+                continue
+            dependencies = rule['additional_parameter']
+            if type(dependencies) is not list:
+                continue
+            completed = 0
+            for dependency in dependencies:
+                child = self.tasks.get(dependency)
+                if child is None:
+                    continue
+                child = _task_row(child)
+                child_need = TASK_RULES.get(dependency, (0, 0, (), 0))[1]
+                if child['complete_flag'] == 1 or child['progress'] >= child_need:
+                    completed += 1
+            value = min(TASK_RULES[ident][1], max(row['progress'], completed))
+            if value > row['progress']:
+                row['progress'] = value
+                self.tasks[ident] = row
+                changes.append(clone_provider_value(row))
+        return changes
+
+    def observe_ash_transition(self, transaction, proof):
+        from .h09_ash_receipts import validate_transition
+        from . import h09_ash_projector as mode
+        if type(proof) is not dict or type(proof.get('after_projector')) is not mode.Projector:
+            _fail('ash-transition-proof-invalid')
+        accepted = validate_transition(transaction, proof, proof['after_projector']._effects.get('items'))
+        timestamp = _uint(transaction['timestamp'], 'transaction-timestamp', positive=True)
+        self.advance(timestamp)
+        rows = [clone_provider_value(self.tasks[ident]) for ident in sorted(ASH_TASK_IDS) if ident in self.tasks]
+        activities = proof['values'].get(11001, {'activity_list': []})
+        limited = _ash_progress.limited_context(activities, timestamp)
+        stop = next((row['stop_time'] for row in activities.get('activity_list', [])
+                     if row.get('activity_id') == _ash_data.CONTRACT['parent_activity']), 0) if limited else 0
+        projected = _ash_progress.project_tasks(accepted._state, accepted._effects['film_after'],
+            rows, timestamp, fresh=self._growth_values.get(0) == {'fresh_policy_version': 10},
+            limited=limited, limited_stop_time=stop, user_level=self.user_level or 1)
+        changes = []
+        for row in projected:
+            if self.tasks.get(row['id']) != row:
+                self.tasks[row['id']] = clone_provider_value(row)
+                changes.append(clone_provider_value(row))
+        return changes
+
+    def observe_osiris_transition(self, transaction, proof):
+        from .h09_osiris_receipts import validate_transition
+        from . import h09_osiris_projector as mode
+        if type(proof) is not dict or type(proof.get('after_projector')) is not mode.Projector:
+            _fail('osiris-transition-proof-invalid')
+        accepted = validate_transition(transaction, proof, proof['after_projector']._effects.get('items'))
+        timestamp = _uint(transaction['timestamp'], 'transaction-timestamp', positive=True)
+        self.advance(timestamp)
+        rows = [clone_provider_value(self.tasks[ident]) for ident in sorted(OSIRIS_TASK_IDS) if ident in self.tasks]
+        activities = proof['values'].get(11001, {'activity_list': []})
+        limited = _osiris_progress.limited_context(activities, timestamp)
+        stop = next((row['stop_time'] for row in activities.get('activity_list', [])
+                     if row.get('activity_id') == _osiris_data.CONTRACT['parent_activity']), 0) if limited else 0
+        projected = _osiris_progress.project_tasks(accepted._state, rows, timestamp,
+            fresh=self._growth_values.get(0) == {'fresh_policy_version': 10},
+            limited=limited, limited_stop_time=stop, user_level=self.user_level or 1)
+        changes = []
+        for row in projected:
+            if self.tasks.get(row['id']) != row:
+                self.tasks[row['id']] = clone_provider_value(row)
+                changes.append(clone_provider_value(row))
+        return changes
+
+    def observe_hodur_transition(self, transaction, proof):
+        from .h09_hodur_receipts import validate_transition
+        from . import h09_hodur_projector as mode
+        if type(proof) is not dict or type(proof.get('after_projector')) is not mode.Projector:
+            _fail('hodur-transition-proof-invalid')
+        accepted = validate_transition(transaction, proof, [])
+        timestamp = _uint(transaction['timestamp'], 'transaction-timestamp', positive=True)
+        self.advance(timestamp)
+        rows = [clone_provider_value(self.tasks[ident]) for ident in sorted(HODUR_TASK_IDS) if ident in self.tasks]
+        projected = _hodur_tasks.project_tasks(accepted._state, rows, timestamp,
+            fresh=self._growth_values.get(0) == {'fresh_policy_version': 10},
+            user_level=self.user_level or 1)
+        changes = []
+        for row in projected:
+            if self.tasks.get(row['id']) != row:
+                self.tasks[row['id']] = clone_provider_value(row)
+                changes.append(clone_provider_value(row))
+        return changes
+
+    def observe_tower_transition(self, transaction, proof):
+        from .h09_tower_receipts import validate_transition
+        from . import h09_tower_projector as mode
+        from . import h09_tower_tasks as progress
+        from .h07_gear_rpc import _GrantedProvider, replay_provider_values
+        if type(proof) is not dict or type(proof.get('after_projector')) is not mode.Projector:
+            _fail('tower-transition-proof-invalid')
+        accepted = validate_transition(transaction, proof, transaction.get('items'))
+        timestamp = _uint(transaction['timestamp'], 'transaction-timestamp', positive=True)
+        self.advance(timestamp)
+        self._growth_own = clone_provider_value(proof['values']['tower_after_own'])
+        self._gear_projectors[mode.REPLAY_KEY] = clone_provider_value(proof['after_projector'])
+        updates = proof['values']['tower_after_providers']
+        for command, provider in updates.items():
+            self._gear_projectors[command] = _GrantedProvider(command, provider)
+        current = dict(proof['values'])
+        # Only the accepted original owners may supply inventory facts. Do not
+        # retain the transient full asset carrier in the finite mode state.
+        current = replay_provider_values(current, {key: value for key, value in self._gear_projectors.items()
+            if key in (mode.REPLAY_KEY, 13009, 32009, 46011)})
+        changes = []
+        rows = [clone_provider_value(self.tasks[ident]) for ident in sorted(progress.TASK_IDS)
+                if ident in self.tasks and ident not in MODERN_NEWBIE_TASK_IDS]
+        for row in progress.project_rows(current.get(41001), rows, timestamp):
+            if self.tasks.get(row['id']) != row:
+                self.tasks[row['id']] = clone_provider_value(row)
+                changes.append(clone_provider_value(row))
+        changes.extend(self.ensure_modern_newbie(timestamp, values=current))
+        return changes
+
+    def observe_teaching_transition(self, transaction, proof):
+        from .h09_teaching_receipts import validate_transition
+        from . import h09_teaching_tasks as progress
+        accepted = validate_transition(transaction, proof, transaction.get('items'))
+        timestamp = _uint(transaction['timestamp'], 'transaction-timestamp', positive=True)
+        self.advance(timestamp)
+        self._growth_own = clone_provider_value(proof['values']['teaching_after_own'])
+        self._gear_projectors[47003] = clone_provider_value(accepted)
+        current = dict(proof['values'])
+        accepted.render_into(current)
+        rows = [clone_provider_value(self.tasks[ident]) for ident in sorted(progress.TASK_IDS)
+                if ident in self.tasks and ident not in MODERN_NEWBIE_TASK_IDS]
+        changes = []
+        for row in progress.project_rows(current, rows, timestamp):
+            if self.tasks.get(row['id']) != row:
+                self.tasks[row['id']] = clone_provider_value(row)
+                changes.append(clone_provider_value(row))
+        changes.extend(self.ensure_modern_newbie(timestamp, values=current))
+        return changes
+
+    def observe_newbie_transition(self, transaction, proof):
+        from .h09_newbie_v3_receipts import validate_transition
+        if type(proof) is not dict or type(proof.get('values')) is not dict:
+            _fail('newbie-transition-proof-invalid')
+        accepted = validate_transition(transaction, proof, transaction.get('items'))
+        timestamp = _uint(transaction['timestamp'], 'transaction-timestamp', positive=True)
+        return self.adopt_modern_newbie(accepted, proof['values']['newbie_after_own'], timestamp,
+                                        transaction['request']['context']['user_level'])
+
+    def core_normal_fact(self) -> int | None:
+        """Return the finite highest accepted Alpha difficulty, if observed."""
+        fact = self._gear_projectors.get(_CORE_NORMAL_C495_FACT_KEY)
+        if fact is None:
+            return None
+        from .h07_gear_rpc import _GrantedProvider
+        if type(fact) is not _GrantedProvider or fact._command != _CORE_NORMAL_C495_FACT_KEY:
+            _fail('core-normal-fact-state-invalid')
+        provider = fact._provider
+        if type(provider) is not dict or set(provider) != {'alpha_difficulty'}:
+            _fail('core-normal-fact-state-invalid')
+        difficulty = provider['alpha_difficulty']
+        if type(difficulty) is not int or not 1 <= difficulty <= 8:
+            _fail('core-normal-fact-state-invalid')
+        return difficulty
+
+    def _project_core_normal_tasks(self, timestamp: int) -> list[dict[str, int]]:
+        timestamp = _uint(timestamp, 'transaction-timestamp', positive=True)
+        difficulty = self.core_normal_fact()
+        if difficulty is None:
+            return []
+        changes = []
+        for task_id in CORE_NORMAL_C495_TASK_IDS:
+            row = self.tasks.get(task_id)
+            if row is None:
+                continue
+            threshold = _core_normal_c495_task_difficulty(task_id)
+            rule = TASK_RULES[task_id]
+            row = _task_row(row)
+            if (difficulty < threshold or row['complete_flag'] != 0
+                    or row['progress'] >= rule[1]
+                    or (row['expired_timestamp'] != 0
+                        and timestamp > row['expired_timestamp'])):
+                continue
+            updated = clone_provider_value(row)
+            updated['progress'] = rule[1]
+            if updated != self.tasks[task_id]:
+                self.tasks[task_id] = updated
+                changes.append(clone_provider_value(updated))
+        return changes
+
+    def observe_core_normal_transition(self, transaction, proof) -> list[dict[str, int]]:
+        """Apply only an accepted Core Alpha result to existing c495 tasks."""
+        from . import h09_core_normal_projector as mode
+        from .h09_sqlite_store import canonical
+        if type(transaction) is not dict or type(proof) is not dict:
+            _fail('core-normal-transition-proof-invalid')
+        after_projector = proof.get('after_projector')
+        proof_values = proof.get('values')
+        if (canonical(proof.get('transaction')) != canonical(transaction)
+                or type(after_projector) is not mode.Projector
+                or type(proof_values) is not dict):
+            _fail('core-normal-transition-proof-invalid')
+        difficulty = mode.accepted_alpha_difficulty(transaction, after_projector)
+        if difficulty is None:
+            return []
+        if type(difficulty) is not int or not 1 <= difficulty <= 8:
+            _fail('core-normal-difficulty-invalid')
+        timestamp = _uint(transaction.get('timestamp'), 'transaction-timestamp', positive=True)
+        self.advance(timestamp)
+        previous = self.core_normal_fact()
+        if previous is None or difficulty > previous:
+            from .h07_gear_rpc import _GrantedProvider
+            self._gear_projectors[_CORE_NORMAL_C495_FACT_KEY] = _GrantedProvider(
+                _CORE_NORMAL_C495_FACT_KEY, {'alpha_difficulty': difficulty},
+            )
+        return self._project_core_normal_tasks(timestamp)
+
+    def observe_modern_user_action(self, transaction, *, actual_own=None):
+        _newbie_events.validate_user_observation(transaction)
+        timestamp = transaction['timestamp']
+        state = self.modern_newbie_state(timestamp)
+        from .h09_newbie_v3 import is_active
+        if state is None or not is_active(state, timestamp) or timestamp < state['last_time']:
+            _fail('newbie-user-action-not-active')
+        own = self._own_for_growth_projection() if actual_own is None else actual_own
+        increments = _newbie_events.user_action_increments(transaction, own)
+        previous_progress = {ident: self.tasks[ident]['progress']
+                             for ident in increments if ident in self.tasks}
+        self.advance(timestamp)
+        changes = self.ensure_modern_newbie(timestamp, increments=increments)
+        if not any(row['id'] in previous_progress and row['progress'] > previous_progress[row['id']]
+                   for row in changes):
+            _fail('newbie-user-action-no-change')
+        return changes
+
+    def observe_modern_poster_selection(self, hero_id, previous_hero_id, timestamp):
+        """Only the closed accepted settings.poster mutation may call this."""
+        timestamp = _uint(timestamp, 'transaction-timestamp', positive=True)
+        hero_id = _uint(hero_id, 'newbie-poster-hero', positive=True)
+        if hero_id == previous_hero_id:
+            return []
+        state = self.modern_newbie_state(timestamp)
+        from .h09_newbie_v3 import is_active
+        if state is None or not is_active(state, timestamp) or timestamp < state['last_time']:
+            return []
+        own = self._own_for_growth_projection()
+        if (type(own) is not dict or not any(row.get('unlock') == 1
+                and row.get('hero_base_info', {}).get('id') == hero_id
+                for row in own.get('hero_info_list', []))):
+            _fail('newbie-poster-not-owned')
+        changes = []
+        for ident in sorted(MODERN_NEWBIE_TASK_IDS):
+            native, row = _newbie_tasks.native_task(ident), self.tasks.get(ident)
+            if (native['condition'] != 118 or row is None or row['complete_flag']
+                    or row['progress'] >= TASK_RULES[ident][1]
+                    or (row['expired_timestamp'] and timestamp > row['expired_timestamp'])):
+                continue
+            candidate = clone_provider_value(row)
+            candidate['progress'] += 1
+            self.tasks[ident] = candidate
+            changes.append(clone_provider_value(candidate))
+        return changes
+
+    def observe_modern_archive_story(self, archive_id, timestamp, *, actual_own):
+        """The runtime supplies only a newly accepted, catalog-bound plot read."""
+        timestamp = _uint(timestamp, 'transaction-timestamp', positive=True)
+        archive_id = _uint(archive_id, 'newbie-story-archive', positive=True)
+        state = self.modern_newbie_state(timestamp)
+        from .h09_newbie_v3 import is_active
+        if state is None or not is_active(state, timestamp) or timestamp < state['last_time']:
+            return []
+        from .h07_archive_texts import ARCHIVE_HERO_IDS
+        forms = ARCHIVE_HERO_IDS.get(archive_id, ())
+        if not any(row.get('unlock') == 1 and row.get('hero_base_info', {}).get('id') in forms
+                   for row in actual_own.get('hero_info_list', [])):
+            return []
+        self._growth_own = clone_provider_value(actual_own)
+        changes = []
+        for ident in sorted(MODERN_NEWBIE_TASK_IDS):
+            native, row = _newbie_tasks.native_task(ident), self.tasks.get(ident)
+            if (native['condition'] != 116 or native['additional_parameter'] != [0]
+                    or row is None or row['complete_flag'] or row['progress'] >= TASK_RULES[ident][1]
+                    or (row['expired_timestamp'] and timestamp > row['expired_timestamp'])):
+                continue
+            candidate = clone_provider_value(row)
+            candidate['progress'] = min(TASK_RULES[ident][1], candidate['progress'] + 1)
+            self.tasks[ident] = candidate
+            changes.append(clone_provider_value(candidate))
+        return changes
+
+    def adopt_modern_newbie(self, accepted, actual_own, timestamp, user_level):
+        """Accept a proved role transition or authenticated baseline adoption."""
+        from . import h09_newbie_v3_projector as mode
+        from .h07_gear_rpc import accept_provider_updates
+        if type(accepted) is not mode.Projector or accepted._state is None:
+            _fail('newbie-current-state-required')
+        accepted.validate_current()
+        self.advance(timestamp)
+        self._growth_own = clone_provider_value(actual_own)
+        self._gear_projectors[mode.REPLAY_KEY] = clone_provider_value(accepted)
+        accept_provider_updates(mode, accepted, self._gear_projectors)
+        current_rows = [clone_provider_value(self.tasks[ident]) for ident in sorted(MODERN_NEWBIE_TASK_IDS)
+                        if ident in self.tasks]
+        lower = _newbie_facts.stock_lower_bounds(
+            self._modern_newbie_stock_values({14009: actual_own}), user_level)
+        projected = _newbie_tasks.synchronize(accepted._state, current_rows,
+            user_level, timestamp, fresh=accepted._fresh, lower_bounds=lower)
+        changes = []
+        for row in projected:
+            if self.tasks.get(row['id']) != row:
+                self.tasks[row['id']] = clone_provider_value(row)
+                changes.append(clone_provider_value(row))
+        changes.extend(self._project_core_normal_tasks(timestamp))
+        return changes
+
+    def observe_skuld_transition(self, transaction, proof):
+        from .h09_skuld_receipts import validate_transition
+        from . import h09_skuld_projector as mode
+        if type(proof) is not dict or type(proof.get('after_projector')) is not mode.Projector:
+            _fail('skuld-transition-proof-invalid')
+        accepted = validate_transition(transaction, proof, proof['after_projector']._effects.get('items'))
+        timestamp = _uint(transaction['timestamp'], 'transaction-timestamp', positive=True)
+        self.advance(timestamp)
+        rows = [clone_provider_value(self.tasks[ident]) for ident in sorted(SKULD_TASK_IDS) if ident in self.tasks]
+        activities = proof['values'].get(11001, {'activity_list': []})
+        limited = _skuld_progress.limited_context(activities, timestamp)
+        stop = next((row['stop_time'] for row in activities.get('activity_list', [])
+                     if row.get('activity_id') == _skuld_data.CONTRACT['parent_activity']), 0) if limited else 0
+        projected = _skuld_progress.project_tasks(accepted._state, rows, timestamp,
+            fresh=self._growth_values.get(0) == {'fresh_policy_version': 10},
+            limited=limited, limited_stop_time=stop, user_level=self.user_level or 1)
+        changes = []
+        for row in projected:
+            if self.tasks.get(row['id']) != row:
+                self.tasks[row['id']] = clone_provider_value(row)
+                changes.append(clone_provider_value(row))
+        return changes
+
+    def observe_polyhedron_transition(self, transaction, proof):
+        from v5_server.business.h09_polyhedron_task_rules import transition_progress, TASKS
+        progress = transition_progress(transaction, proof)
+        timestamp = _uint(transaction['timestamp'], 'transaction-timestamp', positive=True)
+        self.advance(timestamp)
+        changes = []
+        for task_id, value in progress.items():
+            rule, row = TASK_RULES.get(task_id), self.tasks.get(task_id)
+            if rule is None or row is None:
+                continue
+            config = TASKS[task_id]
+            if (rule[0] != config['type'] or rule[1] != config['need']
+                    or rule[3] != config['activity_id']):
+                _fail('polyhedron-task-rule-mismatch')
+            row = _task_row(row)
+            if (row['complete_flag'] != 0 or
+                    (row['expired_timestamp'] != 0 and timestamp > row['expired_timestamp'])):
+                continue
+            next_value = min(rule[1], max(row['progress'], value))
+            if next_value != row['progress']:
+                updated = clone_provider_value(row)
+                updated['progress'] = next_value
+                self.tasks[task_id] = updated
+                changes.append(clone_provider_value(updated))
+        return changes
+
+    def observe_rogueteam_transition(self, transaction, after_projector):
+        """Consume only the already accepted mode state into this sole owner."""
+        from v5_server.business import h09_rogueteam_projector as mode
+        from v5_server.business import h09_rogueteam_shared_progress as shared_progress
+        mode.validate_intent(transaction)
+        if type(after_projector) is not mode.Projector:
+            _fail('rogueteam-transition-invalid')
+        after_projector.validate_current()
+        state = after_projector._state
+        if state is None or state['version'] != 2 or not after_projector._changed:
+            return []
+        timestamp = _uint(transaction['timestamp'], 'transaction-timestamp', positive=True)
+        self.advance(timestamp)
+        changes = self._ensure_fresh_plot()
+        changed_rows = {}
+        for row in changes:
+            ident = row['id']
+            if ident in self.tasks:
+                changed_rows[ident] = clone_provider_value(self.tasks[ident])
+        current_rows = [clone_provider_value(self.tasks[ident]) for ident in sorted(ROGUE_TASK_IDS)
+                        if ident in self.tasks]
+        projected_rows = shared_progress.project_tasks(
+            state['outside'], state['stats'], current_rows, timestamp,
+            fresh=self._growth_values.get(0) == {'fresh_policy_version': 10},
+        )
+        planned = after_projector._effects.get('task_targets')
+        if (planned is not None and _rogue_tasks.evaluate_tasks(
+                state['outside'], state['stats'], current_rows) != planned):
+            _fail('rogueteam-task-plan-mismatch')
+        for projected in projected_rows:
+            ident = projected['id']
+            current = self.tasks.get(ident)
+            if current is None or current != projected:
+                self.tasks[ident] = clone_provider_value(projected)
+                changed_rows[ident] = clone_provider_value(projected)
+        return [changed_rows[ident] for ident in sorted(changed_rows)]
+
+    def observe_warchess_transition(self, transaction, after_projector):
+        """Observe the already-validated canonical provider, never replay it."""
+        from v5_server.business import h09_warchess
+        if (type(transaction) is not dict or transaction.get('kind') not in h09_warchess.TRANSACTION_KINDS or
+                not isinstance(after_projector, h09_warchess.Projector)):
+            _fail('warchess-transition-proof-invalid')
+        h09_warchess.validate_intent(transaction)
+        timestamp = _uint(transaction.get('timestamp'), 'transaction-timestamp', positive=True)
+        bounds = h09_warchess.task_lower_bounds_from_provider(after_projector._provider)
+        self.advance(timestamp)
+        changes = []
+        for task_id in (40300, 40306, 40317, 40401, 40500):
+            rule, row = TASK_RULES.get(task_id), self.tasks.get(task_id)
+            if rule is None or rule[0] != 4 or row is None:
+                continue
+            value = bounds.get(task_id, 0)
+            if type(value) is not int or value < 0:
+                _fail('warchess-transition-proof-invalid')
+            row = _task_row(row)
+            if (row['complete_flag'] != 0 or
+                    (row['expired_timestamp'] != 0 and timestamp > row['expired_timestamp'])):
+                continue
+            progress = min(rule[1], max(row['progress'], value))
+            if progress != row['progress']:
+                updated = clone_provider_value(row)
+                updated['progress'] = progress
+                self.tasks[task_id] = updated
+                changes.append(clone_provider_value(updated))
+        if self.modern_newbie_state(timestamp) is not None:
+            changes.extend(self.ensure_modern_newbie(timestamp, values={49001: after_projector._provider}))
+        return changes
+
+    def observe_modern_mode_counter(self, transaction, before_projector, after_projector, before_values=None):
+        """Consume the exact already accepted reward/clear domain transition."""
+        timestamp = _uint(transaction['timestamp'], 'transaction-timestamp', positive=True)
+        if self.modern_newbie_state(timestamp) is None:
+            return []
+        if transaction['kind'] == 'weekly_dream_normal_claim':
+            increments = _newbie_events.dream_star_claim_increments(
+                transaction, before_projector, after_projector)
+        elif transaction['kind'] == 'seizure_battle_result':
+            increments = _newbie_events.seizure_clear_increments(
+                transaction, before_projector, after_projector)
+        elif transaction['kind'] in _newbie_events.WEEKLY_CLEAR_KINDS:
+            increments = _newbie_events.weekly_clear_increments(
+                transaction, before_projector, after_projector, before_values)
+        else:
+            _fail('newbie-mode-counter-kind-invalid')
+        self.advance(timestamp)
+        return self.ensure_modern_newbie(timestamp, increments=increments)
 
     def _observe_growth(self, transaction: dict, *, hero_growth=True) -> list[dict[str, int]]:
         """Derive events from the same growth preview that validates spending."""
@@ -1432,7 +3586,32 @@ class TaskProjector:
             values[12009] = dict(values[12009], user_level=self.user_level)
         next_own, costs = preview_growth_transaction(transaction, own, values)
         self._growth_own = next_own
-        return self._observe_cost_progress(timestamp, costs.get(2, 0), hero_growth=hero_growth)
+        changes = self._observe_cost_progress(timestamp, costs.get(2, 0), hero_growth=hero_growth)
+        if self.modern_newbie_state(timestamp) is not None:
+            increments = _newbie_events.growth_increments(transaction, own, next_own, costs)
+            changes.extend(self.ensure_modern_newbie(timestamp, increments=increments))
+        return changes
+
+    def _observe_modern_favor_gift(self, transaction):
+        timestamp = _uint(transaction.get('timestamp'), 'transaction-timestamp', positive=True)
+        if self.modern_newbie_state(timestamp) is None:
+            return []
+        from . import h07_favor_gifts as favor
+        own = self._own_for_growth_projection()
+        if type(own) is not dict or type(own.get('archives')) is not list:
+            _fail('newbie-favor-archive-missing')
+        target = transaction.get('target_id')
+        matches = [row for row in own['archives'] if row.get('archive_id') == target]
+        if len(matches) != 1:
+            _fail('newbie-favor-archive-missing')
+        previous = matches[0]
+        accepted = favor.favor_gift(target, previous, transaction['items'])
+        increments = _newbie_events.favor_gift_increments(transaction, previous, accepted)
+        candidate = dict(own)
+        candidate['archives'] = [accepted if row is previous else row for row in own['archives']]
+        self._growth_own = candidate
+        self.advance(timestamp)
+        return self.ensure_modern_newbie(timestamp, increments=increments)
 
     def _observe_gear(self, transaction):
         from v5_server.business.h07_gear_rpc import (
@@ -1449,7 +3628,15 @@ class TaskProjector:
         values = dict(self._growth_values)
         if self._station_experience is not None:
             values = preview_values_with_balances(values, {53: self._station_experience})
-        values = replay_provider_values(values, self._gear_projectors)
+        selected_projectors = {
+            key: projector for key, projector in self._gear_projectors.items()
+            if key != _CORE_NORMAL_C495_FACT_KEY
+        }
+        task_shop_replay = (
+            transaction.get('kind') == 'configured_shop_purchase'
+            and module.__name__ == 'v5_server.business.h08_configured_shop'
+        )
+        values = replay_provider_values(values, selected_projectors)
         projector = self._gear_projectors.get(key)
         if projector is None or not isinstance(projector, module.Projector):
             projector = replay_projector(module, values)
@@ -1460,10 +3647,21 @@ class TaskProjector:
         # Account replay validates external unlock conditions against the full
         # immutable seed. Task projection needs state/costs, not a second
         # eligibility check against a possibly chunked or partial provider view.
-        preview = getattr(projector, "preview_for_tasks", projector.preview)
-        next_projector, next_own, costs, refunds = preview(transaction, own, values, shared=True)
+        if task_shop_replay:
+            next_projector, next_own, costs, refunds = projector._preview_for_task_replay(
+                transaction, own, values,
+                equipment_owner=self._gear_projectors.get(13009), shared=True,
+            )
+        else:
+            preview = getattr(projector, "preview_for_tasks", projector.preview)
+            next_projector, next_own, costs, refunds = preview(
+                transaction, own, values, shared=True,
+            )
         self._gear_projectors[key] = next_projector
-        accept_provider_updates(module, next_projector, self._gear_projectors)
+        accept_provider_updates(
+            module, next_projector, self._gear_projectors,
+            transfer_updates=task_shop_replay,
+        )
         self._growth_own = next_own
         if self._station_experience is not None:
             self._station_experience += refunds.get(53, 0) - costs.get(53, 0)
@@ -1484,6 +3682,9 @@ class TaskProjector:
                              else module.task_progress(transaction, refunds))
             for task_id, amount in changes_by_id.items():
                 rule, row = TASK_RULES.get(task_id), self.tasks.get(task_id)
+                if row is None and task_id in MUSIC_TASK_IDS and amount:
+                    row = {'id': task_id, 'progress': 0, 'complete_flag': 0, 'expired_timestamp': 0}
+                    self.tasks[task_id] = row
                 if rule is None or row is None or not amount:
                     continue
                 row = _task_row(row)
@@ -1494,6 +3695,33 @@ class TaskProjector:
                 updated["progress"] = min(rule[1], row["progress"] + _uint(amount, "task-event-amount", positive=True))
                 self.tasks[task_id] = updated
                 changes.append(clone_provider_value(updated))
+        changes.extend(self._ensure_fresh_plot())
+        if transaction['kind'] == 'chapter_mainline_clear':
+            from .h09_newbie_v3_adapter import activate_after_clear
+            activate_after_clear(transaction, self._growth_own, values, {}, {},
+                                  self._gear_projectors, self)
+        if self.modern_newbie_state(timestamp) is not None:
+            accepted_projectors = {key: next_projector}
+            for command in getattr(next_projector, '_provider_updates', {}):
+                if command in self._gear_projectors:
+                    accepted_projectors[command] = self._gear_projectors[command]
+            observed = replay_provider_values(values, accepted_projectors)
+            increments = _newbie_events.currency_cost_increments(costs)
+            if transaction['kind'] in ('configured_shop_purchase', 'daily_shop_assets_buy', 'daily_shop_buy'):
+                increments.update(_newbie_events.shop_increments(transaction))
+            if transaction['kind'] == 'station_dispatch':
+                increments.update(_newbie_events.station_dispatch_increments(transaction))
+            if transaction['kind'] in ('resource_battle', 'resource_sweep', 'equip_battle',
+                                        'equip_sweep', 'joint_battle', 'joint_sweep'):
+                increments.update(_newbie_events.battle_clear_increments(transaction))
+            if transaction['kind'] in ('equip_battle', 'equip_sweep', 'daily_shop_assets_buy', 'asset_item_use'):
+                increments.update(_newbie_events.equipment_acquisition_increments(transaction, values, observed))
+            if transaction['kind'] == 'servant_refine':
+                increments.update(_newbie_events.servant_refine_increments(transaction, values, observed))
+            from . import h07_equipment, h07_equipment_enchant
+            if transaction['kind'] in h07_equipment.TRANSACTION_KINDS | h07_equipment_enchant.TRANSACTION_KINDS:
+                increments.update(_newbie_events.equipment_increments(transaction, values, observed))
+            changes.extend(self.ensure_modern_newbie(timestamp, values=observed, increments=increments))
         return changes
 
     def _observe_cost_progress(self, timestamp, gold, *, hero_growth):
@@ -1600,7 +3828,9 @@ class TaskProjector:
                 self.tasks[71002] = passport_task_update
         if weekly_point_reward:
             self.point3["active_point"] = new_weekly_point_total
-        return rewards, []
+        progress = self.ensure_modern_newbie(timestamp, increments=
+            _newbie_events.daily_claim_increments(task_id, rule_type))
+        return rewards, progress
 
     def _weekly_activity_condition_update(self, amount: int, timestamp: int):
         task_id = WEEKLY_ACTIVITY_TASK_ID
@@ -1644,11 +3874,25 @@ class TaskProjector:
         timestamp = _uint(transaction.get("timestamp"), "transaction-timestamp", positive=True)
         if task_id not in TASK_RULES:
             _fail("unsupported")
+        if task_id in FRESH_PLOT_EXTRA_RULES and self._growth_values.get(0) != {'fresh_policy_version': 10}:
+            _fail('unsupported')
         self.advance(timestamp)
+        if task_id in idol_weekly.TASKS:
+            points = idol_weekly.points(self.tasks, self._growth_values, timestamp)
+            rewards, _ = idol_weekly.collect(self.tasks, task_id, timestamp, points, balances, sources)
+            return rewards, [dict(self.tasks[task_id])]
         validate_claim_period(self._growth_values, timestamp, task_id=task_id)
         if TASK_RULES[task_id][0] in (DAILY_TASK_TYPE, PASSPORT_DAILY_TASK_TYPE):
-            return self._daily_claim(task_id, timestamp, balances, sources)
+            result = self._daily_claim(task_id, timestamp, balances, sources)
+            if 60401 in self.tasks:
+                from .h08_return_rewards import observe_points
+                observe_points(self.tasks, result[0], timestamp)
+            return result
+        from v5_server.business.h08_item_grants import task_instance_rewards, task_provider_rewards
+        instance_ids = {row['id'] for row in task_instance_rewards(task_id) + task_provider_rewards(task_id)}
         for item_id, _amount in TASK_RULES[task_id][2]:
+            if item_id in instance_ids:
+                continue
             if TASK_RULES[task_id][0] == 5 and item_id == WEEKLY_ACTIVITY_ITEM_ID:
                 if self.point3 is None:
                     _fail("activity-point-provider")
@@ -1657,10 +3901,16 @@ class TaskProjector:
             if expected_source is None or sources.get(item_id, expected_source) != expected_source:
                 _fail("item-source")
             sources.setdefault(item_id, expected_source)
-        return apply_task_claim(
+        result = apply_task_claim(
             transaction, self.tasks, balances, sources, point3=self.point3,
-            values=self._growth_values,
+            values=self._growth_values, modern_owner=self,
         )
+        if 60401 in self.tasks:
+            from .h08_return_rewards import observe_points
+            observe_points(self.tasks, result[0], timestamp)
+        result[1].extend(self._ensure_fresh_plot())
+        result[1].extend(self.ensure_modern_newbie(timestamp))
+        return result
 
     def claim_activity_box(self, target_id: Any, timestamp: Any,
                            balances: dict[int, int], sources: dict[int, int]):
@@ -1702,11 +3952,37 @@ class TaskProjector:
 
 
 def project_task_state(
-    values: Any, settings: Any, now: int | None = None, *, checkpoint=None,
-) -> TaskProjector:
+    values: Any, settings: Any, now: int | None = None, *, checkpoint=None, checkpoint_only=False,
+    load_values=None,
+) -> TaskProjector | None:
+    def seed_values():
+        nonlocal values, load_values
+        if load_values is not None:
+            values = load_values()
+            load_values = None
+        return values
+
     transactions = settings.get("role_transactions", []) if type(settings) is dict else []
-    if type(transactions) is not list or len(transactions) > 1024:
+    from v5_server.business.h09_history import HistoryView, is_history
+    if not is_history(transactions) or (type(transactions) is list and len(transactions) > 1024):
         _fail("transaction-ledger")
+    runtime = None
+    if isinstance(transactions, HistoryView):
+        from v5_server.business.h09_runtime_state import lookup_runtime
+        runtime = lookup_runtime(transactions)
+        if runtime is not None:
+            # Notification helpers may omit their optional legacy cache. A
+            # live SQLite history still belongs to its sole materialized task
+            # owner, including its authenticated day/week anchors and proofs.
+            if (getattr(checkpoint, 'strict', False)
+                    and checkpoint is not runtime.task_checkpoint):
+                _fail('sqlite-checkpoint-owner-mismatch')
+            checkpoint = runtime.task_checkpoint
+            if now is None:
+                now = runtime.projection_time(1)
+    if (getattr(checkpoint, 'strict', False) and hasattr(transactions, 'pending')
+            and not transactions.pending and type(now) is int):
+        now = checkpoint.runtime.projection_time(now)
 
     context = None
     restored = None
@@ -1721,13 +3997,22 @@ def project_task_state(
         )
         # Mail and skin selection state is UI metadata, not task replay input.
         context = {
-            "values": values,
+            # SQLite keys its materialized owner by ledger and period. Legacy
+            # checkpoints also fingerprint seed providers and still need them here.
+            "values": values if runtime is not None else seed_values(),
             "settings": context_settings,
             "rules": RULES_SHA256,
         }
         try:
-            restored = checkpoint.restore(context, transactions, now)
+            if checkpoint_only:
+                restored = checkpoint.restore(context, transactions, now, private_candidate=True, skip_completed=True)
+                if restored is not None and restored[0] is None:
+                    return
+            else:
+                restored = checkpoint.restore(context, transactions, now)
         except (TypeError, ValueError):
+            if getattr(checkpoint, 'strict', False):
+                raise
             # A non-JSON fixture still follows the uncached projection path.
             restored = None
 
@@ -1748,15 +4033,16 @@ def project_task_state(
             sources = state["sources"]
             offset = restored_offset
             if offset:
-                prior_time = transactions[offset - 1]["timestamp"]
+                prior_time = (checkpoint.prior_time if getattr(checkpoint, 'strict', False)
+                              else transactions[offset - 1]["timestamp"])
 
     if projector is None:
         restored = None
-        projector = TaskProjector(values)
+        projector = TaskProjector(seed_values())
         balances = {item_id: 0 for item_id in ITEM_SOURCES}
         sources = dict(ITEM_SOURCES)
 
-    for transaction in transactions[offset:]:
+    for position, transaction in enumerate(transactions[offset:], start=offset):
         if type(transaction) is not dict:
             _fail("transaction")
         timestamp = _uint(transaction.get("timestamp"), "transaction-timestamp", positive=True)
@@ -1764,33 +4050,150 @@ def project_task_state(
             _fail("transaction-order")
         prior_time = timestamp
         kind = transaction.get("kind")
-        if kind == "task_reward":
+        if kind in ("task_reward", "task_instance_reward", "task_provider_reward"):
             if transaction.get("items") != []:
                 _fail("transaction-items")
-            validate_claim_period(values, timestamp, task_id=transaction.get("target_id"))
+            validate_claim_period(seed_values(), timestamp, task_id=transaction.get("target_id"))
             projector.claim_task({"id": transaction.get("target_id"),
                                   "timestamp": timestamp}, balances, sources)
+            projector.refresh_vehicle_ball_dependencies(timestamp)
         elif kind == "task_activity_reward":
             if transaction.get("items") != []:
                 _fail("transaction-items")
             projector.claim_activity_box(transaction.get("target_id"), timestamp,
                                          balances, sources)
         else:
-            projector.observe_transaction(transaction)
+            from v5_server.business import h09_warchess
+            if kind in ('polyhedron_v1', 'pinball_v1', 'vehicle_ball_v1', 'summer_pub_v1', 'summer_board_v1', 'sphero_battle_v1', 'autochess_pve_v1', 'kadas_race_v1', 'rogue_card_v1', 'ash_v1', 'skuld_v1', 'osiris_v1', 'hodur_v1', 'tower_v1', 'teaching_clear_v1', 'newbie_v3'):
+                if not getattr(checkpoint, 'strict', False):
+                    _fail(kind.split('_v1')[0] + '-transition-proof-required')
+                runtime = checkpoint.runtime
+                relative = position - runtime.store.heads['role'].count + 1
+                proof = runtime.event_proofs.get(('role', relative))
+                if kind == 'newbie_v3':
+                    projector.observe_newbie_transition(transaction, proof)
+                elif kind == 'hodur_v1':
+                    projector.observe_hodur_transition(transaction, proof)
+                elif kind == 'tower_v1':
+                    projector.observe_tower_transition(transaction, proof)
+                elif kind == 'teaching_clear_v1':
+                    projector.observe_teaching_transition(transaction, proof)
+                elif kind == 'osiris_v1':
+                    projector.observe_osiris_transition(transaction, proof)
+                elif kind == 'skuld_v1':
+                    projector.observe_skuld_transition(transaction, proof)
+                elif kind == 'ash_v1':
+                    projector.observe_ash_transition(transaction, proof)
+                elif kind == 'pinball_v1':
+                    projector.observe_pinball_transition(transaction, proof)
+                elif kind == 'summer_board_v1':
+                    projector.observe_summer_board(transaction,proof)
+                elif kind == 'autochess_pve_v1':
+                    projector.observe_autochess(transaction, proof)
+                elif kind == 'summer_pub_v1':
+                    projector.observe_summer_pub(transaction, proof)
+                elif kind == 'sphero_battle_v1':
+                    projector.observe_sphero(transaction, proof)
+                elif kind == 'vehicle_ball_v1':
+                    projector.observe_vehicle_ball_transition(transaction, proof)
+                elif kind == 'kadas_race_v1':
+                    projector.observe_kadas_transition(transaction, proof)
+                elif kind == 'rogue_card_v1':
+                    projector.observe_rogue_card_transition(transaction, proof)
+                else:
+                    projector.observe_polyhedron_transition(transaction, proof)
+            elif kind in idol_weekly.HOME_EVENTS and idol_weekly.active(projector.tasks, timestamp):
+                if not getattr(checkpoint, 'strict', False):
+                    _fail('idol-weekly-transition-required')
+                runtime = checkpoint.runtime
+                relative = position - runtime.store.heads['role'].count + 1
+                proof = runtime.event_proofs.get(('role', relative))
+                if not proof or proof.get('transaction') != transaction:
+                    _fail('idol-weekly-transition-invalid')
+                event = proof['values']['idol_weekly_credit']
+                idol_weekly.advance(projector.tasks, timestamp, *event)
+            elif kind == 'core_normal_v1':
+                if not getattr(checkpoint, 'strict', False):
+                    _fail('core-normal-transition-proof-required')
+                runtime = checkpoint.runtime
+                relative = position - runtime.store.heads['role'].count + 1
+                proof = runtime.event_proofs.get(('role', relative))
+                if relative < 1:
+                    _fail('core-normal-transition-proof-invalid')
+                projector.observe_core_normal_transition(transaction, proof)
+            elif kind == 'rogueteam_v1':
+                if not getattr(checkpoint, 'strict', False):
+                    _fail('rogueteam-transition-proof-required')
+                runtime = checkpoint.runtime
+                relative = position - runtime.store.heads['role'].count + 1
+                proof = runtime.event_proofs.get(('role', relative))
+                from v5_server.business import h09_rogueteam_projector as mode
+                from v5_server.business.h09_sqlite_store import canonical
+                after_projector = proof.get('after_projector') if type(proof) is dict else None
+                proof_values = proof.get('values') if type(proof) is dict else None
+                if (relative < 1 or type(proof) is not dict
+                        or canonical(proof.get('transaction')) != canonical(transaction)
+                        or type(after_projector) is not mode.Projector
+                        or type(proof_values) is not dict):
+                    _fail('rogueteam-transition-proof-invalid')
+                projector.observe_rogueteam_transition(transaction, after_projector)
+                published_rows = []
+                for ident in sorted(ROGUE_TASK_IDS):
+                    row = projector.tasks.get(ident)
+                    if row is None:
+                        continue
+                    canonical_row = _task_row(row)
+                    if canonical_row['id'] != ident:
+                        _fail('rogueteam-task-row-key-mismatch')
+                    published_rows.append(canonical_row)
+                proof_values['rogueteam_after_published_tasks'] = published_rows
+            elif kind in _newbie_events.MODE_COUNTER_KINDS and projector.modern_newbie_state(timestamp) is not None:
+                if not getattr(checkpoint, 'strict', False):
+                    _fail('newbie-mode-counter-proof-required')
+                runtime = checkpoint.runtime
+                relative = position - runtime.store.heads['role'].count + 1
+                proof = runtime.event_proofs.get(('role', relative))
+                from v5_server.business.h09_sqlite_store import canonical
+                if (relative < 1 or type(proof) is not dict or
+                        canonical(proof.get('transaction')) != canonical(transaction)):
+                    _fail('newbie-mode-counter-proof-invalid')
+                projector.observe_modern_mode_counter(transaction, proof.get('before_projector'),
+                                                     proof.get('after_projector'), proof.get('values'))
+            elif kind in h09_warchess.TRANSACTION_KINDS:
+                if not getattr(checkpoint, 'strict', False):
+                    _fail('warchess-transition-proof-required')
+                runtime = checkpoint.runtime
+                relative = position - runtime.store.heads['role'].count + 1
+                proof = runtime.event_proofs.get(('role', relative))
+                from v5_server.business.h09_sqlite_store import canonical
+                if (relative < 1 or type(proof) is not dict or
+                        canonical(proof.get('transaction')) != canonical(transaction)):
+                    _fail('warchess-transition-proof-invalid')
+                projector.observe_warchess_transition(transaction, proof.get('after_projector'))
+            else:
+                projector.observe_transaction(transaction)
 
     # Keep the checkpoint at the ledger boundary. `advance(now)` is a view of
     # the current clock and must not become durable replay state: callers may
     # ask for an earlier clock on the next projection.
     if context is not None and (restored is None or offset != len(transactions)):
         try:
-            checkpoint.remember(context, transactions, {
+            state = {
                 "projector": projector,
                 "balances": balances,
                 "sources": sources,
-            })
+            }
+            if checkpoint_only:
+                checkpoint.remember(context, transactions, state, take_ownership=True)
+                return
+            checkpoint.remember(context, transactions, state)
         except (TypeError, ValueError):
+            if getattr(checkpoint, 'strict', False):
+                raise
             pass
 
+    if checkpoint_only:
+        return
     if now is None:
         if projector.anchor is None:
             return projector
@@ -1807,6 +4210,7 @@ def apply_task_claim(
     *,
     point3: dict[str, Any] | None = None,
     values: Any = None,
+    modern_owner=None,
 ) -> tuple[list[dict[str, int]], list[dict[str, int]]]:
     """Project one bounded task claim onto caller-owned transaction copies.
 
@@ -1828,7 +4232,11 @@ def apply_task_claim(
     timestamp = _uint(transaction.get("timestamp"), "transaction-timestamp", positive=True)
     if task_id not in TASK_RULES:
         _fail("unsupported")
-    if TASK_RULES[task_id][0] == 8:
+    if task_id in MODERN_NEWBIE_TASK_IDS:
+        if type(modern_owner) is not TaskProjector or modern_owner.tasks is not tasks:
+            _fail('newbie-task-owner-required')
+        modern_owner.require_modern_newbie_claim(task_id, timestamp)
+    if TASK_RULES[task_id][0] == 8 or task_id in ASH_TASK_IDS | SKULD_TASK_IDS:
         if type(values) is not dict:
             _fail("passport-season-unsupported")
         validate_claim_period(values, timestamp, task_id=task_id)
@@ -1837,9 +4245,9 @@ def apply_task_claim(
         _fail("task-missing")
     row = tasks[task_id]
     rule_type, need, configured_rewards, activity_id = TASK_RULES[task_id]
-    if (activity_id != 0 or rule_type in (DAILY_TASK_TYPE, PASSPORT_DAILY_TASK_TYPE) or
+    if ((activity_id != 0 and task_id not in RESIDENT_TASK_IDS) or rule_type in (DAILY_TASK_TYPE, PASSPORT_DAILY_TASK_TYPE) or
             (rule_type not in WEEKLY_TASK_TYPES and rule_type not in PERMANENT_TASK_TYPES
-             and task_id not in IDOL_STAGE_TASK_IDS)):
+             and task_id not in IDOL_STAGE_TASK_IDS and task_id not in RESIDENT_TASK_IDS)):
         _fail("unsupported")
     if row["complete_flag"] != 0:
         _fail("already-claimed")
@@ -1847,6 +4255,9 @@ def apply_task_claim(
         _fail("progress-required")
     if row["expired_timestamp"] != 0 and timestamp > row["expired_timestamp"]:
         _fail("expired")
+    if (task_id in ROGUE_CARD_TASK_IDS
+            and not _rogue_card_tasks.claimable(task_id, row, timestamp)):
+        _fail('rogue-card-task-inactive')
 
     # Validate every reward and milestone before mutating either caller object.
     weekly_point_reward = (sum(amount for item_id, amount in configured_rewards
@@ -1869,8 +4280,11 @@ def apply_task_claim(
         new_weekly_point_total = current_weekly_points + weekly_point_reward
         if new_weekly_point_total > _UINT32_MAX:
             _fail("activity-point-overflow")
+    from v5_server.business.h08_item_grants import task_instance_rewards, task_provider_rewards
+    instance_ids = {item['id'] for item in task_instance_rewards(task_id) + task_provider_rewards(task_id)}
     ordinary_rewards = tuple((item_id, amount) for item_id, amount in configured_rewards
-                             if not (rule_type == 5 and item_id == WEEKLY_ACTIVITY_ITEM_ID))
+                             if item_id not in instance_ids
+                             and not (rule_type == 5 and item_id == WEEKLY_ACTIVITY_ITEM_ID))
     new_balances = _check_sources(balances, sources, ordinary_rewards)
     changed_progress: list[dict[str, int]] = []
     new_milestone_rows: dict[int, dict[str, int]] = {}
@@ -1917,15 +4331,44 @@ def validate_claim_period(values, timestamp, task_id=None):
         if rule is None:
             _fail("unsupported")
         task_type, _need, _rewards, activity_id = rule
-        if (activity_id != 0 or (task_type not in (DAILY_TASK_TYPE, PASSPORT_DAILY_TASK_TYPE)
+        if task_id in ASH_TASK_IDS and not _ash_progress.claimable(
+                task_id, values.get(11001, {'activity_list': []}), timestamp):
+            _fail('ash-task-inactive')
+        if task_id in SKULD_TASK_IDS and not _skuld_progress.claimable(
+                task_id, values.get(11001, {'activity_list': []}), timestamp):
+            _fail('skuld-task-inactive')
+        if task_id in OSIRIS_TASK_IDS and not _osiris_progress.claimable(
+                task_id, values.get(11001, {'activity_list': []}), timestamp):
+            _fail('osiris-task-inactive')
+        if not _summer_tasks.claimable(task_id, values.get(11001, {}), timestamp):
+            _fail('summer-pub-task-inactive')
+        if task_id in KADAS_LIMITED_TASK_IDS:
+            try:
+                _kadas_tasks.require_claimable(task_id, values.get(11001, {'activity_list': []}), timestamp)
+            except ValueError:
+                _fail('kadas-task-inactive')
+        if not _vehicle_ball_tasks.claimable(task_id, values.get(11001, {'activity_list': []}), timestamp):
+            _fail('vehicle-ball-task-inactive')
+        if task_id in KADAS_LIMITED_TASK_IDS:
+            try:
+                _kadas_tasks.require_claimable(task_id, values.get(11001, {'activity_list': []}), timestamp)
+            except ValueError:
+                _fail('kadas-task-inactive')
+        if ((activity_id != 0 and task_id not in RESIDENT_TASK_IDS) or (task_type not in (DAILY_TASK_TYPE, PASSPORT_DAILY_TASK_TYPE)
                                  and task_type not in WEEKLY_TASK_TYPES
                                  and task_type not in PERMANENT_TASK_TYPES
-                                 and task_id not in IDOL_STAGE_TASK_IDS)):
+                                 and task_id not in IDOL_STAGE_TASK_IDS and task_id not in RESIDENT_TASK_IDS)):
             _fail("unsupported")
-        if task_id in IDOL_STAGE_TASK_IDS or task_type in PERMANENT_TASK_TYPES or task_type in (DAILY_TASK_TYPE, PASSPORT_DAILY_TASK_TYPE):
+        if task_id in idol_weekly.TASKS or task_id in IDOL_STAGE_TASK_IDS or task_id in RESIDENT_TASK_IDS or task_type in PERMANENT_TASK_TYPES or task_type in (DAILY_TASK_TYPE, PASSPORT_DAILY_TASK_TYPE):
             return
     clock = values.get(10503, {})
     start = clock.get("timestamp")
+    if type(start) is int and start == 0 and values.get(0) == {'fresh_policy_version': 10}:
+        # The generated seed deliberately has no observed login timestamp.
+        # Its bound home creation timestamp is the finite lower boundary;
+        # authenticated runtime task DTOs own the actual day/week watermark.
+        home = values.get(58001)
+        start = home.get('last_fatigue_update_time') if type(home) is dict else None
     if type(start) is not int or start <= 0 or timestamp < start:
         _fail("snapshot-week-unavailable")
     if task_id is not None and TASK_RULES[task_id][0] == 8:
@@ -1945,9 +4388,29 @@ def render_task_overlay(values, settings, now: int | None = None, *,
                         projection_values=None, checkpoint=None):
     replay_values = values if projection_values is None else projection_values
     projector = project_task_state(replay_values, settings, now, checkpoint=checkpoint)
+    if 58191 in values and type(now) is int and any(projector.tasks.get(i, {}).get('expired_timestamp') for i in idol_weekly.TASKS):
+        values[58191]['point'] = idol_weekly.points(projector.tasks, replay_values, now)
     if 28001 in values:
         rows = values[28001]["assignment_list"]
-        rows[:] = [projector.tasks[row["id"]] for row in rows]
+        if replay_values.get(0) == {'fresh_policy_version': 10}:
+            rows[:] = [clone_provider_value(projector.tasks[ident]) for ident in sorted(projector.tasks)]
+            values[28001]['newbie_phase'] = max(phase for phase, ids in FRESH_PLOT_PHASES.items()
+                                                if any(ident in projector.tasks for ident in ids))
+        else:
+            rows[:] = [projector.tasks[row["id"]] for row in rows]
+            existing = {r['id'] for r in rows}
+            rows.extend(dict(projector.tasks[i]) for i in idol_weekly.TASKS if i in projector.tasks and i not in existing)
+            if 60401 in projector.tasks and all(row['id'] != 60401 for row in rows):
+                rows.append(clone_provider_value(projector.tasks[60401]))
+        if type(now) is int:
+            rows[:] = [r for r in rows if r['id'] != 60401 or not r['expired_timestamp'] or now < r['expired_timestamp']]
+        if type(now) is int:
+            rows[:] = _ash_progress.visible_rows(rows, replay_values.get(11001, {'activity_list': []}), now)
+            rows[:] = _skuld_progress.visible_rows(rows, replay_values.get(11001, {'activity_list': []}), now)
+            rows[:] = _osiris_progress.visible_rows(rows, replay_values.get(11001, {'activity_list': []}), now)
+            rows[:] = _vehicle_ball_tasks.visible_rows(rows, replay_values.get(11001, {'activity_list': []}), now)
+            rows[:] = _summer_tasks.visible_rows(rows, replay_values.get(11001, {'activity_list': []}), now)
+            rows[:] = _kadas_tasks.visible_rows(rows, replay_values.get(11001, {'activity_list': []}), now)
     if projector.total_exp is not None and type(values.get(23009)) is dict:
         values[23009]["total_exp"] = projector.total_exp
     if projector.user_level is not None and type(values.get(12009)) is dict:
@@ -1971,6 +4434,24 @@ def task_progress_notifications(
     after = project_task_state(
         values, after_settings, now, checkpoint=checkpoint,
     ).tasks
+    if values.get(0) == {'fresh_policy_version': 10} and after.keys() - before.keys():
+        phase = max(phase for phase, ids in FRESH_PLOT_PHASES.items() if any(ident in after for ident in ids))
+        provider = clone_provider_value(values[28001])
+        provider.update(assignment_list=[clone_provider_value(after[ident]) for ident in sorted(after)],
+                        newbie_phase=phase)
+        provider['assignment_list'] = _ash_progress.visible_rows(provider['assignment_list'],
+            values.get(11001, {'activity_list': []}), now)
+        provider['assignment_list'] = _skuld_progress.visible_rows(provider['assignment_list'],
+            values.get(11001, {'activity_list': []}), now)
+        provider['assignment_list'] = _osiris_progress.visible_rows(provider['assignment_list'],
+            values.get(11001, {'activity_list': []}), now)
+        provider['assignment_list'] = _vehicle_ball_tasks.visible_rows(provider['assignment_list'],
+            values.get(11001, {'activity_list': []}), now)
+        provider['assignment_list'] = _summer_tasks.visible_rows(provider['assignment_list'],
+            values.get(11001, {'activity_list': []}), now)
+        provider['assignment_list'] = _kadas_tasks.visible_rows(provider['assignment_list'],
+            values.get(11001, {'activity_list': []}), now)
+        return 28001, 'p28_pb.sc_28001', provider
     changed = []
     for task_id in sorted(before.keys() & after.keys()):
         old, new = before[task_id], after[task_id]
@@ -1978,6 +4459,14 @@ def task_progress_notifications(
             changed.append({"id": task_id, "progress": new["progress"],
                             "complete_flag": new["complete_flag"],
                             "expired_timestamp": new["expired_timestamp"]})
+    if not changed:
+        return None
+    changed = _ash_progress.visible_rows(changed, values.get(11001, {'activity_list': []}), now)
+    changed = _skuld_progress.visible_rows(changed, values.get(11001, {'activity_list': []}), now)
+    changed = _osiris_progress.visible_rows(changed, values.get(11001, {'activity_list': []}), now)
+    changed = _vehicle_ball_tasks.visible_rows(changed, values.get(11001, {'activity_list': []}), now)
+    changed = _summer_tasks.visible_rows(changed, values.get(11001, {'activity_list': []}), now)
+    changed = _kadas_tasks.visible_rows(changed, values.get(11001, {'activity_list': []}), now)
     if not changed:
         return None
     return 28007, "p28_pb.sc_28007", {"progress_list": changed}
@@ -1999,9 +4488,42 @@ def _task_inventory_notification(changed, balances, sources, values, *, total_ex
     return command, message, payload
 
 
+def _add_task_instances(notification, before, after, seed_values):
+    payload = {} if notification is None else notification[2]
+    for command, field, uid_field, output in ((13009, 'equip_list', 'equip_id', 'equip_list'),
+                                               (46011, 'servant_list', 'uid', 'weapon_list')):
+        old = before.get(command, seed_values.get(command, {})).get(field, [])
+        new = after.get(command, seed_values.get(command, {})).get(field, [])
+        prior = {row[uid_field] for row in old}
+        added = [row for row in new if row[uid_field] not in prior]
+        if command == 13009 and added:
+            payload[output] = [{'equip_id': row['equip_id'], 'prefab_id': row['prefab_id'], 'num': 1,
+                                'enchant_slot_list': clone_provider_value(row['enchant_slot_list']),
+                                'race': row['race']} for row in added]
+        elif added:
+            payload[output] = [{'uid': row['uid'], 'item': {'id': row['id'], 'num': 1}} for row in added]
+    return (17023, 'p17_pb.sc_17023', payload) if payload else None
+
+
+def _add_task_profile(notification, before, after, seed_values):
+    gained = []
+    for field, allowed in (('tag_info_list', {7025, 7023}),
+                           ('icon_list', {2200017}), ('icon_frame_list', {2931, 2924, 2928})):
+        old = before.get(32009, seed_values.get(32009, {})).get(field, [])
+        new = after.get(32009, seed_values.get(32009, {})).get(field, [])
+        old_permanent = {row.get('id') for row in old if type(row) is dict and row.get('lasted_time') == 0}
+        gained.extend(row['id'] for row in new if type(row) is dict and row.get('id') in allowed
+                      and row.get('lasted_time') == 0 and row['id'] not in old_permanent)
+    if not gained:
+        return notification
+    payload = {} if notification is None else notification[2]
+    payload.setdefault('normal_items', []).extend({'id': ident, 'num': 1, 'time_valid': 0} for ident in sorted(set(gained)))
+    return (17023, 'p17_pb.sc_17023', payload)
+
+
 def _batch_task_candidates(projector: TaskProjector, request: dict, now: int):
     task_type = request["type"]
-    if task_type not in (0, PASSPORT_MULTIPLE_TASK_TYPE) and task_type not in (
+    if task_type not in (0, PASSPORT_MULTIPLE_TASK_TYPE, 3002, 211, *ROGUE_TASK_TYPES) and task_type not in (
             DAILY_TASK_TYPE, PASSPORT_DAILY_TASK_TYPE, *WEEKLY_TASK_TYPES):
         _fail("batch-type-unsupported")
     ids = request["id_list"]
@@ -2016,9 +4538,26 @@ def _batch_task_candidates(projector: TaskProjector, request: dict, now: int):
         for task_id in chosen:
             if task_id not in TASK_RULES or task_id not in projector.tasks:
                 _fail("batch-task-unsupported")
+            if not _vehicle_ball_tasks.claimable(task_id,
+                    projector._growth_values.get(11001, {'activity_list': []}), now):
+                _fail('vehicle-ball-task-inactive')
+            if not _summer_tasks.claimable(task_id, projector._growth_values.get(11001, {}), now):
+                _fail('summer-pub-task-inactive')
+            if task_id in KADAS_LIMITED_TASK_IDS and not _kadas_tasks.limited_context(
+                    projector._growth_values.get(11001, {'activity_list': []}), now):
+                _fail('kadas-task-inactive')
+            if task_id in FRESH_PLOT_EXTRA_RULES and projector._growth_values.get(0) != {'fresh_policy_version': 10}:
+                _fail("batch-task-unsupported")
             rule_type, _need, _rewards, activity_id = TASK_RULES[task_id]
+            if task_type == 3002 and task_id not in RESIDENT_TASK_IDS:
+                _fail('batch-task-unsupported')
+            if task_type == 211 and task_id not in RESIDENT_TASK_IDS:
+                _fail('batch-task-unsupported')
+            if task_type in ROGUE_TASK_TYPES and task_id not in ROGUE_TASK_IDS:
+                _fail('batch-task-unsupported')
             if task_type == 0:
-                if (activity_id != 0 or rule_type not in EXPLICIT_BATCH_TASK_TYPES):
+                if (activity_id != 0 or (rule_type not in EXPLICIT_BATCH_TASK_TYPES
+                        and task_id not in RESIDENT_TASK_IDS)):
                     _fail("batch-task-unsupported")
             elif task_type == PASSPORT_MULTIPLE_TASK_TYPE:
                 if activity_id != 0 or rule_type not in (7, 8):
@@ -2030,11 +4569,41 @@ def _batch_task_candidates(projector: TaskProjector, request: dict, now: int):
             return []
         chosen = []
         for task_id, rule in sorted(TASK_RULES.items()):
+            if task_type == 3002 and task_id not in RESIDENT_TASK_IDS:
+                continue
+            if task_type == 211 and task_id not in RESIDENT_TASK_IDS:
+                continue
+            if task_type in ROGUE_TASK_TYPES and task_id not in ROGUE_TASK_IDS:
+                continue
             if rule[0] != task_type:
                 continue
             row = projector.tasks.get(task_id)
             if row is None:
                 continue
+            if task_id in ASH_TASK_IDS and not _ash_progress.claimable(
+                    task_id, projector._growth_values.get(11001, {'activity_list': []}), now):
+                continue
+            if task_id in SKULD_TASK_IDS and not _skuld_progress.claimable(
+                    task_id, projector._growth_values.get(11001, {'activity_list': []}), now):
+                continue
+            if task_id in OSIRIS_TASK_IDS and not _osiris_progress.claimable(
+                    task_id, projector._growth_values.get(11001, {'activity_list': []}), now):
+                continue
+            if not _summer_tasks.claimable(task_id, projector._growth_values.get(11001, {}), now):
+                continue
+            if not _vehicle_ball_tasks.claimable(task_id,
+                    projector._growth_values.get(11001, {'activity_list': []}), now):
+                continue
+            if task_id in KADAS_LIMITED_TASK_IDS and not _kadas_tasks.limited_context(
+                    projector._growth_values.get(11001, {'activity_list': []}), now):
+                continue
+            if task_id in MODERN_NEWBIE_TASK_IDS:
+                try:
+                    projector.require_modern_newbie_claim(task_id, now)
+                except ValueError as error:
+                    if str(error).endswith('newbie-task-locked'):
+                        continue
+                    raise
             _type, need, _rewards, _activity = rule
             if (row["complete_flag"] == 0 and row["progress"] >= need and
                     (row["expired_timestamp"] == 0 or now <= row["expired_timestamp"])):
@@ -2107,10 +4676,11 @@ def _claim_settings_rows(connection, frame, plan, settings, now, seed_values,
         {"kind": "task_activity_reward", "target_id": target, "items": [], "timestamp": now}
         for target in box_targets
     ]
-    transactions.extend(
-        {"kind": "task_reward", "target_id": task_id, "items": [], "timestamp": now}
-        for task_id in task_ids
-    )
+    from v5_server.business.h08_item_grants import build_task_grant_transactions
+    try:
+        transactions.extend(build_task_grant_transactions(plan, settings, task_ids, now))
+    except (ValueError, InitializationError):
+        return _task_rejection_reply(connection, frame)
     if len(transactions) > 128:
         return _task_rejection_reply(connection, frame)
     candidate = clone_provider_value(settings)
@@ -2119,11 +4689,15 @@ def _claim_settings_rows(connection, frame, plan, settings, now, seed_values,
         _day, _days, initial, sources = plan._daily_sign_snapshot(
             now, settings, include_role_transactions=False,
         )
+        before_overlays, after_overlays = {}, {}
+        before_options = {'provider_overlays': before_overlays} if any(
+            tx['kind'] in ('task_instance_reward', 'task_provider_reward') for tx in transactions) else {}
+        after_options = {'provider_overlays': after_overlays} if before_options else {}
         _own, before, _before_sources, _before_rewards = plan._role_projection(
-            now, settings, initial, sources,
+            now, settings, initial, sources, **before_options,
         )
         _own, after, final_sources, row_rewards = plan._role_projection(
-            now, candidate, initial, sources,
+            now, candidate, initial, sources, **after_options,
         )
         after_projector = project_task_state(
             seed_values, candidate, now, checkpoint=checkpoint,
@@ -2140,6 +4714,8 @@ def _claim_settings_rows(connection, frame, plan, settings, now, seed_values,
         changed, after, final_sources, seed_values,
         total_exp=after_projector.total_exp if xp_changed else None,
     )
+    inventory = _add_task_instances(inventory, before_overlays, after_overlays, seed_values)
+    inventory = _add_task_profile(inventory, before_overlays, after_overlays, seed_values)
     if inventory is not None:
         notifications.append(inventory)
     progress_notification = task_progress_notifications(
@@ -2147,6 +4723,8 @@ def _claim_settings_rows(connection, frame, plan, settings, now, seed_values,
     )
     if progress_notification is not None:
         notifications.append(progress_notification)
+    if idol_weekly.TASKS.keys() & set(task_ids):
+        notifications.append(idol_weekly.notification(plan, after_projector, seed_values, now))
     setting = ("role_transactions", (transactions, settings["revision"]))
     return _encode_task_success(
         connection,
@@ -2184,6 +4762,11 @@ def handle_task_rpc(connection, frame):
     except ValueError as error:
         connection._reject(frame.command, str(error))
 
+    if (frame.command == 28010 and request.get('id') == 60401 or frame.command == 28014 and
+            (request.get('id_list') == [60401] and request['type'] in (0, 210)
+             or request['type'] == 210 and not request['id_list'])):
+        from .h08_return_rewards import submit_task
+        return submit_task(connection, frame, plan, now, settings, before_projector.tasks.get(60401))
     if frame.command == 28014:
         if request["type"] in (8, PASSPORT_MULTIPLE_TASK_TYPE):
             try:
@@ -2240,23 +4823,33 @@ def handle_task_rpc(connection, frame):
     target = request["id"]
     rule = TASK_RULES.get(target) if type(target) is int else None
     row = before_projector.tasks.get(target) if type(target) is int else None
-    if rule is None or rule[3] != 0 or row is None:
+    if rule is None or (rule[3] != 0 and target not in RESIDENT_TASK_IDS) or row is None:
+        return _task_rejection_reply(connection, frame)
+    if target in FRESH_PLOT_EXTRA_RULES and seed_values.get(0) != {'fresh_policy_version': 10}:
         return _task_rejection_reply(connection, frame)
     duplicate = row["complete_flag"] == 1
-    transaction = {"kind": "task_reward", "target_id": target, "items": [], "timestamp": now}
+    transaction = None
     notifications, rewards = [], []
     if not duplicate:
+        from v5_server.business.h08_item_grants import build_task_grant_transactions
+        try:
+            transaction = build_task_grant_transactions(plan, settings, [target], now)[0]
+        except (ValueError, InitializationError):
+            return _task_rejection_reply(connection, frame)
         candidate = clone_provider_value(settings)
         candidate["role_transactions"].append(transaction)
         try:
             _day, _days, initial, sources = plan._daily_sign_snapshot(
                 now, settings, include_role_transactions=False,
             )
+            before_overlays, after_overlays = {}, {}
+            before_options = {'provider_overlays': before_overlays} if transaction['kind'] in ('task_instance_reward', 'task_provider_reward') else {}
+            after_options = {'provider_overlays': after_overlays} if before_options else {}
             _own, before, _before_sources, _before_rewards = plan._role_projection(
-                now, settings, initial, sources,
+                now, settings, initial, sources, **before_options,
             )
             _own, after, final_sources, row_rewards = plan._role_projection(
-                now, candidate, initial, sources,
+                now, candidate, initial, sources, **after_options,
             )
             after_projector = project_task_state(
                 seed_values, candidate, now, checkpoint=checkpoint,
@@ -2275,9 +4868,13 @@ def handle_task_rpc(connection, frame):
             changed, after, final_sources, seed_values,
             total_exp=after_projector.total_exp if xp_changed else None,
         )
+        inventory = _add_task_instances(inventory, before_overlays, after_overlays, seed_values)
+        inventory = _add_task_profile(inventory, before_overlays, after_overlays, seed_values)
         if inventory is not None:
             notifications.append(inventory)
         rewards = row_rewards[-1]
+        if target in idol_weekly.TASKS:
+            notifications.append(idol_weekly.notification(plan, after_projector, seed_values, now))
     return _encode_task_success(
         connection,
         frame, 28011, "p28_pb.sc_28011", "local_task_claimed",
@@ -2292,6 +4889,7 @@ __all__ = [
     "WEEKLY_ACTIVITY_BOXES",
     "WEEKLY_ACTIVITY_BOX_TARGETS",
     "ACTIVITY_BOX_TARGETS",
+    "CORE_NORMAL_C495_TASK_IDS",
     "DAILY_TASK_IDS",
     "FATIGUE_UPGRADE_REWARD",
     "ITEM_SOURCES",
@@ -2299,6 +4897,7 @@ __all__ = [
     "PERMANENT_TASK_TYPES",
     "PASSPORT_WEEKLY_TASK_IDS",
     "RULES_SHA256",
+    "ROGUE_CARD_TASK_IDS",
     "SOURCE_SHA256",
     "TASK_RULES",
     "TaskProjector",

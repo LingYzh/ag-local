@@ -23,8 +23,9 @@ def setup():
     values[58169] = {"hero_pos_list": []}
     for hero in provider["backhome_hero"]:
         hero["fatigue"] = 140
-    own = {"hero_info_list": [{"hero_base_info": {"id": h["hero_id"]}, "unlock": 1}
+    own = {"hero_info_list": [{"hero_base_info": {"id": h["hero_id"], "level": 80}, "unlock": 1}
                               for h in provider["backhome_hero"]]}
+    values[14009] = copy.deepcopy(own)
     balances, sources = fixture.balances_and_sources(values)
     return values, own, balances, sources
 
@@ -34,6 +35,33 @@ def wire(ids, duration=480):
 
 
 class Tests(unittest.TestCase):
+    def test_public_owned_archive_authorizes_display_form_without_acquisition(self):
+        from v5_server.business.h07_archive_texts import ARCHIVE_HERO_IDS
+        from v5_server.business import h09_canteen_staff as staff
+        values, own, balances, sources = setup()
+        values[58001]['canteens'][0]['entrust'][0].update(hero_list=[], start_time=0)
+        row = values[58001]['backhome_hero'][0]
+        form, archive = row['hero_id'], row['archives_id']
+        alternate = next(hero for hero in ARCHIVE_HERO_IDS[archive]
+            if hero != form and hero in staff.HERO_FRAGMENT_RULES
+            and staff.HERO_FRAGMENT_RULES[hero][1] == 0)
+        own = {'hero_info_list': [{'hero_base_info': {'id': alternate}, 'unlock': 1}]}
+        original = copy.deepcopy(own)
+        now = fixture.FIXTURE['claim_timestamp']
+        tx = draft.make_transaction_from_seed(58102, wire([archive]), now, values)
+        current = draft.Projector(values)
+        current.apply(tx, own, values, balances, sources)
+        self.assertEqual(own, original)
+        self.assertEqual(current._reserves[(4, 1)]['hero_list'], [form])
+        for invalid in ({'hero_info_list': []},
+                        {'hero_info_list': [{'hero_base_info': {'id': alternate}, 'unlock': 0}]},
+                        {'hero_info_list': [{'hero_base_info': {'id': 0xffffffff}, 'unlock': 1}]}):
+            other = draft.Projector(values)
+            before = copy.deepcopy((other.__dict__, balances, sources))
+            with self.assertRaisesRegex(ValueError, 'hero-unavailable'):
+                other.apply(tx, invalid, values, balances, sources)
+            self.assertEqual((other.__dict__, balances, sources), before)
+
     def test_wire_identity_normalization_and_atomic_alias_rejection(self):
         values, own, balances, sources = setup()
         now = fixture.FIXTURE["claim_timestamp"]
@@ -69,14 +97,17 @@ class Tests(unittest.TestCase):
         overlay = copy.deepcopy(values[58001])
         overlay["backhome_hero"][0]["archives_id"] = 0xfffffffe
         class Plan:
-            _seed = {"records": [{"command": 58001, "values": values[58001]}]}
+            _seed = {"records": [{"command": 58001, "values": values[58001]},
+                                  {"command": 14009, "values": values[14009]}]}
             def _daily_sign_snapshot(self, *args, **kwargs):
                 return None, None, {}, {}
             def _role_projection(self, *args, **kwargs):
                 self.asserted_commands = kwargs["provider_commands"]
                 kwargs["provider_overlays"][58001] = overlay
+                return values[14009], {}, {}, []
         plan = Plan()
         tx = draft.make_transaction_for_plan(58102, wire([0xfffffffe]), now, plan, {})
+        self.assertEqual(tx["kind"], "canteen_task_dispatch_v2")
         self.assertEqual(tx["request"]["hero_list"], [row["hero_id"]])
         self.assertEqual(plan.asserted_commands, {58001})
         self.assertIsNone(draft.make_transaction_for_plan(58102, wire([row["archives_id"]]), now, plan, {}))

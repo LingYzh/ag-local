@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from tools.deploy.first_run import encode, json_new, sqlite_baseline
 from tools.lab import local_service_binding as binding
 
 
@@ -13,6 +14,24 @@ def raw(value):
 
 
 class GeneratedArchiveBindingTests(unittest.TestCase):
+    def test_sqlite_baseline_has_a_matching_run_manifest(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            phase = {
+                'cwd': str(root),
+                'runtime': {'lock': json_new(root / 'lock.json', {})},
+                'environment': {'TEMP': str(root), 'TMP': str(root)},
+                'artifacts': {'sdk_probe_config': json_new(root / 'probe.json', {})},
+            }
+            before = deepcopy(phase)
+            settings = json_new(root / 'settings-config.json', {'format_version': 8})
+            sql_phase = sqlite_baseline(root, phase, settings)
+            binding._manifest_run_paths(sql_phase)
+            run_manifest = Path(sql_phase['cwd']) / 'binding' / 'phase-manifest.json'
+            self.assertEqual(run_manifest.read_bytes(), encode(sql_phase))
+            self.assertEqual(sql_phase['artifacts']['settings_store_config'], settings)
+            self.assertEqual(phase, before)
+
     def fixture(self, root):
         seed = {"format_version": 6, "origin": "generated-local-new-account",
                 "initialization_policy_sha256": "b" * 64, "preset_sha256": "c" * 64}

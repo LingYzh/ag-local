@@ -89,6 +89,16 @@ RULES_DOCUMENT = {
         "qualification": "60201.activity_id=3639701 and 60201.point >= each configured need",
         "receipt_effect": "append requested IDs only; omitted repeated reward_list is []",
         "economy": "do not consume point or need_item_id=79",
+        "seed_owner": (
+            "Select only seed records with command=60201 and values.activity_id=3639701; "
+            "ignore other 60201 activities and reject duplicate Ash rows."
+        ),
+        "point_sync": (
+            "Observe actual item-79 balance as strict int 0..INT32_MAX. "
+            "For an existing Ash provider, update only point while preserving reward_list "
+            "and other fields. Create the empty provider only when fresh=True; never "
+            "reconstruct legacy claim history from a missing provider."
+        ),
         "activity_window": (
             "Require one schema-valid 11001 activity row for 3639701. "
             "stop_time=0 is active; otherwise now<=stop_time and state=1. "
@@ -224,6 +234,27 @@ def _read_activity_provider(value: object) -> tuple[dict, int, list[int]]:
     candidate = deepcopy(value)
     candidate.setdefault("reward_list", [])
     return candidate, point, list(receipts)
+
+
+def select_seed_provider(records: object) -> dict | None:
+    """Return the detached Ash 3639701 provider from seed records, if present."""
+    if type(records) is not list:
+        _fail("seed-records-invalid")
+    selected = None
+    for record in records:
+        if (type(record) is not dict
+                or type(record.get("command")) is not int
+                or record.get("command") != PROVIDER_COMMAND):
+            continue
+        provider = record.get("values")
+        if type(provider) is not dict:
+            _fail("seed-provider-invalid")
+        if provider.get("activity_id") != rules.ACTIVITY_ID:
+            continue
+        if selected is not None:
+            _fail("seed-provider-duplicate")
+        selected, _point, _receipts = _read_activity_provider(provider)
+    return selected
 
 
 def allowed_targets(values: object) -> dict[str, set[int]]:
@@ -383,8 +414,33 @@ class Projector:
 
     def __init__(self, values: object):
         provider = values.get(PROVIDER_COMMAND) if type(values) is dict else None
-        self._provider = deepcopy(provider) if type(provider) is dict else None
+        self._provider = None
+        if (type(provider) is dict
+                and provider.get("activity_id") == rules.ACTIVITY_ID):
+            _validated, _point, _receipts = _read_activity_provider(provider)
+            self._provider = deepcopy(provider)
         self._response = {"result": 0, "reward_list": []}
+
+    def observe_ash_balance(self, point: object, *, fresh: bool = False) -> bool:
+        """Synchronize an observed item-79 balance without rebuilding legacy claims."""
+        if type(fresh) is not bool:
+            _fail("provider-fresh-flag-invalid")
+        if not _uint(point, maximum=INT32_MAX):
+            _fail("provider-point-invalid")
+        if self._provider is None:
+            if not fresh:
+                return False
+            candidate = {
+                "activity_id": rules.ACTIVITY_ID,
+                "point": point,
+                "reward_list": [],
+            }
+        else:
+            _validated, _old_point, _receipts = _read_activity_provider(self._provider)
+            candidate = deepcopy(self._provider)
+            candidate["point"] = point
+        self._provider = candidate
+        return True
 
     def preview(self, transaction: object, own: object, values: object,
                 *, shared: bool = False) -> tuple["Projector", dict, dict, dict]:
@@ -441,6 +497,7 @@ __all__ = [
     "NO_TASK_EFFECT", "NOTIFY_HERO", "NOTIFY_PROVIDER", "PROVIDER_COMMAND",
     "REPLAY_KEY", "RESULT_ONLY_RESPONSE", "RPC_SPECS", "RULES_DOCUMENT",
     "RULES_SHA256", "TRANSACTION_KINDS", "UINT32_MAX", "Projector",
-    "allowed_targets", "failure_response", "make_transaction", "validate_intent",
+    "allowed_targets", "failure_response", "make_transaction", "select_seed_provider",
+    "validate_intent",
     "validate_response",
 ]

@@ -8,8 +8,8 @@ import ArgonDesignDocs from './ArgonDesignDocs.vue'
 const UiPreview = defineAsyncComponent(() => import('@lingyzh/ui/preview'))
 defineEmits<{ back: [] }>()
 
-const { applyThemeFromDark } = useArgonTheme()
-const dark = ref(false)
+const { applyThemeFromDark, themeMode } = useArgonTheme()
+const dark = ref(themeMode.value === 'dark')
 const docMode = ref<'argon' | 'library'>(window.location.hash.startsWith('#/') ? 'library' : 'argon')
 const appRoot = ref<{ $el?: HTMLElement } | null>(null)
 let themeObserver: MutationObserver | null = null
@@ -45,6 +45,10 @@ watch(
     { immediate: true },
 )
 
+watch(themeMode, mode => {
+    dark.value = mode === 'dark'
+})
+
 onMounted(() => {
     window.addEventListener('hashchange', syncHashMode)
     const rootEl = appRoot.value?.$el
@@ -73,7 +77,7 @@ onUnmounted(() => {
         ref="appRoot"
         class="library-docs"
         :class="{ 'library-docs--library': isLibraryMode }"
-        :theme="dark ? 'dark' : undefined"
+        :theme="dark ? 'dark' : 'light'"
     >
         <header class="library-docs__toolbar">
             <div class="library-docs__brand">

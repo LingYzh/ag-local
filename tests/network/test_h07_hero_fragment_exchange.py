@@ -247,7 +247,10 @@ class HeroFragmentExchangeEvidenceTests(unittest.TestCase):
             14009: {"hero_info_list": [], "piece_list": []},
             17009: {"material_list": []},
         }
-        self.assertEqual(exchange.allowed_targets(values), {"hero_fragment_exchange": {1}})
+        targets = exchange.allowed_targets(values)
+        self.assertEqual(targets["hero_fragment_exchange"], {1})
+        self.assertEqual(targets["hero_fragment_unlock"], exchange.unlockable_heroes())
+        self.assertIn(1012, targets["hero_fragment_unlock"])
         self.assertEqual(exchange.allowed_targets({14009: values[14009]}), {})
         self.assertEqual(exchange.make_transaction(14032, {}, _NOW), _transaction())
         self.assertIsNone(exchange.make_transaction(14032, {"items": []}, _NOW))

@@ -5,6 +5,7 @@ import argparse
 import json
 import sys
 import unittest
+from contextlib import contextmanager, nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -13,6 +14,37 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.validation.provenance import provenance, source_hashes
 GROUPS = ("controlled_service", "network", "static_protocol", "evidence", "python_environment", "lab")
+
+
+@contextmanager
+def record_rpc_timings(output):
+    """Time the normal connection entry point, separately from socket and native UI timing."""
+    from time import perf_counter_ns
+    from unittest.mock import patch
+    from v5_server.business.h07_initialization import InitializationConnection
+    from v5_server.business.h07_local_initialization import _request_name, _request_result
+
+    original = InitializationConnection.handle
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("x", encoding="utf-8") as stream:
+        def timed(connection, frame):
+            plan = connection._plan
+            count = len(connection.events)
+            started = perf_counter_ns()
+            responses = original(connection, frame)
+            elapsed = perf_counter_ns() - started
+            result = _request_result(plan, frame, responses)
+            row = {
+                "event": "synthetic_rpc", "command": frame.command,
+                "name": _request_name(connection, frame.command, count),
+                "storage": "sqlite" if getattr(plan, "_sqlite_runtime", None) is not None else "fixture",
+                "result": result, "duration_ms": round(elapsed / 1_000_000, 3),
+            }
+            stream.write(json.dumps(row) + "\n")
+            return responses
+
+        with patch.object(InitializationConnection, "handle", timed):
+            yield
 
 
 class RecordingResult(unittest.TextTestResult):
@@ -40,6 +72,8 @@ class RecordingResult(unittest.TextTestResult):
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--rpc-timings", type=Path,
+                        help="Write per-call synthetic handler timings to a new JSONL file.")
     parser.add_argument("--group", action="append", choices=GROUPS,
                         help="Run only selected suites; default runs every required suite")
     args = parser.parse_args()
@@ -60,7 +94,8 @@ def main() -> int:
         if not groups[name]:
             parser.error(f"empty test group: {name}")
         suite.addTests(discovered)
-    result = unittest.TextTestRunner(verbosity=2, resultclass=RecordingResult).run(suite)
+    with record_rpc_timings(args.rpc_timings) if args.rpc_timings else nullcontext():
+        result = unittest.TextTestRunner(verbosity=2, resultclass=RecordingResult).run(suite)
     unchanged = before == source_hashes()
     report = {
         "timestamp": datetime.now(timezone.utc).isoformat(), "synthetic_only": True,

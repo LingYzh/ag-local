@@ -110,6 +110,18 @@ class H07ContinuousRewardsRpcTests(unittest.TestCase):
     def _decode(self, command: int, frame):
         return self.base.codec.decode(f"p{command // 1000}_pb.sc_{command}", frame.body)
 
+    def test_activity_sign_shares_seven_day_receipt(self):
+        first = self._request(11081, 1, self.initial_frames[-1].server_index,
+                              {'activity_id': 4400101})
+        self.assertEqual([f.command for f in first], [17023, 11082])
+        self.assertEqual(self._decode(11082, first[-1]), {
+            'result': 0, 'sign_num': 6, 'today_buy_num': 0, 'left_sign_time': 0,
+            'item_list': [{'id': 24, 'num': 100}]})
+        saved = self.plan._settings_store.snapshot()
+        second = self._request(11010, 2, first[-1].server_index, {'activity_id': 4400101})
+        self.assertEqual([f.command for f in second], [11011])
+        self.assertEqual(self.plan._settings_store.snapshot(), saved)
+
     def test_all_three_claims_are_independent_and_survive_reopen(self):
         initial = self.base._decode_initial(self.initial_frames)
         self.assertEqual(initial[11015]["sign_count"], 5)

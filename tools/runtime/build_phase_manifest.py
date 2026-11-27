@@ -19,6 +19,103 @@ INITIALIZATION_PHASE = "initialization"
 INITIALIZATION_ENABLED_PHASES = ["sdk", "gateway", "authentication", "initialization"]
 INITIALIZATION_LISTENERS = {"sdk", "gateway", "authentication"}
 INITIALIZATION_REQUIRED_ROLES = {"schema", "login_plan", "seed", "content_config"}
+H09_RUNTIME_MODULES = frozenset("v5_server.business." + name for name in (
+    "h09_history", "h09_sqlite_schema", "h09_sqlite_store", "h09_state_schema", "h09_state_codec",
+    "h09_state_parts", "h09_runtime_state", "h09_settings_store", "h09_receipts", "h09_confirmed_effects", "h09_actual_login"))
+CORE_H09_RUNTIME_MODULES = H09_RUNTIME_MODULES | frozenset('v5_server.business.' + name for name in (
+    'h09_draw_rules', 'h09_hero_appearance', 'h09_hero_appearance_rules',
+    'h09_resident_music', 'h09_resident_music_rules',
+    'h09_newbie_task_data', 'h09_newbie_lifecycle',
+    'h09_ash', 'h09_ash_data', 'h09_ash_projector', 'h09_ash_adapter',
+    'h09_ash_battle', 'h09_ash_receipts', 'h09_ash_shared_progress',
+    'h09_skuld', 'h09_skuld_data', 'h09_skuld_projector', 'h09_skuld_adapter',
+    'h09_skuld_battle', 'h09_skuld_receipts', 'h09_skuld_shared_progress',
+    'h09_osiris', 'h09_osiris_data', 'h09_osiris_seed', 'h09_osiris_projector', 'h09_osiris_adapter', 'h09_osiris_battle', 'h09_osiris_receipts', 'h09_osiris_shared_progress',
+    'h09_newbie_v3', 'h09_newbie_v3_data', 'h09_newbie_v3_grants', 'h09_newbie_v3_tasks', 'h09_newbie_v3_facts', 'h09_newbie_v3_events', 'h09_newbie_v3_projector', 'h09_newbie_v3_adapter', 'h09_newbie_v3_receipts',
+    'h09_newbie_v3_completion',
+    'h09_hodur_data', 'h09_hodur', 'h09_hodur_projector', 'h09_hodur_tasks', 'h09_hodur_adapter', 'h09_hodur_battle', 'h09_hodur_receipts',
+    'h09_tower_data', 'h09_tower', 'h09_tower_grants', 'h09_tower_projector', 'h09_tower_tasks', 'h09_tower_adapter', 'h09_tower_battle', 'h09_tower_receipts',
+    'h09_teaching_data', 'h09_teaching_player', 'h09_teaching_progress', 'h09_teaching_owner', 'h09_teaching_tasks', 'h09_teaching_adapter', 'h09_teaching_battle', 'h09_teaching_receipts',
+    'h09_birthday_rules',
+    'h09_profile_expiry',
+    'h09_core_verification_data', 'h09_core_verification_grants', 'h09_core_normal',
+    'h09_core_normal_projector', 'h09_core_normal_receipts', 'h09_core_normal_adapter', 'h09_core_normal_battle',
+    'h09_core_verification_conditions', 'h09_core_challenge_scope', 'h09_core_challenge',
+    'h09_core_challenge_projector', 'h09_core_challenge_adapter', 'h09_core_challenge_battle',
+    'h09_dream_advance_rules', 'h09_dream_normal_data', 'h09_dream_normal_rules', 'h09_mythic_normal_rules', 'h09_newbie_sign',
+    'h09_warchess', 'h09_warchess_rules', 'h09_warchess_hex_rules', 'h09_warchess_data_rules',
+    'h09_warchess_data_maps_a', 'h09_warchess_data_maps_b',
+    'h09_warchess_adapter', 'h09_warchess_battle',
+    'h09_backhome_skill_rules', 'h09_backhome_skills', 'h09_canteen_human',
+    'h09_canteen_human_receipts', 'h09_canteen_staff',
+    'h09_polyhedron', 'h09_polyhedron_rules', 'h09_polyhedron_data_contract',
+    'h09_polyhedron_data_cfg', 'h09_polyhedron_data_catalog', 'h09_polyhedron_data_trials',
+    'h09_polyhedron_projector', 'h09_polyhedron_adapter', 'h09_polyhedron_receipts', 'h09_polyhedron_battle',
+    'h09_polyhedron_task_rules', 'h09_pinball', 'h09_pinball_rules',
+    'h09_pinball_projector', 'h09_pinball_adapter', 'h09_pinball_receipts', 'h09_pinball_task_rules',
+    'h09_dorm_skill_effects', 'h09_pinball_battle_rules', 'h09_pinball_battle', 'h09_chapter_empty_team',
+    'h09_rogueteam_activity_rules', 'h09_rogueteam_intents',
+    'h09_rogueteam_outside', 'h09_rogueteam_point_rules',
+    'h09_rogueteam_progression', 'h09_rogueteam_progression_data',
+    'h09_rogueteam_projector', 'h09_rogueteam_random',
+    'h09_rogueteam_receipts', 'h09_rogueteam_adapter',
+    'h09_rogueteam_rules', 'h09_rogueteam_data', 'h09_rogueteam_event_data',
+    'h09_rogueteam', 'h09_rogueteam_events', 'h09_rogueteam_pool301',
+    'h09_rogueteam_heroes', 'h09_rogueteam_trial_rules', 'h09_rogueteam_controls',
+    'h09_rogueteam_preparation', 'h09_rogueteam_tactics', 'h09_rogueteam_tactic_bag',
+    'h09_rogueteam_task_data', 'h09_rogueteam_task_rules', 'h09_rogueteam_active',
+    'h09_rogueteam_run_state', 'h09_rogueteam_run_actions', 'h09_rogueteam_shared_progress',
+    'h09_rogueteam_run_facts', 'h09_rogueteam_presentation', 'h09_rogueteam_battle_actions',
+    'h09_rogueteam_window_actions', 'h09_rogueteam_player', 'h09_rogueteam_battle',
+    'h09_rogueteam_room_actions', 'h09_birthday_mail',
+    'h09_vehicle_ball', 'h09_vehicle_ball_adapter', 'h09_vehicle_ball_data',
+    'h09_vehicle_ball_projector', 'h09_vehicle_ball_receipts', 'h09_vehicle_ball_rules', 'h09_vehicle_ball_task_rules',
+    'h09_summer_pub', 'h09_summer_pub_adapter', 'h09_summer_pub_battle', 'h09_summer_pub_data',
+    'h09_summer_pub_projector', 'h09_summer_pub_receipts', 'h09_summer_pub_tasks', 'h09_summer_pub_teams',
+    'h09_kadas_adapter', 'h09_kadas_data', 'h09_kadas_projector', 'h09_kadas_race', 'h09_kadas_task_rules',
+    'h09_autochess_adapter', 'h09_autochess_battle', 'h09_autochess_combat',
+    'h09_autochess_combat_data', 'h09_autochess_enemy', 'h09_autochess_enemy_data',
+    'h09_autochess_positions', 'h09_autochess_preparation', 'h09_autochess_progress',
+    'h09_autochess_progress_data', 'h09_autochess_projector', 'h09_autochess_props',
+    'h09_autochess_receipts', 'h09_autochess_round', 'h09_autochess_session',
+    'h09_autochess_shop', 'h09_autochess_shop_data',
+    'h09_summer_board_activity', 'h09_summer_board_adapter', 'h09_summer_board_battle',
+    'h09_summer_board_board', 'h09_summer_board_chance', 'h09_summer_board_data',
+    'h09_summer_board_games', 'h09_summer_board_movement', 'h09_summer_board_nested',
+    'h09_summer_board_npc', 'h09_summer_board_points', 'h09_summer_board_progress',
+    'h09_summer_board_projector', 'h09_summer_board_props', 'h09_summer_board_session',
+    'h09_summer_board_support',
+    'h09_quanzhou', 'h09_quanzhou_adapter', 'h09_quanzhou_battle', 'h09_quanzhou_data',
+    'h09_quanzhou_projector', 'h09_quanzhou_receipts', 'h09_quanzhou_trial_data',
+    'h09_quanzhou_contract_data',
+    'h09_rogue_card_adapter', 'h09_rogue_card_data', 'h09_rogue_card_projector',
+    'h09_rogue_card_receipts', 'h09_rogue_card_rules', 'h09_rogue_card_task_rules', 'h09_profile_expiry_notices',
+    'h09_sphero_adapter', 'h09_sphero_battle', 'h09_sphero_data',
+    'h09_sphero_leisure_data', 'h09_sphero_projector', 'h09_sphero_receipts',
+    'h09_pt_scroll', 'h09_pt_scroll_battle', 'h09_pt_scroll_data', 'h09_pt_scroll_rules', 'h09_rhythm_game', 'h09_limited_draw', 'h09_limited_draw_data',
+    'h09_cultivate_data', 'h09_cultivate_hero', 'h09_cultivate_adapter',
+    'h09_canteen_manual_receipts'))
+PRE_ACTUAL_LOGIN_H09_MODULES = H09_RUNTIME_MODULES - {'v5_server.business.h09_actual_login'}
+PRE_CULTIVATE_H09_MODULES = CORE_H09_RUNTIME_MODULES - {
+    'v5_server.business.h09_cultivate_data',
+    'v5_server.business.h09_cultivate_hero',
+    'v5_server.business.h09_cultivate_adapter',
+    'v5_server.business.h09_canteen_manual_receipts',
+}
+PRE_RHYTHM_H09_MODULES = PRE_CULTIVATE_H09_MODULES - {'v5_server.business.h09_rhythm_game', 'v5_server.business.h09_limited_draw', 'v5_server.business.h09_limited_draw_data'}
+PRE_PT_H09_MODULES = frozenset(n for n in PRE_RHYTHM_H09_MODULES if not n.startswith('v5_server.business.h09_pt_scroll'))
+PRE_SPHERO_H09_MODULES = frozenset(n for n in PRE_PT_H09_MODULES if not n.startswith('v5_server.business.h09_sphero_'))
+PRE_EXPIRY_NOTICE_H09_MODULES = PRE_SPHERO_H09_MODULES - {'v5_server.business.h09_profile_expiry_notices'}
+PRE_ROGUE_CARD_H09_MODULES = frozenset(n for n in PRE_EXPIRY_NOTICE_H09_MODULES if not n.startswith('v5_server.business.h09_rogue_card_'))
+PRE_QUANZHOU_H09_MODULES = frozenset(n for n in PRE_ROGUE_CARD_H09_MODULES if not n.startswith('v5_server.business.h09_quanzhou'))
+PRE_BOARD_H09_MODULES = frozenset(n for n in PRE_QUANZHOU_H09_MODULES if not n.startswith('v5_server.business.h09_summer_board_'))
+PRE_AUTOCHESS_H09_MODULES = frozenset(n for n in PRE_BOARD_H09_MODULES if not n.startswith('v5_server.business.h09_autochess_'))
+PRE_KADAS_H09_MODULES = frozenset(n for n in PRE_AUTOCHESS_H09_MODULES if not n.startswith('v5_server.business.h09_kadas'))
+PRE_SUMMER_H09_MODULES = frozenset(n for n in PRE_KADAS_H09_MODULES if not n.startswith('v5_server.business.h09_summer_pub'))
+PRE_VEHICLE_H09_MODULES = frozenset(n for n in PRE_SUMMER_H09_MODULES if not n.startswith('v5_server.business.h09_vehicle_ball'))
+PRE_BIRTHDAY_MAIL_H09_MODULES = PRE_VEHICLE_H09_MODULES - {'v5_server.business.h09_birthday_mail'}
+PRE_BIRTHDAY_H09_MODULES = PRE_BIRTHDAY_MAIL_H09_MODULES - {'v5_server.business.h09_birthday_rules'}
+
 
 
 def file_spec(path):
@@ -31,6 +128,14 @@ def file_spec(path):
 
 
 def _validate_initialization_config(config):
+    modules = config["modules"]
+    if type(modules) is not dict or any(type(name) is not str for name in modules):
+        raise ValueError("initialization modules invalid")
+    h09_modules = {name for name in modules if name.startswith("v5_server.business.h09_")}
+    if h09_modules and h09_modules not in (PRE_ACTUAL_LOGIN_H09_MODULES, H09_RUNTIME_MODULES,
+                                           PRE_BIRTHDAY_H09_MODULES, PRE_BIRTHDAY_MAIL_H09_MODULES, PRE_VEHICLE_H09_MODULES, PRE_SUMMER_H09_MODULES, PRE_KADAS_H09_MODULES, PRE_AUTOCHESS_H09_MODULES, PRE_BOARD_H09_MODULES, PRE_QUANZHOU_H09_MODULES,
+                                           PRE_ROGUE_CARD_H09_MODULES, PRE_EXPIRY_NOTICE_H09_MODULES, PRE_SPHERO_H09_MODULES, PRE_PT_H09_MODULES, PRE_RHYTHM_H09_MODULES, PRE_CULTIVATE_H09_MODULES, CORE_H09_RUNTIME_MODULES):
+        raise ValueError("initialization h09 module set invalid")
     listeners = config["listeners"]
     if not isinstance(listeners, list) or len(listeners) not in (3, 4):
         raise ValueError("initialization requires three TCP groups and optional battle_udp")

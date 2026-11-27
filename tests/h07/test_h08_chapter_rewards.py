@@ -228,6 +228,52 @@ class ChapterStarRewardTests(unittest.TestCase):
         self.assertEqual(harness.plan._settings_store.snapshot()["revision"], 2)
         self.assertEqual(len(harness.plan._settings_store.snapshot()["role_transactions"]), 2)
 
+    def test_nine_ten_chest_thresholds_and_rpc_rewards_use_configured_items(self):
+        self.assertEqual(chapter._CHAPTER_RULES[10109][1], (9, 18, 32))
+        self.assertEqual(chapter._CHAPTER_RULES[10110][1], (13, 26, 51))
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        role_values = _role_values()
+        values = _values(claims=[])
+        values[14009] = role_values[14009]
+        values[52001] = role_values[52001]
+        values[24009] = {"user_chapter_list": [
+            {"id": stage_id, "clear_times": 1, "star_list": [1, 1, 1]}
+            for stage_id in (list(range(1010901, 1010913))
+                             + list(range(1011001, 1011020)))
+        ]}
+        values[15009] = {
+            "currency_list": [{"id": 1, "num": 500}, {"id": 4, "num": 40}],
+            "last_fatigue_recover_time": _NOW - 100,
+        }
+        values[17009] = {"material_list": [
+            {"id": 40301, "num": 100}, {"id": 40802, "num": 10},
+        ]}
+        values[23009] = {"total_exp": 10_000}
+        harness = _ChapterRewardRpcHarness(
+            Path(temporary.name) / "chapter-nine-ten.json", self.codec, values,
+        )
+        self.addCleanup(harness.plan._settings_store.close)
+
+        _request, frames = harness.request(1, 0, {"id": 10109, "treasure_id": 3})
+        first = self._decode_rpc(24015, frames[-1])
+        self.assertEqual(first, {"result": 0, "reward_list": [
+            {"id": 1, "num": 40}, {"id": 40301, "num": 30}, {"id": 40802, "num": 3},
+        ]})
+        _request, frames = harness.request(
+            2, frames[-1].server_index, {"id": 10110, "treasure_id": 3},
+        )
+        second = self._decode_rpc(24015, frames[-1])
+        self.assertEqual(second, {"result": 0, "reward_list": [
+            {"id": 1, "num": 40}, {"id": 40301, "num": 30}, {"id": 40802, "num": 3},
+        ]})
+        before_duplicate = harness.plan._settings_store.snapshot()
+        _request, frames = harness.request(
+            3, frames[-1].server_index, {"id": 10110, "treasure_id": 3},
+        )
+        self.assertEqual(self._decode_rpc(24015, frames[-1])["result"], 2)
+        self.assertEqual(harness.plan._settings_store.snapshot(), before_duplicate)
+
     def test_fixed_contract_and_protocol_shapes(self):
         self.assertEqual(chapter.PROVIDER_COMMAND, 24017)
         self.assertFalse(chapter.RESULT_ONLY_RESPONSE)
@@ -315,7 +361,7 @@ class ChapterStarRewardTests(unittest.TestCase):
 
     def test_invalid_requests_claim_provider_and_progress_are_rejected(self):
         for request in (
-            {"id": 10301, "treasure_id": 1},
+            {"id": 10200, "treasure_id": 1},  # no configured stages or rewards
             {"id": 10300, "treasure_id": 0},
             {"id": 10300, "treasure_id": 4},
             {"id": True, "treasure_id": 1},
@@ -412,10 +458,34 @@ class ChapterStarRewardTests(unittest.TestCase):
 
     def test_failure_response_and_allowed_targets_are_bounded(self):
         values = _values()
-        self.assertEqual(chapter.allowed_targets(values), {"chapter_star_reward": {10300}})
+        chapters = {*range(10100, 10126), *range(10201, 10212), *range(10300, 10306),
+                    11112, 11113, 11115, 11116, 11117, 11118, 11120, 11121, 11123,
+                    12112, 12113, 12115, 12121}
+        self.assertEqual(chapter.allowed_targets(values), {"chapter_star_reward": chapters})
         self.assertEqual(chapter.allowed_targets({24017: values[24017]}), {"chapter_star_reward": set()})
         self.assertEqual(chapter.failure_response(24014, {}, 0), {"result": 2, "reward_list": []})
         self.assertEqual(chapter.failure_response(24014, {}, 9), {"result": 9, "reward_list": []})
+
+    def test_hard_chest_uses_only_its_stage_stars_and_pays_its_configured_items_once(self):
+        values = _values()
+        progress = values[24009]["user_chapter_list"]
+        progress.extend({"id": stage, "clear_times": 1, "star_list": [1, 1, 1]}
+                        for stage in range(1020101, 1020107))
+        progress[-1]["star_list"][-1] = 0
+        wallet, sources = _inventory(values)
+        projector = chapter.Projector(values)
+        request = {"id": 10201, "treasure_id": 3}
+        transaction = chapter.make_transaction(24014, request, 1)
+        with self.assertRaisesRegex(ValueError, "stars-insufficient"):
+            projector.apply(transaction, {}, values, wallet, sources)
+        progress[-1]["star_list"][-1] = 1
+        expected = [{"id": 1, "num": 50}, {"id": 40301, "num": 100}, {"id": 40803, "num": 1}]
+        self.assertEqual(projector.apply(transaction, {}, values, wallet, sources), expected)
+        self.assertTrue(chapter.validate_response(24014, request, {"result": 0, "reward_list": expected}))
+        self.assertEqual((wallet[40803], sources[40803]), (1, 17009))
+        with self.assertRaisesRegex(ValueError, "already-claimed"):
+            projector.apply(transaction, {}, values, wallet, sources)
+        self.assertEqual(wallet[40803], 1)
 
 
 if __name__ == "__main__":

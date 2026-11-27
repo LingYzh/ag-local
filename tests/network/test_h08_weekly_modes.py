@@ -71,10 +71,25 @@ class WeeklyModeTests(unittest.TestCase):
     def setUpClass(cls):
         cls.codec = Codec(_SCHEMA_PATH.read_bytes(), SCHEMA_SHA256)
 
+    def test_tier_ack_requires_an_already_delivered_matching_empty_queue(self):
+        from v5_server.business.h08_weekly_modes import _tier_ack_updates_menu
+        conn = SimpleNamespace(_plan=SimpleNamespace(_codec=self.codec))
+        prior = {'difficulty_id_can_choose':list(range(1,31)), 'now_difficulty':1,
+                 'is_new_difficulty':False, 'receive_reward':[], 'clear_list':[], 'challenge_info':[]}
+        current = dict(prior, now_difficulty=2)
+        self.assertFalse(_tier_ack_updates_menu(conn, prior, current))
+        conn._sent_black_zone_menu = self.codec.encode('p44_pb.sc_44023', prior)
+        self.assertTrue(_tier_ack_updates_menu(conn, prior, current))
+        self.assertFalse(_tier_ack_updates_menu(conn, prior, dict(current, receive_reward=[1])))
+        self.assertFalse(_tier_ack_updates_menu(conn, dict(prior, challenge_info=[
+            {'team_id':1,'clear_state':1,'use_time':20}]), current))
+        conn._sent_black_zone_menu = self.codec.encode('p44_pb.sc_44023', dict(prior, clear_list=[1]))
+        self.assertFalse(_tier_ack_updates_menu(conn, prior, current))
+
     def _harness(self, directory: tempfile.TemporaryDirectory | None = None, *,
                  path: Path | None = None, difficulty: int = 1,
                  sparse_black_zone: bool = False,
-                 available_tiers: list[int] | None = None):
+                 available_tiers: list[int] | None = None, unread_normal=False):
         if directory is None:
             directory = tempfile.TemporaryDirectory()
             self.addCleanup(directory.cleanup)
@@ -86,7 +101,7 @@ class WeeklyModeTests(unittest.TestCase):
             44019: {
                 "difficulty": 1001,
                 "open_difficulty_list": [1001, 1002, 1003],
-                "is_new_difficulty": 0,
+                "is_new_difficulty": unread_normal,
             },
             44023: {
                 "now_difficulty": difficulty,
@@ -220,6 +235,25 @@ class WeeklyModeTests(unittest.TestCase):
         frame = self._frame(harness, 54032, "p54_pb.cs_54032", {"battle_id": session.battle_id})
         return battle_rpc.handle_battle_rpc(harness.connection, frame)
 
+    def test_advance_101_real_battle_entry_and_settlement(self):
+        h = self._harness()
+        menu = self._rpc(h, 45202, {'select':101})
+        provider = self._decode(menu, 45101)
+        boss = provider['boss_list'][0]['id']
+        stage = rules.ALL_BOSS_RULES[boss]['stage_id']
+        common = seizure._common_info()
+        common.update({'type':100, 'dest':stage, 'activity_id':0, 'battle_times':1,
+                       'index':boss, 'battle_vs':305, 'opts':[]})
+        frame = self._frame(h, 54030, 'p54_pb.cs_54030',
+                            {'common_info':common, 'is_restarted_battle':0})
+        self.assertEqual([f.command for f in battle_rpc.handle_battle_rpc(h.connection, frame)],
+                         [54031,54003,54007])
+        session, _ = self._udp(h, outcome=1, elapsed_ms=43000, stat_count=1)
+        result = self._settle(h, session)
+        self.assertEqual(self._decode(result, 54033)['result'], 0)
+        provider = self._decode(result, 45101)
+        self.assertEqual(next(row for row in provider['boss_list'] if row['id']==boss)['max_point'],7000)
+
     def test_config_projection_covers_four_bosses_seven_difficulties_and_affix_bounds(self):
         self.assertEqual(len(rules.BOSS_RULES), 4)
         self.assertEqual(len(rules.DIFFICULTY_POINTS), 7)
@@ -285,7 +319,7 @@ class WeeklyModeTests(unittest.TestCase):
         self.assertEqual(projector._provider_updates[44023]["clear_list"], [2, 1])
         self.assertEqual(
             rules.black_zone_notification_provider(projected),
-            {"difficulty_id_can_choose": [1, 2, 29, 30], "now_difficulty": 1,
+            {"difficulty_id_can_choose": list(range(1, 31)), "now_difficulty": 1,
              "receive_reward": [7], "clear_list": [2, 1],
              "is_new_difficulty": False,
              "challenge_info": [
@@ -415,7 +449,7 @@ class WeeklyModeTests(unittest.TestCase):
         provider = self._decode(settlement, 44023)
         self.assertEqual(provider, {
             "now_difficulty": 1,
-            "difficulty_id_can_choose": [1, 2, 29, 30],
+            "difficulty_id_can_choose": list(range(1, 31)),
             "is_new_difficulty": False,
             "clear_list": [1],
             "challenge_info": [{"team_id": 1, "clear_state": 1, "use_time": 33}],
@@ -805,6 +839,43 @@ class WeeklyModeTests(unittest.TestCase):
                     self.assertEqual(session.mode, "dream_reconstruction")
                 self.assertEqual(acknowledgements[0].opcode, 134)
                 self.assertEqual(acknowledgements[1].opcode, 135)
+
+    def test_legacy_difficulty_read_clears_only_the_badge_and_retries_without_writing(self):
+        harness = self._harness(unread_normal=True)
+        self.assertEqual(self._decode(self._gear_rpc(harness, 44014, {}), 44015), {'result': 0})
+        cleared = harness.plan._settings_store.snapshot()
+        self.assertEqual(cleared['role_transactions'][-1]['kind'], 'mythic_difficulty_read_mark')
+        self.assertEqual(self._decode(self._gear_rpc(harness, 44014, {}), 44015), {'result': 0})
+        self.assertEqual(harness.plan._settings_store.snapshot(), cleared)
+
+    def test_empty_legacy_choices_stay_open_on_info_and_after_selection(self):
+        harness = self._harness(sparse_black_zone=True, available_tiers=[])
+        original = harness.plan._settings_store.snapshot()
+        info = self._rpc(harness, 44010, {})
+        self.assertEqual(self._decode(info, 44023)['difficulty_id_can_choose'], list(range(1, 31)))
+        self.assertEqual(harness.plan._settings_store.snapshot(), original)
+        selected = self._gear_rpc(harness, 44024, {'difficulty_id': 30})
+        self.assertEqual(self._decode(selected, 44025), {'result': 0})
+        refreshed = self._decode(self._rpc(harness, 44010, {}), 44023)
+        self.assertEqual(refreshed['now_difficulty'], 30)
+        self.assertEqual(refreshed['difficulty_id_can_choose'], list(range(1, 31)))
+        self.assertFalse(refreshed.get('clear_list'))
+        self.assertFalse(refreshed.get('receive_reward'))
+
+    def test_local_tiers_use_client_stages_and_preserve_earned_progress(self):
+        current = {'now_difficulty': 1, 'difficulty_id_can_choose': [1, 3], 'is_new_difficulty': False}
+        rotation = {'difficulty_id': 3, 'stage_id': list(rules.BLACK_ZONE_RULES[3]['stage_groups'][-1])}
+        old_roster = {'stage_list': [rotation]}
+        roster = rules.local_black_zone_roster(old_roster)
+        self.assertEqual(old_roster['stage_list'], [rotation])
+        self.assertEqual(rules.black_zone_stages({44021: roster}, 3), tuple(rotation['stage_id']))
+        for tier in range(1, 31):
+            selected, changed = rules.select_black_zone_tier({44021: roster, 44023: current}, tier)
+            self.assertEqual(changed, tier != 1)
+            values = {44021: roster, 44023: selected}
+            self.assertEqual(rules.black_zone_battle_selection(values, 1).advance_id, tier)
+            self.assertEqual(rules.claim_ids(44030, {}, values, cumulative_black_zone=True), [])
+        self.assertEqual(current['difficulty_id_can_choose'], [1, 3])
 
     def test_black_zone_completion_interleaves_with_44024_choice_and_cold_replay(self):
         directory = tempfile.TemporaryDirectory()

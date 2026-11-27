@@ -39,6 +39,11 @@ RULES_DOCUMENT = {
     "transaction_kind": "newbie_level_reward",
     "rpc": RPC_SPECS[59004][:3],
     "ownership_cap": "all five fixed levels when 59001 has a structurally valid required is_completed field; current eligibility is checked only during replay",
+    "ownership_policy": (
+        "partial owner of 59001 (owns newbie_level_reward.received_level_list only; replay_key=h08_newbie_level_rewards); "
+        "preview merges incoming 59001 via detached _merge before _read_provider, falling back to self._provider only when incoming 59001 is absent, "
+        "preserving sibling updates (trigger_time/newbie_sign/newbie_recharge_reward) while enforcing self._received_levels against duplicate claims"
+    ),
     "provider_effect": "append requested level to 59001.newbie_level_reward.received_level_list and preserve all sibling fields",
     "qualification": "is_completed in {0,1}; trigger_time is positive and <= server now; now < trigger_time + 60 days; 12009.user_level >= level; level is unclaimed",
     "reward_router": "h08_item_grants; type 3 fragments in 14009 and type 9 servant in 46011, with absolute 17023 notification; no wallet delta",
@@ -352,7 +357,10 @@ class Projector:
         validate_intent(transaction)
         if type(own) is not dict or type(values) is not dict:
             _fail("projection-invalid")
-        source = self._provider if self._provider is not None else values.get(PROVIDER_COMMAND)
+        merged = self._merge(dict(values), detached=True)
+        source = merged.get(PROVIDER_COMMAND)
+        if source is None:
+            source = self._provider
         provider, reward_state, received = _read_provider(source)
         level = transaction["target_id"]
         _qualify(level, transaction["timestamp"], own, values, provider, received)

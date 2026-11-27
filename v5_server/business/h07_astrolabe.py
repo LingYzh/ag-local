@@ -325,6 +325,14 @@ def _hero_astrolabe_state(hero_id: int, hero: dict):
     return base, unlocked_set, using, capacity
 
 
+def already_equipped(own, request):
+    """An omitted list in an old save represents an empty configuration."""
+    hero_id = request["hero_id"]
+    hero = _owned_hero(_hero_rows(own), hero_id)
+    _, _, using, _ = _hero_astrolabe_state(hero_id, hero)
+    return using == request["astrolabe_id_list"]
+
+
 def _teaching_clear(values: dict, hero_id: int, stage_id: int) -> bool:
     provider = values.get(47003)
     if type(provider) is not dict or type(provider.get("hero_teaching_list")) is not list:

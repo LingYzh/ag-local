@@ -23,7 +23,7 @@ def _batch(*args, **kwargs):
     return send(*args, **kwargs)
 
 
-_REQUIRED_PROVIDERS = frozenset({15009, 25009, 13009, 46011, 50001, 42001, 43001, 13057, 73001})
+_REQUIRED_PROVIDERS = frozenset({14503, 15009, 25009, 13009, 46011, 50001, 42001, 43001, 13057, 73001})
 
 
 def _domain(stage_id):
@@ -204,22 +204,40 @@ def _successful(connection, frame, *, stage_id, battle_id, hero_ids, count, swee
     arguments = dict(hero_ids=hero_ids, battle_times=count, sweep=sweep,
                      elapsed_ms=elapsed_ms, dead_count=dead_count)
     if selected is equip_domain:
-        arguments.update(values=before_values,
-                         reserved_equipment_ids=_reserved_equipment_ids(plan, settings))
+        history = settings['role_transactions']
+        if type(history) is list:
+            arguments.update(values=before_values,
+                             reserved_equipment_ids=_reserved_equipment_ids(plan, settings))
+        else:
+            from v5_server.business.h09_history import HistoryView
+            if not isinstance(history, HistoryView):
+                raise BattleSessionError('resource-intent-invalid')
+            backend = getattr(history._reader, '__self__', None)
+            if backend is None or backend.heads.get('role') != history.head:
+                raise BattleSessionError('resource-intent-invalid')
+            highwater = backend.index_map('role-instance-highwater').get('equipment')
+            if type(highwater) is not int or highwater < 0:
+                raise BattleSessionError('resource-intent-invalid')
+            arguments.update(values=before_values, reserved_equipment_highwater=highwater)
     make_transaction = (selected.make_battle_transaction if selected is joint_domain
                         else selected.make_transaction)
     transaction = make_transaction(stage_id, battle_id, now, **arguments)
     if transaction is None:
         raise BattleSessionError('resource-intent-invalid')
+    from v5_server.business.h07_role_transactions import proficiency_transaction
+    proficiency = proficiency_transaction(transaction)
+    transactions = [transaction] + ([proficiency] if proficiency else [])
     # Recompute from the same persisted seed for the response. Actual inventory
     # and all task effects are validated together by the full account projector.
     trial, _own, _costs, _refunds = selected.Projector(before_values).preview(
         transaction, before_values[14009], before_values)
     candidate = deepcopy(settings)
-    candidate['role_transactions'].append(transaction)
+    candidate['role_transactions'].extend(transactions)
     after_values, after, sources, after_tasks = _project_state(plan, candidate, now)
     rows = _notifications(stage_id, before_values, before, after_values, after, sources,
                           before_tasks, after_tasks)
+    if not sweep and after_values.get(14503) is not None and after_values.get(14503) != before_values.get(14503):
+        rows.append((14503, 'p14_pb.sc_14503', deepcopy(after_values[14503])))
     groups = trial.response['drop_groups']
     for group in groups:
         group['extra_list'] = []
@@ -237,7 +255,8 @@ def _successful(connection, frame, *, stage_id, battle_id, hero_ids, count, swee
             raise BattleSessionError('resource-sweep-player-missing')
         response['player_info'] = player_info
     rows.append((command, f'p54_pb.sc_{command}', response))
-    frames = _batch(connection, frame, rows, transaction=transaction, revision=settings['revision'])
+    commit = transactions if len(transactions) > 1 else transaction
+    frames = _batch(connection, frame, rows, transaction=commit, revision=settings['revision'])
     return frames, rows
 
 
@@ -272,6 +291,9 @@ def sweep(connection, frame):
     from v5_server.business.h07_account_snapshot import InitializationError
     request = connection._decode_owned_rpc(frame, 'p54_pb.cs_54038',
         'resource-sweep-request-invalid', {'common_info', 'chapter_id'})
+    from . import h09_pt_scroll_battle
+    if h09_pt_scroll_battle.reserved(request.get('common_info')):
+        return h09_pt_scroll_battle.sweep(connection, frame, request)
     try:
         common, count = _common(request, sweep=True)
         selected = _domain(common['dest'])

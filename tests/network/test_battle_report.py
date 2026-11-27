@@ -14,6 +14,7 @@ from v5_server.network.battle_report import (
     BattleReportError,
     MAX_BATTLE_REPORT_BYTES,
     PrologueReport,
+    PrologueReportWithResurrection,
     calculate_seizure_score,
     parse_battle_report,
     parse_prologue_report,
@@ -75,6 +76,35 @@ def _body(*, battle_id: int = 11, player_id: int = 22, outcome: int = 1,
 
 
 class BattleReportTests(unittest.TestCase):
+    def test_mainline_hit_counts_select_only_the_native_stage_condition(self):
+        from v5_server.business.h08_story_replay import HIT_COUNT_STAGES, battle_stars
+        self.assertEqual(HIT_COUNT_STAGES, {1011210, 1011305})
+        for ident, limit in ((1011210, 20), (1011305, 30)):
+            for hit_count in (0, limit, limit + 1):
+                data = _body(nested=_nested(extra=_field_varint(4, hit_count)))
+                self.assertIsNone(parse_prologue_report(data).hit_count)
+                report = parse_prologue_report(data, preserve_hits=True)
+                self.assertEqual(report.hit_count, hit_count)
+                stars = battle_stars(1, 1000, 0, stage_id=ident, resurrect_times=0, hit_count=report.hit_count)
+                self.assertEqual(stars[2]["is_achieve"], int(hit_count <= limit))
+        for field in (_field_bytes(4, b"x"), _field_varint(4, 1)*2, _field_varint(4, 2**32)):
+            with self.assertRaises(BattleReportError):
+                parse_prologue_report(_body(nested=_nested(extra=field)), preserve_hits=True)
+
+    def test_mainline_fall_scalar_and_historical_missing_counter(self):
+        from v5_server.business.h08_story_replay import battle_stars
+        for field, expected in ((b"", 0), (_field_varint(6, 8), 8), (_field_varint(6, 9), 9)):
+            message = _body(nested=_nested(extra=field))
+            report = parse_prologue_report(message, preserve_falls=True)
+            self.assertEqual(report.fall_down_num, expected)
+            self.assertIsNone(parse_prologue_report(message).fall_down_num)
+            stars = battle_stars(1, 2000, 0, stage_id=1011118, resurrect_times=0, fall_down_num=expected)
+            self.assertEqual(stars[2]["is_achieve"], int(expected <= 8))
+        self.assertEqual(battle_stars(1, 2000, 0, stage_id=1011118, resurrect_times=0)[2]["is_achieve"], 0)
+        for malformed in (_field_bytes(6, b"x"), _field_varint(6, 1) * 2, _field_varint(6, 2**32)):
+            with self.assertRaises(BattleReportError):
+                parse_prologue_report(_body(nested=_nested(extra=malformed)), preserve_falls=True)
+
     def test_parses_only_minimal_immutable_result_and_skips_unknown_fields(self):
         unknown_group = (
             _key(30, 3)
@@ -116,13 +146,27 @@ class BattleReportTests(unittest.TestCase):
         self.assertEqual(report.elapsed_ms, UINT32_MAX)
         self.assertEqual(report.seizure_wave_index, UINT32_MAX)
 
+    def test_seizure_defeat_and_quit_can_precede_first_wave(self):
+        for outcome in (2, 3):
+            for nested in (_field_varint(2, 12_000),
+                           _nested(elapsed_ms=12_000, stat_ids=(7,), stat_values=(1,)),
+                           _nested(elapsed_ms=12_000, stat_ids=(42,), stat_values=(0,))):
+                with self.subTest(outcome=outcome, nested=nested):
+                    report = parse_battle_report(_body(outcome=outcome, nested=nested))
+                    self.assertEqual(report, BattleReport(11, 22, outcome, 12_000, 0))
+            with self.assertRaises(BattleReportError):
+                parse_battle_report(_body(outcome=outcome, nested=(
+                    _field_varint(2, 12_000) + _field_bytes(15, b"\x01"))))
+        with self.assertRaises(BattleReportError):
+            parse_prologue_report(_body(outcome=2))
+
     def test_prologue_parser_retains_bounded_stats_without_requiring_stat_42(self):
-        body = _body(outcome=3, nested=_nested(
+        nested = _nested(
             elapsed_ms=37_500,
             stat_ids=(27, 31, 65_000),
             stat_values=(2, 7, UINT32_MAX),
-        ))
-        report = parse_prologue_report(body)
+        )
+        report = parse_prologue_report(_body(outcome=3, nested=nested))
 
         self.assertEqual(report, PrologueReport(
             11, 22, 3, 37_500, (27, 31, 65_000), (2, 7, UINT32_MAX),
@@ -130,7 +174,7 @@ class BattleReportTests(unittest.TestCase):
         with self.assertRaises(FrozenInstanceError):
             report.stat_values = (1, 2, 3)
         with self.assertRaises(BattleReportError):
-            parse_battle_report(body)
+            parse_battle_report(_body(outcome=1, nested=nested))
         with self.assertRaises(BattleReportError):
             calculate_seizure_score(
                 report, stage_id=3_070_120,
@@ -164,6 +208,36 @@ class BattleReportTests(unittest.TestCase):
             with self.subTest(nested_length=len(nested)):
                 with self.assertRaises(BattleReportError):
                     parse_prologue_report(_body(nested=nested))
+
+    def test_resurrection_field_9_is_opt_in_and_absence_stays_unknown(self):
+        explicit_zero = parse_prologue_report(
+            _body(nested=_nested(extra=_field_varint(9, 0))),
+            preserve_resurrection=True,
+        )
+        explicit_two = parse_prologue_report(
+            _body(nested=_nested(extra=_field_varint(9, 2))),
+            preserve_resurrection=True,
+        )
+        absent = parse_prologue_report(_body(), preserve_resurrection=True)
+        ignored = parse_prologue_report(_body(nested=_nested(extra=_field_varint(9, 2))))
+
+        self.assertIs(type(explicit_zero), PrologueReportWithResurrection)
+        self.assertEqual(explicit_zero.resurrect_times, 0)
+        self.assertEqual(explicit_two.resurrect_times, 2)
+        self.assertIs(type(absent), PrologueReport)
+        self.assertFalse(hasattr(absent, "resurrect_times"))
+        self.assertIs(type(ignored), PrologueReport)
+        self.assertFalse(hasattr(ignored, "resurrect_times"))
+
+        for malformed in (
+            _nested(extra=_field_varint(9, 1) + _field_varint(9, 2)),
+            _nested(extra=_field_bytes(9, b"\x01")),
+            _nested(extra=_field_varint(9, UINT32_MAX + 1)),
+        ):
+            with self.subTest(nested=malformed):
+                with self.assertRaises(BattleReportError):
+                    parse_prologue_report(_body(nested=malformed),
+                                          preserve_resurrection=True)
 
     def test_prologue_parser_shares_report_bounds_and_stat_validation(self):
         malformed = (
@@ -326,7 +400,7 @@ class BattleReportTests(unittest.TestCase):
 
     def test_rejects_malformed_outer_wire_lengths_tags_outcomes_and_limits(self):
         malformed = (
-            _body(outcome=2),
+            _body(outcome=4),
             _body() + b"\x22\x05x",  # truncated opaque length-delimited value
             _body() + b"\x00",  # field number zero
             _body() + b"\x06",  # invalid wire type

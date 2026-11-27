@@ -18,13 +18,37 @@ class LauncherContractTest(unittest.TestCase):
         paths_block = re.search(r'\$taskModulePaths = @\((.*?)\n    \)', source, re.S)
         self.assertIsNotNone(names_block)
         self.assertIsNotNone(paths_block)
+        self.assertFalse(names_block.group(1).rstrip().endswith(','))
+        self.assertFalse(paths_block.group(1).rstrip().endswith(','))
         names = re.findall(r"'([^']+)'", names_block.group(1))
         paths = re.findall(r"Join-Path \$taskRepo '([^']+)'", paths_block.group(1))
         self.assertEqual(names, list(MODULE_PATHS))
         self.assertEqual([p.replace('\\', '/') for p in paths], list(MODULE_PATHS.values()))
+        self.assertEqual(names[-1], 'v5_server.business.h09_canteen_manual_receipts')
+        self.assertEqual(len(names), 409)
+        self.assertIn('if ($taskModuleCount -notin @(151,161,162,316,317,318,325,333,334,339,356,372,404,405,409))', source)
+        self.assertIn("$taskModuleName -ceq 'v5_server.business.h09_birthday_mail'", source)
+        self.assertIn("$taskModuleName -ceq 'v5_server.business.h09_birthday_rules'", source)
         pairs = re.findall(r'\$Manifest\.handlers\.authentication\[(\d+)\] -ne (\d+)', source)
         self.assertEqual([(int(i), int(value)) for i, value in pairs],
                          list(enumerate(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS)))
+        legacy_business = re.search(
+            r'\$taskExpectedCoreBusinessHandlers = @\((.*?)\n\s*\)', source, re.S)
+        current_business = re.search(
+            r'\$taskExpectedCoreBusinessHandlers \+= @\((.*?)\)', source, re.S)
+        self.assertIsNotNone(legacy_business)
+        self.assertIsNotNone(current_business)
+        legacy_handlers = tuple(map(int, re.findall(r'\d+', legacy_business.group(1))))
+        current_handlers = tuple(map(int, re.findall(r'\d+', current_business.group(1))))
+        self.assertEqual(legacy_handlers,
+                         local_service_binding.PRE_BUSINESS_INTEGRATION_BUSINESS_HANDLERS)
+        self.assertEqual(current_handlers,
+                         local_service_binding.BUSINESS_INTEGRATION_AUTHENTICATION_HANDLERS)
+        self.assertEqual(local_service_binding.PRE_BUSINESS_INTEGRATION_AUTHENTICATION_HANDLERS,
+                         (*local_service_binding.CURRENT_AUTHENTICATION_HANDLERS, *legacy_handlers))
+        self.assertEqual(local_service_binding.CORE_AUTHENTICATION_HANDLERS,
+                         (*local_service_binding.CURRENT_AUTHENTICATION_HANDLERS,
+                          *legacy_handlers, *current_handlers))
 
 
 if __name__ == '__main__':

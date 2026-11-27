@@ -32,6 +32,11 @@ const bridge: DesktopBridge = Object.freeze({
     chooseDeploymentData: () => ipcRenderer.invoke(IPC_CHANNELS.deploymentData),
     addExistingSave: () => ipcRenderer.invoke(IPC_CHANNELS.deploymentAdd),
     prepareDeployment: (request: DeploymentRequest) => ipcRenderer.invoke(IPC_CHANNELS.deploymentPrepare, request),
+    exportSaveBackup: () => ipcRenderer.invoke(IPC_CHANNELS.backupExport),
+    chooseSaveBackup: () => ipcRenderer.invoke(IPC_CHANNELS.backupChoose),
+    restoreSaveBackup: () => ipcRenderer.invoke(IPC_CHANNELS.backupRestore),
+    clearSaveBackup: () => ipcRenderer.invoke(IPC_CHANNELS.backupClear),
+    getSaveInventory: () => ipcRenderer.invoke(IPC_CHANNELS.saveInventory),
     gmView: () => ipcRenderer.invoke(IPC_CHANNELS.gmView),
     gmSend: (request: GmSendRequest) => ipcRenderer.invoke(IPC_CHANNELS.gmSend, request)
 });

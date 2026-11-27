@@ -8,9 +8,9 @@ from datetime import datetime, timezone
 import tempfile
 import unittest
 
-from tools.deploy.fresh_save import PRESET, POLICY, build, digest, encode
+from tools.deploy.fresh_save import digest, encode
 from v5_server.business.h07_account_snapshot import (
-    OwnAccountPlan, InitializationError, FRESH_POLICY_V1, FRESH_POLICY_V2, FRESH_POLICY_V3, FRESH_POLICY_V4, FRESH_POLICY_V5, FRESH_POLICY_V6, FRESH_POLICY_V7, FRESH_POLICY_V8, FRESH_PRESET_V1, FRESH_PRESET_V2, FRESH_PRESET_V3, FRESH_PRESET_V4, FRESH_PRESET_V5, FRESH_PRESET_V6, _build_fresh_save,
+    OwnAccountPlan, InitializationError, FRESH_POLICY_V1, FRESH_POLICY_V2, FRESH_POLICY_V3, FRESH_POLICY_V4, FRESH_POLICY_V5, FRESH_POLICY_V6, FRESH_POLICY_V7, FRESH_POLICY_V8, FRESH_POLICY_V9 as POLICY, FRESH_PRESET_V1, FRESH_PRESET_V2, FRESH_PRESET_V3, FRESH_PRESET_V4, FRESH_PRESET_V5, FRESH_PRESET_V6, FRESH_PRESET_V7 as PRESET, _build_fresh_save,
 )
 from v5_server.business.h08_normal_guides_rules import NORMAL_GUIDE_IDS, RULES_SHA256 as NORMAL_GUIDE_RULES_SHA256
 from v5_server.business.h06_session import SessionBroker, SessionConfig
@@ -20,6 +20,10 @@ from v5_server.business.h07_continuous_rewards import SEVEN_DAY_ACTIVITY_ASSET_S
 from v5_server.business.h07_role_transactions import RULES_SHA256
 
 SCHEMA = (Path(__file__).resolve().parents[2] / 'v5_server/artifacts/app307-resource321-static/schema.json').read_bytes()
+
+
+def build(preset, session, name, skip, schema, **kwargs):
+    return _build_fresh_save(preset, session, name, skip, schema, policy=POLICY, **kwargs)
 
 
 def _preset_for(policy):

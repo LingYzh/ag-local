@@ -4,6 +4,8 @@ import { isDeploymentSaveName } from '../../shared/deployment-contracts'
 import { useSpringValue } from '../design-system/physics'
 import OrbitalTelemetryCanvas from '../design-system/OrbitalTelemetryCanvas.vue'
 import { useArgonTheme } from '../design-system/theme'
+import SaveBackupDemo from './SaveBackupDemo.vue'
+import InventorySummaryDemo from './InventorySummaryDemo.vue'
 import {
     AgBadge,
     AgButton,
@@ -419,6 +421,8 @@ function toggleReduced() {
                                 />
                             </div>
                         </AgCard>
+                        <SaveBackupDemo />
+                        <InventorySummaryDemo />
                     </div>
                 </template>
             </AgTabs>

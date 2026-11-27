@@ -1045,8 +1045,15 @@ def handle_growth_rpc(connection, frame):
         return _reply(connection, frame, response_message, 2, event_code="growth_rejected")
     try:
         settings = plan._settings_store.snapshot()
+        ledger = settings.get("role_transactions") if type(settings) is dict else None
+        if type(ledger) is not list:
+            if type(ledger).__module__ != "v5_server.business.h09_history":
+                raise ValueError("growth-settings-invalid")
+            from v5_server.business.h09_history import HistoryView
+            if not isinstance(ledger, HistoryView):
+                raise ValueError("growth-settings-invalid")
         if (type(settings) is not dict or type(settings.get("revision")) is not int or
-                type(settings.get("role_transactions")) is not list):
+                ledger is None):
             raise ValueError("growth-settings-invalid")
         _day, _days, base_balances, base_sources = plan._daily_sign_snapshot(
             now, settings, include_role_transactions=False,

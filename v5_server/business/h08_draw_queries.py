@@ -10,14 +10,15 @@ from v5_server.business.h08_draw_details_rules import (
     POOL_IDS as _DETAIL_POOL_IDS,
     build_response_values as _build_draw_details_response,
 )
+from v5_server.business.h09_draw_rules import POLICY, POLICY_SHA256
 from v5_server.network.codec import CodecError
 from v5_server.network.framing import ClientFrame
 
 
 PROVIDER_COMMAND = 16015
-TRANSACTION_KINDS = frozenset({"draw_up_select", "draw_new_tag_read"})
+TRANSACTION_KINDS = frozenset({"draw_up_select", "draw_new_tag_read", "draw_execute", "draw_confirm"})
 DEPENDENCY_PROVIDER_COMMANDS = ()
-EXTRA_PROVIDER_COMMANDS = ()
+EXTRA_PROVIDER_COMMANDS = (32009, 46011)
 NO_TASK_EFFECT = True
 RESULT_ONLY_RESPONSE = True
 NOTIFY_PROVIDER = False
@@ -61,6 +62,7 @@ RPC_SPECS = {
 RULES_DOCUMENT = {
     "format": 1,
     "provider_command": PROVIDER_COMMAND,
+    "draw_policy": {"id": POLICY, "sha256": POLICY_SHA256},
     "transaction_kinds": sorted(TRANSACTION_KINDS),
     "rpc": {
         "16018": {
@@ -119,7 +121,7 @@ RULES_DOCUMENT = {
             "effects": "only selected row is_new 1 changes to 0",
             "same_value": "successful no-op with no ledger append",
         },
-        "side_effects": "no draw/RNG, pity, history, wallet, own-account, task, or reward effects",
+        "side_effects": "selection/new-tag operations have no draw or wallet effects; draw_execute and draw_confirm use the local APC503 policy and durable pending intent",
     },
     "source_sha256": {
         "client_bundle": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
@@ -181,11 +183,16 @@ def _draw_provider_pairs(connection: Any, *, require_equal: bool = True
                          ) -> list[tuple[dict, dict]] | None:
     plan = getattr(connection, "_plan", None)
     seed = getattr(plan, "_seed", None)
-    records = seed.get("records") if type(seed) is dict else None
+    seed_records = seed.get("records") if type(seed) is dict else None
+    if type(seed_records) is not list:
+        return None
+    # Login-only supplements have no corresponding row in the signed seed.
+    # The runtime projects values in the order of its effective provider records.
+    records = getattr(plan, "_provider_records", seed_records)
     items = getattr(plan, "_items", None)
     now = getattr(plan, "_now", None)
     project = getattr(plan, "_provider_values", None)
-    if (type(records) is not list or type(items) is not tuple
+    if (type(records) not in (list, tuple) or type(items) is not tuple
             or len(records) != len(items) or not callable(now) or not callable(project)):
         return None
 
@@ -197,6 +204,11 @@ def _draw_provider_pairs(connection: Any, *, require_equal: bool = True
         if record["command"] == PROVIDER_COMMAND:
             provider_indexes.append(index)
     if not provider_indexes:
+        return None
+
+    seed_draws = [row for row in seed_records
+                  if type(row) is dict and row.get("command") == PROVIDER_COMMAND]
+    if seed_draws != [records[index] for index in provider_indexes]:
         return None
 
     try:
@@ -308,6 +320,23 @@ def validate_intent(transaction: object) -> None:
     if pool_id not in _POOL_CANDIDATES:
         raise ValueError("draw-selection-pool-invalid")
     request = transaction["request"]
+    if transaction["kind"] == "draw_execute":
+        from v5_server.business import h09_draw_rules as rules
+        if (set(request) != {"intent_id", "policy", "up", "cost", "rows", "servant_uids"}
+                or type(request["intent_id"]) is not str or len(request["intent_id"]) != 32
+                or any(c not in '0123456789abcdef' for c in request["intent_id"])
+                or request["policy"] != rules.POLICY or not _uint(request["up"])
+                or type(request["rows"]) is not list or len(request["rows"]) not in (1, 10)
+                or not rules.valid_cost(pool_id, len(request["rows"]), request["cost"], len(request["rows"]))
+                or type(request["servant_uids"]) is not list):
+            raise ValueError("draw-intent-invalid")
+        return
+    if transaction["kind"] == "draw_confirm":
+        if (set(request) != {"intent_id"} or type(request["intent_id"]) is not str
+                or len(request["intent_id"]) != 32
+                or any(c not in '0123456789abcdef' for c in request["intent_id"])):
+            raise ValueError("draw-confirm-invalid")
+        return
     if transaction["kind"] == "draw_up_select":
         if (set(request) != {"up"} or not _uint(request.get("up"), positive=True)
                 or request["up"] not in _POOL_CANDIDATES[pool_id]):
@@ -342,11 +371,51 @@ class Projector:
         provider = values.get(PROVIDER_COMMAND) if type(values) is dict else None
         self._provider = deepcopy(provider) if type(provider) is dict else None
 
+    def private_response_dto(self):
+        return {"groups": deepcopy(getattr(self, "_draw_groups", {})),
+                "pending": deepcopy(getattr(self, "_draw_pending", None))}
+
     def preview(self, transaction: object, own: object, values: object,
                 *, shared: bool = False) -> tuple["Projector", dict, dict, dict]:
         validate_intent(transaction)
         if type(own) is not dict or type(values) is not dict:
             _fail("projection-context-invalid")
+        if transaction["kind"] == "draw_confirm":
+            pending = getattr(self, "_draw_pending", None)
+            if (type(pending) is not dict or pending.get("pool") != transaction["target_id"]
+                    or pending.get("intent_id") != transaction["request"]["intent_id"]):
+                _fail("pending-invalid")
+            trial = deepcopy(self)
+            trial._draw_pending = None
+            trial._provider_updates = {}
+            trial._notifications = []
+            trial._grant_sources = {}
+            return trial, own if shared else deepcopy(own), {}, {}
+        if transaction["kind"] == "draw_execute":
+            from v5_server.business import h09_draw_rules as rules
+            projected = rules.project_draw(
+                values.get(PROVIDER_COMMAND), getattr(self, "_draw_groups", {}),
+                getattr(self, "_draw_history_counts", {}), getattr(self, "_draw_history", {}),
+                getattr(self, "_draw_pending", None), own, values, transaction,
+            )
+            trial = deepcopy(self)
+            grant = projected["grant"]
+            trial._provider = projected["provider"]
+            trial._draw_groups = projected["groups"]
+            trial._draw_history_counts = projected["counts"]
+            trial._draw_history = projected["history"]
+            trial._provider_updates = grant["provider_updates"]
+            trial._notifications = grant["notifications"]
+            trial._grant_sources = grant["wallet_sources"]
+            trial._response = {"result": 0, "item": grant["items"],
+                               "first_ssr_draw_flag": projected["provider"].get("first_ssr_draw_flag", False),
+                               "newbie_choose_draw_flag": projected["provider"].get("newbie_choose_draw_flag", True),
+                               "ssr_draw_times": projected["pity"]["since_ssr"]}
+            trial._draw_pending = {"intent_id": transaction["request"]["intent_id"],
+                                   "pool": transaction["target_id"],
+                                   "count": len(transaction["request"]["rows"]),
+                                   "response": deepcopy(trial._response)}
+            return trial, grant["own"], {projected["cost"]["id"]: projected["cost"]["num"]}, grant["wallet_rewards"]
         source = values.get(PROVIDER_COMMAND)
         states = _draw_state_by_pool(source)
         if states is None:
@@ -372,6 +441,11 @@ class Projector:
 
         trial = deepcopy(self)
         trial._provider = candidate
+        for field in ("_provider_updates", "_grant_sources"):
+            if hasattr(trial, field):
+                setattr(trial, field, {})
+        if hasattr(trial, "_notifications"):
+            trial._notifications = []
         own_candidate = own if shared else deepcopy(own)
         return trial, own_candidate, {}, {}
 
@@ -380,6 +454,42 @@ class Projector:
         if type(balances) is not dict or type(sources) is not dict or balances is sources:
             _fail("inventory-invalid")
         trial, _own, costs, refunds = self.preview(transaction, own, values, shared=True)
+        if transaction["kind"] in ("draw_execute", "draw_confirm"):
+            from v5_server.business.h08_configured_shop import _apply_wallet_delta
+            updated, updated_sources = _apply_wallet_delta(
+                balances, sources, costs, refunds, getattr(trial, "_grant_sources", {}), values,
+            )
+            if transaction["kind"] == "draw_execute":
+                from v5_server.business.h07_role_transactions import inventory_notification
+                old_heroes = {r["hero_base_info"]["id"]: r for r in own["hero_info_list"]}
+                notes = list(trial._notifications)
+                gained = []
+                for hero in _own["hero_info_list"]:
+                    ident = hero["hero_base_info"]["id"]
+                    old = old_heroes.get(ident)
+                    if hero.get("unlock") == 1 and (old is None or old.get("unlock") != 1):
+                        notes.append((14007, "p14_pb.sc_14007", {"hero": hero}))
+                        gained.append({"id": ident, "num": 1})
+                if gained:
+                    notes.append((17023, "p17_pb.sc_17023", {"normal_items": gained}))
+                changed = sorted(k for k in set(balances) | set(updated)
+                                 if balances.get(k, 0) != updated.get(k, 0))
+                inventory = inventory_notification(changed, updated, updated_sources, values) if changed else None
+                if inventory is not None:
+                    notes.append(inventory)
+                if 46011 in trial._provider_updates:
+                    notes.append((46011, 'p46_pb.sc_46011', deepcopy(trial._provider_updates[46011])))
+                trial._notifications = deepcopy(notes)
+                trial._draw_pending["notifications"] = [list(note) for note in deepcopy(notes)]
+            self.__dict__.update(trial.__dict__)
+            if _own is not own:
+                own.clear()
+                own.update(_own)
+            balances.clear()
+            balances.update(updated)
+            sources.clear()
+            sources.update(updated_sources)
+            return deepcopy(trial._response.get("item", [])) if transaction["kind"] == "draw_execute" else []
         if costs or refunds:
             _fail("unexpected-inventory-effect")
         self._provider = trial._provider
@@ -451,8 +561,15 @@ def _handle_new_tag_push(connection: Any, frame: ClientFrame) -> tuple | None:
         }
         validate_intent(transaction)
         ledger = settings.get("role_transactions")
-        if type(ledger) is not list or len(ledger) >= 1024:
-            return _new_tag_unavailable(connection, frame, "draw_new_tag_ledger_limit")
+        if type(ledger) is list:
+            if len(ledger) >= 1024:
+                return _new_tag_unavailable(connection, frame, "draw_new_tag_ledger_limit")
+        else:
+            if type(ledger).__module__ != "v5_server.business.h09_history":
+                return _new_tag_unavailable(connection, frame, "draw_new_tag_ledger_limit")
+            from v5_server.business.h09_history import HistoryView
+            if not isinstance(ledger, HistoryView):
+                return _new_tag_unavailable(connection, frame, "draw_new_tag_ledger_limit")
 
         candidate_settings = deepcopy(settings)
         candidate_settings["role_transactions"].append(transaction)
@@ -488,12 +605,198 @@ def _handle_new_tag_push(connection: Any, frame: ClientFrame) -> tuple | None:
     return connection._accept_auxiliary_push(frame, "draw_new_tag_cleared")
 
 
+def confirm_pending_if_ack(connection: Any, frame: ClientFrame) -> None:
+    """Confirm only an ACK on the same currently authenticated connection."""
+    marker = getattr(connection, "_draw_ack_pending", None)
+    if marker is None or frame.server_index < marker[1]:
+        return
+    import sys
+    from v5_server.business.h07_gear_rpc import projector_key
+    plan = connection._plan
+    runtime = getattr(plan, "_sqlite_runtime", None)
+    if runtime is None:
+        raise ValueError("draw-confirm-runtime-missing")
+    projector = runtime.role_state.get("gear_projectors", {}).get(projector_key(sys.modules[__name__]))
+    pending = getattr(projector, "_draw_pending", None)
+    if (type(pending) is not dict or pending.get("intent_id") != marker[0]
+            or pending.get("pool") != marker[2]):
+        raise ValueError("draw-confirm-pending-mismatch")
+    store = plan._settings_store
+    settings = store.snapshot()
+    tx = {"kind": "draw_confirm", "target_id": marker[2], "items": [],
+          "timestamp": plan._now(), "request": {"intent_id": marker[0]}}
+    plan._save_setting('role_transaction', tx, settings["revision"])
+    connection._draw_ack_pending = None
+    connection._draw_request_cache = None
+
+
+def _refresh_pending_notifications(notes, own, balances, values):
+    """Rebase stored absolute notifications on current state before recovery."""
+    from v5_server.business import h08_item_grant_rules as item_rules, h09_draw_rules as rules
+    heroes = {row['hero_base_info']['id']: row for row in own['hero_info_list']}
+    pieces = {row['id']: row['num'] for row in own.get('piece_list', [])}
+    servants = {row['uid']: row for row in values.get(46011, {}).get('servant_list', [])}
+    known_heroes = rules.STANDARD_S + rules.LIMITED_S + rules.A_HEROES + rules.B_HEROES
+    result = []
+    for note in notes:
+        if type(note) not in (list, tuple) or len(note) != 3 or type(note[2]) is not dict:
+            raise ValueError('draw-pending-notification-invalid')
+        command, message, payload = note
+        payload = deepcopy(payload)
+        if (command, message) == (14007, 'p14_pb.sc_14007'):
+            ident = payload['hero']['hero_base_info']['id']
+            if ident not in heroes:
+                raise ValueError('draw-pending-hero-missing')
+            payload['hero'] = deepcopy(heroes[ident])
+        elif (command, message) == (53003, 'p53_pb.sc_53003'):
+            rows = values.get(53001, {}).get('achievement_list')
+            if type(rows) is not list:
+                raise ValueError('draw-pending-achievement-missing')
+            by_id = {row['id']: row for row in rows}
+            for i, row in enumerate(payload.get('achievement_progress', [])):
+                if row['id'] not in by_id:
+                    raise ValueError('draw-pending-achievement-missing')
+                payload['achievement_progress'][i] = {key: by_id[row['id']][key]
+                    for key in ('id', 'progress', 'achieve_time', 'complete_flag')}
+        elif (command, message) == (46011, 'p46_pb.sc_46011'):
+            if type(values.get(46011)) is not dict:
+                raise ValueError('draw-pending-servant-provider-missing')
+            payload = deepcopy(values[46011])
+        elif (command, message) == (17023, 'p17_pb.sc_17023'):
+            if set(payload) - {'normal_items', 'weapon_list'}:
+                raise ValueError('draw-pending-notification-invalid')
+            for item in payload.get('normal_items', []):
+                ident = item['id']
+                if ident in known_heroes:
+                    item['num'] = int(ident in heroes and heroes[ident].get('unlock') == 1)
+                elif item_rules.ITEM_RULES.get(ident, {}).get('type') == 3:
+                    item['num'] = pieces.get(item_rules.ITEM_RULES[ident]['hero_id'], 0)
+                elif ident in balances:
+                    item['num'] = balances[ident]
+                elif item_rules.ITEM_RULES.get(ident, {}).get('type') != 11:
+                    raise ValueError('draw-pending-item-unknown')
+            for item in payload.get('weapon_list', []):
+                current = servants.get(item['uid'])
+                item['item']['num'] = 0 if current is None else 1
+                if current is not None and current['id'] != item['item']['id']:
+                    raise ValueError('draw-pending-servant-mismatch')
+        else:
+            raise ValueError('draw-pending-notification-invalid')
+        result.append((command, message, payload))
+    return result
+
+
+def handle_draw_retransmission(connection: Any, frame: ClientFrame) -> tuple:
+    cache = getattr(connection, '_draw_request_cache', None)
+    if (type(cache) is not tuple or len(cache) != 2 or frame.command != 16010
+            or frame.index != cache[0] or frame.body != cache[1]):
+        connection._reject(frame.command, 'invalid-owned-rpc-request-index')
+    return _handle_draw_rpc(connection, frame, retransmission=True)
+
+
+def _handle_draw_rpc(connection: Any, frame: ClientFrame, *, retransmission=False) -> tuple:
+    """Prepare one fixed intent or recover the durable, unconfirmed intent."""
+    from secrets import SystemRandom
+    from uuid import uuid4
+    import sys
+    from v5_server.business import h09_draw_rules as rules
+    from v5_server.business.h07_gear_rpc import _seed_values, next_instance_ids, projector_key
+    from v5_server.business.h07_account_snapshot import InitializationError
+
+    if retransmission:
+        try:
+            request = connection._plan._codec.decode("p16_pb.cs_16010", frame.body)
+        except CodecError:
+            connection._reject(frame.command, "draw-payload-invalid")
+        if type(request) is not dict or set(request) != {"type", "pool", "cost"}:
+            connection._reject(frame.command, "draw-payload-invalid")
+    else:
+        request = connection._decode_owned_rpc(
+            frame, "p16_pb.cs_16010", "draw-payload-invalid", {"type", "pool", "cost"})
+    plan = connection._plan
+    store = getattr(plan, "_settings_store", None)
+    runtime = getattr(plan, "_sqlite_runtime", None)
+    def reject(code):
+        return _business_failure(connection, frame, 16011, "p16_pb.sc_16011", code)
+    if store is None or runtime is None:
+        return reject("draw_sqlite_required")
+    if (type(request["type"]) is not int or request["type"] not in (1, 10)
+            or type(request["pool"]) is not int or request["pool"] not in rules.POOL_GROUP):
+        return reject("draw_request_invalid")
+    try:
+        settings = store.snapshot()
+        now = plan._now()
+        _, _, initial, initial_sources = plan._daily_sign_snapshot(now, settings, include_role_transactions=False)
+        overlays, private = {}, {projector_key(sys.modules[__name__]): None}
+        own, balances, sources, _ = plan._role_projection(
+            now, settings, initial, initial_sources, provider_overlays=overlays,
+            private_projectors=private)
+        dto = private[projector_key(sys.modules[__name__])]
+        pending = dto["pending"]
+        if pending is not None:
+            if request["pool"] != pending["pool"] or request["type"] != pending["count"]:
+                return reject("draw_recovery_requires_original_pool_and_count")
+            current_values = dict(_seed_values(plan))
+            current_values.update(overlays)
+            notes = _refresh_pending_notifications(pending["notifications"], own, balances, current_values)
+            result = connection._encode_owned_rpc_reply(
+                frame, 16011, "p16_pb.sc_16011", "draw_pending_recovered",
+                response_values=pending["response"], notifications=notes)
+            connection._draw_ack_pending = (pending["intent_id"], result[-1].server_index, pending["pool"])
+            connection._draw_request_cache = (frame.index, frame.body)
+            return result
+        provider = overlays.get(PROVIDER_COMMAND, _seed_values(plan).get(PROVIDER_COMMAND))
+        pairs = _draw_provider_pairs(connection)
+        if not pairs or pairs[0][1] != provider:
+            return reject("draw_provider_inconsistent")
+        states = _draw_state_by_pool(provider)
+        row = None if states is None else states.get(request["pool"])
+        if row is None or not rules.valid_cost(request["pool"], request["type"], request["cost"],
+                                               balances.get(request["cost"].get("id"), 0)
+                                               if type(request["cost"]) is dict else 0):
+            return reject("draw_cost_or_pool_invalid")
+        group = rules.POOL_GROUP[request["pool"]]
+        group_state = dto["groups"].get(group)
+        initial_pity = ({"since_ssr": row["ssr_draw_times"], "since_sr": 0, "up_guaranteed": False}
+                        if group_state is None else {k: group_state[k] for k in
+                            ("since_ssr", "since_sr", "up_guaranteed")})
+        rows, _ = rules.sample(request["pool"], row["up"], initial_pity, request["type"], SystemRandom())
+        servant_count = sum(item["id"] >= 2000000 for item in rows)
+        uids = next_instance_ids(plan, settings, servant_count, namespace="servant") if servant_count else []
+        transaction = {"kind": "draw_execute", "target_id": request["pool"], "items": [],
+                       "timestamp": now, "request": {"intent_id": uuid4().hex, "policy": rules.POLICY,
+                       "up": row["up"], "cost": request["cost"], "rows": rows, "servant_uids": uids}}
+        candidate = deepcopy(settings)
+        candidate["role_transactions"].append(transaction)
+        private = {projector_key(sys.modules[__name__]): None}
+        plan._role_projection(now, candidate, initial, initial_sources, private_projectors=private)
+        pending = private[projector_key(sys.modules[__name__])]["pending"]
+        if type(pending) is not dict or pending.get("intent_id") != transaction["request"]["intent_id"]:
+            raise ValueError("draw-candidate-invalid")
+        notes = [tuple(note) for note in pending["notifications"]]
+        result = connection._encode_owned_rpc_reply(
+            frame, 16011, "p16_pb.sc_16011", "draw_executed",
+            response_values=pending["response"], notifications=notes,
+            setting=("role_transaction", (transaction, settings["revision"])))
+        connection._draw_ack_pending = (pending["intent_id"], result[-1].server_index, pending["pool"])
+        connection._draw_request_cache = (frame.index, frame.body)
+        return result
+    except InitializationError:
+        # A storage outcome can be unknown after the commit boundary. Never
+        # turn it into a business refusal that invites an automatic redraw.
+        raise
+    except ValueError:
+        return reject("draw_unavailable")
+
+
 def handle_draw_query_rpc(connection: Any, frame: ClientFrame) -> tuple | None:
     """Handle local history, UP selection, hidden-new Push, and pool details."""
     if not isinstance(frame, ClientFrame):
         return None
     if frame.command == 16020:
         return _handle_new_tag_push(connection, frame)
+    if frame.command == 16010:
+        return _handle_draw_rpc(connection, frame)
     if frame.command not in (16012, 16016, 16018):
         return None
 
@@ -513,12 +816,23 @@ def handle_draw_query_rpc(connection: Any, frame: ClientFrame) -> tuple | None:
                 connection, frame, 16013, "p16_pb.sc_16013",
                 "draw_history_query_local_pool_unavailable",
             )
+        history = []
+        runtime = getattr(connection._plan, "_sqlite_runtime", None)
+        if runtime is not None and pool_id in _DETAIL_POOL_IDS:
+            from v5_server.business import h09_draw_rules as rules
+            from v5_server.business.h07_gear_rpc import projector_key
+            import sys
+            projector = runtime.role_state.get("gear_projectors", {}).get(projector_key(sys.modules[__name__]))
+            if projector is not None:
+                history = rules.history_page(getattr(projector, "_draw_history", {}),
+                                             getattr(projector, "_draw_history_counts", {}),
+                                             rules.POOL_GROUP[pool_id])
         return connection._encode_owned_rpc_reply(
             frame, 16013, "p16_pb.sc_16013", "draw_history_local_seed_query",
             response_values={
                 "result": 0,
                 "ssr_draw_times": ssr_draw_times,
-                "draw_record_list": [],
+                "draw_record_list": history,
             },
         )
 

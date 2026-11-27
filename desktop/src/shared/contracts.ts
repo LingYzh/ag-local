@@ -1,4 +1,6 @@
 import type { DeploymentRequest, DeploymentSetupStatus } from './deployment-contracts';
+import type { SaveBackupResult } from './save-backup-contracts';
+import type { SaveInventory } from './save-inventory-contracts';
 import type { ClientInventory } from './client-contracts';
 import type { LocalGameStatus } from './local-game-contracts';
 import type { LocalClientStatus } from './local-client-contracts';
@@ -73,6 +75,11 @@ export interface DesktopBridge {
     chooseDeploymentData(): Promise<Result<DeploymentSetupStatus>>;
     addExistingSave(): Promise<Result<DeploymentSetupStatus>>;
     prepareDeployment(request: DeploymentRequest): Promise<Result<DeploymentSetupStatus>>;
+    exportSaveBackup(): Promise<Result<SaveBackupResult>>;
+    chooseSaveBackup(): Promise<Result<SaveBackupResult>>;
+    restoreSaveBackup(): Promise<Result<SaveBackupResult>>;
+    clearSaveBackup(): Promise<Result<SaveBackupResult>>;
+    getSaveInventory(): Promise<Result<SaveInventory>>;
     gmView(): Promise<Result<GmView>>;
     gmSend(request: GmSendRequest): Promise<Result<GmReceipt>>;
 }
@@ -128,6 +135,11 @@ export const IPC_CHANNELS = {
     deploymentMetadataRefresh: 'ap:deployment:metadata-refresh',
     deploymentAdd: 'ap:deployment:add',
     deploymentPrepare: 'ap:deployment:prepare',
+    backupExport: 'ap:backup:export',
+    backupChoose: 'ap:backup:choose',
+    backupRestore: 'ap:backup:restore',
+    backupClear: 'ap:backup:clear',
+    saveInventory: 'ap:save:inventory',
     gmView: 'ap:gm:view',
     gmSend: 'ap:gm:send'
 } as const;

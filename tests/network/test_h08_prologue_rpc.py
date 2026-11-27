@@ -31,7 +31,9 @@ from v5_server.business.h07_progression import ProgressionCatalog
 from v5_server.business.h07_settings_store import SettingsStore, SettingsStoreError
 from v5_server.business.h08_battle_session import BattleSessionError
 from v5_server.business import h08_prologue_rules
-from v5_server.network.battle_report import BattleReport, PrologueReport
+from v5_server.network.battle_report import (
+    BattleReport, PrologueReport, PrologueReportWithResurrection,
+)
 from v5_server.network.codec import Codec, CodecError
 from v5_server.network.framing import ClientFrame
 
@@ -194,6 +196,10 @@ class _PrologueRpcHarness:
         self.plan._provider_values = OwnAccountPlan._provider_values.__get__(
             self.plan, type(self.plan),
         )
+        # The reused seizure fixture predates OwnAccountPlan's provider-record
+        # projection. Keep the production projector's source records aligned
+        # with the fixture seed, including later story-provider additions.
+        self.plan._provider_records = self.plan._seed["records"]
         self.plan._daily_sign_enabled = True
         self.plan._continuous_rewards_enabled = False
         self.plan._initial_favorites = set()
@@ -221,12 +227,15 @@ class _PrologueRpcHarness:
         return self.request(54032, {"battle_id": battle_id})
 
     def attach_report(self, session, *, outcome: int = 1,
-                      elapsed_ms: int = 45_144, dead_count: int = 0):
+                      elapsed_ms: int = 45_144, dead_count: int = 0,
+                      resurrect_times: int | None = None):
         self.plan._battle_sessions.ready(_PEER, _PLAYER_ID, session.battle_id)
-        report = PrologueReport(
-            session.battle_id, _PLAYER_ID, outcome, elapsed_ms,
-            (24, 34), (9_997, 1), dead_count,
-        )
+        report_type = (PrologueReport if resurrect_times is None
+                       else PrologueReportWithResurrection)
+        arguments = (session.battle_id, _PLAYER_ID, outcome, elapsed_ms,
+                     (24, 34), (9_997, 1), dead_count)
+        report = (report_type(*arguments) if resurrect_times is None
+                  else report_type(*arguments, resurrect_times))
         self.plan._battle_sessions.accept_report(_PEER, report)
         return report
 
@@ -522,8 +531,8 @@ class PrologueRpcTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         harness, catalog = self._cutscene_harness(temporary)
-        self.assertEqual(catalog._chapter_story_stages, {_CUTSCENE_ID: _STAGE_1,
-            103010101:1030101,103010201:1030102,103010301:1030103,103010401:1030104})
+        from v5_server.business.h08_story_rules import MAINLINE_STORY_IDS
+        self.assertEqual(catalog._chapter_story_stages, {_CUTSCENE_ID: _STAGE_1, **MAINLINE_STORY_IDS})
         self.assertIn(_CUTSCENE_ID, catalog.allowed_stories)
         self.assertIn(_NORMAL_STORY_ID, catalog.allowed_stories)
         before_state = self._state(harness)
@@ -595,8 +604,7 @@ class PrologueRpcTests(unittest.TestCase):
         with patch.object(SettingsStore, "__init__", new=cold_store_init):
             cold = self._harness(temporary)
         cold_catalog = _enable_cutscene_progression(cold)
-        self.assertEqual(cold_catalog._chapter_story_stages, {_CUTSCENE_ID: _STAGE_1,
-            103010101:1030101,103010201:1030102,103010301:1030103,103010401:1030104})
+        self.assertEqual(cold_catalog._chapter_story_stages, {_CUTSCENE_ID: _STAGE_1, **MAINLINE_STORY_IDS})
         self.assertEqual(cold.plan._settings_store.snapshot(), committed)
         self.assertFalse(cold.plan._battle_sessions.current())
         cold_providers = _provider_snapshot(cold.plan)
@@ -615,6 +623,28 @@ class PrologueRpcTests(unittest.TestCase):
         self.assertEqual(cold.plan._settings_store.snapshot(), committed)
         self.assertEqual(cold.plan._settings_store._path, store_path)
         self.assertEqual(cold.plan._settings_store._path.read_bytes(), committed_bytes)
+
+    def test_early_chapter_cutscenes_use_the_issued_story_or_battle_ticket(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        harness, _catalog = self._cutscene_harness(directory)
+        def mark(scene_id):
+            frames = harness.request(12002, {"story_id": scene_id})
+            self.assertEqual([frame.command for frame in frames], [12003])
+            return self._decode("p12_pb.sc_12003", frames[0])["result"]
+
+        sessions = harness.plan._battle_sessions
+        for stage, scene, mode in ((1030201, 103020101, "story"), (1030206, 103020601, "prologue")):
+            with self.subTest(stage=stage):
+                sessions.issue(harness.connection, _PLAYER_ID, stage_id=1030206,
+                               mode="story" if mode == "prologue" else "prologue")
+                self.assertEqual(mark(scene), 2)
+                sessions.issue(harness.connection, _PLAYER_ID, stage_id=stage, mode=mode)
+                self.assertEqual(mark(scene), 0)
+                committed = self._state(harness)
+                self.assertEqual(mark(scene), 0)
+                self.assertEqual(self._state(harness), committed)
+        self.assertEqual(mark(103020602), 2)
 
     def test_cutscene_without_matching_current_prologue_ticket_is_rejected(self):
         cases = ("no-ticket", "wrong-owner", "wrong-stage", "wrong-mode",

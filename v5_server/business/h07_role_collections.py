@@ -68,7 +68,19 @@ def apply_picture_transaction(transaction, pictures, balances, sources):
 
 def render_picture_overlay(values, settings):
     pictures = initial_picture_state(values)
-    for transaction in settings.get("role_transactions", []):
+    transactions = settings.get("role_transactions", [])
+    if type(transactions).__module__ == "v5_server.business.h09_history":
+        from copy import deepcopy
+        from v5_server.business.h09_history import HistoryView
+        from v5_server.business.h09_runtime_state import lookup_runtime
+        if not isinstance(transactions, HistoryView):
+            raise ValueError("role-picture-history-invalid")
+        runtime = lookup_runtime(transactions)
+        if runtime is None:
+            raise ValueError("role-picture-history-invalid")
+        pictures = deepcopy(runtime.role_state["pictures"])
+        transactions = transactions.iter_pending()
+    for transaction in transactions:
         kind = transaction["kind"]
         if kind not in ("picture_view", "picture_reward"):
             continue

@@ -72,12 +72,10 @@ def _field_bytes(number: int, value: bytes) -> bytes:
 
 
 def _report_body(battle_id: int, player_id: int, *, outcome: int = 1,
-                 elapsed_ms: int = 120_000, wave_index: int = 19) -> bytes:
-    nested = (
-        _field_varint(2, elapsed_ms)
-        + _field_bytes(14, _varint(42))
-        + _field_bytes(15, _varint(wave_index))
-    )
+                 elapsed_ms: int = 120_000, wave_index: int | None = 19) -> bytes:
+    nested = _field_varint(2, elapsed_ms)
+    if wave_index is not None:
+        nested += _field_bytes(14, _varint(42)) + _field_bytes(15, _varint(wave_index))
     return (
         _field_varint(1, battle_id)
         + _field_varint(2, player_id)

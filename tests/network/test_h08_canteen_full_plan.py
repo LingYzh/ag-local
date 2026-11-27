@@ -41,9 +41,14 @@ class CanteenFullPlanTests(unittest.TestCase):
         return home
 
     def real_plan(self, path, values, catalog):
+        for hero in values[14009]['hero_info_list']:
+            if hero.get('unlock') == 1 and not hero['hero_base_info'].get('level'):
+                hero['hero_base_info']['level'] = 1
         fixture = gear_support.GearAtomicRpcTests._plan(self,path,values)
         plan = OwnAccountPlan.__new__(OwnAccountPlan)
         plan.__dict__.update(fixture.__dict__)
+        plan._seed['format_version'] = 5
+        plan._provider_records = plan._seed['records']
         plan._content = {'clock':{'timezone_offset_minutes':480,'daily_refresh_hour':5},'starter':{'skin_id':1}}
         plan._clock = lambda: FIXTURE['claim_timestamp']
         plan._daily_sign_enabled = True
@@ -154,7 +159,7 @@ class CanteenFullPlanTests(unittest.TestCase):
         self.assertEqual(connection.events[-1].command, 58102)
         self.assertEqual(connection.events[-1].code, 'canteen_task_dispatched')
         self.assertEqual(plan._settings_store.snapshot()['role_transactions'][-1]['kind'],
-                         'canteen_task_dispatch')
+                         'canteen_task_dispatch_v2')
         fatigue = self.codec.decode('p58_pb.sc_58027', frames[0].body)['fatigue_list']
         self.assertEqual(next(h['fatigue'] for h in fatigue if h['archives_id'] == 1095), 20)
         previous = connection._last_request_index
@@ -199,8 +204,8 @@ class CanteenFullPlanTests(unittest.TestCase):
         self.assertEqual([f.command for f in frames], [17023, 58019])
         state = plan._settings_store.snapshot()
         self.assertEqual([t['kind'] for t in state['role_transactions']], [
-            'dorm_hero_lock', 'canteen_task_dispatch', 'canteen_task_cancel',
-            'canteen_task_dispatch', 'canteen_task_claim'])
+            'dorm_hero_lock', 'canteen_task_dispatch_v2', 'canteen_task_cancel',
+            'canteen_task_dispatch_v2', 'canteen_task_claim'])
         plan.close()
         plan = self.real_plan(path, values, catalog)
         plan._clock = lambda: FIXTURE['claim_timestamp'] + 480 * 60
@@ -269,7 +274,7 @@ class CanteenFullPlanTests(unittest.TestCase):
         self.assertEqual((amounts[1095], amounts[1060]), (20, 20))
         ledger = plan._settings_store.snapshot()['role_transactions']
         self.assertEqual(len(ledger), 1)
-        self.assertEqual(ledger[0]['kind'], 'canteen_task_batch_dispatch')
+        self.assertEqual(ledger[0]['kind'], 'canteen_task_batch_dispatch_v2')
         previous = connection._last_request_index
         duplicate = ClientFrame(58100, previous, connection._highest_server_index,
             self.codec.encode('p58_pb.cs_58100', request), 8)

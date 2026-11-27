@@ -5,11 +5,13 @@ from dataclasses import dataclass
 import secrets
 import time
 
-from v5_server.network.battle_report import BattleReport, PrologueReport
+from v5_server.network.battle_report import (
+    BattleReport, PrologueReport, PrologueReportWithResurrection, ModeReport,
+)
 from v5_server.business.h08_prologue_rules import STAGES as PROLOGUE_STAGES
 from v5_server.business.h08_resource_battle_rules import SUPPORTED_STAGE_IDS as RESOURCE_STAGES
 from v5_server.business.h08_equip_battle_rules import SUPPORTED_STAGE_IDS as EQUIP_STAGES
-from v5_server.business.h08_weekly_mode_rules import BOSS_RULES as WEEKLY_BOSS_RULES
+from v5_server.business.h08_weekly_mode_rules import ALL_BOSS_RULES as WEEKLY_BOSS_RULES
 from v5_server.business.h08_weekly_mode_rules import BLACK_ZONE_RULES
 
 
@@ -33,7 +35,7 @@ class BattleSession:
     stage_id: int = STAGE_ID
     peer: object = None
     ready_at: float | None = None
-    report: BattleReport | PrologueReport | None = None
+    report: BattleReport | PrologueReport | ModeReport | None = None
     settled: bool = False
     response: tuple | None = None
     hero_ids: tuple[int, ...] = ()
@@ -62,7 +64,7 @@ class BattleSessions:
         if session is not None and (
             not self._owner_valid(session.owner)
             or self._clock() - session.started_at > (
-                MAX_STORY_SESSION_SECONDS if session.mode == "story" else MAX_SESSION_SECONDS)
+                MAX_STORY_SESSION_SECONDS if session.mode in ('story', 'skuld_story', 'summer_pub_story') else MAX_SESSION_SECONDS)
         ):
             self._session = None
             return None
@@ -85,12 +87,69 @@ class BattleSessions:
         )
         if mode == "black_zone":
             valid_mode_stage = stage_id in BLACK_ZONE_STAGES
+        elif mode == 'mythic_normal':
+            valid_mode_stage = 3026001 <= stage_id <= 3026013 or 3027001 <= stage_id <= 3027039
         elif mode == "dream_reconstruction":
             valid_mode_stage = stage_id in {row["stage_id"] for row in WEEKLY_BOSS_RULES.values()}
-        if mode not in ("seizure", "prologue", "resource", "story",
-                        "black_zone", "dream_reconstruction", "hero_trial") or not valid_mode_stage:
+        elif mode == 'dream_normal':
+            from v5_server.business.h09_dream_normal_data import STAGE_IDS
+            valid_mode_stage = stage_id in STAGE_IDS
+        elif mode == 'warchess':
+            from v5_server.business.h09_warchess_battle import STAGES
+            valid_mode_stage = stage_id in STAGES
+        elif mode == 'polyhedron':
+            from v5_server.business.h09_polyhedron_battle import STAGES
+            valid_mode_stage = stage_id in STAGES
+        elif mode == 'pinball':
+            from v5_server.business.h09_pinball_battle_rules import STAGES
+            valid_mode_stage = stage_id in STAGES
+        elif mode == 'rogueteam':
+            from v5_server.business.h09_rogueteam_battle import STAGES
+            valid_mode_stage = stage_id in STAGES
+        elif mode == 'ash_shoot':
+            from v5_server.business.h09_ash_data import REAL_STAGE_IDS
+            valid_mode_stage = stage_id in REAL_STAGE_IDS
+        elif mode == 'osiris':
+            from .h09_osiris_battle import STAGES
+            valid_mode_stage = stage_id in STAGES
+        elif mode == 'hodur':
+            from .h09_hodur_battle import STAGES
+            valid_mode_stage = stage_id in STAGES
+        elif mode == 'tower':
+            from .h09_tower_battle import STAGES
+            valid_mode_stage = stage_id in STAGES
+        elif mode == 'teaching':
+            from .h09_teaching_battle import STAGES
+            valid_mode_stage = stage_id in STAGES
+        elif mode == 'core_normal':
+            from .h09_core_verification_data import NORMAL_BATTLE_STAGE_IDS
+            valid_mode_stage = stage_id in NORMAL_BATTLE_STAGE_IDS
+        elif mode == 'core_challenge':
+            from .h09_core_challenge_scope import get_stage_identities
+            valid_mode_stage = stage_id in {identity[1] for identity in get_stage_identities()}
+        elif mode == 'sphero':
+            from .h09_sphero_data import STAGE_IDS
+            valid_mode_stage = stage_id in STAGE_IDS
+        elif mode == 'pt_scroll':
+            from .h09_pt_scroll_rules import STAGE_IDS
+            valid_mode_stage = stage_id in STAGE_IDS
+        elif mode == 'quanzhou':
+            from .h09_quanzhou_data import SEA_BY_RESOURCE_STAGE, SAND_BATTLES
+            valid_mode_stage = stage_id in SEA_BY_RESOURCE_STAGE or stage_id in SAND_BATTLES
+        elif mode == 'summer_board':
+            from .h09_summer_board_battle import STAGES
+            valid_mode_stage = stage_id in STAGES
+        elif mode in ('summer_pub', 'summer_pub_story'):
+            from .h09_summer_pub import REAL_LEVELS, BATTLES
+            valid_mode_stage = stage_id in REAL_LEVELS and (BATTLES[stage_id]['tag'] == 2) == (mode == 'summer_pub_story')
+        elif mode in ('skuld', 'skuld_story'):
+            from .h09_skuld_data import DIRECT_BATTLE_IDS, NATIVE_BATTLES
+            valid_mode_stage = (stage_id in DIRECT_BATTLE_IDS and
+                (NATIVE_BATTLES[stage_id]['tag'] == 2) == (mode == 'skuld_story'))
+        if mode not in ("seizure", "prologue", "resource", "story", "pt_scroll",
+                        "black_zone", "dream_reconstruction", "dream_normal", "mythic_normal", "hero_trial", 'warchess', 'polyhedron', 'pinball', 'rogueteam', 'ash_shoot', 'skuld', 'skuld_story', 'summer_pub_story', 'summer_pub', 'summer_board', 'quanzhou', 'osiris', 'hodur', 'tower', 'teaching', 'core_normal', 'core_challenge', 'sphero') or not valid_mode_stage:
             raise BattleSessionError("battle-stage-invalid")
-        if mode in ("black_zone", "dream_reconstruction") and selection_snapshot is None:
+        if mode in ("black_zone", "dream_reconstruction", "dream_normal", "mythic_normal", 'warchess', 'polyhedron', 'pinball', 'rogueteam', 'ash_shoot', 'skuld', 'skuld_story', 'summer_pub_story', 'summer_pub', 'summer_board', 'osiris', 'hodur', 'tower', 'teaching', 'core_normal', 'core_challenge', 'sphero', 'pt_scroll') and selection_snapshot is None:
             raise BattleSessionError("battle-selection-required")
         if (wire_dest is not None and
                 (type(wire_dest) is not int or not 0 <= wire_dest <= 0xFFFFFFFF)):
@@ -113,6 +172,13 @@ class BattleSessions:
         if self._session is session and session.ready_at is None:
             self._session = None
 
+    def invalidate(self, session):
+        """Drop exactly one mode lease after its persisted pending state is revoked."""
+        if self._session is session:
+            self._session = None
+            return True
+        return False
+
     def owned(self, owner, battle_id) -> BattleSession:
         session = self.current()
         if session is None or session.owner is not owner or session.battle_id != battle_id:
@@ -122,7 +188,7 @@ class BattleSessions:
     def ready(self, peer, player_id, battle_id) -> bool:
         session = self.current()
         if (session is None or session.mode not in (
-                "seizure", "prologue", "resource", "black_zone", "dream_reconstruction", "hero_trial")
+                "seizure", "prologue", "resource", "pt_scroll", "black_zone", "dream_reconstruction", "dream_normal", "mythic_normal", "hero_trial", 'warchess', 'polyhedron', 'pinball', 'rogueteam', 'ash_shoot', 'skuld', 'summer_pub', 'summer_board', 'quanzhou', 'osiris', 'hodur', 'tower', 'teaching', 'core_normal', 'core_challenge', 'sphero')
                 or session.settled or session.player_id != player_id
                 or session.battle_id != battle_id):
             raise BattleSessionError("battle-ready-mismatch")
@@ -141,11 +207,31 @@ class BattleSessions:
             "prologue": PrologueReport,
             "resource": PrologueReport,
             "black_zone": PrologueReport,
+            "mythic_normal": PrologueReport,
             "dream_reconstruction": PrologueReport,
+            'dream_normal': PrologueReport,
             "hero_trial": PrologueReport,
+            'warchess': ModeReport,
+            'polyhedron': ModeReport,
+            'pinball': ModeReport,
+            'rogueteam': ModeReport,
+            'ash_shoot': ModeReport,
+            'skuld': ModeReport, 'summer_pub': ModeReport, 'summer_board': ModeReport, 'quanzhou': ModeReport,
+            'osiris': ModeReport,
+            'hodur': ModeReport,
+            'tower': ModeReport,
+            'teaching': ModeReport,
+            'core_normal': ModeReport,
+            'core_challenge': ModeReport,
+            'sphero': ModeReport,
+            'pt_scroll': ModeReport,
         }.get(session.mode if session is not None else None)
+        actual_type_matches = (
+            type(report) in (PrologueReport, PrologueReportWithResurrection)
+            if expected_report is PrologueReport else type(report) is expected_report
+        )
         if (session is None or expected_report is None or session.ready_at is None
-                or session.peer != peer or type(report) is not expected_report
+                or session.peer != peer or not actual_type_matches
                 or report.battle_id != session.battle_id
                 or report.player_id != session.player_id):
             raise BattleSessionError("battle-result-mismatch")
@@ -154,8 +240,10 @@ class BattleSessions:
                 raise BattleSessionError("battle-result-conflict")
             return session
         # Bound by the issued session lifetime; this is not the simulation timer.
-        if (not 0 < report.elapsed_ms <= MAX_SESSION_SECONDS * 1000
-                or isinstance(report, BattleReport) and report.seizure_wave_index < 1):
+        minimum_elapsed = 0 if session.mode == 'osiris' else 1
+        if (not minimum_elapsed <= report.elapsed_ms <= MAX_SESSION_SECONDS * 1000
+                or isinstance(report, BattleReport) and report.outcome == 1
+                and report.seizure_wave_index < 1):
             raise BattleSessionError("battle-result-range")
         session.report = report
         return session
@@ -165,7 +253,7 @@ class BattleSessions:
         # wall clock/lease admission gate here: expiry during a slow disk
         # commit must not turn persisted success into an error response.
         if (self._session is not session or session.settled
-                or session.mode != "story" and session.report is None):
+                or session.mode not in ('story', 'skuld_story', 'summer_pub_story') and session.report is None):
             raise BattleSessionError("battle-settlement-order")
         session.response = response
         session.settled = True

@@ -146,6 +146,23 @@ class AstrolabeTests(unittest.TestCase):
         self.assertEqual(astrolabe.HERO_NOTIFY_EXCLUDED_KINDS,
                          frozenset({"astrolabe_equip_by_list"}))
 
+    def test_current_configuration_preserves_missing_fields_and_checks_ownership(self):
+        own = fixture((1001,))[14009]
+        hero = own["hero_info_list"][0]
+        base = hero["hero_base_info"]
+        base.pop("unlock_astrolabe", None)
+        base.pop("using_astrolabe", None)
+        empty = {"hero_id": 1001, "astrolabe_id_list": []}
+        self.assertTrue(astrolabe.already_equipped(own, empty))
+        self.assertNotIn("unlock_astrolabe", base)
+        node, _ = node_for(1001, pos=1)
+        base["using_astrolabe"] = [node]
+        self.assertFalse(astrolabe.already_equipped(own, empty))
+        self.assertTrue(astrolabe.already_equipped(own, dict(empty, astrolabe_id_list=[node])))
+        hero["unlock"] = 0
+        with self.assertRaisesRegex(ValueError, "hero-unowned"):
+            astrolabe.already_equipped(own, empty)
+
     def test_batch_equip_rejects_bad_lists_and_keeps_failed_projection_atomic(self):
         values = fixture((1001,))
         first, _ = node_for(1001, pos=1)

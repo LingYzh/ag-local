@@ -109,8 +109,13 @@ _RECEIVE_FIELDS = frozenset({"id", "is_pay"})
 _PASSPORT_KIND_TARGETS = {
     "passport_level_buy": frozenset({1}),
     "passport_reward": frozenset(LEVEL_REWARDS),
+    "passport_level_buy_v2": frozenset({1}),
+    "passport_reward_v2": frozenset(LEVEL_REWARDS),
+    "passport_period_adopt": frozenset({1}),
+    "passport_period_rollover": frozenset({1}),
 }
 TRANSACTION_KINDS = frozenset(_PASSPORT_KIND_TARGETS)
+PERIOD_TRANSACTION_KINDS = frozenset({"passport_period_adopt", "passport_period_rollover"})
 
 # ItemCfg currency and material rewards all use existing normal inventory
 # providers. Item 14 is the passport XP currency and is stored beside ID 1.
@@ -227,6 +232,45 @@ def _current_level(xp: int) -> int:
     return min(MAX_LEVEL, xp // XP_PER_LEVEL)
 
 
+def weekly_period_start(timestamp: int) -> int:
+    """Return Monday 05:00 UTC+8, independent of the machine timezone."""
+    timestamp = _uint(timestamp, "timestamp", positive=True)
+    # 1970-01-05 05:00 UTC+8 is the first Monday boundary after the epoch.
+    return 334800 + ((timestamp - 334800) // 604800) * 604800
+
+
+def weekly_period_intent(projector: Any, timestamp: int) -> dict | None:
+    """Prepare an explicit cycle fact without mutating a projector or wallet.
+
+    Adoption keeps the observed XP and claims; premium evidence is bounded by
+    the old status's actual end.  A later week opens a free track only.
+    """
+    timestamp = _uint(timestamp, "timestamp", positive=True)
+    if not isinstance(projector, PassportProjector) or not projector.enabled:
+        return None
+    status = projector.status
+    if type(status) is not dict:
+        return None
+    period = weekly_period_start(timestamp)
+    state = getattr(projector, "_weekly_state", None)
+    if state is None:
+        premium_until = 0
+        if (status["is_start"] == 1 and status["pay_level"] == PAID_ENTITLEMENT_LEVEL
+                and status["start_timestamp"] <= timestamp <= status["end_timestamp"]):
+            premium_until = status["end_timestamp"]
+        return {"kind": "passport_period_adopt", "target_id": 1, "items": [],
+                "timestamp": timestamp, "request": {"period_start": period,
+                "premium_until": premium_until}}
+    if type(state) is not dict or type(state.get("period_start")) is not int:
+        _fail("weekly-state")
+    if period < state["period_start"]:
+        _fail("weekly-clock-backward")
+    if period == state["period_start"]:
+        return None
+    return {"kind": "passport_period_rollover", "target_id": 1, "items": [],
+            "timestamp": timestamp, "request": {"period_start": period}}
+
+
 def _transaction(value: Any) -> tuple[str, int, list, int]:
     if type(value) is not dict or set(value) != {"kind", "target_id", "items", "timestamp"}:
         _fail("transaction-shape")
@@ -244,7 +288,7 @@ def _transaction(value: Any) -> tuple[str, int, list, int]:
 
 
 def _request_track(kind: str, items: list) -> int:
-    if kind == "passport_level_buy":
+    if kind in {"passport_level_buy", "passport_level_buy_v2"}:
         if (len(items) != 1 or type(items[0]) is not dict
                 or set(items[0]) != {"id", "num"}
                 or type(items[0]["id"]) is not int
@@ -334,6 +378,9 @@ class PassportProjector:
             _fail("before-season")
         if timestamp > self.status["end_timestamp"]:
             _fail("season-expired")
+        weekly_state = getattr(self, "_weekly_state", None)
+        if weekly_state is not None and timestamp > weekly_state["premium_until"]:
+            self.status["pay_level"] = 0
 
     def _source(self, item_id: int, sources: dict[int, int]) -> int:
         expected = ITEM_SOURCES.get(item_id)
@@ -407,10 +454,33 @@ class PassportProjector:
 
     def _apply_in_place(self, transaction: Any, balances: dict[int, int],
                         sources: dict[int, int]) -> list[dict[str, int]]:
+        if type(transaction) is dict and transaction.get("kind") in PERIOD_TRANSACTION_KINDS:
+            from v5_server.business.h09_sqlite_store import canonical
+            expected = weekly_period_intent(self, transaction.get("timestamp"))
+            if canonical(expected) != canonical(transaction):
+                _fail("weekly-intent")
+            request = transaction["request"]
+            start = request["period_start"]
+            if transaction["kind"] == "passport_period_rollover":
+                self._source(XP_ITEM_ID, sources)
+                balances[XP_ITEM_ID] = 0
+                self.xp_balance = 0
+                self.weekly_gain_exp = 0
+                self.receive_info = []
+            self._weekly_state = {"period_start": start,
+                                  "premium_until": request.get("premium_until", 0)}
+            self.status.update(start_timestamp=start, end_timestamp=start + 604799,
+                               next_refresh_timestamp=start + 604800, is_start=1,
+                               pay_level=(PAID_ENTITLEMENT_LEVEL
+                                          if self._weekly_state["premium_until"] >= transaction["timestamp"]
+                                          else 0))
+            return []
         kind, target, items, timestamp = _transaction(transaction)
+        if (kind.endswith('_v2')) != (getattr(self, '_weekly_state', None) is not None):
+            _fail('weekly-intent-version')
         self._require_current(timestamp)
         request = _request_track(kind, items)
-        if kind == "passport_level_buy":
+        if kind in {"passport_level_buy", "passport_level_buy_v2"}:
             xp_balance = _uint(balances.get(XP_ITEM_ID, 0), "xp-balance")
             level = _current_level(xp_balance)
             accepted = min(request, max(0, MAX_LEVEL - level))
@@ -482,15 +552,24 @@ class PassportProjector:
         if self.status is None or type(values.get(34031)) is not dict:
             return
         provider = values[34031]
+        if getattr(self, "_weekly_state", None) is not None:
+            for field in ("start_timestamp", "end_timestamp", "next_refresh_timestamp",
+                          "is_start", "pay_level"):
+                provider[field] = self.status[field]
         provider["weekly_gain_exp"] = self.weekly_gain_exp
         if "receive_info" in provider or self.receive_info:
             provider["receive_info"] = deepcopy(self.receive_info)
 
     def _apply_shadow_transaction(self, transaction: Any) -> None:
+        if type(transaction) is dict and transaction.get("kind") in PERIOD_TRANSACTION_KINDS:
+            self._apply_in_place(transaction, {XP_ITEM_ID: self.xp_balance}, {XP_ITEM_ID: 15009})
+            return
         kind, target, items, timestamp = _transaction(transaction)
+        if (kind.endswith('_v2')) != (getattr(self, '_weekly_state', None) is not None):
+            _fail('weekly-intent-version')
         self._require_current(timestamp)
         request = _request_track(kind, items)
-        if kind == "passport_level_buy":
+        if kind in {"passport_level_buy", "passport_level_buy_v2"}:
             level = _current_level(self.xp_balance)
             accepted = min(request, max(0, MAX_LEVEL - level))
             if accepted <= 0:
@@ -509,6 +588,9 @@ def render_passport_overlay(values: dict[int, Any], settings: Any,
     if not projector.enabled:
         return
     _replay_passport_history(projector, settings, now)
+    if now is not None and getattr(projector, '_weekly_state', None) is not None:
+        if projector.status['start_timestamp'] <= now <= projector.status['end_timestamp']:
+            projector._require_current(now)
     projector.render(values)
 
 
@@ -517,6 +599,40 @@ def _replay_passport_history(projector: PassportProjector, settings: Any,
     """Replay only the passport shadow state needed for level and claim status."""
     from v5_server.business import h07_task_rewards as task_rules
     transactions = settings.get("role_transactions", []) if type(settings) is dict else []
+    if type(transactions) is not list:
+        if type(transactions).__module__ != "v5_server.business.h09_history":
+            _fail("transaction-ledger")
+        from v5_server.business.h09_history import HistoryView
+        from v5_server.business.h09_runtime_state import lookup_runtime
+        if not isinstance(transactions, HistoryView):
+            _fail("transaction-ledger")
+        runtime = lookup_runtime(transactions)
+        if runtime is None or (now is not None and runtime.role_state.get("prior_time", 0) > now):
+            _fail("transaction-order")
+        source = runtime.role_state.get("passport_projector")
+        if source is not None:
+            projector.__dict__.clear()
+            projector.__dict__.update(deepcopy(source.__dict__))
+        prior_time = runtime.role_state.get("prior_time", 0)
+        for transaction in transactions.iter_pending():
+            if type(transaction) is not dict:
+                _fail("transaction-shape")
+            timestamp = _uint(transaction.get("timestamp"), "timestamp", positive=True)
+            if timestamp < prior_time or (now is not None and timestamp > now):
+                _fail("transaction-order")
+            prior_time = timestamp
+            kind = transaction.get("kind")
+            if type(kind) is str and kind in TRANSACTION_KINDS:
+                projector._apply_shadow_transaction(transaction)
+            elif kind == "task_reward":
+                target = _uint(transaction.get("target_id"), "task-id", positive=True)
+                rule = task_rules.TASK_RULES.get(target)
+                if rule is not None:
+                    gained = sum(amount for item_id, amount in rule[2] if item_id == XP_ITEM_ID)
+                    if gained:
+                        projector._require_current(timestamp)
+                        projector._record_gain(gained)
+        return projector
     if type(transactions) is not list or len(transactions) > 1024:
         _fail("transaction-ledger")
     prior_time = 0
@@ -610,8 +726,8 @@ def handle_passport_rpc(connection: Any, frame: Any):
     if frame.command == 34034:
         try:
             shadow = PassportProjector(seed_values)
-            shadow._require_current(now)
             _replay_passport_history(shadow, settings, now)
+            shadow._require_current(now)
             requested_track = (
                 1 if shadow.status["pay_level"] == PAID_ENTITLEMENT_LEVEL else 0
             )
@@ -625,7 +741,8 @@ def handle_passport_rpc(connection: Any, frame: Any):
                 if all((target, track) in claimed for track in wanted_tracks):
                     continue
                 pending.append({
-                    "kind": "passport_reward",
+                    "kind": ("passport_reward_v2" if getattr(shadow, "_weekly_state", None) is not None
+                             else "passport_reward"),
                     "target_id": target,
                     "items": ([{"id": BUY_COST_ITEM_ID, "num": 1}]
                               if requested_track else []),
@@ -683,6 +800,12 @@ def handle_passport_rpc(connection: Any, frame: Any):
                 return reply_result(2, event="local_passport_rejected")
             raise
 
+    try:
+        version_projector = PassportProjector(seed_values)
+        _replay_passport_history(version_projector, settings, now)
+        weekly_active = getattr(version_projector, '_weekly_state', None) is not None
+    except ValueError:
+        return reply_result(2, event='local_passport_rejected')
     if frame.command == 34032:
         target, is_pay = request["id"], request["is_pay"]
         if type(target) is not int or target not in LEVEL_REWARDS:
@@ -691,7 +814,7 @@ def handle_passport_rpc(connection: Any, frame: Any):
             return reply_result(2, event="local_passport_rejected")
         items = ([{"id": BUY_COST_ITEM_ID, "num": 1}] if is_pay else [])
         transaction = {
-            "kind": "passport_reward", "target_id": target,
+            "kind": "passport_reward_v2" if weekly_active else "passport_reward", "target_id": target,
             "items": items, "timestamp": now,
         }
     else:
@@ -699,7 +822,7 @@ def handle_passport_rpc(connection: Any, frame: Any):
         if type(amount) is not int or not 1 <= amount <= MAX_LEVEL:
             return reply_result(2, event="local_passport_rejected")
         transaction = {
-            "kind": "passport_level_buy", "target_id": 1,
+            "kind": "passport_level_buy_v2" if weekly_active else "passport_level_buy", "target_id": 1,
             "items": [{"id": XP_ITEM_ID, "num": amount}], "timestamp": now,
         }
 

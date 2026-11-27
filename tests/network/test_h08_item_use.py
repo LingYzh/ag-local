@@ -276,13 +276,14 @@ class H08ItemUseTests(unittest.TestCase):
             self.assertEqual(PROVIDER_BY_ITEM[reward_id], provider_id)
             self.assertEqual(rows[reward_id]["provider"], provider_id)
         self.assertEqual(item_use.RPC_SPECS, {})
-        self.assertEqual(item_use.TRANSACTION_KINDS, frozenset({"ordinary_item_use", "asset_item_use", "hero_item_use"}))
+        self.assertEqual(item_use.TRANSACTION_KINDS, frozenset({"ordinary_item_use", "asset_item_use", "hero_item_use",
+            "timed_item_choice", "timed_item_activate", "timed_item_expire",
+            "timed_material_grant", "timed_material_spend"}))
         self.assertTrue(item_use.NO_TASK_EFFECT)
         self.assertEqual(item_use.TASK_TRANSACTION_KINDS, frozenset({"asset_item_use"}))
 
     def test_target_requires_the_17009_material_list(self):
-        self.assertEqual(item_use.allowed_targets(_values()),
-                         {"ordinary_item_use": {1}, "asset_item_use": {1}, "hero_item_use": {1}})
+        self.assertEqual(item_use.allowed_targets(_values()), {kind: {1} for kind in item_use.TRANSACTION_KINDS})
         self.assertEqual(item_use.allowed_targets({17009: {}}), {})
         self.assertEqual(item_use.allowed_targets({17009: {"material_list": None}}), {})
 

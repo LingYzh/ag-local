@@ -61,6 +61,23 @@ def main():
     profile = f.parse(spec_read({"path": runtime["profilePath"], "sha256": runtime["profileSha256"]}))
     deployment = f.parse(spec_read(profile["deployment_instance"]))
     if args.mode == "metadata":
+        if profile.get("format_version") == 4:
+            f.require(profile.get("store_kind") == "sqlite-events-v1", "store-kind-invalid")
+            approved = f.parse(spec_read(profile["approved_manifest"], 32 * 1024 * 1024))
+            config = f.parse(spec_read(approved["artifacts"]["settings_store_config"]))
+            f.require(config.get("format_version") == 8 and config.get("storage_kind") == "sqlite-events-v1"
+                      and config.get("save_id") == deployment.get("installation_id")
+                      and config.get("path") == profile.get("store_path")
+                      and config.get("binding") == {
+                          "session_config_sha256": approved["artifacts"]["local_session_config"]["sha256"],
+                          "seed_sha256": approved["artifacts"]["seed"]["sha256"],
+                          "content_config_sha256": approved["artifacts"]["content_config"]["sha256"]},
+                      "store-binding-invalid")
+            from tools.deploy.save_storage import read_sqlite_save
+            value = read_sqlite_save(f.plain(Path(profile["store_path"])), config["binding"],
+                                     config["save_id"], metadata=True)
+            return {"valid": True, "nickname": value["nickname"], "level": value["level"],
+                    "origin": value["origin"], "updated_at_ms": value["updated_at_ms"]}
         from v5_server.business.h07_gear_rpc import with_chapter_progress
         from v5_server.business.h07_task_rewards import project_task_state
         approved = f.parse(spec_read(profile["approved_manifest"], 32 * 1024 * 1024))

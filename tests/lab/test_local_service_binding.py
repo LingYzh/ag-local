@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import copy
+from copy import deepcopy
 from pathlib import Path
 import sys
 import tempfile
@@ -60,6 +61,86 @@ def json_raw(value: object, *, pretty: bool = True) -> bytes:
 
 
 class LocalServiceBindingTests(unittest.TestCase):
+    def test_core_closure_requires_exact_paired_commands_and_preserves_published_contracts(self):
+        for index,name in enumerate(sorted(binding.CORE_SQLITE_MODULE_NAMES-set(self.module_paths))):
+            path=self.root/'modules'/f'core_{index}.py'
+            write_raw(path,f'# reviewed extra {index}\n'.encode('ascii'))
+            self.module_paths[name]=path
+        manifest,_raw=self.make_run('core-closure')
+        manifest['handlers']['authentication']=list(binding.CORE_AUTHENTICATION_HANDLERS)
+        def check(candidate):
+            binding._manifest_shape(candidate)
+            binding._manifest_shape(candidate,previous_binding=True)
+        check(manifest)
+        for historical_modules in (binding.PRE_BUSINESS_INTEGRATION_SQLITE_MODULE_NAMES,
+                                  binding.PRE_ORDINARY_CHAPTER_MODULES):
+            historical = deepcopy(manifest)
+            historical['modules'] = {name: row for name, row in historical['modules'].items()
+                                     if name in historical_modules}
+            historical['handlers']['authentication'] = list(
+                binding.PRE_BUSINESS_INTEGRATION_AUTHENTICATION_HANDLERS
+            )
+            binding._manifest_shape(historical, previous_binding=True)
+            for bad_handlers in (binding.CORE_AUTHENTICATION_HANDLERS,
+                                 binding.PRE_BUSINESS_INTEGRATION_AUTHENTICATION_HANDLERS[:-1]):
+                crossed = deepcopy(historical)
+                crossed['handlers']['authentication'] = list(bad_handlers)
+                with self.subTest(modules=len(historical_modules), handlers=len(bad_handlers)), self.assertRaises(binding.BindingError):
+                    binding._manifest_shape(crossed, previous_binding=True)
+        previous_core = deepcopy(manifest)
+        previous_core['handlers']['authentication'] = list(binding.PRE_CORE_SEASON_TIP_AUTHENTICATION_HANDLERS)
+        binding._manifest_shape(previous_core, previous_binding=True)
+        with self.assertRaises(binding.BindingError):
+            binding._manifest_shape(previous_core)
+        invalid_previous_core = deepcopy(previous_core)
+        invalid_previous_core['handlers']['authentication'][-1] = 89036
+        with self.assertRaises(binding.BindingError):
+            binding._manifest_shape(invalid_previous_core, previous_binding=True)
+        for names in (binding.CURRENT_MODULE_NAMES,binding.PRE_ACTUAL_LOGIN_SQLITE_MODULE_NAMES,binding.CURRENT_SQLITE_MODULE_NAMES):
+            old=deepcopy(manifest)
+            old['modules']={name:spec for name,spec in old['modules'].items() if name in names}
+            old['handlers']['authentication']=list(binding.CURRENT_AUTHENTICATION_HANDLERS)
+            check(old)
+        for names, handlers in (
+                (binding.PRE_IDOL_WEEKLY_MODULES, binding.PRE_IDOL_WEEKLY_HANDLERS),
+                (binding.PRE_PT_SQLITE_MODULE_NAMES, binding.PRE_PT_AUTHENTICATION_HANDLERS),
+                (binding.PRE_PT_SQLITE_MODULE_NAMES, binding.PRE_RETURN_POPUP_AUTHENTICATION_HANDLERS),
+                (binding.PRE_RETURN_SQLITE_MODULE_NAMES, binding.PRE_RETURN_AUTHENTICATION_HANDLERS),
+                (binding.PRE_RETURN_SQLITE_MODULE_NAMES, binding.PRE_CANTEEN_SLOT_AUTHENTICATION_HANDLERS),
+                (binding.PRE_SPHERO_SQLITE_MODULE_NAMES, binding.PRE_SPHERO_AUTHENTICATION_HANDLERS),
+                (binding.PRE_EXPIRY_NOTICE_SQLITE_MODULE_NAMES, binding.PRE_EXPIRY_NOTICE_AUTHENTICATION_HANDLERS),
+                (binding.PRE_ROGUE_CARD_SQLITE_MODULE_NAMES, binding.PRE_ROGUE_CARD_AUTHENTICATION_HANDLERS),
+                (binding.PRE_ROGUE_CARD_SQLITE_MODULE_NAMES, binding.PRE_SPECIAL_VIEW_AUTHENTICATION_HANDLERS),
+                (binding.PRE_ROGUE_CARD_SQLITE_MODULE_NAMES, binding.PRE_COMMON_PLAN_AUTHENTICATION_HANDLERS),
+                (binding.PRE_QUANZHOU_SQLITE_MODULE_NAMES, binding.PRE_QUANZHOU_AUTHENTICATION_HANDLERS),
+                (binding.PRE_QUANZHOU_SQLITE_MODULE_NAMES, binding.PRE_RANDOM_DISPLAY_AUTHENTICATION_HANDLERS),
+                (binding.CORE_SQLITE_MODULE_NAMES, binding.PRE_RANDOM_DISPLAY_AUTHENTICATION_HANDLERS),
+                (binding.CORE_SQLITE_MODULE_NAMES, binding.PRE_LOBBY_AUTHENTICATION_HANDLERS),
+                (binding.CORE_SQLITE_MODULE_NAMES, binding.PRE_STICKER_SUIT_AUTHENTICATION_HANDLERS),
+                (binding.CORE_SQLITE_MODULE_NAMES, binding.PRE_DANCE_SAVE_AUTHENTICATION_HANDLERS),
+                (binding.PRE_BOARD_SQLITE_MODULE_NAMES, binding.PRE_BOARD_AUTHENTICATION_HANDLERS),
+                (binding.PRE_AUTOCHESS_SQLITE_MODULE_NAMES, binding.PRE_AUTOCHESS_AUTHENTICATION_HANDLERS),
+                (binding.PRE_KADAS_SQLITE_MODULE_NAMES, binding.PRE_KADAS_AUTHENTICATION_HANDLERS),
+                (binding.PRE_SUMMER_SQLITE_MODULE_NAMES, binding.PRE_SUMMER_AUTHENTICATION_HANDLERS),
+                (binding.PRE_VEHICLE_SQLITE_MODULE_NAMES, binding.PRE_VEHICLE_AUTHENTICATION_HANDLERS),
+                (binding.PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES, binding.PRE_VEHICLE_AUTHENTICATION_HANDLERS),
+                (binding.PRE_BIRTHDAY_SQLITE_MODULE_NAMES, binding.PRE_BIRTHDAY_AUTHENTICATION_HANDLERS)):
+            old = deepcopy(manifest)
+            old['modules'] = {name: spec for name, spec in old['modules'].items() if name in names}
+            old['handlers']['authentication'] = list(handlers)
+            binding._manifest_shape(old, previous_binding=True)
+            with self.assertRaises(binding.BindingError):
+                binding._manifest_shape(old)
+        mutations=[]
+        missing=deepcopy(manifest);missing['modules'].pop('v5_server.business.h09_resident_music');mutations.append(missing)
+        swapped=deepcopy(manifest);swapped['handlers']['authentication'][-1]=61051;mutations.append(swapped)
+        old_commands=deepcopy(manifest);old_commands['handlers']['authentication']=list(binding.CURRENT_AUTHENTICATION_HANDLERS);mutations.append(old_commands)
+        old_modules=deepcopy(manifest);old_modules['modules']={name:spec for name,spec in old_modules['modules'].items() if name in binding.CURRENT_SQLITE_MODULE_NAMES};mutations.append(old_modules)
+        extra=deepcopy(manifest);extra['modules']['v5_server.business.unreviewed']=next(iter(extra['modules'].values()));mutations.append(extra)
+        for candidate in mutations:
+            with self.subTest(modules=len(candidate['modules']),commands=len(candidate['handlers']['authentication'])):
+                with self.assertRaises(binding.BindingError):check(candidate)
+
     def setUp(self) -> None:
         self._temp = tempfile.TemporaryDirectory(prefix="local-service-binding-")
         self.root = Path(self._temp.name)
@@ -381,6 +462,59 @@ class LocalServiceBindingTests(unittest.TestCase):
             binding.validate_prepared_manifest(drift, self.current_manifest)
         self.assertEqual(caught.exception.code, "manifest-drift")
 
+    def test_sqlite_manifest_requires_the_complete_reviewed_module_set(self):
+        manifest, _ = self.make_run("sqlite-manifest")
+        for name in binding.CURRENT_SQLITE_MODULE_NAMES - binding.CURRENT_MODULE_NAMES:
+            manifest["modules"][name] = {"path": str(self.asset_root / "module.py"), "sha256": "1" * 64}
+        binding._manifest_shape(manifest)
+        binding._manifest_shape(manifest, previous_binding=True)
+        del manifest["modules"]["v5_server.business.h09_history"]
+        with self.assertRaises(binding.BindingError):
+            binding._manifest_shape(manifest)
+
+    def test_sqlite_binding_checks_identity_and_never_reads_or_copies_database(self):
+        save_id = "123e4567-e89b-42d3-a456-426614174010"
+        self.store_path = self.root / "fixture.sqlite3"
+        self.store_path.write_bytes(b"not read as bytes by binding")
+        for index, name in enumerate(sorted(binding.CURRENT_SQLITE_MODULE_NAMES - binding.CURRENT_MODULE_NAMES)):
+            path = self.root / "modules" / f"sqlite_{index}.py"
+            write_raw(path, b"# sqlite module\n")
+            self.module_paths[name] = path
+        config = json.loads(self.default_config_raw)
+        config.update(format_version=8, path=str(self.store_path), storage_kind="sqlite-events-v1", save_id=save_id)
+        self.default_config_raw = json_raw(config)
+        write_raw(self.default_config_path, self.default_config_raw)
+        self.current_manifest, self.current_manifest_raw = self.make_run("sqlite-old", self.default_config_path, self.default_config_raw)
+        self.previous_manifest, self.previous_manifest_raw = self.current_manifest, self.current_manifest_raw
+        self.template_raw = self.make_template(self.current_manifest, self.current_manifest_raw)
+        self._seed_data_files()
+        current, raw = self.make_run("sqlite-new", self.default_config_path, self.default_config_raw)
+        original_read = binding._stable_read
+        def guarded(path, *args, **kwargs):
+            self.assertNotEqual(Path(path), self.store_path)
+            return original_read(path, *args, **kwargs)
+        def header(path, source_binding, identity):
+            self.assertEqual((path, identity, source_binding), (self.store_path, save_id, config["binding"]))
+            return {"revision": 7, "commit_id": "fixture-commit"}
+        with patch.object(binding, "_stable_read", side_effect=guarded):
+            receipt = binding.install_sqlite_client_binding(
+                self.data_root, current, raw, "123e4567-e89b-42d3-a456-426614174011",
+                self.template_raw, self.guard_hashes, self.store_path, save_id=save_id, read_header=header)
+        self.assertEqual(receipt["save_commit_id"], "fixture-commit")
+        self.assertNotIn("save_sha256", receipt)
+        self.assertFalse((Path(receipt["backup_directory"]) / ("save-" + self.store_path.name)).exists())
+
+        before = self.data_snapshot()
+        later, later_raw = self.make_run("sqlite-drift", self.default_config_path, self.default_config_raw)
+        responses = iter(({"revision": 7, "commit_id": "old"}, {"revision": 8, "commit_id": "new"}))
+        with self.assertRaises(binding.BindingError) as caught:
+            binding.install_sqlite_client_binding(
+                self.data_root, later, later_raw, "123e4567-e89b-42d3-a456-426614174012",
+                self.template_raw, self.guard_hashes, self.store_path, save_id=save_id,
+                read_header=lambda *_: next(responses))
+        self.assertEqual(caught.exception.code, "save-changed-during-install")
+        self.assertEqual(before, self.data_snapshot())
+
     def test_new_reviewed_navigation_catalog_rebinds_without_changing_save(self):
         save_before = self.store_path.read_bytes()
         new_nav = self.asset_root / 'navigation-v2.bin'
@@ -528,6 +662,9 @@ class LocalServiceBindingTests(unittest.TestCase):
         self.assertEqual(binding.PRE_HALL_INTERACTION_MODULE_NAMES,
                          binding.PRE_MAIL_CATALOG_MODULE_NAMES - binding.CURRENT_HALL_INTERACTION_MODULE_NAMES)
         for name, members in vars(binding).items():
+            if name.startswith("PRE_") and name.endswith("SQLITE_MODULE_NAMES"):
+                self.assertIn("v5_server.business.h08_item_use", members, name)
+                continue
             if (name.startswith("PRE_") and name.endswith("MODULE_NAMES")
                     and name not in ("PRE_BUSINESS_EXPANSION_MODULE_NAMES",
                                      "PRE_SAMPLE_COMPLETION_MODULE_NAMES",
@@ -541,11 +678,16 @@ class LocalServiceBindingTests(unittest.TestCase):
                                      "PRE_COLLECTED_INTEGRATION_MODULE_NAMES",
                                      "PRE_SDK_IMAGES_MODULE_NAMES",
                                      "PRE_SDK_PRODUCERS_MODULE_NAMES",
+                                     "PRE_BIRTHDAY_SQLITE_MODULE_NAMES",
+                                     "PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES", "PRE_VEHICLE_SQLITE_MODULE_NAMES", "PRE_SUMMER_SQLITE_MODULE_NAMES",
                                       "PRE_CANTEEN_DISPATCH_MODULE_NAMES",
                                       "PRE_NORMAL_GUIDES_MODULE_NAMES",
                                       "PRE_CANTEEN_BUSINESS_MODULE_NAMES")):
                 self.assertNotIn("v5_server.business.h08_item_use", members, name)
         for name, members in vars(binding).items():
+            if name.startswith("PRE_") and name.endswith("SQLITE_MODULE_NAMES"):
+                self.assertIn("v5_server.business.h07_trust_exchange", members, name)
+                continue
             if (name.startswith("PRE_") and name.endswith("MODULE_NAMES")
                     and name not in ("PRE_CONTRACT_COMPLETION_MODULE_NAMES",
                                      "PRE_OFFLINE_COMPLETION_MODULE_NAMES",
@@ -554,6 +696,8 @@ class LocalServiceBindingTests(unittest.TestCase):
                                      "PRE_COLLECTED_INTEGRATION_MODULE_NAMES",
                                      "PRE_SDK_IMAGES_MODULE_NAMES",
                                      "PRE_SDK_PRODUCERS_MODULE_NAMES",
+                                     "PRE_BIRTHDAY_SQLITE_MODULE_NAMES",
+                                     "PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES", "PRE_VEHICLE_SQLITE_MODULE_NAMES", "PRE_SUMMER_SQLITE_MODULE_NAMES",
                                       "PRE_CANTEEN_DISPATCH_MODULE_NAMES",
                                       "PRE_NORMAL_GUIDES_MODULE_NAMES",
                                       "PRE_CANTEEN_BUSINESS_MODULE_NAMES")):

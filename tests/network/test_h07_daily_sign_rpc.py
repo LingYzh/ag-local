@@ -146,7 +146,14 @@ class H07DailySignRpcTests(unittest.TestCase):
     def _initialized_game(self):
         game = self.fixture._authenticated_game()
         frames = game.handle(ClientFrame(10200, 0, 0, b"", 8))
-        self.assertEqual(len(frames), len(self.plan._items))
+        expected_commands = [item[0] for item in self.plan._items]
+        if self.plan._role_transactions_enabled:
+            from v5_server.business.h08_weekly_modes import initialization_notifications
+            expected_commands.extend(
+                command for command, _message, _values
+                in initialization_notifications(self.plan, now=self.plan._now())
+            )
+        self.assertEqual([frame.command for frame in frames], expected_commands)
         return game, frames
 
     def _decode_initial(self, frames):
@@ -166,6 +173,24 @@ class H07DailySignRpcTests(unittest.TestCase):
     def _reopen_plan(self):
         self.plan.close()
         self._build_plan_and_store()
+
+    def test_activity_sign_shares_daily_receipt_and_survives_reopen(self):
+        body = self.codec.encode('p11_pb.cs_11081', {'activity_id': 3})
+        ack = self.initial_frames[-1].server_index
+        first = self.game.handle(ClientFrame(11081, 1, ack, body, 8))
+        self.assertEqual([frame.command for frame in first], [17023, 11082])
+        value = self.codec.decode('p11_pb.sc_11082', first[-1].body)
+        self.assertEqual(value, {'result': 0, 'sign_num': 6, 'today_buy_num': 0,
+                                 'left_sign_time': 0, 'item_list': [{'id': 20002, 'num': 1}]})
+        saved = self.plan._settings_store.snapshot()
+        duplicate = self._claim(self.game, 2, first[-1].server_index)
+        self.assertEqual([frame.command for frame in duplicate], [11011])
+        self.assertEqual(self.plan._settings_store.snapshot(), saved)
+        self._reopen_plan()
+        game, frames = self._initialized_game()
+        repeated = game.handle(ClientFrame(11081, 1, frames[-1].server_index, body, 8))
+        self.assertEqual([frame.command for frame in repeated], [11082])
+        self.assertEqual(self.codec.decode('p11_pb.sc_11082', repeated[0].body), value)
 
     def test_claim_sends_typed_absolute_inventory_push_then_reward_and_updates_overlays(self):
         initial = self._decode_initial(self.initial_frames)

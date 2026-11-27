@@ -1,0 +1,397 @@
+{
+  "format_version": 1,
+  "updated_local_date": "2026-11-18",
+  "execution_status": "in_progress",
+  "pause_handoff": "docs/refactor/handoff-20261118-paused.md",
+  "active_handoff": "docs/refactor/business-progress.md",
+  "scope": "Existing Windows PC single-player core; audit W01-W11. W12 is excluded by user decision.",
+  "user_policies": {
+    "upstream_reference": "Use existing local official evidence first; when missing, frozen APC 5.0.3 implementations may define explicitly documented local compatibility rules.",
+    "no_fabricated_progress": true,
+    "combat_victory": "User performs combat and victory verification; agent handles preparation, non-combat, persisted outcomes and lifecycle.",
+    "native_acceptance": "Consolidate implementable captured paths before final native warm/cold verification; automated checks alone are not native acceptance.",
+    "delegation": "User resumed2026-11-16: economic Luna execution; gpt-6.1-terra dedicated to native verification. Root retains architecture, evidence review and acceptance.",
+    "acp_dispatch_style": "State directory, concrete task and allowed/prohibited scope; omit verbose identity or role introductions.",
+    "acp_session_lifecycle": "Dispose of ACP agents after use; reuse only valuable relevant context or rework, never carry an unrelated task into an old session.",
+    "first_launch_qte": "After the first-launch cinematic, click the center of the central circle to enter login.",
+    "offline_newbie_social_scope": "User selected: guild/guild-boss remain disabled; six actual task flags/progress/rewards unchanged; these six do not block local graduation."
+  },
+  "formal_baseline": {
+    "save_id": "f8b92d94-d246-405b-888e-92f2a8e42eb7",
+    "revision": 677,
+    "commit_id": "653f6e21ab55fa117342c97e752fdf89",
+    "receipts": 194,
+    "backup_sha256": "d610173913af895f6f57144203e3af4f02cc55ca2ade4f0e8eca89547be8517c",
+    "verified_readonly": true,
+    "verified_readonly_at_local": "2026-11-14T21:39:12+08:00",
+    "backup_path": "qa/resume-20261114/formal-latest-20261114T133912303375Z/save.sqlite3",
+    "source_sha256": "878785da971c3708ba61d6453adfbd0644dde9f6fbfc0be79fdb4545a47142f9"
+  },
+  "work": [
+    {
+      "id": "W01",
+      "status": "foundation_delivered_followup_in_progress",
+      "remaining": "Fixed historical JSON reader and data-only restore verified on copies; final directed rules edge, exact bundle closure and frozen-runtime acceptance remain."
+    },
+    {
+      "id": "W02",
+      "status": "in_progress",
+      "remaining": "Modern v3 actual adoption/activation, original Role/published Task, permanent claim keys, local309 graduation+15offers are integrated; full natural309/native graduation remains. Root final V12+weekly11 PASS72.085s. Newbie first-sign hero capability and level60 servant lifetime UID highwater fixed, pure and natural first-sign SQL passed. Tower stock now161rows/15conditions after adding27 c440/442 rows; Tower integration under SQL audit. Core495 binding has frozen-callsite conflict; teaching406/402, weekly454/472, positive seizure naturalSQL, favor gifts/higher claims remain. Exact factory hashes/defaults preserved. Final frozen/latest formal copy/native acceptance pending."
+    },
+    {
+      "id": "W03",
+      "status": "in_progress",
+      "remaining": "Default8/10 and old factory hashes preserved. Separate10/12 resource/station/zero53..56/time-anchor/monthly shop baselines accepted by root11 final factory/weeklySQL PASS72.085s. Inherited missing-state policy, dormant producer lifecycle, frozen/latest formal-copy and native acceptance remain."
+    },
+    {
+      "id": "W03-G06",
+      "status": "in_progress",
+      "remaining": "11081, existing big-month-card, 15 observed-day novice sign, three proven 59006 rights branches and passport weekly adoption/rollover passed SQL/cold/failure/dedupe checks; integrated/native acceptance remains; no invented payment."
+    },
+    {
+      "id": "W03-G07",
+      "status": "implemented_automated_acceptance_native_pending",
+      "remaining": "Human staff/menu/claim use shared SQL CAS with integer phases, fatigue/pantry and typed claim_sequence receipts. Actual selected-form40/70 gating, recovery v2 carry boundary and native1053 multiplier integrated. Dispatch v2 freezes actual skills/generation/chance/cost;9 realSQL dispatch/cancel/claim failure points pass. Formal r677 copy preserves194 receipts, old16000 bank and114/116/117 phases; actual1084 level5 adopts, synthetic3600s earns272 once,3 claim faults/cold/confirmed13 pass. Fixed omitted empty archives_id join, public hall full5 remains untouched on withdrawal. Frozen/native acceptance remains;120-to140 meal retained."
+    },
+    {
+      "id": "W04",
+      "status": "in_progress",
+      "remaining": "Tower 200-stage, teaching 95-stage, and ordinary Core automated acceptance completed. Ordinary Core now uses the existing entry, finite save state, outcome and claim receipts, period rollover, reset, and atomic award handling. Four CL modes, c495 task/achievement integration, native validation, and newest formal-copy migration remain pending."
+    },
+    {
+      "id": "W05",
+      "status": "implemented_automated_acceptance_native_pending",
+      "remaining": "Chip/loadout/fragment acquisition plus14110 permanent appearance/linked rights and14122 local100 behavior implemented. Formal-copy skin->selection->scene->cold/confirmed and body/frame/SQL zero-write passed; integrated/native acceptance remains."
+    },
+    {
+      "id": "W06",
+      "status": "implemented_automated_acceptance_native_pending",
+      "remaining": "Integrated frozen-bundle verification and native temporary-appearance/expiry behavior. SQL tests cover two generations, fallback, failed-frame/commit rollback, cold recovery and confirmed reconstruction."
+    },
+    {
+      "id": "W07",
+      "status": "implemented_automated_acceptance_native_pending",
+      "remaining": "16010 fixed outcomes, recovery gate, ACK confirmation, bounded SQL history and atomic failures implemented; native retry/lost-ACK/cold confirmation and frozen-bundle acceptance remain."
+    },
+    {
+      "id": "W08",
+      "status": "implemented_automated_acceptance_native_pending",
+      "remaining": "Oath/proficiency and actual dorm deployment/gift production verified on SQL; native workflows/photo SDK and frozen-bundle acceptance remain."
+    },
+    {
+      "id": "W09",
+      "status": "in_progress",
+      "remaining": "First-chapter complete protocol branch verified on SQL. Fixed/owned/later-trial player contracts retain84 stages and add9 exact native exceptional empty-team stages, totaling93. Empty-team player Codec, prerequisites, first-clear/repeat/cold/confirmed SQL passed on synthetic setup;87 related tests passed.1132309 has empty team_type and requires separate reachability/reserve evidence. Natural/native complete routes remain; user performs combat victories."
+    },
+    {
+      "id": "W10",
+      "status": "in_progress",
+      "remaining": "Music/Pinball/Ash/Skuld/Osiris have prior authenticated synthetic SQL coverage; Skuld full36-node/10point root3 passed117.816s and Osiris24stages/18tiers root13 passed200.689s on11/14 source. Nine families remain: Hodur,VehicleBall,RogueCard,AutoChessPVE,SummerPub,Quanzhou,SummerBoard,Sphero,Kadas. Hodur data/engine/Projector/tasks pure layers exist; adapter is untested draft, all unregistered; battle/receipts/runtime/schema integration pending. Warchess21actions/global5/6/7/9/secondary/ship/cannon/multiteam/stone remain. Final frozen bundle/factories/data-only/native/formal promotion pending. User paused11/17; all workers stopped."
+    },
+    {
+      "id": "W11",
+      "status": "backend_and_desktop_integrated_final_acceptance_pending",
+      "remaining": "Export/inspect/independent restore, IPC and read-only inventory connected after component visual acceptance. Formal-copy checks preserve all 194 receipts and reconstruct cold state; actual inventory reads 1029 items/58 heroes with replay/write sentinels. Frozen-bundle factory restore, production desktop/native and clean-device acceptance remain."
+    }
+  ],
+  "delivery_status": "Ordinary Core is integrated and passed disposable SQLite and transport verification. Gameplay validation, current formal-copy migration, CL challenge modes and shared achievement/task projection are pending.",
+  "validation_notes": {
+    "appearance_formal_copy": "qa/resume-20261110/inventory-copy-9f664264-c073-4dff-966a-f59f57e72c22/appearance-result.json",
+    "backup_restore_inventory": "docs/refactor/save-backup-inventory-20261110.md",
+    "module_contract": "Published151/161/162+205 preserved. Candidate221+266 now includes13 Rogue outside transitive modules and88300;60054 reuses its existing command. Exact maps/admission/portable/initialization batch101 passed; its stale162-only controller assertion corrected to current221 plus separate preserved162 assertion, focused test passed. Full frozen release/factories/restore/native acceptance pending.",
+    "formal_business_copy": "qa/resume-20261113/formal-business-48bf511363d5434db7a1ad119cd0c9a8/result.json: role9ff707 snapshot, source and catalog/profile unchanged; all194 old receipt keys+contents retained, actual day+1 only, Poly cold/new-bid/synthetic settlement/3 atomic failures/terminal/cold/confirmed passed. Copy r683/198 receipts. Canteen inventory only, no Human adoption; source has16000 active bank/two menus. Later skill changes require refreshed acceptance.",
+    "formal_human_copy": "qa/resume-20261113/formal-human-20261113-v1/result.json: business-round-passed on207/265 rolea8341e96212c5a34d1f3a6b018a6f96ed35ddd4e138d1764126f1ecaefae43e6. Old194 keys+contents and immutable sources preserved; oldV1 bank16000 normal claim, form1084(level5) adoption, original menus/phase116 retained; synthetic3600s bank272, real once claim,3 atomic failures/cold/dedupe/confirmed13 and full-public-hall withdrawal pass. Clone SHA afb51a83af72625f582d9f12414fe9d35e04c8c13c71bc9e18d8a91e2ae27375. Production compatibility edges remain empty; no native or formal activation.",
+    "resume_20261113": "Economic Luna max routing after AGY quota exhaustion; all ACP sessions closed. Root Polyhedron/Human/tasks/login/passport29 passed192.258s on earlier snapshot. Current207/265 combined Pinball/G07/empty-team50 passed102.540s; HumanSQL4 including9 dispatch/cancel/claim failure points then passed55.003s; module/handler/bundle122 passed56.052s. RogueTeam31 earlier pure tests passed; local12 option fallback implementation active. Newly extracted progression28nodes/30effects and strict window-reroll helpers pass5 pure checks but remain unregistered, no SQL/gameplay claim. Full p88 wire mapping complete; Warchess40-map coverage evidence underway. Formal Human-copy QA active; no production activation.",
+    "warchess_native_hex": {
+      "status": "native_table_integrated_automated_native_pending",
+      "contract": "docs/refactor/warchess-native-hex-contract-20261114.md",
+      "source_asset_sha256": "2193a916f890046ab4c90ea61b2b85fb2ae20f6512bdd5f34304e0177a9fe1e6",
+      "data_sha256": "fa915191b03a6887b841602b8f4f49272d327d8a897ae5daa14074c04f877ba0",
+      "hex_rules_sha256": "86e46138f5f08933b49cad852df2b11386955ba783d08e565c79dde8ade70e7a",
+      "runtime_rules_sha256": "81c1a722be6d35495f796960248678f04db13b87f69fea6df3f3f4cf9fa4bd6b",
+      "immutable_policy10_seed_rules_sha256": "c957aae203246085559c1afaebccc62e6767a51c106adf77d550cdde65a79e87",
+      "row_verification": "root independently compared all141 rows with inert native literal table;62 missing rows and20305 corruption repaired in lookup; original APC/map tables unchanged",
+      "checks": [
+        "root33 hex/route/adapter/fresh checks PASS4.954s",
+        "root5 real SQL battle/task checks PASS93.719s with synthetic reports",
+        "root70 service/portable/initialization checks PASS55.665s",
+        "root36 native-action/hex/route/adapter/fresh checks PASS5.423s",
+        "latest runtime rule first-map real SQL/Codec cold/permanent chest route PASS86.875s; synthetic reports"
+      ],
+      "limits": "global5/6/7/9/10,26 unsupported actions,ship/cannon/secondary/multiteam remain closed;10801 is a tile type,15001 has no located native callback; no all-map/native/formal activation acceptance",
+      "native_actions": {
+        "implemented": [
+          10310,
+          10311,
+          10405
+        ],
+        "source_sha256": "7d170f15af76820c4b86bfe5367ff1eeea76552d0a2ffdac657a99d2cda06aae",
+        "remaining_unsupported": 26,
+        "proof": "root directly read nativeP119/120/121 and exact1/3/0 param config; no new map opening"
+      }
+    },
+    "rogueteam_outside_research": {
+      "status": "configured_run_scene_sql_accepted_native_pending",
+      "contract": "docs/refactor/rogueteam-outside-contract-20261114.md",
+      "immutable_seed_adoption": "qa/resume-20261113/rogue-outside-legacy-adoption.json",
+      "preserved": "immutable r677 export retains11 real technology IDs,315 lifetime points,all9 complete claimed IDs110101..110109,exact collection namespaces and actual clear counts; no live DB/SQL/history/grants",
+      "native_refs": "four trial refs use hero_type2+standard ID; owned refs use1+real ID; selected battle attempt HP updates exact participants and preserves unreported bench",
+      "remaining": "Unified run/room/window/battle intents,actual tactic activation,typed run settlement,37-root assignment,shop/deferred exhaustion and full recruit handling share the sole SQL coordinator. Four pure ending1/2/3/6 paths and3 authenticated full scene SQL cases (end1,end6 relay,shop-choice-rest partial) pass with synthetic reports;hot/cold wallets,receipts,dual77-task owners,achievements and no-full-history guards hold. Latest formal-copy,directed rules edge,frozen/native acceptance remain unfinished;unproven300011 passive-kill attribution stays closed.",
+      "intent_layer": "One existing role coordinator owns all outside and configured-run actions. Closedv1 outside reader remains;v2 stores only current configured run,recent report and finite stats. New actor packets,actual drain/ACK gate and permanent namespaced run keys share the sole CAS;no historical whole-run replay or second mode DB.",
+      "illustrated_event_rule": "root native EventView.OnEnterP3pc21..24 reads exactly49 group1 IDs; child events stay run history, no new illustration acquisition; original r677 twelve IDs all match native group1 and immutable adoption still passes",
+      "current_helper_rules": {
+        "outside": "0734e6032145ab872ed81bdc7858512fcfb13023fa2aa3a12c5ff668d56d5d05",
+        "intents": "b67a7595893b7f920167bbc0c8838c831806fe7ba6b82700e470cd8a2f2c138d",
+        "projector": "41643cf1289f08932556726be8dfdd0240df25bb9d75af8ef2addf43939e07b5",
+        "activity_overlay": "f4951eef81123a9597df44e90dfaa8d78522606c3de73818303aa528bff857b3"
+      },
+      "economic_projection": "Root actual coordinator proof is captured after secondary32009 publication. Synthetic60-tier claim writes60 actual SQLite keys,duplicate receipt rolls back all state,codec-v3 cold graph identical,confirmed reconstruction1 and bounded60-key catalog rejects duplicate even with DTO flags omitted. Positive fixtures are explicitly synthetic; actual formal/new-account earnings are not fabricated. Adapter actual Codec preflight covers all real reward routes and exact71 currency debit/duplicate zero-cost.",
+      "checkpoint": {
+        "version": 4,
+        "current": "be0b08ffd44cdfb5b68df415ff653ced19f3b1a297a9febb626583a335c9cb9d",
+        "v3": "312c118cb74f4340a0056b49571dac9421a2882ee56cb59c5c85b2121abaf4f1",
+        "v2": "f61147d5c980a538cc0e0af5c78e758033d41902613c7351a2e362e66fc402cf",
+        "v1": "58a48b71d2c106c3c8fcfc96173455a04e5205a62f570e14ef4c67aef129810a",
+        "closed_historical_readers": true,
+        "root_related_checks": "48 tests pass2.257s;2 adapter/realCodec tests pass0.378s;1 existing Pinball actual auth/Codec/SQL failure regression passes10.775s with new outside initialization."
+      },
+      "configured_A_recruitment": "Luna A repair handed off: freeze initial count from run_config.attrs3,validate actual recruited_count/tail/trials; preserve frozen technology effects after event relic sync. Worker109 pure checks pass7.871s;root20 configured/selected-team/story checks pass1.080s.10399/10699 remain pending next package;do not call isolated4-slot/11103 tests legal reachable run acceptance.",
+      "root_outside_validation": "Root reviewed and reran actual-auth/Codec/SQL outside initialization/zero-balance3 tests plus task catalog8 and adapter/coordinator5:16 pass22.666s. All outside SQL requests use forbid_scan; same-day reconnect/cold adds no role/login/receipt/commit. Fresh first login legitimately has3 existing generic maintenance role events plus1 authenticated-login receipt; no Rogue state adoption write. Pure Ash batch advances transport index exactly once.",
+      "task_catalog": {
+        "status": "registered_with_existing_task_and_achievement_owners",
+        "tasks": 77,
+        "achievements": 23,
+        "programs": 105,
+        "tactics": 6,
+        "data_sha256": "c78ad99c8386202861f5a2bfa728758da3d65abed7c35316727da6916f0b1112",
+        "native_types": "program4;tactic5;15 dual-camp programs preserved;1410401 camp4",
+        "remaining": "77 tasks and17 sourced achievements consume actual typed run facts through original owners;full scene SQL compares both task owners across cold recovery.300011 has no verified native per-camp producer/mapping,all-enemy/record88 cannot stand in for passive tactic attribution. Native acceptance pending."
+      },
+      "task_progress_rules": {
+        "status": "integrated_shared_owners_scene_sql_accepted",
+        "rules_sha256": "2e9697bf556837eb6ce66981e4a4c6e27511e1a891e527dbfca8382ef631b7ca",
+        "contract": "docs/refactor/rogueteam-task-progress-contract-20261114.md",
+        "checks": "Luna22 tests0.017s;root reviewed implementation and independently reran task22 plus random/preparation14:36 pass0.040s. All77 tasks and17 sourced achievements map real catalogs. Stage program acquisition counters differ from unique illustration;native dualcamp counts both. Phase meta uses max(derived,stored child progress)>=need OR already-claimed,not claim-first. Closed300011 six passive kills. Old snapshot adoption keeps proven lower bounds,tactics_total retains unattributed legacy generic counts without inventing camps;claim flags/time do not manufacture statistics. Shared task/achievement writers not yet connected."
+      },
+      "ordered_ack": "Root added optional validated response_position to existing owned RPC boundary; default ordering preserved.88300 now ACK then88305 then actual71 inventory,matching frozen APC. Exact contiguous indices/highest watermark plus ACK body preflight/no-save and adapter/coordinator5 tests pass0.919s. Actual-PC/native acceptance remains pending.",
+      "random_tape": "Bounded tape now also binds integer weighted candidate choices and exact ordered weights;actual750/200/50/10 quality bucket edges,zero-weight candidates,changed same-total weights and cold zero-RNG tested. Random/intents13 pass0.101s. Full run facade is still required to consume these plans.",
+      "phase_meta_primary_source": "Root directly checked frozen service.update_survey_tasks4346..4422: the five meta goals count three children whose true progress reaches need OR whose claim already exists. Do NOT require claiming all children to count completion. APC complete_flag conflates completion there; local TaskProjector complete_flag is claim state, so adapt the progress predicate without copying that flag.",
+      "floor_preparation": "Pure unregistered h09_rogueteam_preparation implements frozen generate_floor_map room weights30/18/13/14/12/8/5,per-floor exact params and fixed story positions403/603 through Tape;existing topology validator stays authority. No room fallback/clock/SQL/implicitstart. Preparation/random8 pass0.004s;full unified action layer still pending.",
+      "tactic_plan": {
+        "status": "integrated_actual_acquisition_scene_sql_accepted",
+        "rules_sha256": "13af18d87cc623ce8333d6e5c7016f2d857167da1070f9b9f4f0c1e51212446f",
+        "source_sha256": "37e7de2f779f1e357d1d96f971ad6beb8dd578f9f76fe8f40b9e9e720e0cd16e",
+        "acceptance": "Root read exact helper and frozen activate method;14 tests pass0.007s. Nativecamp6program threshold,105true program IDs/15dual camps,first matching1..6 locked with energy0,only newID acquisition—not reads/upgrades—can activate. No core/write/task integration yet."
+      },
+      "configured_B1": {
+        "status": "pure_accepted",
+        "rules_sha256": "68e9b4f654ec9b3a93ef2326617219a8dcda12334cc264fd96846d955ff178d2",
+        "checks": "H completed full160 Rogue tests34.849s after rework;root independently25 configured/reward/selected-team tests1.131s pass. All current11 formal legacy tech IDs exact. Lazy followup domains bind save/run/floor/hidden/map/node/source_revision;malformed/unhashable/bool rejects normally and input unchanged. B2 subsequently admits10699;full mode run writer not yet registered."
+      },
+      "configured_B2": {
+        "status": "pure_accepted",
+        "rules_sha256_at_acceptance": "06ad417e7a19af1a7a819af509c6916fea1103009e56efc9c02a5c4d0521afff",
+        "checks": "H waited for final full166 Rogue tests34.666s OK after fixing the legacy minimal battle fixture boundary;root directly reviewed quota conservation/original-stage wire masking/exemption passives and independently reran50 related tests5.090s OK. All28 technology nodes use true prerequisite closure and cost204. No fake attempt/report/victory for exemptions;1200003 consumes once,1310046 real-battle only,1310056 exemption precedence is documented local compatibility."
+      },
+      "configured_C1_C3": {
+        "status": "pure_accepted_C2_C4_deferred",
+        "rules_sha256": "3f55883f604e1238e6224bb6391c885b978c9417436ececa94a894cde1dc77e8",
+        "checks": "H completed C1/C3 full199 tests34.982s. Root found and reproduced cross-floor lease acceptance,then added closed identity/current node/stage/pending/latest-attempt/team validation for attempts and non-final victory facts,including legal zero post-report HP. Root focused34 tests2.130s and final full200 Rogue tests28.179s pass. Force-configured empty-tech starts at per-run singlecast0 with historical max retained;partial ending4 does not create clear/ending/difficulty,pending choices not granted,zero completed-room abandonment scores0,report100 base/101 final. Pure helpers only;no registered run settlement or permanent run receipt yet."
+      },
+      "effect_preparation": {
+        "status": "integrated_unified_intent_writer_scene_sql_accepted",
+        "rules_sha256": "4e3d5eb08b8a861a1856dd24f1d27d1d8cbd0ad5db9ef72919b7d8d8738f93b1",
+        "contract": "docs/refactor/rogueteam-random-preparation-contract-20261114.md",
+        "checks": "Root added explicit Tape nested relic/finish/drop preparation and6 tests;combined preparation/random14 pass0.031s. All55 positive relic plans consumed by actual pure effects;11103 then gift then1310022 ordered domain;real configured reward/exemption reducers,weighted no-replacement and cold no-RNG tested. Full eligible unowned weighted domain replaces APC random oversampling and owned fallback under an explicit local policy. No unified run writer registration."
+      },
+      "battle_records_primary": "Root directly checked native63016 desc and frozen repair_20261106_rogueteam_battle_facts.md:80 absolute energy;88 single-cast kills,global max not sum. A legally bound real loss/quit report also advances63016;winning run is NOT required.300011 is different passive-effect kills;no all-enemy/88 substitution. Current ModeReport.stat_ids/stat_values already retain protobuf14/15;bridge must explicitly translate names,not claim wire columns absent. Revised evidence JSONbddf749c5ab8303e591ca907a47f1bc4735df9bc9f8f761eeaefc8a0ca226130 verifies native GetType78 via BattleConst literal43033eb8f6dd4ea432b77202b3a80c76fff20bce37e6ddb7b22390c96aed2b99. Activity1100 remains unproven;ControllerLaunchBattle falls back activity_id0 when GetActivityID falsey."
+    },
+    "warchess_global_research": "Read-only95-instance native semantics:type5/6/7/9/10 counts29/17/8/9/32,JSON6fb94f4e69d2ec6276f098795b08b743c395b73de5e581062d27020753c73d24. Wrong ORDER does not reset,COUNT_STEP fires per exact manager TIMING_WALK invocation,CHECK requires any current coord plus all GetGridIsChanged. Getter/SEAL closure corrected in the followup below;native caller timing remains unproven. No global5/6/7/9/10 production gates opened.",
+    "warchess_global_callers_review": {
+      "status": "corrected_static_evidence_no_production_gate_opened",
+      "report_sha256": "7b2803e0e5cd84cabc1a7495975390e5c32584f3fe97d588fef99aa4be3d8522",
+      "root_review": "Root accepted corrected P84 absent/tag0=False and nonzero tag=True;SEAL P0 scans overwritten pool.event_group_second,not originalparamList. Root directly re-read raw ChessMainP12pc0..22:INTERACT controls cleanup only;pc12ISEQPnil/13JMP skips global call only for nil timing,so any non-nil CurEventTiming reaches ExecuteGlobalEvent. Its inspected internal caller still does not prove native per-tile/path-end scheduling. Actual1475 numeric pool IDs equal APC pools;1476 counts auxiliary all. No global5/6/7/9/10 production gates opened."
+    },
+    "resume_20261114_latest": {
+      "recorded_local_time": "21:45",
+      "historical_entries": "Dated earlier milestones are retained; this note and current work rows supersede earlier pending/current counts.",
+      "schema5": "e3b1bbddfe86a506b880f04b253719bd286b03416ab7b89bbe89e7409175817c",
+      "frozen_schema4": "be0b08ffd44cdfb5b68df415ff653ced19f3b1a297a9febb626583a335c9cb9d",
+      "root_focused": "88 checks5.944s;33 SQL/oldlogin/sign/schema/closure checks51.813s;12 contract/Dream/Rogue battleSQL checks104.301s. Overlapping checks are not summed.",
+      "ash_sql": "Root independently3 PASS55.602s, synthetic owner/bid/peer reports; native gameplay remains pending.",
+      "newbie_sql": "Root2 PASS16.655s: actual first login anchor/sign claims/cold/clock clamp/atomic failures. Full296 v1 tasks not implemented.",
+      "formal_copy_result": "qa/resume-20261114/formal-current-probe-20261114T124113073582Z/result.json",
+      "formal_copy": "PASS21.148s on latest r677/194receipts read-only backup clone; exact254 modules pinned, QA-only directed rules edge, all194 old receipts/provenance retained, wallet/owned unchanged, warm/cold10200 packets identical. Actual already-claimed hero_story_reward1095 retries warm+cold were empty-success with zero writes. Restricted replay guards passed; cold metrics history_rows_read5/state_rows_read67/records_written0. Offline confirmed reconstruction/full_verify passed; source/backup unchanged, production edges empty.",
+      "skuld_count_correction": "36 frozen logical nodes are17 type1 plus19 type2;30 native battle config rows,17 directly referenced. Earlier30battle+6puzzle inference was incorrect.",
+      "current_agents": "Luna newbie-v1-producers and Skuld catalog only; TaskTools phase report completed. Previous Ash/Newbie H sessions closed."
+    },
+    "resume_20261114_skuld_integration": {
+      "recorded_utc": "2026-11-14T13:28:00Z",
+      "recorded_local": "2026-11-14T21:28:00+08:00",
+      "time_correction": "Backup filename123717Z is20:37+08,not21:37. Earlier narrative hour labels were inconsistent; UTC artifacts and explicit offsets are authoritative.",
+      "schema6": "7ac51c8c8a9f520513e677f7de229ccde6be7c99d3a60967c5a74368eb1bccc5",
+      "frozen_schema5": "e3b1bbddfe86a506b880f04b253719bd286b03416ab7b89bbe89e7409175817c",
+      "source_closure": "261modules/284handlers,all4 lists; missing Ash12120 fixed in3 exact core stage tuples,original205 unchanged.",
+      "skuld_data_sha256": "b40b8e9ad94aef9f039db2262c828e223d5703913ee4d3776cfa5361cd7ec785",
+      "root_checks": "15 data+pure4.167s,19 pure+shared0.043s,39 pure/projector/shared/init/fresh4.182s,45 grant/codec/checkpoint/fresh4.894s,2 bridge0.543s,24 controller3.793s. Overlapping counts not added. Schema worker27 passed2.701s included in root45.",
+      "grant_route": "NativeItemCfg30015 type10/subtype2/param320 admitted as17009 material via original grant engine; native raw pin checked. Profile32009 carrier remains single-intent; mode rendering never writes stale full profile.",
+      "permanent_keys": "skuld_first:[skuld-first-v1,save_uuid,node];skuld_point:[skuld-point-v1,save_uuid,reward].46 fixedcontext lookups freeze contemporaneous indices for replay. Dual task owners and original profile carrier are checked before receipt extraction.",
+      "remaining_validation": "Natural Skuld SQL firststory/normal/full36/point/fault/cold in progress. Latest formal source not rechecked after20:37; full freeze/data-only/native/formal activation pending.",
+      "agents": "ACP793a9651-cf63-4bf5-add4-cf5dcff3cf41 completed/root-reviewed/closed. Luna skuld_sql14 running;newbie_catalog14 related legacy-menu andskuld_native_callbacks14 evidence running;schema6/shared/data/producers done."
+    },
+    "resume_20261114_formal_schema6": {
+      "result": "qa/resume-20261114/formal-current-probe-20261114T133931079647Z/result.json",
+      "passed": true,
+      "elapsed_seconds": 21.254,
+      "modules": 261,
+      "handlers": 284,
+      "schema_version": 6,
+      "schema_fingerprint": "7ac51c8c8a9f520513e677f7de229ccde6be7c99d3a60967c5a74368eb1bccc5",
+      "metadata_note": "This artifact still names its fingerprint field schema5; its actual value is the exact schema6 hash above. QA script uses version-neutral keys for future probes; old evidence was not rewritten.",
+      "formal_revision": 677,
+      "original_receipts": 194,
+      "assertions": "All194 receipts including provenance exact-preserved; wallet/owned unchanged; warm/cold10200 command/body bytes identical; previously claimed hero_story1095 retries warm+cold empty-success with zero writes; restricted history scan/prefix guards passed. Cold metrics5history/67state/0writes. Confirmed-effect reconstruction8commits plus full_verify offline audit passed. Original source and read-only backup unchanged, all261 module hashes pinned before/after; QA-only directed rule edge,production edges empty.",
+      "business_regression": "Root5 original AshSQL/newbieActivationSQL passed74.208s against schema6/261 source. NewSkuld story1001->normal1002 natural smoke passed7.47s after privateProjector allowlists and story no-UDP mark/longTTL fixes. Full newSkuldSQL pending."
+    },
+    "resume_20261114_skuld_root_sql": {
+      "verified_at_utc": "2026-11-14T14:27:11+00:00",
+      "tests": 3,
+      "passed": true,
+      "elapsed_seconds": 117.816,
+      "log": "qa/resume-20261114/skuld-root-sql-final.log",
+      "scope": "Authenticated TCP, synthetic UDP, disposable SQLite; natural36-node route,10 point tiers, profile interoperability, bounded cold recovery, permanent first/point dedupe and12 atomic-failure cases. Includes cold-wallet view and cached reward-presentation fixes. Native non-default lineup audit and native gameplay remain pending."
+    },
+    "resume_20261114_formal_schema6_after_skuld_fixes": {
+      "verified_at_utc": "2026-11-14T14:27:11+00:00",
+      "result": "qa\\resume-20261114\\formal-current-probe-20261114T142505429738Z\\result.json",
+      "passed": true,
+      "elapsed_seconds": 24.832,
+      "modules": 261,
+      "handlers": 284,
+      "schema_version": 6,
+      "schema_fingerprint": "7ac51c8c8a9f520513e677f7de229ccde6be7c99d3a60967c5a74368eb1bccc5",
+      "old_receipts": 194,
+      "cold_metrics": {
+        "history_rows_read": 5,
+        "state_rows_read": 67,
+        "records_written": 0,
+        "domain_bytes_written": 0,
+        "effect_bytes_written": 0
+      },
+      "assertions": "All194 legacy receipts/provenance preserved; unchanged wallet/owned; byte-identical warm/cold10200; old claimed hero_story1095 warm/cold empty-success zero grants/writes. Restricted history/prefix guards, confirmed reconstruction/full_verify, source/backup/source-module hash guards all passed. QA directed edge only; production edges empty."
+    },
+    "resume_20261114_osiris_root": {
+      "verified_at_utc": "2026-11-14T15:51:18+00:00",
+      "modules": 269,
+      "handlers": 284,
+      "schema_version": 7,
+      "schema_fingerprint": "2abdd7be40743742bae5656b2378f3a88de29e6cd0512dee1e641fa3ddc7d268",
+      "root_sql": {
+        "tests": 13,
+        "seconds": 200.689,
+        "passed": true,
+        "log": "qa/resume-20261114/osiris-root-full-sql.log"
+      },
+      "worker_sql": {
+        "tests": 13,
+        "seconds": 202.925,
+        "passed": true
+      },
+      "other_root_checks": [
+        "27 pure/data/seed/bridge in5.488s",
+        "43 controller/shared/bridge in4.506s",
+        "59 codec/fresh/grants in8.748s",
+        "20 seed/bridge/projector after wire-empty defaults in1.096s",
+        "8 prior Skuld/Ash/newbie SQL in189.611s (began before wire-default-only fix; historical source scope)"
+      ],
+      "formal_copy_result": "qa\\resume-20261114\\formal-current-probe-20261114T151531320860Z\\result.json",
+      "formal_copy_seconds": 21.467,
+      "original_receipts": 194,
+      "cold_metrics": {
+        "history_rows_read": 5,
+        "state_rows_read": 67,
+        "records_written": 0,
+        "domain_bytes_written": 0,
+        "effect_bytes_written": 0
+      },
+      "source_pin_guard": "269 current module file hashes rechecked equal to exact formal-copy module_hashes_after following independent SQL run",
+      "assertions": "24natural stages,18point tiers, battle-only trials,no stage EXP/stamina/cash, native deltas, profile sign/icon and tag7020, independent Ash60201, permanent points, bounded cold zero-write and9 distinct body/frame/SQL atomic failure cases. Schema7 supports exact historical1..6. Formal-copy194 receipt/provenance and wallet/owned retained,warm/cold packets equal,old1095 claim empty-success zero writes;source/backup unchanged and production edges empty.",
+      "native": "not run; synthetic UDP via real in-process endpoint only"
+    },
+    "resume_20261117_pause": {
+      "handoff": "docs/refactor/handoff-20261117-paused.md",
+      "root_weekly_sql": "11 passed156.381s; separate body/commit fault test1 passed7.459s",
+      "worker_v12_final_sql": "4 passed46.039s, final policy ea9f3739...; root independent final review remains",
+      "hodur": "Root data/engine/tasks23 passed5.793s; worker engine/projector19 passed; adapter untested/unregistered",
+      "tower": "Root data3 passed0.130s. Engine prior16 pass is stale after partial API revision; do not claim current engine green.",
+      "newbie": "Stages/results overlap; no summed total and no natural309/native graduation acceptance.",
+      "closeout": "No business tests run; syntax-only15 files parsed, source hashes saved. Formal baseline retained as historical11/14 evidence."
+    },
+    "resume_20261117_root_checks": {
+      "shared": "79 passed2.591s",
+      "prior_modes_newbie_sql": "22 passed412.695s; synthetic UDP",
+      "core_catalog": "6 passed29.941s; static only",
+      "tower_grants": "20 passed3.532s; includes all200 reward rows, pure fixtures",
+      "teaching": "root semantic review rejected method mapping; related rework active",
+      "hodur_sql": "bridge errors corrected, final coverage additions/rerun pending"
+    },
+    "pause_20261118": "docs/refactor/handoff-20261118-paused.md; all302 registered sources and12 focused test files AST valid; scoped diff check clean. Teaching SQL interrupted case and retained fixture documented; no full95 success claimed. Current source hash manifest is a pause snapshot, not final acceptance.",
+    "resume_20261118_teaching_profile": {
+      "teaching": "qa/resume-20261117/root-teaching-full-20261118.log",
+      "core_regression": "qa/resume-20261117/root-profile-core-regression-20261118.log",
+      "teaching_after_profile": "qa/resume-20261117/root-teaching-after-profile-20261118.log",
+      "profile_sql": "tests/network/test_h09_profile_expiry_sql.py"
+    },
+    "resume_20261118_core_normal": {
+      "sql_and_transport": "qa/resume-20261117/root-core-normal-sql-transport-20261118.log",
+      "contracts": "qa/resume-20261117/root-core-normal-contracts-20261118.log",
+      "shared_sql": "qa/resume-20261117/root-core-normal-shared-20261118.log",
+      "design": "docs/refactor/core-normal-runtime-design-20261118.md"
+    }
+  },
+  "current_continuation": {
+    "at_utc": "2026-11-18T13:25:18.262571+00:00",
+    "status": "in_progress",
+    "user_requested_pause": false,
+    "handoff": "docs/refactor/business-progress.md",
+    "modules": 310,
+    "handlers": 292,
+    "schema_version": 12,
+    "schema_fingerprint": "202982ddac9d317beb31cbb6e2784bab3c2707aee50d56bcbb99a9a8c469cfc1",
+    "native_accepted": false,
+    "final_frozen_accepted": false,
+    "production_default": "preset8-policy10",
+    "modern_factory": "separate-preset9-policy11",
+    "core_factory": "separate-preset10-policy12; root final11 factory/weekly SQL PASS72.085s",
+    "core_preset_sha256": "4be54b04cb98f77460913d0937ab5c148da7ed8c8a4d2a387f38bc845122c8d7",
+    "core_policy_sha256": "ea9f3739a0c9784e0855a1051f17dd6d2933ae631e1d675bb76f5e94e4791cd6",
+    "formal_changed": false,
+    "formal_rechecked_at_closeout": true,
+    "agents": "Economic ccs-p1a753e/gpt-6-luna max for finite state, transport and SQL fixtures. Terra reserved for native verification.",
+    "source_closure_note": "310 modules / 292 authentication handlers / schema12. Exact schema1–11 readers preserved. The formal save remains on its previous source boundary.",
+    "partial_checkpoint": "Ordinary Core c495 owners, settlement and transport9 PASS52.260s; owner and atomic receipt fault tests5 PASS15.243s. Historical formal r677 QA copy passed 24.519s with all 194 old receipts, warm/cold wire parity and zero cold writes. Old package native preflight rejected an expired pinned Mix identity before client launch; working candidate includes local SQLite login lease and exact deployment closure repair.",
+    "c495_sql_transport": "qa/resume-20261117/root-core-c495-sql-transport-20261118.log",
+    "c495_atomic_failure": "qa/resume-20261117/root-core-c495-owners-result-rollback-20261118.log",
+    "historical_formal_copy_probe": "qa/resume-20261114/formal-current-probe-20261118T134839161949Z/result.json",
+    "latest_formal_backup": "qa/resume-20261114/formal-latest-20261118T142438930652Z/backup-manifest.json",
+    "startup_and_close_regression": "qa/resume-20261117/root-sqlite-startup-close-final-focused-20261118.log",
+    "desktop_regression": "qa/resume-20261117/root-desktop-tests-current-20261118.log",
+    "native_sqlite_boot_accepted": true,
+    "native_sqlite_boot_evidence": "qa/resume-20261118/root-native-sqlite-acceptance-summary.json",
+    "native_sqlite_boot_scope": "Isolated fresh save r0 to r4 and latest formal r677 data restored into isolated QA save r682; actual lobby and graceful exit confirmed. All 194 original receipts verified at r682. Exact compatibility edge is confined to the QA bundle.",
+    "broad_h09_regression": "Initial 1317 tests, 17 failures and 2 errors. 13 addressed and verified in focused reruns. Six historical source hash comparisons remain; no complete rerun or formal cutover.",
+    "service_cli": {
+      "status": "implemented and accepted on isolated SQLite r4 using both an owned stdin pipe and an interactive terminal",
+      "contract": "docs/refactor/local-service-cli.md",
+      "evidence": "qa/resume-20261118/service-cli-908e608a-77aa-4f3c-bd34-4d518407b1fe/cli-syntax-acceptance.json"
+    },
+    "core_cl_scope": {
+      "status": "four-mode stage and activity contract and 56 type-11304 eligibility/receipt keys implemented; persistence, settlement and RPC pending",
+      "scope_contracts": "qa/resume-20261118/root-core-challenge-scope-contracts.log",
+      "activity_projection": "qa/resume-20261118/root-core-challenge-activity-snapshot.log",
+      "native_gate": "No active Core CL rows in the verified r682 runtime projection; current 4443301 and 4443501 flags are both 0."
+    },
+    "automated_checkpoint_manifest": "qa/resume-20261117/tower-accepted-20261118/manifest.json",
+    "pause_source_manifest": "qa/resume-20261117/paused-source-manifest-20261118.json"
+  }
+}

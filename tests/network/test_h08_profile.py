@@ -178,6 +178,8 @@ class H08ProfileTests(unittest.TestCase):
     def test_rpc_specs_roundtrip_through_frozen_schema(self):
         self.assertIn(profile, h07_gear_rpc.modules())
         examples = {
+            23012: {"nick": " Local nickname "},
+            12030: {"month": 2, "day": 29},
             32012: {"sign": " Local signature "},
             32014: {"heroes": [_HERO_ID]},
             32032: {"icon_id": _ICON_ID},
@@ -186,17 +188,41 @@ class H08ProfileTests(unittest.TestCase):
             32116: {"tags": [_TAG_ID]},
             32120: {"chat_bubble": _BUBBLE_ID},
             32056: {"page_id": _STICKER_BACKGROUND_ID},
+            32058: {"reward_id_list": [40001]},
+            32068: {"info": {"pattern_id": 1, "pattern_scope": 2, "switch_frequency": 3, "entry_time": 0}},
+            32122: {"random_info_list": [{"random_type": 1, "random_model": 21,
+                     "show_hero_dressing_scene": 1, "routine_hero_dressing_scene": 0}]},
+            32124: {"type": 2, "model": 10},
+            32126: {"type": 1, "show_hero_dressing_scene": 1},
+            32128: {"type": 1, "routine_hero_dressing_scene": 0},
+            32130: {"type": 1, "random_list": [1084]},
+            32134: {"poster_background_id": 6022, "sub_poster_background": 2},
+            32070: {"module": [{"module_id": i, "module_location_x": i, "module_location_y": 100, "module_size": 6666} for i in (1, 2, 3)]},
         }
         for command, (kind, request_message, response_message, fields, repeated) in profile.RPC_SPECS.items():
             request = examples[command]
             with self.subTest(command=command):
                 self.assertEqual(set(request), fields)
-                self.assertEqual(repeated, {"heroes"} if command == 32014 else
-                                 {"tags"} if command == 32116 else set())
+                repeated_fields = {32014: {"heroes"}, 32116: {"tags"}, 32058: {"reward_id_list"}, 32070: {"module"}}
+                repeated_fields.update({32122: {"random_info_list"}, 32130: {"random_list"}})
+                self.assertEqual(repeated, repeated_fields.get(command, set()))
                 encoded = self.codec.encode(request_message, request)
                 self.assertEqual(self.codec.decode(request_message, encoded), request)
-                response = self.codec.encode(response_message, {"result": 0})
-                self.assertEqual(self.codec.decode(response_message, response), {"result": 0})
+                response_values = {"result": 0}
+                if command == 32058:
+                    response_values["reward_list"] = [{"id": 1, "num": 25}]
+                if command == 23012:
+                    response_values.update({
+                        "cost_item_list": [],
+                        "is_changed_nick": 0,
+                        "system_change_nick_times": 0,
+                    })
+                response = self.codec.encode(response_message, response_values)
+                decoded_response = self.codec.decode(response_message, response)
+                expected_response_values = dict(response_values)
+                if command == 23012 and not expected_response_values["cost_item_list"]:
+                    expected_response_values.pop("cost_item_list")
+                self.assertEqual(decoded_response, expected_response_values)
                 self.assertIn(kind, profile.TRANSACTION_KINDS)
 
         layout = [{
@@ -222,12 +248,17 @@ class H08ProfileTests(unittest.TestCase):
         )["kind"], "profile_sticker_layout")
 
     def test_normalization_is_bounded_and_preserves_order(self):
+        birthday = profile.make_transaction(12030, {"month": 2, "day": 29}, _NOW)
+        self.assertEqual(birthday["kind"], "profile_birthday")
+        self.assertEqual(birthday["request"], {"month": 2, "day": 29})
         heroes = profile.make_transaction(32014, {"heroes": [0, 8201, 0, 8202]}, _NOW)
         tags = profile.make_transaction(32116, {"tags": [8302, 0, 8301]}, _NOW)
         sign = profile.make_transaction(32012, {"sign": "  Local ✨  "}, _NOW)
+        nickname = profile.make_transaction(23012, {"nick": "  Local name  "}, _NOW)
         self.assertEqual(heroes["request"], {"heroes": [8201, 8202]})
         self.assertEqual(tags["request"], {"tags": [8302, 8301]})
         self.assertEqual(sign["request"], {"sign": "Local ✨"})
+        self.assertEqual(nickname["request"], {"nick": "Local name"})
         max_sign = "😀" * 200
         max_sign_transaction = profile.make_transaction(32012, {"sign": max_sign}, _NOW)
         self.assertEqual(len(max_sign_transaction["request"]["sign"]), 200)
@@ -235,6 +266,11 @@ class H08ProfileTests(unittest.TestCase):
         self.assertEqual(profile.make_transaction(32014, {"heroes": [0, 0]}, _NOW)["request"],
                          {"heroes": []})
         for command, request in (
+            (12030, {"month": 0, "day": 0}),
+            (12030, {"month": 2, "day": 30}),
+            (12030, {"month": 4, "day": 31}),
+            (12030, {"month": True, "day": 1}),
+            (12030, {"month": 2, "day": True}),
             (32014, {"heroes": [8201, 8201]}),
             (32014, {"heroes": [8201, 8202, 8203, 8204]}),
             (32116, {"tags": [8301, 8301]}),
@@ -247,6 +283,10 @@ class H08ProfileTests(unittest.TestCase):
             (32012, {"sign": "é" * 401}),
             (32012, {"sign": "a\nb"}),
             (32012, {"sign": "x", "unexpected": 1}),
+            (23012, {"nick": ""}),
+            (23012, {"nick": "x" * 17}),
+            (23012, {"nick": True}),
+            (23012, {"nick": "x", "unexpected": 1}),
         ):
             with self.subTest(command=command, request=request):
                 self.assertIsNone(profile.make_transaction(command, request, _NOW))
@@ -349,8 +389,12 @@ class H08ProfileTests(unittest.TestCase):
             profile.validate_intent(malformed_intent)
 
     def test_allowed_target_is_local_aggregate_only(self):
-        self.assertEqual(profile.allowed_targets({32009: {"anything": 1}}),
-                         {kind: {1} for kind in profile.TRANSACTION_KINDS})
+        without_account = {kind: {1} for kind in profile.TRANSACTION_KINDS}
+        without_account["profile_nickname"] = set()
+        self.assertEqual(profile.allowed_targets({32009: {"anything": 1}}), without_account)
+        self.assertEqual(profile.allowed_targets({
+            32009: {"anything": 1}, 23009: {"nick": "Player"},
+        }), {kind: {1} for kind in profile.TRANSACTION_KINDS})
         self.assertEqual(profile.allowed_targets({32009: None}),
                          {kind: set() for kind in profile.TRANSACTION_KINDS})
         self.assertEqual(profile.allowed_targets(None),
@@ -655,6 +699,84 @@ class H08ProfileTests(unittest.TestCase):
         self.assertEqual(cold_balances, before_balances)
         self.assertEqual(cold_sources, before_sources)
         self.assertTrue(path.exists())
+
+    def test_account_nickname_uses_two_free_changes_then_card_and_cold_replays(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        values = _values()
+        values[23009] = {
+            "total_exp": 0,
+            "nick": "Before",
+            "hero_num": 1,
+            "plot_progress": 0,
+            "is_changed_nick": 0,
+            "system_change_nick_times": 0,
+        }
+        values[15009]["currency_list"].append({"id": 6, "num": 1})
+        harness = self._harness(temporary, values)
+        harness.plan._base_balances[6] = 1
+        harness.plan._base_sources[6] = 15009
+
+        def rename(nick):
+            _request, outbound = harness.request(23012, {"nick": nick})
+            reply = next((frame for frame in outbound if frame.command == 23013), None)
+            self.assertIsNotNone(reply)
+            response = self.codec.decode("p23_pb.sc_23013", reply.body)
+            response.setdefault("cost_item_list", [])
+            return response, outbound
+
+        first, _ = rename("First")
+        self.assertEqual(first, {
+            "result": 0, "cost_item_list": [],
+            "is_changed_nick": 1, "system_change_nick_times": 0,
+        })
+        second, _ = rename("Second")
+        self.assertEqual(second, {
+            "result": 0, "cost_item_list": [],
+            "is_changed_nick": 2, "system_change_nick_times": 0,
+        })
+        third, third_frames = rename("Third")
+        self.assertEqual(third, {
+            "result": 0, "cost_item_list": [{"id": 6, "num": 1}],
+            "is_changed_nick": 2, "system_change_nick_times": 0,
+        })
+        self.assertIn(17023, [frame.command for frame in third_frames])
+        self.assertEqual(harness.plan._settings_store.snapshot()["revision"], 3)
+
+        repeated, _ = rename("Third")
+        self.assertEqual(repeated, {
+            "result": 0, "cost_item_list": [],
+            "is_changed_nick": 2, "system_change_nick_times": 0,
+        })
+        self.assertEqual(harness.plan._settings_store.snapshot()["revision"], 3)
+
+        committed = deepcopy(harness.plan._settings_store.snapshot())
+        harness.close()
+        cold = self._harness(temporary, values)
+        cold.plan._base_balances[6] = 1
+        cold.plan._base_sources[6] = 15009
+        self.assertEqual(cold.plan._settings_store.snapshot(), committed)
+        settings = cold.plan._settings_store.snapshot()
+        now = cold.plan._now()
+        _day, _days, balances, sources = cold.plan._daily_sign_snapshot(
+            now, settings, include_role_transactions=False,
+        )
+        overlays = {}
+        cold.plan._role_projection(
+            now, settings, balances, sources,
+            provider_overlays=overlays,
+            provider_commands={23009},
+        )
+        self.assertEqual(overlays[23009]["nick"], "Third")
+        self.assertEqual(overlays[23009]["is_changed_nick"], 2)
+        self.assertEqual(overlays[23009]["system_change_nick_times"], 0)
+
+        _request, rejected = cold.request(23012, {"nick": "Fourth"})
+        rejection = next(frame for frame in rejected if frame.command == 23013)
+        self.assertEqual(
+            self.codec.decode("p23_pb.sc_23013", rejection.body)["result"], 2,
+        )
+        self.assertEqual(cold.plan._settings_store.snapshot(), committed)
 
     def test_one_way_layout_and_show_rpc_persist_idempotently_and_cold_replay(self):
         temporary = tempfile.TemporaryDirectory()

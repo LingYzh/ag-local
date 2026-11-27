@@ -12,7 +12,8 @@ from v5_server.business import h07_equipment_rules as equipment_rules
 
 PROVIDER_COMMAND = 13009
 TRANSACTION_KINDS = frozenset({
-    "equip_plan_apply", "equip_plan_save", "equip_plan_rename", "equip_plan_delete",
+    "equip_plan_apply", "equip_plan_save", "equip_plan_save_common",
+    "equip_plan_rename", "equip_plan_delete",
 })
 NO_TASK_EFFECT = True
 REPLAY_TASK_STATE = True
@@ -30,6 +31,8 @@ _CONFIG = {
     "plan_capacity": _PLAN_CAPACITY,
     "slot_count": _SLOT_COUNT,
     "name_limit": _NAME_LIMIT,
+    "common_save_request": "p13_pb.cs_13042.equip + proposal_name",
+    "common_save_response": "p13_pb.sc_13043.result + proposal_id",
     "equipment_rules": equipment_rules.RULES_SHA256,
 }
 RULES_SHA256 = sha256(json.dumps(
@@ -41,6 +44,8 @@ RPC_SPECS = {
             {"hero_id", "use_equip_list"}, {"use_equip_list"}),
     13036: ("equip_plan_save", "p13_pb.cs_13036", "p13_pb.sc_13037",
             {"hero_id", "proposal_name"}, set()),
+    13042: ("equip_plan_save_common", "p13_pb.cs_13042", "p13_pb.sc_13043",
+            {"equip", "proposal_name"}, {"equip"}),
     13038: ("equip_plan_rename", "p13_pb.cs_13038", "p13_pb.sc_13039",
             {"hero_id", "proposal_id", "proposal_name"}, set()),
     13040: ("equip_plan_delete", "p13_pb.cs_13040", "p13_pb.sc_13041",
@@ -107,6 +112,13 @@ def _normalized_request(command: object, request: object) -> dict | None:
         if (not _uint(normalized["hero_id"], minimum=1)
                 or not _valid_name(normalized["proposal_name"])):
             return None
+    elif command == 13042:
+        equip_list = _normalized_equip_list(normalized["equip"])
+        if equip_list is None or not any(row["equip_id"] for row in equip_list):
+            return None
+        if not _valid_name(normalized["proposal_name"]):
+            return None
+        normalized["equip"] = equip_list
     elif command == 13038:
         # The current client sends hero_id=0 when renaming an account-level
         # proposal. A positive hero context remains checked for ownership.
@@ -177,6 +189,7 @@ def _proposal_rows(own: object) -> list[dict]:
 def allowed_targets(values: object) -> dict[str, set[int]]:
     result = {kind: set() for kind in TRANSACTION_KINDS}
     result["equip_plan_save"].add(_COLLECTION_TARGET)
+    result["equip_plan_save_common"].add(_COLLECTION_TARGET)
     result["equip_plan_rename"].add(_COLLECTION_TARGET)
     result["equip_plan_delete"].add(_COLLECTION_TARGET)
     if type(values) is dict:
@@ -203,7 +216,7 @@ def validate_response(command: int, request: object, response_values: object) ->
                         for row, request_row in zip(actual, expected)))
     if type(response_values.get("result")) is not int or response_values.get("result") != 0:
         return False
-    if command == 13036:
+    if command in (13036, 13042):
         return (set(response_values) == {"result", "proposal_id"}
                 and _uint(response_values.get("proposal_id"), minimum=1))
     if command in (13038, 13040):
@@ -270,6 +283,31 @@ def _validated_hero_equip(hero_id: int, own: dict, values: dict,
     return equip_list
 
 
+def _canonical_slots(equip_list: list[dict[str, int]]) -> list[int]:
+    slots = [0] * _SLOT_COUNT
+    for row in equip_list:
+        slots[row["pos"] - 1] = row["equip_id"]
+    return slots
+
+
+def _validate_common_equip(equip_list: list[dict[str, int]], provider: dict) -> None:
+    """Require each nonzero slot to name owned gear of the matching position."""
+    try:
+        _rows, by_id = equipment._provider_rows(provider)
+    except ValueError:
+        _fail("equipment-provider-invalid")
+    for slot in equip_list:
+        equip_id = slot["equip_id"]
+        if equip_id == 0:
+            continue
+        equip_row = by_id.get(equip_id)
+        if equip_row is None:
+            _fail("equipment-not-owned")
+        config = equipment_rules.PREFABS.get(equip_row.get("prefab_id"))
+        if config is None or config.get("pos") != slot["pos"]:
+            _fail("equipment-slot-mismatch")
+
+
 class Projector:
     """Project proposal_list in p14 state and equipment_list in 13009 state."""
 
@@ -329,14 +367,22 @@ class Projector:
             if hero is None or hero.get("unlock") != 1:
                 _fail("hero-not-owned")
 
-        if kind == "equip_plan_save":
+        if kind in ("equip_plan_save", "equip_plan_save_common"):
             if len(proposals) >= _PLAN_CAPACITY:
                 _fail("capacity-exceeded")
-            equip_list = _validated_hero_equip(
-                request["hero_id"], own_candidate, values, provider, transaction["timestamp"],
-            )
-            ids = [row["id"] for row in proposals]
-            proposal_id = max(ids, default=0) + 1
+            if kind == "equip_plan_save":
+                equip_list = _validated_hero_equip(
+                    request["hero_id"], own_candidate, values, provider, transaction["timestamp"],
+                )
+            else:
+                equip_list = request["equip"]
+                _validate_common_equip(equip_list, provider)
+                slots = _canonical_slots(equip_list)
+                if any(_canonical_slots(row["equip"]) == slots for row in proposals):
+                    _fail("duplicate-proposal")
+                equip_list = [{"pos": pos, "equip_id": ident}
+                              for pos, ident in enumerate(slots, 1) if ident]
+            proposal_id = max((row["id"] for row in proposals), default=0) + 1
             if proposal_id > _UINT32_MAX:
                 _fail("proposal-id-exhausted")
             proposals.append({"id": proposal_id, "name": request["proposal_name"],

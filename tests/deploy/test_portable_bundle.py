@@ -15,6 +15,22 @@ def _sha(raw: bytes) -> str:
 
 
 class PortableBundleTests(unittest.TestCase):
+    def test_core_modules_and_handler_upgrade_are_exact_and_do_not_mutate_source(self):
+        from tools.lab import local_service_binding as binding
+        source={'sdk':['fixture'],'gateway':[10038,10050],
+                'authentication':list(binding.CURRENT_AUTHENTICATION_HANDLERS),
+                'battle_udp':list(binding.CURRENT_BATTLE_UDP_HANDLERS)}
+        new=bundle.core_handlers_for_modules(binding.CORE_SQLITE_MODULE_NAMES,source,upgrade=True)
+        self.assertEqual(tuple(new['authentication']),binding.CORE_AUTHENTICATION_HANDLERS)
+        self.assertEqual(tuple(source['authentication']),binding.CURRENT_AUTHENTICATION_HANDLERS)
+        bundle.core_handlers_for_modules(binding.CORE_SQLITE_MODULE_NAMES,new)
+        previous = {**source, 'authentication': list(binding.PRE_CORE_SEASON_TIP_AUTHENTICATION_HANDLERS)}
+        self.assertEqual(bundle.core_handlers_for_modules(binding.CORE_SQLITE_MODULE_NAMES, previous, upgrade=True), new)
+        with self.assertRaisesRegex(ValueError,'core-handler-closure'):
+            bundle.core_handlers_for_modules(binding.CORE_SQLITE_MODULE_NAMES,source)
+        with self.assertRaisesRegex(ValueError,'core-module-closure'):
+            bundle.core_handlers_for_modules(binding.CORE_SQLITE_MODULE_NAMES-{'v5_server.business.h09_draw_rules'},new)
+
     def test_runtime_timezone_filename_with_plus_is_portable(self):
         value = "runtime/tcl/tcl8.6/tzdata/Etc/GMT+0"
         self.assertEqual(bundle._portable_relative(value), value)
@@ -143,6 +159,52 @@ class PortableBundleTests(unittest.TestCase):
                                 for row in manifest["files"]))
             self.assertNotIn(str(base), plan["manifest_raw"].decode("ascii"))
             self.assertEqual({row["role"] for row in manifest["files"]} - bundle.FILE_ROLES, set())
+
+    def test_sqlite_bundle_plan_rechecks_header_without_hashing_database(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            context = self.fixture_context(base, base / "bundle")
+            summary = {"verified": True, "revision": 9, "transactionCount": 123, "updatedAt": "2026-01-01T00:00:00+00:00"}
+            context["sqlite_summary"] = summary
+            context["store_sha256"] = None
+            with patch.object(bundle, "_validated_source_context", return_value=context):
+                plan = bundle.build_portable_plan("unused", "c" * 64, "unused", str(base / "bundle"))
+            real_digest = bundle._IMPORTER.digest_file
+            def safe_digest(path):
+                self.assertNotEqual(Path(path), context["store_path"])
+                return real_digest(path)
+            with patch.object(bundle._IMPORTER, "digest_file", side_effect=safe_digest), \
+                    patch.object(bundle, "_sqlite_summary", return_value=summary):
+                bundle._assert_sources_unchanged(plan)
+            with patch.object(bundle, "_sqlite_summary", return_value={**summary, "revision": 10}):
+                with self.assertRaisesRegex(ValueError, "formal-store-changed-during-plan"):
+                    bundle._assert_sources_unchanged(plan)
+
+    def test_sqlite_bundle_contains_reviewed_runtime_and_helper_without_save(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            context = self.fixture_context(base, base / "bundle")
+            for name, relative in bundle._IMPORTER.SQLITE_MODULE_PATHS.items():
+                file = context["app_root"] / relative
+                file.parent.mkdir(parents=True, exist_ok=True)
+                raw = ("# " + name).encode("ascii")
+                file.write_bytes(raw)
+                context["modules"][name] = {"source": file, "sha256": _sha(raw), "relative": relative}
+            helper = "tools/deploy/save_storage.py"
+            helper_path = context["app_root"] / helper
+            helper_path.parent.mkdir(parents=True, exist_ok=True)
+            helper_path.write_bytes(b"# helper")
+            context["launch_paths"] += (helper,)
+            context["launch_sources"][helper] = helper_path
+            context["launch_hashes"][helper] = _sha(b"# helper")
+            context["sqlite_summary"] = {"verified": True, "revision": 1, "transactionCount": 0,
+                                         "updatedAt": "2026-01-01T00:00:00Z"}
+            context["store_sha256"] = None
+            with patch.object(bundle, "_validated_source_context", return_value=context):
+                plan = bundle.build_portable_plan("unused", "c" * 64, "unused", str(base / "bundle"))
+            self.assertTrue(set(bundle._IMPORTER.SQLITE_MODULE_PATHS) <= set(plan["manifest"]["modules"]))
+            self.assertIn("application/" + helper, plan["copies"])
+            self.assertNotIn(context["store_path"], {row["source"] for row in plan["copies"].values()})
 
     def test_apply_creates_exclusive_bundle_and_verifies_exact_inventory(self):
         with tempfile.TemporaryDirectory() as temporary:

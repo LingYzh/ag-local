@@ -296,11 +296,14 @@ def _aggregate_rewards(rows: list[list[dict]]) -> list[dict]:
 
 def _handle_batch_mail(connection, frame, now: int, catalog, settings, transactions):
     """Project every currently claimable catalog mail as one atomic ledger batch."""
-    claimed = {
-        row["target_id"] for row in transactions
-        if type(row) is dict and row.get("kind") == "mail_attachment_claim"
-        and _uint(row.get("target_id"), _UINT64_MAX, minimum=1)
-    }
+    if type(transactions) is list:
+        claimed = {
+            row["target_id"] for row in transactions
+            if type(row) is dict and row.get("kind") == "mail_attachment_claim"
+            and _uint(row.get("target_id"), _UINT64_MAX, minimum=1)
+        }
+    else:
+        claimed = catalog._claimed_attachment_ids(settings)
     try:
         eligible = allowed_mail_targets(catalog)
     except ValueError:
@@ -427,7 +430,11 @@ def handle_mail_rpc(connection, frame, now=None):
         settings = plan._settings_store.snapshot()
         transactions = settings.get("role_transactions")
         if type(transactions) is not list:
-            return _reply(connection, frame, {"result": 2})
+            if type(transactions).__module__ != "v5_server.business.h09_history":
+                return _reply(connection, frame, {"result": 2})
+            from v5_server.business.h09_history import HistoryView
+            if not isinstance(transactions, HistoryView):
+                return _reply(connection, frame, {"result": 2})
         with_gm = getattr(plan._navigation_catalog, "with_gm", None)
         catalog = with_gm(settings) if callable(with_gm) else plan._navigation_catalog
     except Exception as error:
@@ -459,10 +466,10 @@ def handle_mail_rpc(connection, frame, now=None):
         return _reply(connection, frame, {"result": 2})
 
     try:
-        if source.get("attach_flag") == 2 or any(
-            type(row) is dict and row.get("kind") == "mail_attachment_claim"
-            and row.get("target_id") == mail_id for row in transactions
-        ):
+        claimed = (any(type(row) is dict and row.get("kind") == "mail_attachment_claim"
+                       and row.get("target_id") == mail_id for row in transactions)
+                   if type(transactions) is list else mail_id in catalog._claimed_attachment_ids(settings))
+        if source.get("attach_flag") == 2 or claimed:
             return _reply(connection, frame, {
                 "result": 0, "success_mail_ids": [mail_id],
             }, event="mail_attachment_duplicate")
@@ -501,6 +508,20 @@ def handle_mail_rpc(connection, frame, now=None):
         notifications = []
         if changed:
             notifications.append(_inventory_push(changed, after, after_sources))
+        from v5_server.business.h09_birthday_mail import (
+            MEMORIAL_STORY_BY_ITEM, TEMPLATE_ID, apply_claimed_story_unlocks,
+        )
+        memorial_claim = (
+            source.get("mail_template_id") == TEMPLATE_ID
+            and any(row.get("id") in MEMORIAL_STORY_BY_ITEM
+                    for row in source.get("attachment_list", [])
+                    if type(row) is dict)
+        )
+        if memorial_claim and type(values.get(52001)) is dict:
+            if plan._progression_catalog is not None:
+                plan._progression_catalog.apply_overlays(values, candidate)
+            apply_claimed_story_unlocks(values, plan, candidate)
+            notifications.append((52001, "p52_pb.sc_52001", values[52001]))
         response_values = {
             "result": 0,
             "attachment_list": [{"id": row["id"], "num": row["num"]} for row in rewards],

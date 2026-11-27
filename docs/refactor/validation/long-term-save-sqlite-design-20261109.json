@@ -1,0 +1,475 @@
+{
+  "date": "2026-11-09",
+  "design_version": 2,
+  "storage_decision": "SQLite with transactional materialized domain state and bounded recovery tail",
+  "normal_startup": "No full-history business reducer, copy, prefix hash or full-JSON serialization",
+  "full_replay_scope": [
+    "legacy migration",
+    "semantic upgrade",
+    "explicit repair",
+    "regression/backup verification"
+  ],
+  "prototype": {
+    "passed": true,
+    "kind": "disposable-design-probe-not-runtime-migration-not-native-gameplay",
+    "sqlite_version": "3.50.4",
+    "source_revision": 670,
+    "source_sha256": "e91fe63226678ee39be52bec2d65bf82943256c2d1a5d6c4e5d867bdad8f10d0",
+    "source_records": 605,
+    "packed_records": 601,
+    "provider_packets": 196,
+    "provider_digest": "9596a433d1f60ad9c5205db9bf4af96b981b4448699a515e13e353f8d210d297",
+    "checks": {
+      "sqlite_ddl": true,
+      "import_export_typed_equal": true,
+      "uint64_revision_text_boundaries": true,
+      "receipt_conflict_rolls_back_commit_and_revision": true,
+      "permanent_headers_receipts_and_commits": true,
+      "compression_failure_rolls_back_all": true,
+      "compression_preserves_full_history_and_revision": true,
+      "cold_sqlite_reopen_and_readonly": true,
+      "backup_api_logical_equivalence": true,
+      "uncommitted_child_crash_recovers": true,
+      "r670_all_initialization_packets_cold_and_warm_equal": true,
+      "formal_json_byte_unchanged": true
+    },
+    "ddl_sha256": "0668f86aa27207d47c3db071a4bb95ad850270a116ee68c854901b0e601f21df",
+    "existing_replay_prefix_hash_observations": [
+      {
+        "copy": "original-copy",
+        "cold_prefix_hash_calls": 3,
+        "cold_total_rows_hashed": 1635,
+        "warm_prefix_hash_calls": 3,
+        "warm_total_rows_hashed": 1635
+      },
+      {
+        "copy": "sqlite-export-copy",
+        "cold_prefix_hash_calls": 3,
+        "cold_total_rows_hashed": 1635,
+        "warm_prefix_hash_calls": 3,
+        "warm_total_rows_hashed": 1635
+      }
+    ],
+    "limitations": [
+      "receipt probe is synthetic, not full business receipt extraction",
+      "only real format7 r670 roundtrip; formats1-6 still require adapters",
+      "SQLite export fed existing JSON replay, not a live database game reader",
+      "no persisted domain DTO checkpoint loaded; no native game or binding changes",
+      "full JSON replay here is a migration-equivalence oracle, not proposed normal startup"
+    ]
+  },
+  "compression_measurement": [
+    {
+      "history": "role_transactions",
+      "records": 545,
+      "canonical_bytes": 76777,
+      "zlib_bytes": 11709
+    },
+    {
+      "history": "daily_sign_claims",
+      "records": 20,
+      "canonical_bytes": 1082,
+      "zlib_bytes": 185
+    },
+    {
+      "history": "seven_day_sign_claims",
+      "records": 20,
+      "canonical_bytes": 1505,
+      "zlib_bytes": 184
+    },
+    {
+      "history": "monthly_card_claims",
+      "records": 20,
+      "canonical_bytes": 1021,
+      "zlib_bytes": 122
+    }
+  ],
+  "production_consumers": {
+    "role_transactions": [
+      {
+        "path": "v5_server/business/h07_account_snapshot.py",
+        "lines": [
+          1261,
+          1407
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_character_growth.py",
+        "lines": [
+          1049,
+          1068,
+          1079
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_client_guides.py",
+        "lines": [
+          111,
+          205
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_gear_rpc.py",
+        "lines": [
+          310,
+          317,
+          705
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_hero_fragment_exchange.py",
+        "lines": [
+          512,
+          513,
+          522,
+          525,
+          529
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_local_resources.py",
+        "lines": [
+          533,
+          795,
+          845
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_mail_attachments.py",
+        "lines": [
+          244,
+          251,
+          329,
+          360,
+          428,
+          492
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_navigation.py",
+        "lines": [
+          424,
+          426,
+          470,
+          474
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_passport.py",
+        "lines": [
+          519,
+          635,
+          637,
+          646,
+          667,
+          707
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_role_collections.py",
+        "lines": [
+          71,
+          115,
+          133
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_role_transactions.py",
+        "lines": [
+          100,
+          124,
+          699,
+          756
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_settings_store.py",
+        "lines": [
+          1214,
+          1221,
+          1237,
+          1256,
+          1262,
+          1292,
+          1973,
+          1980,
+          1996,
+          2003,
+          2108,
+          2111,
+          2122,
+          2123,
+          2128,
+          2138,
+          2305
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_station_shop.py",
+        "lines": [
+          727,
+          926,
+          1074,
+          1078
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_task_rewards.py",
+        "lines": [
+          1707,
+          1716,
+          2117,
+          2150,
+          2214,
+          2250
+        ]
+      },
+      {
+        "path": "v5_server/business/h08_achievement.py",
+        "lines": [
+          804
+        ]
+      },
+      {
+        "path": "v5_server/business/h08_canteen_business.py",
+        "lines": [
+          435
+        ]
+      },
+      {
+        "path": "v5_server/business/h08_configured_shop.py",
+        "lines": [
+          1192,
+          1193,
+          1219,
+          1248,
+          1254
+        ]
+      },
+      {
+        "path": "v5_server/business/h08_daily_shop.py",
+        "lines": [
+          757,
+          763,
+          820,
+          824
+        ]
+      },
+      {
+        "path": "v5_server/business/h08_draw_queries.py",
+        "lines": [
+          453,
+          458
+        ]
+      },
+      {
+        "path": "v5_server/business/h08_gm.py",
+        "lines": [
+          420,
+          434,
+          616,
+          666,
+          691,
+          697,
+          725,
+          801,
+          898,
+          934,
+          941,
+          943,
+          990,
+          992,
+          1004,
+          1005
+        ]
+      },
+      {
+        "path": "v5_server/business/h08_idol_pve.py",
+        "lines": [
+          110
+        ]
+      },
+      {
+        "path": "v5_server/business/h08_item_use.py",
+        "lines": [
+          601,
+          602,
+          604,
+          632,
+          636
+        ]
+      },
+      {
+        "path": "v5_server/business/h08_profile.py",
+        "lines": [
+          619
+        ]
+      },
+      {
+        "path": "v5_server/business/h08_resource_battle_rpc.py",
+        "lines": [
+          45,
+          219
+        ]
+      },
+      {
+        "path": "v5_server/business/h08_seizure_battle.py",
+        "lines": [
+          192,
+          280,
+          398,
+          483
+        ]
+      },
+      {
+        "path": "v5_server/business/h08_weekly_modes.py",
+        "lines": [
+          155,
+          176,
+          197,
+          220,
+          238,
+          263,
+          454
+        ]
+      },
+      {
+        "path": "tools/lab/download-client-resources.py",
+        "lines": [
+          326,
+          347
+        ]
+      },
+      {
+        "path": "tools/lab/run_local_service.py",
+        "lines": [
+          271,
+          283
+        ]
+      },
+      {
+        "path": "tools/lab/login-adapter/run-current-user-experiment.py",
+        "lines": [
+          177
+        ]
+      }
+    ],
+    "daily_sign_claims": [
+      {
+        "path": "v5_server/business/h07_account_snapshot.py",
+        "lines": [
+          992
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_settings_store.py",
+        "lines": [
+          747,
+          754,
+          770,
+          801,
+          873,
+          1211,
+          1275,
+          2180,
+          2188,
+          2190,
+          2192
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_task_rewards.py",
+        "lines": [
+          1718
+        ]
+      },
+      {
+        "path": "tools/lab/run_sdk_initialization_login.py",
+        "lines": [
+          2032,
+          2098,
+          2158,
+          2196
+        ]
+      }
+    ],
+    "seven_day_sign_claims": [
+      {
+        "path": "v5_server/business/h07_account_snapshot.py",
+        "lines": [
+          890
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_settings_store.py",
+        "lines": [
+          856,
+          897,
+          898,
+          1212,
+          1283,
+          2273
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_task_rewards.py",
+        "lines": [
+          1718
+        ]
+      },
+      {
+        "path": "tools/lab/run_sdk_initialization_login.py",
+        "lines": [
+          2099,
+          2159,
+          2197
+        ]
+      }
+    ],
+    "monthly_card_claims": [
+      {
+        "path": "v5_server/business/h07_account_snapshot.py",
+        "lines": [
+          909
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_settings_store.py",
+        "lines": [
+          856,
+          902,
+          903,
+          1213,
+          1284,
+          2294
+        ]
+      },
+      {
+        "path": "v5_server/business/h07_task_rewards.py",
+        "lines": [
+          1719
+        ]
+      },
+      {
+        "path": "tools/lab/run_sdk_initialization_login.py",
+        "lines": [
+          2160,
+          2198
+        ]
+      }
+    ]
+  },
+  "source_sha256": {
+    "docs/refactor/long-term-save-sqlite-design-20261109.md": "9356acf8894d1d47226c6428b865a3f379d6eaa19a1cfb6d22fb5521ed42b86d",
+    "docs/refactor/sqlite-business-integration-contract-20261109.md": "bdf24a875fee487f5b52c1c64c8019bf6b80f43bf5e0076b17fd15518351ca4f",
+    "docs/refactor/validation/long-term-save-sqlite-schema-v1.sql": "0668f86aa27207d47c3db071a4bb95ad850270a116ee68c854901b0e601f21df"
+  },
+  "implementation_status": "Design and disposable prototype only; no live storage switch or new game feature",
+  "next_implementation": [
+    "legacy formats1-6 adapters",
+    "complete active-domain DTO/receipt codecs",
+    "state-and-tail runtime reader/writer",
+    "bounded normal-path scaling tests",
+    "reviewed-package native acceptance"
+  ]
+}

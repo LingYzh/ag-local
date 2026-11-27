@@ -11,6 +11,7 @@ import math
 import re
 import secrets
 from copy import deepcopy
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from typing import Callable
 
@@ -23,7 +24,7 @@ from v5_server.business.h06_session import (
     SessionEvent,
 )
 from v5_server.network.codec import Codec, CodecError
-from v5_server.network.framing import ClientFrame
+from v5_server.network.framing import ClientFrame, FramingError, ServerFrame, encode_server_frame
 
 
 CURRENT_TUPLE = _initialization.CURRENT_TUPLE
@@ -384,9 +385,16 @@ def _validate_seed(seed: dict, content: dict, session_config_sha256: object, cod
                     fresh_digest(FRESH_POLICY_V6): FRESH_POLICY_V6,
                     fresh_digest(FRESH_POLICY_V7): FRESH_POLICY_V7,
                     fresh_digest(FRESH_POLICY_V8): FRESH_POLICY_V8,
-                    fresh_digest(FRESH_POLICY): FRESH_POLICY}
+                    fresh_digest(FRESH_POLICY_V9): FRESH_POLICY_V9,
+                    fresh_digest(FRESH_POLICY_V10): FRESH_POLICY_V10,
+                    fresh_digest(FRESH_POLICY_V11): FRESH_POLICY_V11,
+                    fresh_digest(FRESH_POLICY_V12): FRESH_POLICY_V12,
+                    fresh_digest(FRESH_POLICY_V13): FRESH_POLICY_V13}
         policy = policies.get(policy_hash)
-        preset = (FRESH_PRESET if policy is FRESH_POLICY else
+        preset = (FRESH_PRESET_V10 if policy in (FRESH_POLICY_V12, FRESH_POLICY_V13) else
+                  FRESH_PRESET_V9 if policy is FRESH_POLICY_V11 else
+                  FRESH_PRESET_V8 if policy is FRESH_POLICY_V10 else
+                  FRESH_PRESET_V7 if policy is FRESH_POLICY_V9 else
                   FRESH_PRESET_V6 if policy is FRESH_POLICY_V8 else
                   FRESH_PRESET_V5 if policy is FRESH_POLICY_V7 else
                   FRESH_PRESET_V4 if policy is FRESH_POLICY_V6 else
@@ -416,7 +424,10 @@ def _validate_seed(seed: dict, content: dict, session_config_sha256: object, cod
                 fresh_encode(content) != fresh_encode(generated_expected["content"])):
             raise _initialization.InitializationError("new-account-seed-baseline-invalid")
     commands = [record["command"] for record in records]
-    if not _REQUIRED_COMMANDS.issubset(commands):
+    required_commands = _REQUIRED_COMMANDS
+    if version == 6 and configured_fresh_policy(seed) in MODERN_FRESH_POLICIES:
+        required_commands = (_REQUIRED_COMMANDS - {59001}) | {59011}
+    if not required_commands.issubset(commands):
         raise _initialization.InitializationError("own-account-seed-required-record-missing")
     if commands.count(10503) != 1 or commands.count(10201) != 1 or commands[-1] != 10201:
         raise _initialization.InitializationError("own-account-seed-clock-order-invalid")
@@ -482,6 +493,16 @@ def _validate_plan(plan: dict, seed: dict) -> tuple[tuple[int, str, str], ...]:
     return tuple(result)
 
 
+def role_wallet_inputs(plan, now, settings):
+    """Read the wallet used for role projection without loading the sign calendar."""
+    runtime = getattr(plan, '_sqlite_runtime', None)
+    if runtime is not None:
+        _, balances, sources = runtime.daily_wallet(now, settings)
+    else:
+        _, _, balances, sources = plan._daily_sign_snapshot(now, settings, include_role_transactions=False)
+    return balances, sources
+
+
 class OwnAccountPlan(_initialization.InitializationPlan):
     """Validate, bind and serve a complete own-account initialization snapshot."""
 
@@ -519,6 +540,69 @@ class OwnAccountPlan(_initialization.InitializationPlan):
             generated_expected["navigation"]["seed_sha256"] = seed_sha
             generated_expected["progression"]["seed_sha256"] = seed_sha
         self._items = items
+        self._provider_records = seed['records']
+        if configured_fresh_policy(seed) is FRESH_POLICY_V13:
+            from .h07_battle_target import fresh_provider
+            from .h08_weekly_mode_rules import fresh_mythic_providers
+            clock = next(row['values'] for row in self._provider_records if row['command'] == 10503)
+            index = next(i for i, item in enumerate(items) if item[0] == 35011)
+            existing = {item[0] for item in items}
+            defaults = {15007: {'left_time_coin': 0, 'left_time_fatigue': 0},
+                        12089: {'is_first_draw': 0, 'is_first_draw_limited': 0,
+                                'is_first_draw_lucky': 0, 'total_buy_fatigue_times': 0},
+                        43001: fresh_provider(clock['next_refresh_time']),
+                        **fresh_mythic_providers(clock['timestamp'])}
+            supplements = tuple({'command': command, 'message': f'p{command // 1000}_pb.sc_{command}',
+                                 'values': values} for command, values in defaults.items()
+                                if command not in existing)
+            self._items = (*items[:index], *((row['command'], 'snapshot', row['message'])
+                                           for row in supplements), *items[index:])
+            self._provider_records = (*self._provider_records[:index], *supplements, *self._provider_records[index:])
+        # The V13 save contract explicitly admits a new Sphero activity. Older
+        # saves get these providers only when their source already carries the
+        # activity, so unrelated empty snapshots retain their original wire.
+        sphero_source = any(row['command'] in (83016, 83017) for row in self._provider_records)
+        activity_record = next((row['values'] for row in self._provider_records
+                                if row['command'] == 11001), {})
+        sphero_source = sphero_source or any(
+            type(row) is dict and row.get('activity_id') == 242841
+            for row in activity_record.get('activity_list', []))
+        sphero_v13 = configured_fresh_policy(seed) is FRESH_POLICY_V13
+        self._sphero_admitted = sphero_v13 or sphero_source
+        if sphero_v13:
+            self._ensure_sphero_provider_records()
+        from .h08_weekly_mode_rules import local_black_zone_roster
+        commands = [item[0] for item in self._items]
+        if 44023 in commands and 44021 not in commands:
+            index = commands.index(44023)
+            item = (44021, 'snapshot', 'p44_pb.sc_44021')
+            row = {'command': 44021, 'message': item[2], 'values': {'stage_list': []}}
+            self._items = (*self._items[:index], item, *self._items[index:])
+            self._provider_records = (*self._provider_records[:index], row, *self._provider_records[index:])
+        local_records = []
+        for row in self._provider_records:
+            if row['command'] == 44021:
+                row = dict(row, values=local_black_zone_roster(row['values']))
+            elif row['command'] == 44023 and 'difficulty_id_can_choose' not in row['values']:
+                # An empty repeated field may be omitted in a captured packet.
+                row = dict(row, values=dict(row['values'], difficulty_id_can_choose=[]))
+            local_records.append(row)
+        self._provider_records = tuple(local_records)
+        if generated_expected is not None and not any(item[0] == 12033 for item in self._items):
+            birthday_item = (12033, 'snapshot', 'p12_pb.sc_12033')
+            birthday_record = {'command': 12033, 'message': 'p12_pb.sc_12033',
+                               'values': {'month': 0, 'day': 0}}
+            position = next((index + 1 for index, item in enumerate(self._items)
+                             if item[0] == 68155), None)
+            if position is None:
+                position = next((index for index, item in enumerate(self._items)
+                                 if item[0] == 17009), None)
+            if position is None:
+                position = next((index for index, item in enumerate(self._items)
+                                 if item[0] == 10201), len(self._items))
+            self._items = (*self._items[:position], birthday_item, *self._items[position:])
+            self._provider_records = (*self._provider_records[:position], birthday_record,
+                                      *self._provider_records[position:])
         self._initialize_resume_state()
         self._settings_store = None
         self._navigation_catalog = None
@@ -560,6 +644,27 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                 self._allowed_archive_texts[archive_id] = slots
         self._encode_provider_bodies(self._now())
 
+    def _ensure_sphero_provider_records(self) -> None:
+        defaults = (
+            {'command': 83016, 'message': 'p83_pb.sc_83016', 'values': {
+                'activity_id': 242841, 'begin_entrust_list': [],
+                'entrust_id_list': [], 'entrust_refresh_times': 0,
+                'passed_chapter_level_list': [], 'train_list': [],
+                'challenge_times': 0}},
+            {'command': 83017, 'message': 'p83_pb.sc_83017', 'values': {
+                'activity_id': 242841, 'schedule_list': []}},
+        )
+        existing = {item[0] for item in self._items}
+        missing = [row for row in defaults if row['command'] not in existing]
+        if not missing:
+            return
+        insert_at = next((index for index, item in enumerate(self._items)
+                          if item[0] == 17009), len(self._items))
+        items = tuple((row['command'], 'snapshot', row['message']) for row in missing)
+        self._items = (*self._items[:insert_at], *items, *self._items[insert_at:])
+        self._provider_records = (*self._provider_records[:insert_at], *missing,
+                                  *self._provider_records[insert_at:])
+
     def configure_navigation(self, catalog_raw: bytes, expected_sha256: str) -> None:
         """Validate the independently bound navigation catalog before storage/listeners."""
         from v5_server.business.h07_navigation import NavigationCatalog
@@ -595,9 +700,12 @@ class OwnAccountPlan(_initialization.InitializationPlan):
             raise InitializationError("progression-catalog-generated-baseline-invalid")
         if progression_value.get("format_version") != (2 if self._seed["format_version"] == 6 else 1):
             raise InitializationError("progression-catalog-generated-binding-invalid")
-        if (self._seed["format_version"] == 6 and progression_value.get("source_sha256") !=
-                {"local-policy": self._seed["initialization_policy_sha256"],
-                 "public-preset": self._seed["preset_sha256"]}):
+        expected_sources = {"local-policy": self._seed.get("initialization_policy_sha256"),
+                            "public-preset": self._seed.get("preset_sha256")}
+        configured_policy = configured_fresh_policy(self._seed)
+        if configured_policy is not None:
+            expected_sources['hero-story-rules'] = configured_policy['hero_story_rules_sha256']
+        if (self._seed["format_version"] == 6 and progression_value.get("source_sha256") != expected_sources):
             raise InitializationError("progression-catalog-generated-binding-invalid")
         self._progression_catalog = ProgressionCatalog(
             catalog_raw, expected_sha256=expected_sha256, codec=self._codec,
@@ -607,15 +715,40 @@ class OwnAccountPlan(_initialization.InitializationPlan):
             schema_sha256=SCHEMA_SHA256,
         )
 
-    def configure_settings(self, config_raw: bytes) -> None:
+    def configure_settings(self, config_raw: bytes, *, readonly: bool = False) -> None:
         """Bind immutable store configuration to a separately mutable local save."""
         from v5_server.business.h07_settings_store import SettingsStore, SettingsStoreError
+        if type(readonly) is not bool:
+            raise InitializationError("settings-store-config-invalid")
         if self._settings_store is not None:
             raise InitializationError("settings-store-already-configured")
         config = _load_artifact(config_raw, "settings-config")
         if type(config) is not dict or type(config.get("format_version")) is not int:
             raise InitializationError("settings-store-config-invalid")
         version = config["format_version"]
+        sqlite_save_id = None
+        if version == 8:
+            if (config.get('storage_kind') != 'sqlite-events-v1'
+                    or type(config.get('save_id')) is not str):
+                raise InitializationError('settings-store-config-invalid')
+            sqlite_save_id = config['save_id']
+            if self._sphero_admitted:
+                self._ensure_sphero_provider_records()
+            config = {key:value for key,value in config.items() if key not in ('storage_kind','save_id')}
+            config['format_version'] = 7
+            version = 7
+            from v5_server.business.h09_settings_store import SQLiteSettingsStore
+            SettingsStore = lambda path, **options: SQLiteSettingsStore(
+                path,plan=self,save_id=sqlite_save_id,readonly=readonly,**options)
+        elif readonly:
+            raise InitializationError("settings-store-readonly-requires-sqlite")
+        def accepts_role_rules(source,target):
+            if source == target:
+                return True
+            if sqlite_save_id is None:
+                return False
+            from v5_server.business.h09_runtime_state import compatible_ruleset
+            return compatible_ruleset(source,target)
         expected_keys = (
             {"format_version", "path", "binding"}
             if version == 1 else
@@ -646,7 +779,7 @@ class OwnAccountPlan(_initialization.InitializationPlan):
         if version == 7:
             from v5_server.business.h07_favor_gifts import ensure_owned_archives
             from v5_server.business.h07_role_transactions import RULES_SHA256
-            if config["role_gift_rules_sha256"] != RULES_SHA256:
+            if not accepts_role_rules(config["role_gift_rules_sha256"],RULES_SHA256):
                 raise InitializationError("role-gift-rules-binding-invalid")
             own_values = deepcopy(own_values)
             ensure_owned_archives(own_values)
@@ -722,7 +855,7 @@ class OwnAccountPlan(_initialization.InitializationPlan):
             from v5_server.business import h07_trust_gifts as trust_rules
             from v5_server.business.h07_role_transactions import allowed_role_targets
             from v5_server.business.h07_role_transactions import RULES_SHA256 as role_rules_sha256
-            if config["role_gift_rules_sha256"] != role_rules_sha256:
+            if not accepts_role_rules(config["role_gift_rules_sha256"],role_rules_sha256):
                 raise InitializationError("role-gift-rules-binding-invalid")
             if self._progression_catalog is not None:
                 self._progression_catalog.enable_role_story_rules(own_values)
@@ -745,6 +878,20 @@ class OwnAccountPlan(_initialization.InitializationPlan):
             try:
                 role_targets["task_reward"] = set(task_rules.initial_task_state(
                     task_values.get("assignment_list", []))) & set(task_rules.TASK_RULES)
+                if configured_fresh_policy(self._seed) is not None or any(rec['command'] == 58191 for rec in self._seed['records']):
+                    role_targets['task_reward'].update(task_rules.idol_weekly.TASKS)
+                if configured_fresh_policy(self._seed) is not None:
+                    role_targets['task_reward'].update(task_rules.BOARD_FRESH_IDS | task_rules.AUTOCHESS_FRESH_IDS | task_rules.SUMMER_FRESH_IDS | task_rules.KADAS_FRESH_IDS | task_rules.PINBALL_TASK_IDS | task_rules.VEHICLE_BALL_TASK_IDS | task_rules.ROGUE_TASK_IDS | task_rules.ROGUE_CARD_TASK_IDS | task_rules.ASH_TASK_IDS | task_rules.SKULD_TASK_IDS)
+                    # Finite admission is distinct from qualification. The
+                    # immutable policy10 seed predates resident Ash; its
+                    # actual activity/point/claimed gates run in the original
+                    # point Projector against the current SQL projection.
+                    from .h08_activity_point_reward_rules import REWARD_IDS as ash_point_ids
+                    role_targets['activity_point_reward'] = set(ash_point_ids)
+                    if configured_fresh_policy(self._seed) in MODERN_FRESH_POLICIES:
+                        role_targets['task_reward'].update(task_rules.MODERN_NEWBIE_TASK_IDS)
+                # Only rows produced by an admitted activity or a real settlement can qualify.
+                role_targets["task_reward"].update(task_rules.SPHERO_TASK_IDS)
                 role_targets["task_activity_reward"] = set(task_rules.ACTIVITY_BOX_TARGETS)
             except ValueError:
                 raise InitializationError("task-state-invalid") from None
@@ -798,6 +945,30 @@ class OwnAccountPlan(_initialization.InitializationPlan):
             self._continuous_rewards_enabled = version in (6, 7)
             self._role_transactions_enabled = version == 7
             self._allowed_archive_texts = allowed_archive_texts
+            if sqlite_save_id is not None:
+                self._settings_store.attach_runtime()
+                from .h09_sphero_projector import REPLAY_KEY as sphero_key
+                if sphero_key in self._sqlite_runtime.role_state.get('gear_projectors', {}):
+                    self._ensure_sphero_provider_records()
+            from .h09_quanzhou_adapter import login_available as quanzhou_login_available
+            if self._role_transactions_enabled and quanzhou_login_available(self):
+                from .h09_quanzhou_data import ACTIVITY_ID
+                defaults = {79601: {'activity_id': ACTIVITY_ID}, 28801: {'quest_list': []},
+                            28837: {'sys_id_list': []}, 86035: {'data': {}}}
+                existing = {row['command'] for row in self._provider_records}
+                missing = []
+                for command, values in defaults.items():
+                    if command not in existing:
+                        message = f'p{command // 1000}_pb.sc_{command}'
+                        missing.append(((command, 'snapshot', message),
+                                        {'command': command, 'message': message, 'values': values}))
+                if missing:
+                    insert_at = next((i for i, item in enumerate(self._items) if item[0] == 10201),
+                                     len(self._items))
+                    items, records = zip(*missing)
+                    self._items = self._items[:insert_at] + items + self._items[insert_at:]
+                    self._provider_records = (self._provider_records[:insert_at] + records
+                                              + self._provider_records[insert_at:])
             if version == 7:
                 try:
                     self._validate_persisted_archive_text_reads()
@@ -824,6 +995,7 @@ class OwnAccountPlan(_initialization.InitializationPlan):
         self._daily_sign_enabled = False
         self._continuous_rewards_enabled = False
         self._role_transactions_enabled = False
+        self._sqlite_runtime = None
 
     def _validate_daily_sign_seed(self) -> None:
         values = next(
@@ -879,6 +1051,9 @@ class OwnAccountPlan(_initialization.InitializationPlan):
         self, logical_day: date, settings: dict,
     ) -> tuple[int, int, int, list[tuple[int, int]]]:
         """Verify persisted reward rows and derive the two independent sign states."""
+        runtime = getattr(self, '_sqlite_runtime', None)
+        if runtime is not None:
+            return runtime.continuous_state(logical_day, settings)
         from v5_server.business.h07_continuous_rewards import (
             MONTHLY_CARD_REWARD, SEVEN_DAY_ACTIVITY_ID, reward_for_cumulative_sign,
         )
@@ -947,6 +1122,9 @@ class OwnAccountPlan(_initialization.InitializationPlan):
 
     def _daily_sign_snapshot(self, now: int, settings: dict, *, include_role_transactions: bool = True) -> tuple[date, list[int], dict[int, int], dict[int, int]]:
         """Derive sign days and absolute inventory from the immutable seed and claims."""
+        runtime = getattr(self, '_sqlite_runtime', None)
+        if runtime is not None:
+            return runtime.daily_snapshot(now, settings, include_role_transactions=include_role_transactions)
         from v5_server.business.h07_daily_sign_rewards import reward_for
 
         logical_day = self._logical_daily_sign_day(now)
@@ -963,6 +1141,9 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                 if record["command"] == command
             )
             for item in value[field]:
+                if command == 17009 and item.get('time_valid', 0) != 0:
+                    # Timed rows are wire batches, not fungible wallet balances.
+                    continue
                 item_id, count = item["id"], item["num"]
                 if item_id in balances:
                     raise InitializationError("daily-sign-seed-inventory-duplicate")
@@ -1071,16 +1252,48 @@ class OwnAccountPlan(_initialization.InitializationPlan):
             navigation.clear()
             navigation.update(catalog.render_summary(settings, now=now))
 
+        runtime = getattr(self, '_sqlite_runtime', None)
+        if (runtime is not None and type(values.get(59001)) is dict
+                and configured_fresh_policy(self._seed) is FRESH_POLICY_V10):
+            from .h09_newbie_lifecycle import activation_overlay
+            provider = values[59001]
+            activated = activation_overlay(provider, runtime.newbie_activation_anchor(now), fresh=True)
+            provider.clear()
+            provider.update(activated)
+
     def _role_replay_values(self, settings, now=None):
         """Build the stable normalized input shared by initialization and RPC replay."""
+        from .h07_gear_rpc import clone_json_provider
         if now is None:
             now = self._now()
-        copied_commands = {14009, 12001, 52001, 30001, 32009, 12029}
+        records = getattr(self, '_provider_records', self._seed['records'])
+        copied_commands = {14009, 12001, 52001, 30001, 32009, 12029, 59001, 59011, 12033}
         values = {
-            row["command"]: (deepcopy(row["values"])
+            row["command"]: (clone_json_provider(row["values"])
                              if row["command"] in copied_commands else row["values"])
-            for row in self._seed["records"]
+            for row in records
         }
+        configured_policy = configured_fresh_policy(self._seed)
+        if configured_policy is not None:
+            values[0] = {'fresh_policy_version': 10}
+        if configured_policy is FRESH_POLICY_V13:
+            from .h08_seizure_rewards import LOCAL_SCHEDULE_SEED_KEY
+            values[LOCAL_SCHEDULE_SEED_KEY] = True
+        modern = values.get(59011)
+        if type(modern) is dict and type(modern.get('version_id')) is int and modern['version_id'] == 3:
+            values[-72] = {'version': 1, 'fresh': configured_policy in MODERN_FRESH_POLICIES}
+        from .h09_osiris_seed import SEED_KEY, metadata as osiris_seed
+        values[SEED_KEY] = osiris_seed(self._seed['records'])
+        from .h08_activity_point_rewards import select_seed_provider
+        from .h09_summer_board_projector import captured_claims
+        values[-85035] = captured_claims(self._seed['records'])
+        point = select_seed_provider(self._seed['records'])
+        if point is None:
+            values.pop(60201, None)
+        else:
+            values[60201] = point
+        if values.get(0) == {'fresh_policy_version': 10}:
+            values.setdefault(60201, {'activity_id': 3639701, 'point': 0, 'reward_list': []})
         if getattr(self, "_role_transactions_enabled", False) and 14009 in values:
             from v5_server.business.h07_favor_gifts import ensure_owned_archives
             ensure_owned_archives(values[14009])
@@ -1088,15 +1301,137 @@ class OwnAccountPlan(_initialization.InitializationPlan):
         if progression_catalog is not None:
             progression_catalog.apply_overlays(values, settings)
         OwnAccountPlan._apply_role_provider_overlays(self, values, settings, now)
+        if getattr(self, '_sqlite_runtime', None) is not None:
+            if -72 in values:
+                values[-74] = {'save_id': self._sqlite_runtime.store.save_id}
+            from .h07_gear_rpc import resident_activity_provider
+            from . import h09_pt_scroll as pt_scroll
+            values[pt_scroll.SEED_KEY] = pt_scroll.seed_context(records, values.get(11001, {'activity_list': []}))
+            values[11001] = resident_activity_provider(self, values.get(11001, {'activity_list': []}), now)
+            from .h09_quanzhou_adapter import (
+                available as quanzhou_available,
+                login_available as quanzhou_login_available,
+                context as quanzhou_context,
+                activity_overlay as quanzhou_activity_overlay,
+            )
+            if quanzhou_login_available(self):
+                values[11001] = quanzhou_activity_overlay(values[11001])
+            from .h09_sphero_adapter import activity_overlay as sphero_activity_overlay
+            values[11001] = sphero_activity_overlay(self, values[11001])
+            from .h09_cultivate_adapter import activity_overlay as cultivate_activity_overlay
+            values[11001] = cultivate_activity_overlay(self, values[11001], now)
+            if quanzhou_available(self):
+                values[-92] = quanzhou_context(self)
+            from . import h09_rogueteam_adapter as rogue_adapter
+            if rogue_adapter.available(self):
+                # The resident catalog is detached on both cache hits and misses.
+                rogue_adapter.activities.activity_overlay(values[11001], owned=True)
+            values[17027] = self._sqlite_runtime.actual_login_provider()
         from v5_server.business.h08_backhome_details import enrich_replay_values
-        return enrich_replay_values(self, values)
+        values = enrich_replay_values(self, values)
+        from .h09_teaching_adapter import seed_overlays as teaching_seed_overlays
+        values = teaching_seed_overlays(values)
+        if getattr(self, '_sqlite_runtime', None) is not None:
+            from v5_server.business import h09_warchess
+            pending = getattr(settings.get('role_transactions'), 'pending', ())
+            if any(type(tx) is dict and tx.get('kind') == 'core_normal_v1' for tx in pending):
+                values[-79] = {'version': 1, 'save_id': self._sqlite_runtime.store.save_id}
+            from . import h09_core_challenge_projector as core_challenge
+            if any(type(tx) is dict and tx.get('kind') == core_challenge.KIND for tx in pending):
+                values[core_challenge.CONTEXT_KEY] = core_challenge.context(self._sqlite_runtime.store.save_id)
+            from . import h09_profile_expiry as profile_expiry
+            if any(type(tx) is dict and tx.get('kind') == profile_expiry.TRANSACTION_KIND
+                   for tx in pending):
+                values[profile_expiry.LIVE_UUID_KEY] = {
+                    'version': 1, 'save_id': self._sqlite_runtime.store.save_id,
+                }
+            if any(type(tx) is dict and tx.get('kind') == 'teaching_clear_v1' for tx in pending):
+                from .h09_teaching_adapter import context as teaching_context
+                values[-77] = teaching_context(self)
+            if any(type(tx) is dict and tx.get('kind') == 'hodur_v1' for tx in pending):
+                from .h09_hodur_adapter import context as hodur_context
+                values[-75] = hodur_context(self, values, now)
+            if any(type(tx) is dict and tx.get('kind') == 'tower_v1' for tx in pending):
+                from .h09_tower_adapter import context as tower_context
+                values[-76] = tower_context(self, values, now)
+            if any(type(tx) is dict and tx.get('kind') == 'newbie_v3' for tx in pending):
+                from .h09_newbie_v3_adapter import context as newbie_context
+                values[-73] = newbie_context(self)
+            if any(type(tx) is dict and tx.get('kind') == 'osiris_v1' for tx in pending):
+                from .h09_osiris_adapter import context as osiris_context
+                values[-70] = osiris_context(self, values.get(11001, {'activity_list': []}), now)
+            if any(type(tx) is dict and tx.get('kind') == 'skuld_v1' for tx in pending):
+                from .h09_skuld_adapter import context as skuld_context
+                values[-69] = skuld_context(self)
+            if any(type(tx) is dict and tx.get('kind') == 'ash_v1' for tx in pending):
+                from .h09_ash_adapter import context as ash_context
+                values[-68] = ash_context(self)
+            if any(type(tx) is dict and tx.get('kind') == 'rogueteam_v1' for tx in pending):
+                values[-88] = rogue_adapter.context(self)
+            if any(type(tx) is dict and tx.get('kind') == 'polyhedron_v1' for tx in pending):
+                values[-18] = {'version': 1, 'save_id': self._sqlite_runtime.store.save_id}
+            if any(type(tx) is dict and tx.get('kind') == 'pinball_v1' for tx in pending):
+                from v5_server.business.h09_pinball_adapter import context as pinball_context
+                values[-89] = pinball_context(self)
+            if any(type(tx) is dict and tx.get('kind') == 'vehicle_ball_v1' for tx in pending):
+                from v5_server.business.h09_vehicle_ball_adapter import context as vehicle_ball_context
+                values[-90] = vehicle_ball_context(self)
+            if any(type(tx) is dict and tx.get('kind') == 'kadas_race_v1' for tx in pending):
+                from v5_server.business.h09_kadas_adapter import context as kadas_context
+                values[-91] = kadas_context(self)
+            if any(type(tx) is dict and tx.get('kind') == 'rogue_card_v1' for tx in pending):
+                from v5_server.business.h09_rogue_card_adapter import context as rogue_card_context
+                values[-93] = rogue_card_context(self)
+            if any(type(tx) is dict and tx.get('kind') in h09_warchess.TRANSACTION_KINDS for tx in pending):
+                from v5_server.business.h09_warchess_adapter import context_for_settings
+                context = context_for_settings(self, settings, now, values)
+                if context is not None:
+                    values[-49] = context
+        return values
+
+    @contextmanager
+    def _actual_login_transaction(self, now):
+        runtime = getattr(self, '_sqlite_runtime', None)
+        if runtime is None:
+            yield None
+            return
+        from v5_server.business.h07_settings_store import SettingsStoreError
+        try:
+            with self._settings_store.actual_login_transaction(now) as token:
+                yield token
+        except SettingsStoreError as error:
+            raise InitializationError(error.code) from None
+
+    def _commit_actual_login(self, token):
+        from v5_server.business.h07_settings_store import SettingsStoreError
+        try:
+            self._settings_store.commit_actual_login(token)
+        except SettingsStoreError as error:
+            raise InitializationError(error.code) from None
+
+    def _actual_login_initialization_notification(self):
+        runtime = getattr(self, '_sqlite_runtime', None)
+        if runtime is None or any(item[0] == 17027 for item in self._items):
+            return None
+        return 17027, 'p17_pb.sc_17027', runtime.actual_login_provider()
+
+    def _cultivate_hero_initialization_notification(self, now, projected):
+        from .h09_cultivate_adapter import login_notification
+        return login_notification(self, now, projected=projected)
 
     def _role_projection(self, now, settings, balances, sources, *, values=None,
-                         provider_overlays=None, provider_commands=None, private_projectors=None):
+                         provider_overlays=None, provider_commands=None, private_projectors=None,
+                         checkpoint_only=False):
         from v5_server.business.h07_role_transactions import project_role_transactions
         from v5_server.business.h07_gear_rpc import ReplayCheckpoint, with_chapter_progress
         if not hasattr(self, "_role_replay_checkpoint"):
             self._role_replay_checkpoint = ReplayCheckpoint()
+        runtime = getattr(self, '_sqlite_runtime', None)
+        if runtime is not None:
+            runtime.activate(settings)
+            history = settings.get('role_transactions') if type(settings) is dict else None
+            if hasattr(history, 'pending') and not history.pending:
+                now = runtime.projection_time(now)
         apply_skin_selection = values is None
         replay_settings = settings
         if apply_skin_selection:
@@ -1107,6 +1442,9 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                                if key not in ("skins", "battle_skins")}
             values = OwnAccountPlan._role_replay_values(self, replay_settings, now)
         values = with_chapter_progress(values, self._seed["records"])
+        if 11001 in values:
+            from .h09_cultivate_adapter import activity_overlay as cultivate_activity_overlay
+            values[11001] = cultivate_activity_overlay(self, values[11001], now)
         try:
             navigation_catalog = getattr(self, "_navigation_catalog", None)
             if getattr(self, "_role_transactions_enabled", False) and navigation_catalog is not None:
@@ -1116,15 +1454,31 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                                                provider_overlays=provider_overlays,
                                                checkpoint=self._role_replay_checkpoint,
                                                provider_commands=provider_commands,
-                                               private_projectors=private_projectors)
-            if apply_skin_selection:
+                                               private_projectors=private_projectors,
+                                               checkpoint_only=checkpoint_only,
+                                               transition_observer=(runtime.observe_transition if runtime is not None
+                                                   else getattr(self, '_migration_transition_observer', None)))
+            if checkpoint_only:
+                return
+            if runtime is not None and provider_overlays is not None:
+                # Selections remain live settings even when a domain owns the
+                # rest of a materialized shared profile provider.
+                profile = provider_overlays.get(32009)
+                if profile is not None:
+                    if settings.get('poster') is not None:
+                        profile['poster_girl'] = settings['poster']
+                    if settings.get('scene') is not None:
+                        profile['poster_background_id'] = settings['scene']
+                if 12029 in provider_overlays and settings.get('bgm') is not None:
+                    provider_overlays[12029]['id'] = settings['bgm']
+            if apply_skin_selection or runtime is not None:
                 own = result[0]
-                seed_ids = {row.get("hero_base_info", {}).get("id")
-                            for row in values[14009].get("hero_info_list", [])}
+                seed_heroes = {row.get('hero_base_info', {}).get('id')
+                               for row in values.get(14009, {}).get('hero_info_list', ())}
                 for hero in own.get("hero_info_list", []):
                     base = hero.get("hero_base_info", {})
                     hero_id = base.get("id")
-                    if hero_id not in seed_ids:
+                    if hero_id not in seed_heroes and (runtime is None or hero.get('unlock') != 1):
                         continue
                     for field, key in (("using_skin", "skins"),
                                        ("battle_using_skin", "battle_skins")):
@@ -1146,7 +1500,11 @@ class OwnAccountPlan(_initialization.InitializationPlan):
 
     def _effective_archive(self, archive_id, settings):
         """Return one archive after progression overlays and favor-gift replay."""
-        if type(archive_id) is not int or archive_id not in self._archive_ids:
+        from v5_server.business.h07_archive_texts import ARCHIVE_HERO_IDS
+        generated = configured_fresh_policy(self._seed) is not None
+        dynamic = (type(archive_id) is int and archive_id not in self._archive_ids
+                   and generated and archive_id in ARCHIVE_HERO_IDS)
+        if type(archive_id) is not int or (archive_id not in self._archive_ids and not dynamic):
             return None
         if self._role_transactions_enabled:
             now = self._now()
@@ -1169,6 +1527,9 @@ class OwnAccountPlan(_initialization.InitializationPlan):
             (row for row in own.get("archives", []) if row.get("archive_id") == archive_id),
             None,
         )
+        if dynamic and not any(row.get('unlock') == 1 and row.get('hero_base_info', {}).get('id') in ARCHIVE_HERO_IDS[archive_id]
+                               for row in own.get('hero_info_list', [])):
+            return None
         return None if archive is None else deepcopy(archive)
 
     def _effective_archive_index(self, settings):
@@ -1261,6 +1622,12 @@ class OwnAccountPlan(_initialization.InitializationPlan):
             elif kind == "role_transactions":
                 transactions, revision = values
                 self._settings_store.commit_role_transactions(transactions, expected_revision=revision)
+            elif kind == "daily_sign_claim":
+                day, reward_id, reward_num, revision = values
+                self._settings_store.commit_daily_sign(day, reward_id, reward_num, expected_revision=revision)
+            elif kind == "seven_sign_claim":
+                day, activity_id, reward_id, reward_num, revision = values
+                self._settings_store.commit_seven_day_sign(day, activity_id, reward_id, reward_num, expected_revision=revision)
             elif kind == "scene":
                 self._settings_store.commit_scene(*values)
             elif kind == "bgm":
@@ -1270,8 +1637,9 @@ class OwnAccountPlan(_initialization.InitializationPlan):
         except SettingsStoreError as error:
             raise InitializationError(error.code) from None
 
-    def _provider_values(self, now: int) -> tuple[dict, ...]:
-        values = [deepcopy(record["values"]) for record in self._seed["records"]]
+    def _provider_values(self, now: int, *, include_birthday: bool = False) -> tuple[dict, ...]:
+        from .h07_gear_rpc import clone_json_provider
+        values = [clone_json_provider(record["values"]) for record in self._provider_records]
         if self._role_transactions_enabled:
             from v5_server.business.h07_favor_gifts import ensure_owned_archives
             for item, value in zip(self._items, values, strict=True):
@@ -1290,12 +1658,47 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                         ensure_owned_archives(value)
             by_command = {item[0]: value for item, value in zip(self._items, values, strict=True)}
             OwnAccountPlan._apply_role_provider_overlays(self, by_command, settings, now)
+            if getattr(self, '_sqlite_runtime', None) is not None and 11001 in by_command:
+                from v5_server.business.h09_resident_music import activity_overlay
+                music_activities = activity_overlay(by_command[11001])
+                by_command[11001].clear()
+                by_command[11001].update(music_activities)
+                from .h09_quanzhou_adapter import (
+                    login_available as quanzhou_login_available,
+                    activity_overlay as quanzhou_activity_overlay,
+                )
+                if quanzhou_login_available(self):
+                    qz_activities = quanzhou_activity_overlay(by_command[11001])
+                    by_command[11001].clear()
+                    by_command[11001].update(qz_activities)
+                from .h09_sphero_adapter import activity_overlay as sphero_activity_overlay
+                sphero_activities = sphero_activity_overlay(self, by_command[11001])
+                by_command[11001].clear()
+                by_command[11001].update(sphero_activities)
+                from .h09_cultivate_adapter import activity_overlay as cultivate_activity_overlay
+                cultivate_activities = cultivate_activity_overlay(self, by_command[11001], now)
+                by_command[11001].clear()
+                by_command[11001].update(cultivate_activities)
+            if getattr(self, '_sqlite_runtime', None) is not None and self._role_transactions_enabled:
+                from .h09_quanzhou_adapter import initialization_values as quanzhou_initialization_values
+                try:
+                    quanzhou_values = quanzhou_initialization_values(self, settings, now)
+                except ValueError:
+                    raise InitializationError('quanzhou-provider-invalid') from None
+                if quanzhou_values is not None:
+                    for command, provider in quanzhou_values.items():
+                        if command not in by_command:
+                            raise InitializationError('quanzhou-provider-missing')
+                        by_command[command].clear()
+                        by_command[command].update(provider)
             if self._progression_catalog is not None:
                 self._progression_catalog.apply_overlays(
                     by_command, settings
                 )
             if self._daily_sign_enabled:
-                logical_day, signed_days, balances, sources = self._daily_sign_snapshot(now, settings, include_role_transactions=False)
+                runtime = getattr(self, '_sqlite_runtime', None)
+                view_now = runtime.projection_time(now) if runtime is not None else now
+                logical_day, signed_days, balances, sources = self._daily_sign_snapshot(view_now, settings, include_role_transactions=False)
                 if self._role_transactions_enabled:
                     by_command = {item[0]: value for item, value in zip(self._items, values, strict=True)}
                     gear_providers = {}
@@ -1303,9 +1706,19 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                         now, settings, balances, sources,
                         provider_overlays=gear_providers,
                     )
-                    by_command[14009].clear()
-                    by_command[14009].update(own)
+                    if by_command[14009] is not own:
+                        by_command[14009].clear()
+                        by_command[14009].update(own)
                     for command, projected in gear_providers.items():
+                        if command == 76151:
+                            continue  # Per-activity wire rows are rendered during login preflight.
+                        if command == 60201:
+                            # This repeated command contains separate activity owners.
+                            for item, chunk in zip(self._items, values, strict=True):
+                                if item[0] == 60201 and chunk.get('activity_id') == projected.get('activity_id'):
+                                    chunk.clear()
+                                    chunk.update(deepcopy(projected))
+                            continue
                         if command == 20009:
                             # Merge this one-shop patch after the existing
                             # station/shop-10 renderer below.
@@ -1320,6 +1733,10 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                                     chunk.update(deepcopy(projected))
                             continue
                         if command not in by_command:
+                            if command in (58191, 76151, 62011, 32011, 12119, 14501, 14503, 18001, 24029, 24051, 24061, 45001, 45201, 47001, 47003, 49001, 49023, 58195, 61047, 68171, 68181, 75009, 84331, 88305, 88309, 85035, 89011, 89201, 89401, 89421, 41001) and getattr(self, '_sqlite_runtime', None) is not None:
+                                # Oath initialization emits these current SQL
+                                # overlays as explicit extra frames.
+                                continue
                             if command == 45101:
                                 # A derived45101 notification supplements the
                                 # frozen196 seed entries after local selection;
@@ -1357,6 +1774,22 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                             continue
                         by_command[command].clear()
                         by_command[command].update(projected)
+                    if 34101 in by_command and getattr(self, '_sqlite_runtime', None) is not None:
+                        from v5_server.business import h08_month_card_tip as big_card
+                        from v5_server.business.h07_gear_rpc import projector_key
+                        projector = self._sqlite_runtime.role_state.get('gear_projectors', {}).get(projector_key(big_card))
+                        seed_values = {row['command']: row['values'] for row in self._seed['records']}
+                        last = getattr(projector, '_last_claim_day', None) if projector is not None else None
+                        if last is None:
+                            last = big_card._legacy_claim_day(seed_values.get(34101), seed_values)
+                        if last != '9999-12-31':
+                            by_command[34101]['is_sign'] = int(last == big_card.logical_day(now))
+                    if 59011 in by_command and getattr(self, '_sqlite_runtime', None) is not None:
+                        from .h09_newbie_v3_adapter import initialization_provider
+                        modern = initialization_provider(self, by_command, now)
+                        if modern is not None:
+                            by_command[59011].clear()
+                            by_command[59011].update(modern)
                     if 53001 in by_command:
                         from v5_server.business.h08_achievement import advance_provider
                         try:
@@ -1372,12 +1805,14 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                         raise InitializationError("role-picture-state-invalid") from None
                     from v5_server.business.h07_task_rewards import render_task_overlay
                     try:
+                        runtime = getattr(self, '_sqlite_runtime', None)
+                        view_now = runtime.projection_time(now) if runtime is not None else now
                         from v5_server.business.h07_client_guides import render_guide_overlay
-                        render_guide_overlay(by_command, settings, now)
+                        render_guide_overlay(by_command, settings, view_now)
                         from v5_server.business.h07_passport import render_passport_overlay
                         # Both task renderers replay the immutable assignment rows.
                         # Passport must read them before the task overlay replaces them.
-                        render_passport_overlay(by_command, settings, now)
+                        render_passport_overlay(by_command, settings, view_now)
                         from v5_server.business.h07_gear_rpc import ReplayCheckpoint, _seed_values
                         if not hasattr(self, "_task_replay_checkpoint"):
                             self._task_replay_checkpoint = ReplayCheckpoint()
@@ -1394,21 +1829,26 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                         resource_input = {command: by_command[command]
                             for command in (10503, 12045, 15007, 12089, 67001, 15009, 17009)
                             if command in by_command}
-                        resource_values = render_resource_overlay(resource_input, settings, now)
+                        resource_values = render_resource_overlay(resource_input, settings, view_now)
                         for command in (12045, 15007, 12089, 67001):
                             if command in by_command and command in resource_values:
                                 by_command[command].clear()
                                 by_command[command].update(resource_values[command])
                         from v5_server.business.h07_station_shop import render_shop_overlay
-                        render_shop_overlay(by_command, settings, now)
+                        render_shop_overlay(by_command, settings, view_now)
                         if 20009 in gear_providers:
                             from v5_server.business.h07_gear_rpc import merge_shop_provider
-                            from v5_server.business.h08_configured_shop_rules import SHOP_IDS
-                            read_shop_ids = {row["target_id"] for row in settings["role_transactions"]
-                                             if row["kind"] == "shop_read_mark"}
+                            from v5_server.business.h08_configured_shop_rules import STOCKED_SHOP_IDS
+                            runtime = getattr(self, '_sqlite_runtime', None)
+                            if runtime is not None:
+                                candidates = {row['shop_id'] for row in gear_providers[20009].get('shop_item_list',[])}
+                                read_shop_ids = runtime.shop_read_ids(settings,candidates)
+                            else:
+                                read_shop_ids = {row["target_id"] for row in settings["role_transactions"]
+                                                 if row["kind"] == "shop_read_mark"}
                             merged_shop = merge_shop_provider(
                                 by_command.get(20009), gear_providers[20009],
-                                {2, *SHOP_IDS, *read_shop_ids},
+                                {2, *STOCKED_SHOP_IDS, *read_shop_ids},
                             )
                             by_command[20009].clear()
                             by_command[20009].update(merged_shop)
@@ -1441,11 +1881,15 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                         )
                     elif command == 17009:
                         for item in value["material_list"]:
-                            item["num"] = balances[item["id"]]
-                        existing = {item["id"] for item in value["material_list"]}
+                            if item.get("time_valid", 0) == 0:
+                                item["num"] = balances[item["id"]]
+                        existing = {item["id"] for item in value["material_list"] if item.get("time_valid", 0) == 0}
+                        seed_timed_ids = {item['id'] for record in self._seed['records'] if record['command'] == 17009
+                                          for item in record['values'].get('material_list', [])
+                                          if item.get('time_valid', 0) != 0}
                         value["material_list"].extend(
                             {"id": item_id, "num": balances[item_id]} for item_id in sorted(balances)
-                            if sources[item_id] == 17009 and item_id not in existing
+                            if sources[item_id] == 17009 and item_id not in existing and item_id not in seed_timed_ids
                         )
                     elif command == 58001 and self._role_transactions_enabled:
                         from v5_server.business.h07_gear_rpc import preview_values_with_balances
@@ -1456,8 +1900,36 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                         if current is not value:
                             value.clear()
                             value.update(current)
+        if (include_birthday and self._role_transactions_enabled
+                and self._settings_store is not None):
+            birthday_provider = by_command.get(12033)
+            if type(birthday_provider) is dict:
+                from . import h08_profile
+                try:
+                    birthday = h08_profile.birthday_state_for_settings(
+                        birthday_provider, settings, getattr(self, "_sqlite_runtime", None),
+                    )
+                except ValueError:
+                    raise InitializationError("birthday-state-invalid") from None
+                birthday_provider.update(month=birthday["month"], day=birthday["day"])
+            runtime = getattr(self, "_sqlite_runtime", None)
+            if runtime is not None and self._navigation_catalog is not None and 52001 in by_command:
+                from .h09_birthday_mail import apply_claimed_story_unlocks
+                apply_claimed_story_unlocks(by_command, self, settings)
+
+        runtime = getattr(self, '_sqlite_runtime', None)
+        if runtime is not None:
+            for position, (item, value) in enumerate(zip(self._items, values, strict=True)):
+                if item[0] == 17027:
+                    values[position] = runtime.actual_login_provider(value)
         for position, ((command, provider, _message), value) in enumerate(
                 zip(self._items, values, strict=True)):
+            if command == 44023:
+                from .h08_weekly_mode_rules import BLACK_ZONE_RULES
+                value['difficulty_id_can_choose'] = sorted(BLACK_ZONE_RULES)
+            if command == 32009 and self._seed['format_version'] == 6:
+                from .h08_profile import include_fresh_sticker_background
+                include_fresh_sticker_background(value)
             if provider != "clock":
                 continue
             if command == 10503:
@@ -1561,6 +2033,150 @@ _BUSINESS_ERROR_REQUIRED_DEFAULTS = {
 class OwnAccountConnection(_initialization.InitializationConnection):
     """Own-account selections and local chat room layered over H06 auth."""
 
+    def _handle_initialization(self, frame):
+        responses = super()._handle_initialization(frame)
+        return self._append_birthday_summary(responses)
+
+    def _append_birthday_summary(self, responses, birthday_state=None):
+        # Dispatch owns the connection and resume locks. The login or settings
+        # transaction has closed, and handle() will publish this complete batch.
+        if (not responses or self._next_server_index > MAX_SERVER_INDEX
+                or getattr(self._plan, "_sqlite_runtime", None) is None):
+            return responses
+        from .h09_birthday_mail import ensure_official_mail
+        now = self._plan._now()
+        if not ensure_official_mail(
+                self._plan, None, now, birthday_state=birthday_state):
+            return responses
+        try:
+            settings = self._plan._settings_store.snapshot()
+            catalog = self._plan._navigation_catalog.with_gm(settings)
+            summary = catalog.render_summary(settings, now=now)
+            body = self._plan._codec.encode("p30_pb.sc_30001", summary)
+            server_index = self._next_server_index
+            notification = self._server_frame(30001, body, server_index)
+            encode_server_frame(notification)
+        except (CodecError, FramingError, ValueError, KeyError, TypeError):
+            return responses
+        self._highest_server_index = server_index
+        self._next_server_index = server_index + 1
+        self._events.append(SessionEvent("initialization", 30001, "birthday_official_mail_delivered"))
+        return (*responses, notification)
+
+    def response_sent(self, response, responses) -> None:
+        # The parent confirms the real per-frame drain and advances its cursor.
+        # Failed/out-of-order sends must never grant a scene presentation lease.
+        super().response_sent(response, responses)
+        if self.kind == 'game':
+            from .h09_rogueteam_presentation import record_presented
+            with self._lock, self._plan._resume_lock:
+                record_presented(self, response)
+                if response.command == 44023:
+                    # Only a completed transport write establishes the menu on
+                    # this connection. A reconnect starts with no such evidence.
+                    self._sent_black_zone_menu = response.body
+
+    def _server_frame(self, command, body, server_index, *, index=0):
+        result = super()._server_frame(command, body, server_index, index=index)
+        if getattr(self, '_request_frame_preflight', False):
+            try:
+                encode_server_frame(result)
+            except FramingError:
+                self._request_frame_preflight_failed = True
+                self._reject(command, 'owned-rpc-frame-encoding-failed')
+        return result
+
+    def _maintenance_frames(self, token, now):
+        from v5_server.business import h08_item_use, h08_canteen_claim, h08_idol_pve
+        from v5_server.business import h09_profile_expiry
+        plan = self._plan
+        candidate = token['candidate']
+        _, _, balances, sources = plan._daily_sign_snapshot(now, candidate, include_role_transactions=False)
+        overlays = {}
+        timed_changed = any(tx.get('kind') == 'timed_item_expire' for tx in token['maintenance'])
+        profile_changed = any(tx.get('kind') == h09_profile_expiry.TRANSACTION_KIND
+                              for tx in token['maintenance'])
+        commands = {58001, 58169}
+        if timed_changed:
+            commands.add(17007)
+        if timed_changed or profile_changed:
+            commands.add(32009)
+        if token.get('polyhedron_period'):
+            commands.add(18001)
+        if token.get('core_normal_period'):
+            commands.add(75009)
+        own, projected_balances, projected_sources, _ = plan._role_projection(now, candidate, balances, sources, provider_overlays=overlays,
+                                               provider_commands=commands)
+        seed = {row['command']: row['values'] for row in plan._seed['records']}
+        old = plan._sqlite_runtime.role_state['gear_projectors'].get(h08_item_use.REPLAY_KEY)
+        expired_materials = []
+        if old is not None:
+            batches = h08_item_use._timed_state(old)[0]
+            seen = set()
+            for tx in token['maintenance']:
+                if tx.get('kind') != 'timed_item_expire':
+                    continue
+                for ident in tx['request']['batch_ids']:
+                    row = batches[ident]
+                    key = (row['item_id'], row['expires'])
+                    if key not in seen:
+                        seen.add(key)
+                        expired_materials.append({'id': key[0], 'num': 0, 'time_valid': key[1]})
+        notes = []
+        if token.get('core_normal_period'):
+            provider = overlays.get(75009)
+            if type(provider) is not dict:
+                raise ValueError('core-normal-period-provider-missing')
+            notes.append((75009, 'p75_pb.sc_75009', provider))
+        if token.get('polyhedron_period'):
+            from v5_server.business.h07_role_transactions import inventory_notification
+            provider = overlays.get(18001)
+            if type(provider) is not dict:
+                raise ValueError('polyhedron-period-provider-missing')
+            notes.append((18001, 'p18_pb.sc_18001', provider))
+            notes.append(inventory_notification({45}, projected_balances, projected_sources, seed))
+        if token.get('passport_period'):
+            from v5_server.business.h07_passport import render_passport_overlay
+            passport_values = {34031: deepcopy(seed.get(34031))}
+            render_passport_overlay(passport_values, candidate, now)
+            if type(passport_values[34031]) is dict:
+                notes.append((34031, 'p34_pb.sc_34031', passport_values[34031]))
+            if token['passport_period'] == 'passport_period_rollover':
+                from v5_server.business.h07_role_transactions import inventory_notification
+                notes.append(inventory_notification({14}, projected_balances, projected_sources, seed))
+        if token.get('idol_before') is not None and token.get('idol_after') is not None:
+            note = h08_idol_pve.daily_notification(token['idol_before'], token['idol_after'])
+            if note is not None:
+                notes.append(note)
+        if token.get('canteen_before') is not None and token.get('canteen_after') is not None:
+            note = h08_canteen_claim.recovery_notification(token['canteen_before'], token['canteen_after'])
+            if note is not None:
+                notes.append(note)
+        if expired_materials:
+            notes.append((17023, 'p17_pb.sc_17023', {'normal_items': expired_materials}))
+        for command, message, payload in (() if not timed_changed else (
+                (17007, 'p17_pb.sc_17007', overlays.get(17007, seed.get(17007))),
+                (14009, 'p14_pb.sc_14009', own))):
+            if type(payload) is dict:
+                notes.append((command, message, payload))
+        if timed_changed or profile_changed:
+            profile = overlays.get(32009, seed.get(32009))
+            if type(profile) is dict:
+                notes.append((32009, 'p32_pb.sc_32009', profile))
+            elif profile_changed:
+                raise ValueError('profile-expiry-provider-missing')
+        if self._next_server_index + len(notes) > MAX_SERVER_INDEX:
+            self._reject(0, 'server-index-exhausted')
+        frames = []
+        for command, message, payload in notes:
+            body = plan._codec.encode(message, payload)
+            outbound = self._server_frame(command, body, self._next_server_index + len(frames))
+            # A maintenance prefix belongs to the same atomic response as the
+            # business ACK. Preflight its envelope before any handler can CAS.
+            encode_server_frame(outbound)
+            frames.append(outbound)
+        return tuple(frames)
+
     def _business_error_spec(self, command):
         """Use frozen complete errors, including explicitly verified extra fields."""
         if type(command) is not int or command < 11000:
@@ -1606,6 +2222,98 @@ class OwnAccountConnection(_initialization.InitializationConnection):
         return super()._reject(command, code)
 
     def _dispatch_frame(self, frame, command):
+        if (self.kind == "game" and self._state == "initialized"
+                and isinstance(frame, ClientFrame) and command in (68152, 68162, 68186)):
+            self._ensure_current_game_lease(command)
+            cache = getattr(self, "_limited_draw_request_cache", None)
+            if (type(cache) is tuple and len(cache) == 6
+                    and cache[:5] == (frame.index, command, frame.server_index,
+                                     frame.marker, frame.body)):
+                cached_frames = cache[5]
+                if self._next_server_index + len(cached_frames) - 1 > MAX_SERVER_INDEX:
+                    self._reject(command, "server-index-exhausted")
+                replay = tuple(ServerFrame(
+                    row.command, row.index, self._next_server_index + offset,
+                    row.body, row.compress,
+                ) for offset, row in enumerate(cached_frames))
+                for response in replay:
+                    encode_server_frame(response)
+                if replay:
+                    self._highest_server_index = replay[-1].server_index
+                    self._next_server_index = replay[-1].server_index + 1
+                return replay
+        store = getattr(self._plan, '_settings_store', None)
+        transaction = getattr(store, 'request_transaction', None)
+        if (self.kind == 'game' and self._state == 'initialized' and isinstance(frame, ClientFrame)
+                and getattr(self, '_draw_ack_pending', None) is not None):
+            self._ensure_current_game_lease(command)
+            cache = getattr(self, '_draw_request_cache', None)
+            duplicate_draw = (command == 16010 and type(cache) is tuple and len(cache) == 2
+                              and frame.index == self._last_request_index == cache[0]
+                              and frame.body == cache[1])
+            if frame.index == 0 and command != 10050:
+                self._validate_auxiliary_push_header(frame)
+            else:
+                self._validate_postauth_header(frame, heartbeat=command == 10050)
+                if frame.index and (not 1 <= frame.index <= MAX_SERVER_INDEX
+                                    or (frame.index <= self._last_request_index and not duplicate_draw)):
+                    self._reject(command, 'invalid-owned-rpc-request-index')
+            from v5_server.business.h08_draw_queries import confirm_pending_if_ack, handle_draw_retransmission
+            confirm_pending_if_ack(self, frame)
+            if duplicate_draw:
+                if getattr(self, '_draw_ack_pending', None) is None:
+                    self._reject(command, 'invalid-owned-rpc-request-index')
+                return handle_draw_retransmission(self, frame)
+        if (not callable(transaction) or self.kind != 'game' or self._state != 'initialized'
+                or not isinstance(frame, ClientFrame) or command == 10050):
+            return self._dispatch_frame_inner(frame, command)
+        self._ensure_current_game_lease(command)
+        if frame.index == 0:
+            self._validate_auxiliary_push_header(frame)
+        else:
+            self._validate_postauth_header(frame, heartbeat=False)
+            if not 1 <= frame.index <= MAX_SERVER_INDEX or frame.index <= self._last_request_index:
+                self._reject(command, 'invalid-owned-rpc-request-index')
+        saved = (self._last_request_index, self._last_ack, self._highest_server_index,
+                 self._next_server_index, len(self._events), self._auxiliary_push_count)
+        token = None
+        completed = False
+        try:
+            with transaction(self._plan._now(), command=command) as token:
+                self._request_frame_preflight = True
+                self._request_frame_preflight_failed = False
+                prefix = self._maintenance_frames(token, self._plan._now()) if token['maintenance'] else ()
+                self._next_server_index += len(prefix)
+                token['preflight'] = True
+                frames = self._dispatch_frame_inner(frame, command)
+                if self._request_frame_preflight_failed:
+                    self._reject(command, 'owned-rpc-frame-encoding-failed')
+                for outbound in frames:
+                    encode_server_frame(outbound)
+                if (token['maintenance'] or token.get('weekly_period_due')) and not token['committed']:
+                    store.commit_request_maintenance(token)
+                if prefix and not frames:
+                    self._highest_server_index = prefix[-1].server_index
+                completed = True
+                result = (*prefix, *frames)
+        except (CodecError, FramingError):
+            self._reject(command, 'owned-rpc-frame-encoding-failed')
+        finally:
+            self._request_frame_preflight = False
+            if token is not None and not token['committed'] and not completed:
+                (self._last_request_index, self._last_ack, self._highest_server_index,
+                 self._next_server_index, event_count, self._auxiliary_push_count) = saved
+                del self._events[event_count:]
+        if completed and command in (68152, 68162, 68186):
+            self._limited_draw_request_cache = (
+                frame.index, command, frame.server_index, frame.marker, frame.body, tuple(result),
+            )
+        birthday_state = token.get('birthday_for_delivery')
+        if birthday_state is not None:
+            return self._append_birthday_summary(result, birthday_state)
+        return result
+
+    def _dispatch_frame_inner(self, frame, command):
         if (self.kind != "game" or self._state != "initialized"
                 or not getattr(self._plan, "_role_transactions_enabled", False)
                 or not isinstance(frame, ClientFrame) or frame.index == 0
@@ -1652,6 +2360,25 @@ class OwnAccountConnection(_initialization.InitializationConnection):
         return super()._handle_poster_touch(frame)
 
     def _handle_extension_rpc(self, frame: ClientFrame):
+        from . import h09_profile_expiry_notices
+        if (frame.command in h09_profile_expiry_notices.RPC_SPECS and self._plan._role_transactions_enabled
+                and getattr(self._plan, "_sqlite_runtime", None) is not None):
+            from .h08_profile import handle_expiry_notice_rpc
+            return handle_expiry_notice_rpc(self, frame)
+        if self._plan._role_transactions_enabled and frame.command == 12030:
+            from . import h08_profile
+            return h08_profile.handle_birthday_rpc(self, frame)
+        if self._plan._role_transactions_enabled:
+            if frame.command in (68152, 68186):
+                from .h09_limited_draw import handle_rpc as handle_limited_draw
+                return handle_limited_draw(self, frame)
+            if frame.command == 68162:
+                from .h09_limited_draw import handle_story_read_rpc
+                return handle_story_read_rpc(self, frame)
+            from v5_server.business.h08_oath_story_reads import handle_oath_rpc
+            response = handle_oath_rpc(self, frame)
+            if response is not None:
+                return response
         if self._plan._role_transactions_enabled and frame.command == 32038:
             from v5_server.business.h08_profile import handle_layout_rpc
             return handle_layout_rpc(self, frame)
@@ -1662,6 +2389,94 @@ class OwnAccountConnection(_initialization.InitializationConnection):
             from v5_server.business.h08_seizure_battle import handle_battle_rpc
             return handle_battle_rpc(self, frame)
         if self._plan._role_transactions_enabled:
+            from .h09_newbie_v3_adapter import handle_rpc as handle_modern_newbie
+            response = handle_modern_newbie(self, frame)
+            if response is not None:
+                return response
+            from v5_server.business.h09_newbie_sign import handle_rpc as handle_newbie_sign
+            response = handle_newbie_sign(self, frame)
+            if response is not None:
+                return response
+            from v5_server.business.h09_warchess_adapter import handle_rpc as handle_warchess
+            response = handle_warchess(self, frame)
+            if response is not None:
+                return response
+            if getattr(self._plan, '_sqlite_runtime', None) is not None:
+                from v5_server.business.h09_polyhedron_adapter import handle_rpc as handle_polyhedron
+                response = handle_polyhedron(self, frame)
+                if response is not None:
+                    return response
+            if getattr(self._plan, '_sqlite_runtime', None) is not None:
+                from .h09_ash_adapter import handle_rpc as handle_ash
+                response = handle_ash(self, frame)
+                if response is not None:
+                    return response
+                from .h09_hodur_adapter import handle_rpc as handle_hodur
+                response = handle_hodur(self, frame)
+                if response is not None:
+                    return response
+                from .h09_osiris_adapter import handle_rpc as handle_osiris
+                response = handle_osiris(self, frame)
+                if response is not None:
+                    return response
+                from .h09_skuld_adapter import handle_rpc as handle_skuld
+                response = handle_skuld(self, frame)
+                if response is not None:
+                    return response
+                from v5_server.business.h09_pinball_adapter import handle_rpc as handle_pinball
+                response = handle_pinball(self, frame)
+                if response is not None:
+                    return response
+                from .h09_summer_board_adapter import handle_rpc as handle_board
+                response = handle_board(self,frame)
+                if response is not None:
+                    return response
+                from .h09_autochess_adapter import handle_rpc as handle_chess
+                response = handle_chess(self, frame)
+                if response is not None:
+                    return response
+                from .h09_summer_pub_adapter import handle_rpc as handle_summer_pub
+                response = handle_summer_pub(self, frame)
+                if response is not None:
+                    return response
+                from v5_server.business.h09_vehicle_ball_adapter import handle_rpc as handle_vehicle_ball
+                response = handle_vehicle_ball(self, frame)
+                if response is not None:
+                    return response
+                from v5_server.business.h09_kadas_adapter import handle_rpc as handle_kadas
+                response = handle_kadas(self, frame)
+                if response is not None:
+                    return response
+                from v5_server.business.h09_rogue_card_adapter import handle_rpc as handle_rogue_card
+                response = handle_rogue_card(self, frame)
+                if response is not None:
+                    return response
+                from .h09_quanzhou_adapter import handle_rpc as handle_quanzhou
+                response = handle_quanzhou(self, frame)
+                if response is not None:
+                    return response
+                from v5_server.business.h09_rogueteam_adapter import handle_rpc as handle_rogueteam
+                response = handle_rogueteam(self, frame)
+                if response is not None:
+                    return response
+            from v5_server.business.h09_resident_music import handle_rpc as handle_resident_music
+            response = handle_resident_music(self, frame)
+            if response is not None:
+                return response
+            from v5_server.business.h09_hero_appearance import handle_rpc as handle_hero_appearance
+            response = handle_hero_appearance(self, frame)
+            if response is not None:
+                return response
+            from v5_server.business.h08_month_card_tip import handle_daily_rpc as handle_big_month_card
+            response = handle_big_month_card(self, frame)
+            if response is not None:
+                return response
+            from v5_server.business.h08_chapter19_map import handle_rpc as handle_chapter19_map
+            from v5_server.business.h08_chapter_v2_map import handle_rpc as handle_chapter_v2_map
+            for handler in (handle_chapter19_map, handle_chapter_v2_map):
+                response = handler(self, frame)
+                if response is not None:
+                    return response
             from v5_server.business.h08_backhome_details import handle_backhome_query_rpc
             response = handle_backhome_query_rpc(self, frame)
             if response is not None:
@@ -1698,6 +2513,14 @@ class OwnAccountConnection(_initialization.InitializationConnection):
             response = handle_fragment_exchange(self, frame)
             if response is not None:
                 return response
+            if frame.command in (75006, 75010, 75012):
+                from v5_server.business.h09_core_normal_adapter import handle_rpc as handle_core_normal
+                response = handle_core_normal(self, frame)
+                if response is not None:
+                    return response
+            from . import h09_core_challenge_adapter as core_challenge
+            if frame.command in core_challenge.RPC_HANDLERS:
+                return core_challenge.handle_rpc(self, frame)
             from v5_server.business.h07_gear_rpc import handle_gear_rpc, handle_pending_rpc
             response = handle_gear_rpc(self, frame)
             if response is not None:
@@ -1760,6 +2583,7 @@ class OwnAccountConnection(_initialization.InitializationConnection):
                 return response
         handlers = {
             11010: self._handle_daily_sign,
+            11081: self._handle_activity_sign,
             34024: self._handle_monthly_card_sign,
             14102: self._handle_archive_texts_read,
             32044: self._handle_voice_check,
@@ -1799,10 +2623,30 @@ class OwnAccountConnection(_initialization.InitializationConnection):
         setting: tuple[str, tuple] | None = None,
         response_values: dict | None = None,
         notifications: list[tuple[int, str, dict]] | None = None,
+        response_position: int | None = None,
     ) -> tuple:
         server_index = self._next_server_index
-        pushes = [] if notifications is None else notifications
-        if type(pushes) is not list or len(pushes) > 8:
+        pushes = [] if notifications is None else list(notifications)
+        runtime = getattr(self._plan, '_sqlite_runtime', None)
+        if runtime is not None and setting is not None and setting[0] == 'story_completions':
+            pushes.extend(runtime.preview_oath_stories(self._plan._settings_store.snapshot(),
+                                                     self._plan._now(), setting[1][0]))
+        graduated = False
+        if runtime is not None and setting is not None:
+            from .h09_newbie_v3_adapter import complete_claim_setting
+            setting, pushes, graduated = complete_claim_setting(self._plan, setting, pushes)
+            if graduated:
+                response_position = len(pushes) - 1
+        # Mode reward/finish batches can contain multiple item, effect, task,
+        # achievement and scene frames. Keep a bounded budget for these exact
+        # native requests; other business notification limits stay at eight.
+        rogue_batch = frame.command in (88004, 88008, 88024, 88030, 88100, 88102,
+            88200, 88202, 88212, 88218, 88222, 88224, 88306)
+        if type(pushes) is not list or len(pushes) > (32 if frame.command == 16010 or rogue_batch else 9 if graduated else 8):
+            self._reject(frame.command, "owned-rpc-notifications-invalid")
+        if response_position is None:
+            response_position = len(pushes)
+        if type(response_position) is not int or not 0 <= response_position <= len(pushes):
             self._reject(frame.command, "owned-rpc-notifications-invalid")
         if server_index + len(pushes) > MAX_SERVER_INDEX:
             self._reject(frame.command, "server-index-exhausted")
@@ -1810,23 +2654,78 @@ class OwnAccountConnection(_initialization.InitializationConnection):
             prepared = []
             for position, (command, message, values) in enumerate(pushes):
                 push_body = self._plan._codec.encode(message, values)
-                prepared.append(self._server_frame(command, push_body, server_index + position, index=0))
+                push_index = server_index + position + int(position >= response_position)
+                prepared.append(self._server_frame(command, push_body, push_index, index=0))
             body = self._plan._codec.encode(
                 response_message, {"result": 0} if response_values is None else response_values
             )
         except CodecError:
+            if getattr(self, '_request_frame_preflight', False):
+                self._request_frame_preflight_failed = True
             self._reject(frame.command, "owned-rpc-response-invalid")
-        response_index = server_index + len(pushes)
+        response_index = server_index + response_position
         response = self._server_frame(response_command, body, response_index, index=frame.index)
+        prepared.insert(response_position, response)
         if setting is not None:
             kind, values = setting
             self._plan._save_setting(kind, *values)
         self._last_request_index = frame.index
         self._last_ack = frame.server_index
-        self._highest_server_index = response_index
-        self._next_server_index = response_index + 1
+        self._highest_server_index = server_index + len(pushes)
+        self._next_server_index = self._highest_server_index + 1
         self._events.append(SessionEvent("initialization", frame.command, event_code))
-        return (*prepared, response)
+        return tuple(prepared)
+
+    def _handle_activity_sign(self, frame: ClientFrame) -> tuple:
+        """11081 shares actual sign facts with 11010; it never backfills days."""
+        request = self._decode_owned_rpc(frame, 'p11_pb.cs_11081',
+                                         'activity-sign-payload-invalid', {'activity_id'})
+        plan = self._plan
+        store = plan._settings_store
+        if store is None or not plan._daily_sign_enabled:
+            self._reject(frame.command, 'activity-sign-store-missing')
+        from v5_server.business.h07_daily_sign_rewards import reward_for
+        from v5_server.business.h07_continuous_rewards import reward_for_cumulative_sign
+        now = plan._now()
+        settings = store.snapshot()
+        day, signed, balances, sources = plan._daily_sign_snapshot(now, settings, include_role_transactions=False)
+        activity = request['activity_id']
+        if activity == 3:
+            count = len(signed)
+            already = day.day in signed
+            reward = reward_for(day.month, count if already else count + 1)
+            kind = 'daily_sign_claim'
+        elif (plan._continuous_rewards_enabled and activity == plan._seven_sign_seed['activity_id']):
+            count, last, _month, _awarded = plan._continuous_reward_state(day, settings)
+            already = bool(last and plan._logical_daily_sign_day(last) == day)
+            try:
+                reward = reward_for_cumulative_sign(activity, count if already else count + 1)
+            except ValueError:
+                return self._encode_owned_rpc_reply(frame, 11082, 'p11_pb.sc_11082',
+                    'activity_sign_unavailable', response_values={'result': 2, 'sign_num': count,
+                    'today_buy_num': 0, 'left_sign_time': 0, 'item_list': []})
+            kind = 'seven_sign_claim'
+        else:
+            return self._encode_owned_rpc_reply(frame, 11082, 'p11_pb.sc_11082',
+                'activity_sign_unavailable', response_values={'result': 2, 'sign_num': 0,
+                'today_buy_num': 0, 'left_sign_time': 0, 'item_list': []})
+        setting = None
+        notifications = []
+        if not already:
+            if plan._role_transactions_enabled:
+                _own, balances, sources, _rewards = plan._role_projection(now, settings, balances, sources)
+            reward_id, reward_num = reward
+            _provider, total = plan._sign_reward_balance(balances, sources, reward_id, reward_num,
+                                                        'activity-sign-inventory-unavailable')
+            notifications = [(17023, 'p17_pb.sc_17023', {'normal_items': [{'id': reward_id, 'num': total}]})]
+            args = ((day.isoformat(), reward_id, reward_num, settings['revision']) if kind == 'daily_sign_claim'
+                    else (day.isoformat(), activity, reward_id, reward_num, settings['revision']))
+            setting = (kind, args)
+        return self._encode_owned_rpc_reply(frame, 11082, 'p11_pb.sc_11082', 'activity_sign_claimed',
+            setting=setting, notifications=notifications,
+            response_values={'result': 0, 'sign_num': count if already else count + 1,
+                             'today_buy_num': 0, 'left_sign_time': 0,
+                             'item_list': [{'id': reward[0], 'num': reward[1]}]})
 
     def _handle_daily_sign(self, frame: ClientFrame) -> tuple:
         request = self._decode_owned_rpc(
@@ -2075,10 +2974,18 @@ class OwnAccountConnection(_initialization.InitializationConnection):
         return frames
 
     def _owned_hero_ids(self) -> set[int]:
+        if (getattr(self._plan, '_role_transactions_enabled', False)
+                and getattr(self._plan, '_settings_store', None) is not None):
+            settings = self._plan._settings_store.snapshot()
+            now = self._plan._now()
+            _, _, balances, sources = self._plan._daily_sign_snapshot(now, settings, include_role_transactions=False)
+            own, _, _, _ = self._plan._role_projection(now, settings, balances, sources)
+            return {row['hero_base_info']['id'] for row in own.get('hero_info_list', []) if row.get('unlock') == 1}
         return {
             hero["hero_base_info"]["id"]
             for entry in self._plan._seed["records"] if entry["command"] == 14009
             for hero in entry["values"]["hero_info_list"]
+            if hero.get('unlock') == 1
         }
 
     def _handle_archive_texts_read(self, frame: ClientFrame) -> tuple:
@@ -2123,6 +3030,10 @@ class OwnAccountConnection(_initialization.InitializationConnection):
         role_id = request.get("role_id")
         if type(role_id) is not int or role_id not in self._owned_hero_ids():
             self._reject(frame.command, "voice-check-role-not-owned")
+        from .h09_newbie_v3_adapter import user_action_reply
+        response = user_action_reply(self, frame, role_id, 'owned_voice_check_acknowledged')
+        if response is not None:
+            return response
         return self._encode_owned_rpc_reply(
             frame, 32045, "p32_pb.sc_32045", "owned_voice_check_acknowledged"
         )
@@ -2157,9 +3068,14 @@ class OwnAccountConnection(_initialization.InitializationConnection):
         poster_girl = request.get("poster_girl")
         if type(poster_girl) is not int or poster_girl not in self._owned_hero_ids():
             self._reject(frame.command, "poster-girl-not-owned")
+        runtime = getattr(self._plan, '_sqlite_runtime', None)
+        notifications = (runtime.preview_modern_newbie_poster(
+            self._plan._settings_store.snapshot(), self._plan._now(), poster_girl)
+            if runtime is not None else [])
         return self._encode_owned_rpc_reply(
             frame, 32017, "p32_pb.sc_32017", "owned_poster_selected",
             setting=("poster", (poster_girl,)),
+            notifications=notifications,
         )
 
     def _handle_skin_selection(self, frame: ClientFrame):
@@ -2172,11 +3088,7 @@ class OwnAccountConnection(_initialization.InitializationConnection):
             self._reject(frame.command, "skin-selection-payload-invalid")
         hero_id, skin_id = request.get("hero_id"), request.get("skin_id")
         allowed = self._owned_selection_capabilities()[0].get(hero_id)
-        heroes = {
-            hero["hero_base_info"]["id"]
-            for entry in self._plan._seed["records"] if entry["command"] == 14009
-            for hero in entry["values"]["hero_info_list"]
-        }
+        heroes = self._owned_hero_ids()
         if (type(hero_id) is not int or hero_id not in heroes or type(skin_id) is not int or
                 skin_id != 0 and (allowed is None or skin_id not in allowed)):
             self._reject(frame.command, "skin-selection-not-supported")
@@ -2360,7 +3272,7 @@ FRESH_PRESET_V5 = {**FRESH_PRESET_V4, 'format_version': 5,
         'BigMonthCardAccumulationCfg.lua': '11c84ece745eeb49fc51ffd0cf25eba57593daa858681d9ce51abb717e4025bd'}}
 FRESH_PRESET_V6 = {**FRESH_PRESET_V5, 'format_version': 6,
     'activity_point_ids': [1, 3]}
-FRESH_PRESET = {**FRESH_PRESET_V6, 'format_version': 7,
+FRESH_PRESET_V7 = {**FRESH_PRESET_V6, 'format_version': 7,
     'resident_sign_activities': [
         {'activity_id': 3, 'start_time': 0, 'stop_time': 0, 'state': 1, 'theme': 0, 'template': 2, 'sub_activity_id_list': []},
         {'activity_id': 4400101, 'start_time': 0, 'stop_time': 0, 'state': 1, 'theme': 44, 'template': 1, 'sub_activity_id_list': []}],
@@ -2383,8 +3295,88 @@ FRESH_POLICY_V7 = {**FRESH_POLICY_V6, 'format_version': 7,
                 'month_card_policy': 'empty-entitlement-valid-display-template'}
 FRESH_POLICY_V8 = {**FRESH_POLICY_V7, 'format_version': 8,
                 'basic_provider_policy': 'empty-local-new-account'}
-FRESH_POLICY = {**FRESH_POLICY_V8, 'format_version': 9,
+FRESH_POLICY_V9 = {**FRESH_POLICY_V8, 'format_version': 9,
                 'sign_activity_policy': 'local-permanent-sign-directory'}
+FRESH_PRESET_V8 = {**FRESH_PRESET_V7, 'format_version': 8,
+    'conditions_policy': 'local-configured-conditions-v1',
+    'conditions_sources': {
+        'task_rules': '1623933ba2c3f6650ad97210a943def03463c6219aad4a31f195e897ccf87270',
+        'shop_rules': '472e8a803a53cfaee6642a99c61259ef2176683bb0a2d685017ead85226f3d53',
+        'draw_rules': 'a775ecd7f3b79afee0b7c688b2c064478d88016a65dedbc59cb5f96648d37b7e',
+        'achievement_rules': '80b4f237155de2214466cd6b8fe57659bffa065e13be1549871365f59ce4ef07',
+        'passport_rules': 'c6bd15b825cd61a0488cf4b850c75f62901085a82123a4e5f669517d928d19c1',
+        'apc_draw_service': 'c2eee22808542d3837db4d6a37216ef569573ae769c9bf1926fdf28db328d973',
+        'apc_shop_service': '9737285b1235043cb9f8383234cd9568e88ece519a674b84782f21efe5aff45d',
+        'apc_new_player_service': '4401efc50deb38b91efa6a2013756b8c02682a6762840520b8b2bb043347264c',
+        'apc_assignment_phase': 'd07f7c3675b8ab311b460967862aa56bae295f5edbc1bdb47b45e3cf72ed238f',
+        'apc_new_player_cfg': '5eebb334fc938ade43eec5a7615525c8538a44fc12585543a1ebc92b01849e6c'}}
+FRESH_PRESET_V9 = {**FRESH_PRESET_V8, 'format_version': 9,
+                'newbie_version': 3, 'newbie_provider': 59011}
+FRESH_CORE_SOURCE_SHA256 = {
+    'apc_admin_cat_explore_service.py': 'd58bd00ab81b91598ca68ac9a339a2213250a10a5a4fd818a978886a2f069ee2',
+    'apc_stage_service.py': '9c680dba9a03cefe55a3b4fc01f9e725601775436ca28d37bcfa558787a2c9c0',
+    'p15_pb.lua': 'a63577c203940649febb784b2d2ac330ecd01faaa46e0e09e254951f93b4632b',
+    'p25_pb.lua': '4517b600d7fb8af12c23bc538a12f6c60341b3bf3f3c893449e246072f9aa550',
+    'p67_pb.lua': '3595559922affd8e50975feb64a6f214d622ccae0a63e353af14dfa8f5cfde80',
+    'local_station_rules': 'a62fb8145159e03261c1385dd923f871e96a34da3a76b93ba11c78b9f5216c24',
+    'local_resource_battle_rules': 'dda032992ab2959341e0bebb34fd03f338971ef500cd328e5cd6732907975e78',
+    'local_station_shop_rules': '3c1ffc92a22e0e331d65903a56ca9c854ed03b4b1a54f8ffd7d622008a97fa93',
+}
+FRESH_PRESET_V10 = {**FRESH_PRESET_V9, 'format_version': 10,
+                    'core_fresh_source_sha256': dict(FRESH_CORE_SOURCE_SHA256)}
+FRESH_POLICY_V10 = {**FRESH_POLICY_V9, 'format_version': 10,
+                'conditions_policy': 'local-configured-conditions-v1',
+                'draw_policy': 'six-reviewed-pools-zero-pity-first-ssr-false-newbie-choice-true',
+                'shop_policy': 'reviewed-config-and-zero-purchase-history',
+                'passport_policy': 'local-free-list-20033-monday-0500-utc8-weekly',
+                'tasks_policy': 'current-plot-phase-and-cyclic-zero-claims-derived-chapter-baseline',
+                'achievement_policy': 'apc-configured-zero-progress-no-history',
+                'backhome_policy': 'apc-empty-home-public-defaults-no-room-owned-at-creation',
+                'idol_policy': 'apc-local-empty-training-and-idol-baseline',
+                'idol_rules_sha256': '07abbb0c567b26fe9724962a652712430890797e5e3170c5d9fcda8d83a73e58',
+                'resident_music_policy': 'local-zero-records-no-prior-claims',
+                'resident_music_rules_sha256': 'a6b003052baa28535e28aa09478fe3f871adac73600bcfa082213688e17eaaaa',
+                'warchess_policy': 'local-zero-chapter-progress-no-claims',
+                'warchess_rules_sha256': 'c957aae203246085559c1afaebccc62e6767a51c106adf77d550cdde65a79e87',
+                'newbie_sign_policy': 'version-one-no-prior-sign-days',
+                'newbie_sign_rules_sha256': '871e25ef7d8c9052e29995260f34091f02a91a898e216bcaba01661a19291125',
+                'backhome_source_sha256': 'd722a54d142113fc2cdfb4d94b0b1d4ab18c9e56285c268a0ada9a07975b6809',
+                'backhome_food_sha256': '4ffe7a15ba583c6c7b967057f44e67e8d63de9a619d5209ad00e9b4987b7db1c',
+                'hero_story_rules_sha256': '13fdc68e3fe490054dda82e5975700e47446db2209346ecbed61dfae51550a3c'}
+FRESH_POLICY_V11 = {**FRESH_POLICY_V10, 'format_version': 11,
+                'newbie_version': 3, 'newbie_provider': 59011,
+                'newbie_sign_policy': 'modern-v3-actual-day-native-signs',
+                'newbie_sign_rules_sha256': '72a43fe4d983ec665b42784db8a90655a98fba48f52d54a98f379249db6dcc8f',
+                'newbie_data_sha256': 'ef96576d47e35202f78a3269ce813270893d4f81f90f8927aaa90c4416690140',
+                'newbie_task_catalog_sha256': 'cf08c468199674802c1b92aaad956d51ebf9166c2e07f961dbe8ffb91645056f',
+                'newbie_completion_policy': 'frozen-apc-completion-v1',
+                'newbie_completion_deadline': 2461420799,
+                'newbie_offer_completion_policy': 'retain-activity-until-all15-offers-claimed'}
+FRESH_POLICY_V12 = {**FRESH_POLICY_V11, 'format_version': 12,
+                'core_fresh_source_sha256': dict(FRESH_CORE_SOURCE_SHA256),
+                'resource_baseline_policy': 'empty-daily-battle-list-no-account-chapter-rows-v1',
+                'station_baseline_policy': 'zero-counters-empty-queue-free-mimir-10001-configured-skill-level-1-v1',
+                'station_currency_policy': 'single-non-expiring-15009-currency-53-through-56-zero-v1',
+                'station_shop_baseline_policy': 'supported-shop-99-10-11-cycle-2-next-boundary-from-creation-clock-buy-times-zero-v1',
+                'station_shop_rules_sha256': FRESH_CORE_SOURCE_SHA256['local_station_shop_rules'],
+                'creation_clock_policy': '10503-actual-seed-anchor-live-login-clock-v1'}
+FRESH_POLICY_V13 = {**FRESH_POLICY_V12, 'format_version': 13,
+                'seizure_policy': 'zero-score-apc-505-stage-affix-rotation-utc8-v1'}
+MODERN_FRESH_POLICIES = (FRESH_POLICY_V11, FRESH_POLICY_V12, FRESH_POLICY_V13)
+_CONFIGURED_FRESH_POLICIES = {fresh_digest(policy): policy
+                              for policy in (FRESH_POLICY_V10, *MODERN_FRESH_POLICIES)}
+FRESH_PRESET = FRESH_PRESET_V8
+FRESH_POLICY = FRESH_POLICY_V10
+
+
+def configured_fresh_policy(seed):
+    """Return only an exact configured current policy for a generated seed."""
+    if type(seed) is not dict:
+        return None
+    policy_sha256 = seed.get('initialization_policy_sha256')
+    if type(policy_sha256) is not str:
+        return None
+    return _CONFIGURED_FRESH_POLICIES.get(policy_sha256)
 
 
 def _fresh_minimum(codec, name, depth=0):
@@ -2415,21 +3407,126 @@ def build_fresh_save(preset, session_sha256, nickname, skip_prologue, schema_raw
                              policy=FRESH_POLICY, now=now)
 
 
+def build_modern_fresh_save(session_sha256, nickname, skip_prologue, schema_raw, *, now=None):
+    return _build_fresh_save(FRESH_PRESET_V9, session_sha256, nickname, skip_prologue,
+                             schema_raw, policy=FRESH_POLICY_V11, now=now)
+
+
+def build_core_fresh_save(session_sha256, nickname, skip_prologue, schema_raw, *, now=None):
+    return _build_fresh_save(FRESH_PRESET_V10, session_sha256, nickname, skip_prologue,
+                             schema_raw, policy=FRESH_POLICY_V12, now=now)
+
+
+def build_sqlite_fresh_save(session_sha256, nickname, skip_prologue, schema_raw, *, now=None):
+    return _build_fresh_save(FRESH_PRESET_V10, session_sha256, nickname, skip_prologue,
+                             schema_raw, policy=FRESH_POLICY_V13, now=now)
+
+
+def _validate_core_fresh_rules(preset, policy):
+    if (preset.get('core_fresh_source_sha256') != FRESH_CORE_SOURCE_SHA256 or
+            policy.get('core_fresh_source_sha256') != FRESH_CORE_SOURCE_SHA256):
+        raise ValueError('fresh core source pin mismatch')
+    from v5_server.business import h07_station_rules, h07_station_shop, h08_resource_battle_rules
+    if (h07_station_rules.RULES_SHA256 != FRESH_CORE_SOURCE_SHA256['local_station_rules'] or
+            h08_resource_battle_rules.RULES_SHA256 != FRESH_CORE_SOURCE_SHA256['local_resource_battle_rules'] or
+            h07_station_shop.RULES_SHA256 != FRESH_CORE_SOURCE_SHA256['local_station_shop_rules'] or
+            policy.get('station_shop_rules_sha256') != FRESH_CORE_SOURCE_SHA256['local_station_shop_rules']):
+        raise ValueError('fresh core local rules mismatch')
+    first_mimir = h07_station_rules.MEOW_CONFIG.get(10001)
+    if (type(first_mimir) is not dict or first_mimir.get('skill_id') != 10001 or
+            first_mimir.get('unlock_consume') != () or
+            h07_station_rules.MEOW_UNLOCK_CONDITIONS.get(10001) != () or
+            type(h07_station_rules.SKILL_CONFIG.get(10001)) is not dict or
+            h07_station_rules.INVENTORY_ITEM_SOURCES != {53: 15009, 54: 15009,
+                                                         55: 15009, 56: 15009} or
+            not h08_resource_battle_rules.STAGES):
+        raise ValueError('fresh core configured baseline mismatch')
+
+
+def _fresh_core_station_shop_baseline(provider, creation_timestamp):
+    """Set only supported cycle-2 shop rows to the real creation month's boundary."""
+    from v5_server.business import h07_station_shop as shop_rules
+
+    if (type(provider) is not dict or
+            type(provider.get('shop_item_list')) is not list or
+            type(creation_timestamp) is not int or creation_timestamp < 1):
+        raise ValueError('fresh core station shop provider invalid')
+    next_boundary = shop_rules._next_monthly_boundary(creation_timestamp)
+    configurations = (
+        (shop_rules._SHOP_ID, shop_rules.SHOP_RULES),
+        (shop_rules._GENERAL_SHOP_ID, shop_rules.GENERAL_SHOP_RULES),
+        (shop_rules._FIXED_SHOP_ID, shop_rules.FIXED_SHOP_RULES),
+    )
+    for shop_id, goods_rules in configurations:
+        matches = [row for row in provider['shop_item_list']
+                   if type(row) is dict and row.get('shop_id') == shop_id]
+        if not matches:
+            continue
+        if len(matches) != 1 or type(matches[0].get('goods_list')) is not list:
+            raise ValueError('fresh core station shop state invalid')
+        for row in matches[0]['goods_list']:
+            if type(row) is not dict:
+                raise ValueError('fresh core station shop goods invalid')
+            rule = goods_rules.get(row.get('goods_id'))
+            if rule is None or rule['refresh_cycle'] != 2:
+                continue
+            if row.get('buy_times') != 0:
+                raise ValueError('fresh core station shop buy count invalid')
+            row['next_refresh_timestamp'] = next_boundary
+    return provider
+
+
+def _fresh_creation_clock(timestamp):
+    from datetime import timezone
+    zone = timezone(timedelta(hours=8))
+    local = datetime.fromtimestamp(timestamp, zone)
+    refresh_time = local.replace(hour=5, minute=0, second=0, microsecond=0)
+    daily = refresh_time
+    if daily.timestamp() <= timestamp:
+        daily += timedelta(days=1)
+    weekly = datetime.combine(
+        local.date() - timedelta(days=local.weekday()), refresh_time.timetz(),
+    )
+    if weekly.timestamp() <= timestamp:
+        weekly += timedelta(days=7)
+    monthly = datetime.combine(date(local.year, local.month, 1), refresh_time.timetz())
+    if monthly.timestamp() <= timestamp:
+        next_month = date(local.year + (local.month == 12), 1 if local.month == 12 else local.month + 1, 1)
+        monthly = datetime.combine(next_month, refresh_time.timetz())
+    return {
+        'timestamp': timestamp,
+        'verify_timestamp': SERVER_TIME_VERIFY_ANCHOR,
+        'next_refresh_time': int(daily.timestamp()),
+        'next_weekly_refresh_time': int(weekly.timestamp()),
+        'next_monthly_refresh_time': int(monthly.timestamp()),
+    }
+
+
 def _build_fresh_save(preset, session_sha256, nickname, skip_prologue, schema_raw, *, policy, now=None):
     from datetime import timezone
     from v5_server.business.h07_favor_gifts import ensure_owned_archives
     from v5_server.business.h08_item_grants import _locked_hero_row
     from v5_server.business.h07_continuous_rewards import SEVEN_DAY_ACTIVITY_ID
+    if policy.get('format_version') in (10, 11, 12, 13):
+        from v5_server.business.h07_role_stories import RULES_SHA256 as story_rules_sha256
+        if policy.get('hero_story_rules_sha256') != story_rules_sha256:
+            raise ValueError('hero story rules mismatch')
     if fresh_digest(policy) not in (fresh_digest(FRESH_POLICY_V1), fresh_digest(FRESH_POLICY_V2),
                                      fresh_digest(FRESH_POLICY_V3), fresh_digest(FRESH_POLICY_V4),
                                      fresh_digest(FRESH_POLICY_V5), fresh_digest(FRESH_POLICY_V6),
-                                     fresh_digest(FRESH_POLICY_V7), fresh_digest(FRESH_POLICY_V8), fresh_digest(FRESH_POLICY)):
+                                     fresh_digest(FRESH_POLICY_V7), fresh_digest(FRESH_POLICY_V8),
+                                     fresh_digest(FRESH_POLICY_V9), fresh_digest(FRESH_POLICY_V10),
+                                     fresh_digest(FRESH_POLICY_V11), fresh_digest(FRESH_POLICY_V12),
+                                     fresh_digest(FRESH_POLICY_V13)):
         raise ValueError('unsupported initialization policy')
     if policy['format_version'] >= 2:
         from v5_server.business.h08_normal_guides_rules import NORMAL_GUIDE_IDS, RULES_SHA256
         if RULES_SHA256 != policy['normal_guide_rules_sha256']:
             raise ValueError('normal guide rules mismatch')
-    expected_preset = (FRESH_PRESET if policy['format_version'] == 9 else
+    expected_preset = (FRESH_PRESET_V10 if policy['format_version'] >= 12 else
+                       FRESH_PRESET_V9 if policy['format_version'] == 11 else
+                       FRESH_PRESET_V8 if policy['format_version'] == 10 else
+                       FRESH_PRESET_V7 if policy['format_version'] == 9 else
                        FRESH_PRESET_V6 if policy['format_version'] == 8 else
                        FRESH_PRESET_V5 if policy['format_version'] == 7 else
                        FRESH_PRESET_V4 if policy['format_version'] == 6 else
@@ -2437,6 +3534,8 @@ def _build_fresh_save(preset, session_sha256, nickname, skip_prologue, schema_ra
                        FRESH_PRESET_V2 if policy['format_version'] == 4 else FRESH_PRESET_V1)
     if fresh_encode(preset) != fresh_encode(expected_preset):
         raise ValueError('unsupported preset')
+    if policy['format_version'] >= 12:
+        _validate_core_fresh_rules(preset, policy)
     if not isinstance(session_sha256, str) or not re.fullmatch(r'[0-9a-f]{64}', session_sha256):
         raise ValueError('invalid session fresh_digest')
     if type(skip_prologue) is not bool:
@@ -2477,6 +3576,13 @@ def _build_fresh_save(preset, session_sha256, nickname, skip_prologue, schema_ra
         commands = order
     if policy['format_version'] >= 9:
         commands.insert(commands.index(11013), 11001)
+    if policy['format_version'] >= 10:
+        commands[-1:-1] = [16015, 17027, 17033, 20007, 20009, 34007, 34021,
+                           34031, 49001, 49023, 50001, 53001, 58001, 58169, 58189, 61047, 73005, 73007]
+    if policy['format_version'] >= 12:
+        commands[-1:-1] = [25009, 67001]
+    if policy['format_version'] == 13:
+        commands.insert(-1, 35011)
     records = []
     for command in commands:
         message = 'p%d_pb.sc_%d' % (command // 1000, command)
@@ -2534,6 +3640,101 @@ def _build_fresh_save(preset, session_sha256, nickname, skip_prologue, schema_ra
     values[11013].update(year=day.year, month=day.month, day=day.day)
     values[11015]['activity_id'] = SEVEN_DAY_ACTIVITY_ID
     values[28001]['assignment_list'] = [dict(id=i, progress=0, complete_flag=0, expired_timestamp=0) for i in preset['resident_tasks']]
+    if policy['format_version'] >= 10:
+        _fresh_conditions(values, preset, instant, codec,
+                          include_rogue_card=policy['format_version'] >= 13)
+        from v5_server.business.h08_backhome_details import fresh_backhome
+        home, home_details = fresh_backhome(values[14009], int(instant.timestamp()))
+        values[58001].update(home)
+        from v5_server.business import h08_idol_pve
+        if h08_idol_pve.FRESH_POLICY_SHA256 != policy['idol_rules_sha256']:
+            raise ValueError('fresh idol rules mismatch')
+        training, idol = h08_idol_pve.fresh_idol_providers(values[14009], int(instant.timestamp()))
+        values[58169].update(training)
+        values[58189].update(idol)
+        from v5_server.business import h09_resident_music
+        if h09_resident_music.RULES_SHA256 != policy['resident_music_rules_sha256']:
+            raise ValueError('fresh resident music rules mismatch')
+        values[61047].update(h09_resident_music.fresh_provider())
+        values[11001].update(h09_resident_music.activity_overlay(values[11001]))
+        from v5_server.business import h09_warchess
+        if h09_warchess.SEED_RULES_SHA256 != policy['warchess_rules_sha256']:
+            raise ValueError('fresh warchess rules mismatch')
+        values[49001].update(h09_warchess.fresh_provider())
+        values[49023].update(h09_warchess.fresh_open_provider())
+        if policy in MODERN_FRESH_POLICIES:
+            from v5_server.business import h09_newbie_v3 as modern_newbie
+            from v5_server.business import h09_newbie_v3_data as modern_data
+            if (modern_newbie.RULES_SHA256 != policy['newbie_sign_rules_sha256'] or
+                    modern_data.DATA_SHA256 != policy['newbie_data_sha256'] or
+                    modern_data.UPSTREAM_TASK_DATA_SHA256 != policy['newbie_task_catalog_sha256'] or
+                    modern_data.NEWBIE_VERSION != policy['newbie_version'] or
+                    modern_data.NOOB_END_TS != policy['newbie_completion_deadline'] or
+                    preset['newbie_version'] != policy['newbie_version'] or
+                    preset['newbie_provider'] != policy['newbie_provider']):
+                raise ValueError('fresh modern newbie rules mismatch')
+        else:
+            from v5_server.business import h09_newbie_sign
+            if h09_newbie_sign.SIGN_POLICY_SHA256 != policy['newbie_sign_rules_sha256']:
+                raise ValueError('fresh newbie sign rules mismatch')
+        values[59001]['newbie_sign'] = {'now_sign_times':0, 'last_sign_timestamp':0}
+    if policy in MODERN_FRESH_POLICIES:
+        original_newbie = values[59001]
+        modern_newbie = _fresh_minimum(codec, 'p59_pb.sc_59011')
+        modern_newbie.update(
+            completed_time=0,
+            trigger_time=0,
+            max_phase=1,
+            version_id=3,
+            newbie_sign={'now_sign_times': 0, 'last_sign_timestamp': 0},
+            newbie_level_reward={'received_level_list': []},
+            got_pt_id_list=[],
+        )
+        if 'newbie_recharge_reward' in original_newbie:
+            modern_newbie['newbie_recharge_reward'] = deepcopy(
+                original_newbie['newbie_recharge_reward']
+            )
+        modern_record = next(row for row in records if row['command'] == 59001)
+        modern_record.update(
+            command=59011,
+            message='p59_pb.sc_59011',
+            values=modern_newbie,
+        )
+        del values[59001]
+        values[59011] = modern_newbie
+    if policy['format_version'] >= 12:
+        timestamp = int(instant.timestamp())
+        values[10503].update(_fresh_creation_clock(timestamp))
+        from v5_server.business import h07_station_rules
+        currency_ids = {item['id'] for item in values[15009]['currency_list']}
+        station_currency_ids = set(h07_station_rules.INVENTORY_ITEM_SOURCES)
+        if currency_ids & station_currency_ids:
+            raise ValueError('fresh core currency already present')
+        values[15009]['currency_list'].extend(
+            {'id': item_id, 'num': 0}
+            for item_id in sorted(station_currency_ids)
+        )
+        values[25009]['daily_battle_list'] = []
+        station = values[67001]
+        first_mimir_id = 10001
+        first_skill_id = h07_station_rules.MEOW_CONFIG[first_mimir_id]['skill_id']
+        station.update(
+            mimir=[{'mimir_id': first_mimir_id, 'skill': [
+                {'skill_id': first_skill_id, 'skill_level': 1},
+            ]}],
+            explore_queue=[],
+            weekly_time=0,
+            daily_time=0,
+            weekly_reward_state=0,
+            weekly_scene_open=0,
+            total_explore_c=0,
+        )
+        values[20009] = _fresh_core_station_shop_baseline(
+            values[20009], timestamp,
+        )
+        if 35011 in values:
+            from .h08_seizure_rewards import fresh_provider
+            values[35011].update(fresh_provider(timestamp))
     content = {'format_version': 6, 'tuple': dict(CURRENT_TUPLE), 'bundle_sha256': CURRENT_BUNDLE_SHA256,
                'clock': {'timezone_offset_minutes': 480, 'daily_refresh_hour': 5},
                'starter': {'hero_id': 1084, 'skin_id': 1084, 'scene_id': 6000},
@@ -2545,13 +3746,18 @@ def _build_fresh_save(preset, session_sha256, nickname, skip_prologue, schema_ra
     plan = {'format_version': 6, 'tuple': dict(CURRENT_TUPLE), 'plan_id': '531-new-account-hall-v1',
             'trigger': {'phase': 'initialization', 'command': 10200, 'message': 'p10_pb.cs_10200'},
             'items': [{'command': r['command'], 'message': r['message'],
-                       'provider': 'clock' if r['command'] in (10503, 10201) else 'snapshot'} for r in records]}
+        'provider': 'clock' if r['command'] in (10503, 10201) else 'snapshot'}
+        for r in records]}
     seed_sha = fresh_digest(seed)
     common = {'tuple': dict(CURRENT_TUPLE), 'schema_sha256': SCHEMA_SHA256,
               'session_config_sha256': session_sha256, 'seed_sha256': seed_sha}
     nav = {**common, 'format_version': 4, 'initialization_policy_sha256': policy_sha, 'preset_sha256': preset_sha,
            'inbox': {'mail_list': [], 'total_num': 0}, 'details': [], 'collect_details': [],
            'initial_collection': {'collect_mail_list': [], 'collect_total_num': 0}}
+    if policy['format_version'] >= 10:
+        from v5_server.business.h08_backhome_details import fresh_backhome_document
+        nav['backhome_details'] = fresh_backhome_document(home_details, seed_sha256=seed_sha,
+            session_config_sha256=session_sha256, schema_sha256=SCHEMA_SHA256, policy_sha256=policy_sha)
     archives = values[14009]['archives']
     from v5_server.business.h07_archive_texts import ARCHIVE_HERO_IDS
     owned = {row['hero_base_info']['id'] for row in values[14009]['hero_info_list']}
@@ -2562,4 +3768,85 @@ def _build_fresh_save(preset, session_sha256, nickname, skip_prologue, schema_ra
                    'source_sha256': {'local-policy': policy_sha, 'public-preset': preset_sha},
                    'normal_stories': [], 'trust_heroes': trust_rows,
                    'moods': [1, 2, 3], 'relations': []}
+    if policy['format_version'] >= 10:
+        from v5_server.business.h07_role_stories import STORY_RULES
+        progression['source_sha256']['hero-story-rules'] = policy['hero_story_rules_sha256']
+        progression['normal_stories'] = [{'story_id': story_id, 'archive_id': archive_id,
+            'minimum_exp': minimum_exp, 'picture_ids': list(pictures)}
+            for story_id, (archive_id, minimum_exp, pictures) in sorted(STORY_RULES.items())]
     return {'content': content, 'seed': seed, 'plan': plan, 'navigation': nav, 'progression': progression}
+
+
+def _fresh_conditions(values, preset, instant, codec, *, include_rogue_card=False):
+    """Local no-entitlement baseline from the pinned public compatibility rules."""
+    from v5_server.business import h07_task_rewards as tasks
+    from v5_server.business import h08_configured_shop_rules as shops
+    from v5_server.business import h08_draw_queries as draws
+    from v5_server.business import h07_passport as passport
+    from v5_server.business import h08_achievement_rules as achievement
+    sources = preset['conditions_sources']
+    if (tasks.FRESH_INITIALIZATION_RULES_SHA256 != sources['task_rules'] or tasks.FRESH_PLOT_SOURCE_SHA256 != sources['apc_new_player_cfg']
+            or shops.FRESH_SEED_RULES_SHA256 != sources['shop_rules'] or draws.RULES_SHA256 != sources['draw_rules']
+            or passport.RULES_SHA256 != sources['passport_rules']
+            or achievement.RULES_SHA256 != sources['achievement_rules']):
+        raise ValueError('fresh condition rules mismatch')
+    # APC's first plot phase and current cyclic assignments. The remaining
+    # phases are deliberately not opened before all prior rows are claimed.
+    task_ids = set(preset['resident_tasks'])
+    task_ids.update(tasks.IDOL_STAGE_TASK_IDS)
+    task_ids.update(tasks.MUSIC_TASK_IDS)
+    if include_rogue_card:
+        from .h09_rogue_card_data import ROGUE_CARD_FRESH_TASK_IDS
+        task_ids.update(ROGUE_CARD_FRESH_TASK_IDS)
+    task_ids |= {ident for ident, rule in tasks.FRESH_INITIALIZATION_TASK_RULES.items()
+                 if rule[0] in (5, 6, 7, 8) and rule[3] == 0}
+    initial_tasks = {ident: {'id': ident, 'progress': 0, 'complete_flag': 0, 'expired_timestamp': 0}
+                     for ident in task_ids}
+    initial_tasks.update(tasks.fresh_plot_rows(values[24009], 1))
+    values[28001].update(assignment_list=[initial_tasks[ident] for ident in sorted(initial_tasks)],
+                         newbie_phase=1, assignment_phase=1)
+    values[16015].update(draw_info_list=[{'id': ident, 'ssr_draw_times': 0, 'up': 0,
+                                         'up_times': 0, 'is_new': 0}
+                                        for ident in draws._DETAIL_POOL_IDS],
+                         first_ssr_draw_flag=False, today_draw_times=0, newbie_choose_draw_flag=True)
+    values[53001].update(achievement_list=[{'id': ident, 'progress': 0,
+                                           'complete_flag': 0, 'achieve_time': 0}
+                                          for ident in sorted(achievement.ACHIEVEMENT_RULES)],
+                         story_line=[])
+    values[17027].update(version=2, open_sign=True, login_days=0, award_ids=[])
+    values[17033].update(version=1, cumulative_buy_card_num=0, cumulative_buy_battlepass_list=[])
+    values[34007].update(total_recharge_num=0, receive_total_recharge_list=[], total_recharge_version=2,
+                         time_limit_recharge_num=0, now_time_limit_version=2,
+                         receive_time_limit_recharge_list=[])
+    values[34021]['first_recharge_id_list'] = []
+    start = int(instant.timestamp())
+    passport_start = passport.weekly_period_start(start)
+    values[34031].update(battlepass_list_id=passport.CURRENT_LIST_ID, pay_level=0,
+                         next_refresh_timestamp=passport_start + 7 * 86400, is_start=1, receive_info=[],
+                         weekly_gain_exp=0, start_timestamp=passport_start,
+                         end_timestamp=passport_start + 7 * 86400 - 1)
+    # Config entries are public catalog data, never account purchase state.
+    config_fields = {field.name: field for field in codec.messages['p20_pb.goods_cfg']}
+    config_rows, stock_rows = [], []
+    for shop_id, rules in sorted(shops.FRESH_SEED_SKU_RULES.items()):
+        configs, stock = [], []
+        for goods_id, rule in sorted(rules.items()):
+            config = rule['config']
+            stock.append({'goods_id': goods_id, 'buy_times': 0, 'next_refresh_timestamp': 0})
+            if rule.get('config_kind') != 'official_dynamic_20007':
+                continue
+            row = _fresh_minimum(codec, 'p20_pb.goods_cfg')
+            for name, field in config_fields.items():
+                if name not in config:
+                    continue
+                value = config[name]
+                if field.label == 'repeated' and value == {}:
+                    value = []
+                if field.label == 'optional' and field.ref and value == {}:
+                    continue
+                row[name] = deepcopy(value)
+            configs.append(row)
+        config_rows.append({'shop_id': shop_id, 'goods_list': configs})
+        stock_rows.append({'shop_id': shop_id, 'refresh_times': 0, 'goods_list': stock, 'is_need_tag': False})
+    values[20007]['shop_item_cfg_list'] = config_rows
+    values[20009]['shop_item_list'] = stock_rows

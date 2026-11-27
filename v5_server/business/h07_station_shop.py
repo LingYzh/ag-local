@@ -725,6 +725,56 @@ def render_shop_overlay(values: dict, settings: dict, now: int) -> dict:
     if not _uint(now, minimum=1):
         _fail("time-invalid")
     ledger = settings.get("role_transactions", [])
+    if type(ledger) is not list:
+        if type(ledger).__module__ != "v5_server.business.h09_history":
+            _fail("transaction-ledger-invalid")
+        from v5_server.business.h09_history import HistoryView
+        from v5_server.business.h09_runtime_state import lookup_runtime
+        if not isinstance(ledger, HistoryView):
+            _fail("transaction-ledger-invalid")
+        runtime = lookup_runtime(ledger)
+        if runtime is None or runtime.role_state.get("prior_time", 0) > now:
+            _fail("transaction-time-invalid")
+        pending = list(ledger.iter_pending())
+        projector = deepcopy(runtime.role_state.get("shop_projector"))
+        if projector is None:
+            if not any(type(row) is dict and row.get("kind") in TRANSACTION_KINDS for row in pending):
+                if (type(values.get(20009)) is not dict or type(values.get(10503)) is not dict
+                        or not _uint(values[10503].get("timestamp"), minimum=1)
+                        or not any(_shop_items(values.get(20009), required=False, shop_id=shop_id) is not None
+                                   for shop_id in (_SHOP_ID, _GENERAL_SHOP_ID, _FIXED_SHOP_ID))):
+                    return values
+            projector = ShopProjector(values)
+        else:
+            # Keep unrelated shops and current provider fields from the caller;
+            # this domain only owns the supported goods counters and deadlines.
+            previous = projector._shop_provider
+            current = deepcopy(values.get(20009)) if type(values.get(20009)) is dict else None
+            for shop_id in (_SHOP_ID, _GENERAL_SHOP_ID, _FIXED_SHOP_ID):
+                old_state = _shop_items(previous, required=False, shop_id=shop_id)
+                new_state = _shop_items(current, required=False, shop_id=shop_id)
+                if old_state is None or new_state is None:
+                    continue
+                old_goods, new_goods = old_state[1], new_state[1]
+                for goods_id in old_goods.keys() & new_goods.keys():
+                    for field in ("buy_times", "next_refresh_timestamp"):
+                        new_goods[goods_id][field] = deepcopy(old_goods[goods_id][field])
+            projector._shop_provider = current
+            currency = values.get(15009)
+            material = values.get(17009)
+            projector._currency_provider = deepcopy(currency) if type(currency) is dict else None
+            projector._has_currency_provider = type(currency) is dict and type(currency.get("currency_list")) is list
+            projector._has_material_provider = type(material) is dict and type(material.get("material_list")) is list
+        prior = runtime.role_state.get("prior_time", 0)
+        for transaction in pending:
+            timestamp = transaction.get("timestamp") if type(transaction) is dict else None
+            if not _uint(timestamp, minimum=1, maximum=min(now, _UINT32_MAX)) or timestamp < prior:
+                _fail("transaction-time-invalid")
+            prior = timestamp
+            if transaction.get("kind") in TRANSACTION_KINDS:
+                projector.apply(transaction)
+        projector.advance(now)
+        return projector.render_into(values)
     if type(ledger) is not list or len(ledger) > 1024:
         _fail("transaction-ledger-invalid")
     shop_transactions = []

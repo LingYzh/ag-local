@@ -81,7 +81,7 @@ def bootstrap_runtime():
     if args.expected_profile_sha and args.expected_profile_sha != profile_digest:
         raise ValueError("profile-pin")
     profile = json.loads(profile_bytes.decode("utf-8-sig"), object_pairs_hook=no_duplicates, parse_constant=bad_constant)
-    if (profile.get("format_version") != 3 or profile.get("deployment_instance") !=
+    if (profile.get("format_version") not in (3, 4) or profile.get("deployment_instance") !=
             {"path": str(deployment), "sha256": args.deployment_sha}):
         raise ValueError("profile-binding")
     executable, executable_bytes = file_bytes(profile["python"]["path"], 512 * 1024 * 1024)
@@ -210,6 +210,22 @@ def create_request(data, binding, run):
 
 def backup_store(data, run):
     path = runtime.plain(data["profile"]["store_path"], directory=False)
+    if data["profile"].get("format_version") == 4:
+        from v5_server.business.h09_sqlite_store import SQLiteStateStore
+        spec = data["approved"]["artifacts"]["settings_store_config"]
+        config = runtime.read_json(runtime.pinned(spec["path"], spec["sha256"]))
+        runtime.require(config.get("format_version") == 8 and config.get("storage_kind") == "sqlite-events-v1"
+                        and config.get("path") == str(path)
+                        and config.get("save_id") == data["layout"]["installation_id"], "store-binding")
+        destination = run / "settings-before.private.sqlite3"
+        with SQLiteStateStore(path, binding=config["binding"], save_id=config["save_id"], readonly=True) as source:
+            runtime.require(source.is_import_sealed(), "store-unsealed")
+            revision, commit = source.revision, source.commit_id
+            source.backup(destination)
+        with SQLiteStateStore(destination, binding=config["binding"], save_id=config["save_id"], readonly=True) as backup:
+            runtime.require(backup.is_import_sealed() and (backup.revision, backup.commit_id) == (revision, commit),
+                            "store-backup-mismatch")
+        return commit
     before = path.stat()
     runtime.require(before.st_size <= 512 * 1024 * 1024, "store-size")
     raw = path.read_bytes()
@@ -335,7 +351,8 @@ def execute(args, state):
         run = logs / run_id
         run.mkdir()
         runtime.plain(run, directory=True)
-        backup_store(fresh, run)
+        if fresh["profile"].get("format_version") != 4 or args.backup_store:
+            backup_store(fresh, run)
         manager_event(args, "progress", stage="launching")
         with runtime.ClientImageLocks(fresh):
             return run_broker(args, fresh, binding, run, run_id, state)
@@ -351,6 +368,8 @@ def main():
     parser.add_argument("--expected-manifest")
     parser.add_argument("--expected-profile-sha")
     parser.add_argument("--desktop", action="store_true")
+    parser.add_argument("--backup-store", action="store_true",
+                        help="Create a private pre-launch SQLite backup (format 4).")
     try:
         args = parser.parse_args()
     except Exception:

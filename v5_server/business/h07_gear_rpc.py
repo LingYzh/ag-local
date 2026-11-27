@@ -1,7 +1,9 @@
 """Shared atomic RPC boundary for intent-backed servant and equipment state."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 from copy import deepcopy as _deepcopy, _keep_alive
+from contextvars import ContextVar
 from functools import lru_cache
 from hashlib import sha256
 import json
@@ -10,6 +12,24 @@ import marshal
 
 _COPY_ATOMIC_TYPES = (type(None), int, float, bool, complex, str, bytes)
 _COPY_MISSING = object()
+_READONLY_EQUIPMENT_PROVIDER_BORROW = ContextVar(
+    "readonly_equipment_provider_borrow", default=False,
+)
+
+
+@contextmanager
+def borrow_equipment_provider_for_readonly_lookup():
+    """Borrow granted equipment only during a private, read-only lookup.
+
+    The configured engraving purchase uses this around its pre-grant role
+    projection. Its item-grant validation reads the equipment IDs, then clones
+    the provider before appending. Public rendering stays detached by default.
+    """
+    token = _READONLY_EQUIPMENT_PROVIDER_BORROW.set(True)
+    try:
+        yield
+    finally:
+        _READONLY_EQUIPMENT_PROVIDER_BORROW.reset(token)
 
 
 def copy_replay_value(value, memo=None):
@@ -27,13 +47,12 @@ def copy_replay_value(value, memo=None):
         result = []
         memo[ident] = result
         for item in value:
-            result.append(copy_replay_value(item, memo))
+            result.append(item if type(item) in _COPY_ATOMIC_TYPES else copy_replay_value(item, memo))
     elif value_type is dict and all(type(key) in _COPY_ATOMIC_TYPES for key in value):
         result = {}
         memo[ident] = result
         for key, item in value.items():
-            copied_item = copy_replay_value(item, memo)
-            result[copy_replay_value(key, memo)] = copied_item
+            result[key] = item if type(item) in _COPY_ATOMIC_TYPES else copy_replay_value(item, memo)
     else:
         return _deepcopy(value, memo)
     _keep_alive(value, memo)
@@ -43,6 +62,11 @@ def copy_replay_value(value, memo=None):
 _PROVIDER_ATOMIC_TYPES = {type(None), bool, int, float, complex, str, bytes}
 _PROVIDER_KEY_TYPES = {type(None), bool, int, str, bytes}
 _PROVIDER_MIN_SIZE = 32
+
+
+def clone_json_provider(value):
+    """Detach a validated provider tree using bytes produced in this call only."""
+    return marshal.loads(marshal.dumps(value, 4, allow_code=False), allow_code=False)
 
 
 def clone_provider_value(value, memo=None):
@@ -88,7 +112,7 @@ def clone_provider_value(value, memo=None):
                 elif item_type not in _PROVIDER_ATOMIC_TYPES:
                     return copy_replay_value(value)
     try:
-        return marshal.loads(marshal.dumps(value, 4, allow_code=False), allow_code=False)
+        return clone_json_provider(value)
     except (TypeError, ValueError, OverflowError, RecursionError):
         # Marshal has its own nesting and representation limits.
         return copy_replay_value(value)
@@ -146,7 +170,7 @@ class ReplayCheckpoint:
                 projectors.extend(task._gear_projectors.values())
         for projector in projectors:
             # Every gear mutation replaces this provider with a candidate.
-            borrow(projector._provider)
+            borrow(getattr(projector, '_provider', None))
             # Secondary grants and story fatigue are replaced by previews,
             # not edited in place. Some grants contain the whole equipment
             # inventory, so recopying stale grants dominates warm requests.
@@ -254,7 +278,22 @@ def modules():
         h08_skin_story_rewards,
         h08_oath_story_reads,
         h08_unclaimed_tips, h08_dorm_layout, h08_idol_pve, h08_canteen_claim,
-        h08_normal_guides, h08_canteen_business,
+        h08_normal_guides, h08_canteen_business, h08_chapter19_map, h08_chapter_v2_map, h09_hero_appearance, h09_resident_music, h09_warchess, h09_newbie_sign,
+        h09_polyhedron_projector,
+        h09_pinball_projector,
+        h09_vehicle_ball_projector, h09_summer_pub_projector, h09_autochess_projector, h09_summer_board_projector, h09_kadas_projector, h09_quanzhou_projector,
+        h09_rogue_card_projector,
+        h09_rogueteam_projector,
+        h09_ash_projector,
+        h09_skuld_projector,
+        h09_osiris_projector,
+        h09_hodur_projector,
+        h09_tower_projector,
+        h09_newbie_v3_projector,
+        h09_core_normal_projector,
+        h09_core_challenge_projector,
+        h09_sphero_projector, h08_return_rewards, h09_pt_scroll, h09_limited_draw, h08_idol_rank,
+        h09_cultivate_hero,
     )
     return (h07_equipment, h07_servants, h07_station, h07_equipment_enchant, h07_chips,
             h07_astrolabe, h07_mimir_plans, h07_equipment_plans, h07_formations, h07_battle_target,
@@ -272,7 +311,10 @@ def modules():
             h08_loading_preferences, h08_relation_story_rewards, h08_combo_skill_upgrade,
             h08_newbie_level_rewards, h08_activity_point_rewards, h08_skin_story_rewards,
             h08_oath_story_reads, h08_unclaimed_tips, h08_dorm_layout, h08_idol_pve, h08_canteen_claim,
-            h08_normal_guides, h08_canteen_business)
+            h08_normal_guides, h08_canteen_business, h08_chapter19_map, h08_chapter_v2_map, h09_hero_appearance, h09_resident_music, h09_warchess, h09_newbie_sign,
+            h09_polyhedron_projector, h09_pinball_projector, h09_vehicle_ball_projector, h09_summer_pub_projector, h09_autochess_projector, h09_summer_board_projector, h09_kadas_projector, h09_quanzhou_projector, h09_rogue_card_projector, h09_rogueteam_projector, h09_ash_projector, h09_skuld_projector, h09_osiris_projector, h09_hodur_projector, h09_tower_projector, h09_newbie_v3_projector,
+            h09_core_normal_projector, h09_core_challenge_projector, h09_sphero_projector, h08_return_rewards, h09_pt_scroll, h09_limited_draw, h08_idol_rank, h09_cultivate_hero)
+
 
 
 def module_for_kind(kind):
@@ -304,6 +346,10 @@ def observe_legacy_shop(projectors, values, transaction):
 
 def next_instance_ids(plan, settings, count, namespace="servant"):
     """Reserve from durable acquisition history, including consumed instances."""
+    store = getattr(plan, '_settings_store', None)
+    indexed = getattr(store, 'next_instance_ids', None)
+    if callable(indexed):
+        return indexed(namespace, count)
     from v5_server.business.h07_settings_store import _extend_granted_role_targets
     if (type(count) is not int or not 0 <= count <= 4096
             or namespace not in ("servant", "equip") or type(settings) is not dict
@@ -374,11 +420,77 @@ def validate_transaction(transaction):
     module.validate_intent(transaction)
 
 
+def resident_activity_provider(plan, provider, now):
+    """Compose the four activity catalogs on one detached provider tree."""
+    from . import h09_ash_adapter, h09_skuld_adapter, h09_osiris_adapter, h09_hodur_adapter
+    # Both projections start from the same validated seed. A request may
+    # preview several candidate transactions at the same observation time.
+    cached = getattr(plan, '_resident_activity_cache', None)
+    if cached is not None and cached[0] is provider and cached[1] == now:
+        return marshal.loads(cached[2], allow_code=False)
+    result = h09_ash_adapter.activity_overlay(provider, now)
+    for adapter in (h09_skuld_adapter, h09_osiris_adapter, h09_hodur_adapter):
+        result = adapter.activity_overlay(result, now, owned=True)
+    from .h09_pt_scroll_rules import activity_overlay as pt_scroll_activities
+    result = pt_scroll_activities(result, now)
+    plan._resident_activity_cache = (provider, now, marshal.dumps(result, 4, allow_code=False))
+    return result
+
+
 def _seed_values(plan):
     # Read-only seed view for inventory metadata and candidate/task projectors.
-    values = {row["command"]: row["values"] for row in plan._seed["records"]}
+    records = getattr(plan, '_provider_records', plan._seed['records'])
+    values = {row["command"]: row["values"] for row in records}
+    from .h08_activity_point_rewards import select_seed_provider
+    from .h09_summer_board_projector import captured_claims
+    values[-85035] = captured_claims(plan._seed['records'])
+    point = select_seed_provider(plan._seed['records'])
+    if point is None:
+        values.pop(60201, None)
+    else:
+        values[60201] = point
+    from v5_server.business.h07_account_snapshot import (
+        configured_fresh_policy, FRESH_POLICY_V13, MODERN_FRESH_POLICIES,
+    )
+    configured = configured_fresh_policy(plan._seed)
+    if configured is not None:
+        values[0] = {'fresh_policy_version': 10}
+        values.setdefault(60201, {'activity_id': 3639701, 'point': 0, 'reward_list': []})
+    if configured is FRESH_POLICY_V13:
+        from .h08_seizure_rewards import LOCAL_SCHEDULE_SEED_KEY
+        values[LOCAL_SCHEDULE_SEED_KEY] = True
+    modern = values.get(59011)
+    if type(modern) is dict and type(modern.get('version_id')) is int and modern['version_id'] == 3:
+        values[-72] = {'version': 1, 'fresh': configured in MODERN_FRESH_POLICIES}
+    from .h09_osiris_seed import SEED_KEY, metadata as osiris_seed
+    values[SEED_KEY] = osiris_seed(plan._seed['records'])
+    runtime = getattr(plan, '_sqlite_runtime', None)
+    if runtime is not None:
+        if -72 in values:
+            values[-74] = {'save_id': runtime.store.save_id}
+        values[17027] = runtime.actual_login_provider()
+        # The generic response preview must use the same resident activity
+        # context as the authoritative role preview, including fresh Ash.
+        from . import h09_pt_scroll as pt_scroll
+        values[pt_scroll.SEED_KEY] = pt_scroll.seed_context(records, values.get(11001, {'activity_list': []}))
+        values[11001] = resident_activity_provider(plan, values.get(11001, {'activity_list': []}), plan._now())
+    from v5_server.business import h07_chips
+    role_state = getattr(runtime, 'role_state', None) if runtime is not None else None
+    gear_projectors = role_state.get('gear_projectors') if type(role_state) is dict else None
+    chip_projector = (next((projector for projector in gear_projectors.values()
+                            if isinstance(projector, h07_chips.Projector)), None)
+                      if type(gear_projectors) is dict else None)
+    if chip_projector is not None:
+        loadouts = h07_chips.export_mimir_loadouts(chip_projector)
+        if loadouts is not None:
+            values[h07_chips.MIMIR_PRIVATE_KEY] = loadouts
+    elif configured is not None and type(values.get(50001)) is dict:
+        values[h07_chips.MIMIR_PRIVATE_KEY] = h07_chips.fresh_mimir_loadouts(
+            values[50001],
+        )
     from v5_server.business.h08_backhome_details import enrich_replay_values
-    return enrich_replay_values(plan, with_chapter_progress(values, plan._seed["records"]))
+    from .h09_teaching_adapter import seed_overlays as teaching_seed_overlays
+    return teaching_seed_overlays(enrich_replay_values(plan, with_chapter_progress(values, plan._seed["records"])))
 
 
 def with_chapter_progress(values, records):
@@ -513,14 +625,17 @@ class _GrantedProvider:
 
     def __init__(self, command, provider, *, shared=False):
         self._command = command
-        self._provider = provider if shared else deepcopy(provider)
+        self._provider = provider if shared else clone_provider_value(provider)
 
     def render_into(self, values):
-        values[self._command] = deepcopy(self._provider)
+        if self._command == 13009 and _READONLY_EQUIPMENT_PROVIDER_BORROW.get():
+            values[self._command] = self._provider
+        else:
+            values[self._command] = clone_provider_value(self._provider)
         return values
 
 
-def accept_provider_updates(module, projector, projectors):
+def accept_provider_updates(module, projector, projectors, *, transfer_updates=False):
     """Publish secondary grants in ledger order without stale render overlays.
 
     The next mutation in that domain rebuilds its normal projector from this
@@ -528,15 +643,30 @@ def accept_provider_updates(module, projector, projectors):
     """
     updates = getattr(projector, "_provider_updates", {})
     allowed = getattr(module, "EXTRA_PROVIDER_COMMANDS", ())
+    if type(transfer_updates) is not bool:
+        raise ValueError("gear-secondary-provider-transfer-invalid")
     if (type(updates) is not dict or type(allowed) not in (tuple, frozenset)
             or any(type(command) is not int or command == module.PROVIDER_COMMAND
                    or command not in allowed or type(provider) is not dict
                    for command, provider in updates.items())):
         raise ValueError("gear-secondary-provider-invalid")
+    transient = getattr(module, 'TRANSIENT_PROVIDER_UPDATES', False) is True
+    discard = getattr(projector, 'discard_provider_updates', None)
+    if transient and not callable(discard):
+        raise ValueError('gear-transient-provider-protocol-invalid')
+    if transfer_updates and (not transient or not callable(discard)):
+        raise ValueError('gear-transient-provider-transfer-invalid')
     for command, provider in updates.items():
-        # The producing projector still owns its preview graph. Keep the
-        # accepted grant detached before a later preview can change that graph.
-        projectors[command] = _GrantedProvider(command, provider)
+        # The default contract detaches externally supplied providers. A
+        # private caller may transfer a freshly built update only when it will
+        # immediately discard the producer's update map.
+        projectors[command] = _GrantedProvider(
+            command, provider, shared=transfer_updates,
+        )
+    if transient:
+        # The actual asset owners above retain the accepted values. A finite
+        # mode must not checkpoint another whole inventory/profile snapshot.
+        discard()
 
 
 def _decode_request(connection, frame, message, fields, repeated):
@@ -552,7 +682,8 @@ def _decode_request(connection, frame, message, fields, repeated):
     optional = ({"duration"} if frame.command == 58102 else
                 {"sell_num"} if frame.command == 58114 else
                 {"cost_uid"} if frame.command == 46012 else
-                {"picture_link"} if frame.command == 58010 else set())
+                {"picture_link"} if frame.command == 58010 else
+                {"host_info"} if frame.command == 58040 else set())
     required = set(fields) - set(repeated) - optional
     if (type(request) is not dict or not required.issubset(request)
             or set(request) - set(fields) - optional):
@@ -604,6 +735,8 @@ def handle_gear_rpc(connection, frame):
     module = next((m for m in modules() if frame.command in m.RPC_SPECS), None)
     if module is None:
         return None
+    from v5_server.business import h07_chips
+    is_mimir_chips = module is h07_chips
     kind, request_message, response_message, fields, repeated = module.RPC_SPECS[frame.command]
     request = _decode_request(connection, frame, request_message, fields, repeated)
     plan = connection._plan
@@ -618,12 +751,16 @@ def handle_gear_rpc(connection, frame):
             {13009: "equipment_decomposed" if kind == "equip_decompose" else "equipment_updated",
              46011: "servant_updated", 67001: "station_updated",
              50001: "mimir_plan_updated" if kind.startswith("mimir_plan_") else
+                    "mimir_chip_updated" if kind == "mimir_chip_manage" else
+                    "mimir_chip_cleared" if kind == "mimir_chip_reset" else
                     "chip_installed" if kind == "chip_install" else "chip_unlocked",
              14009: "module_material_resolved" if kind == "module_material_resolve" else
                     "weapon_module_upgraded" if kind == "weapon_module_upgrade" else
                     "transition_updated" if kind.startswith("transition_") else "astrolabe_updated",
              63005: "formation_updated",
              43001: "battle_target_updated", 35011: "seizure_reward_claimed",
+             58191: "idol_rank_claimed",
+             62011: kind,
              17007: "expired_materials_claimed", 24017: "chapter_reward_claimed",
              13057: "battle_preference_updated",
              44019: "weekly_read_mark_updated" if kind in {
@@ -632,20 +769,23 @@ def handle_gear_rpc(connection, frame):
              42001: "joint_rotation_updated",
              18001: "polyhedron_redpoint_cleared",
              20009: "shop_read_mark_updated",
-             58001: "canteen_task_claimed" if kind == "canteen_task_claim" else
-                    "canteen_tasks_dispatched" if kind == "canteen_task_batch_dispatch" else
-                    "canteen_task_dispatched" if kind == "canteen_task_dispatch" else
+             58001: "canteen_slot_unlocked" if kind == "canteen_slot_unlock" else
+                    "canteen_task_claimed" if kind == "canteen_task_claim" else
+                    "canteen_tasks_dispatched" if kind in ("canteen_task_batch_dispatch", "canteen_task_batch_dispatch_v2") else
+                    "canteen_task_dispatched" if kind in ("canteen_task_dispatch", "canteen_task_dispatch_v2") else
                     "canteen_task_cancelled" if kind == "canteen_task_cancel" else
                     "canteen_job_set" if kind == "canteen_business_job" else
                     "canteen_menu_set" if kind == "canteen_business_menu" else
                     "canteen_business_started" if kind == "canteen_business_start" else
                     "canteen_business_claimed" if kind == "canteen_business_claim" else
+                    "canteen_furniture_upgraded" if kind == "canteen_furniture_upgraded" else
+                    "dorm_room_positions_updated" if kind == "dorm_room_positions" else
                     "dorm_hero_skin_updated" if kind == "dorm_hero_skin" else "dorm_hero_lock_updated",
              12011: "normal_guide_finished",
              17009: "materials_exchanged",
              52025: "race_collection_reward_claimed",
              30017: "letter_read_mark_updated",
-             58195: "dance_sequence_deleted",
+             58195: "dance_sequence_saved" if kind == "dance_diy_sequence_save" else "dance_sequence_deleted",
              88305: "rogue_collection_viewed",
              17027: "accumulate_sign_opened" if kind == "accumulate_sign_open" else "accumulate_sign_reward_claimed",
              34101: "month_card_expiry_tip_cleared",
@@ -659,19 +799,22 @@ def handle_gear_rpc(connection, frame):
              68155: "skin_story_reward_claimed",
              14501: "oath_story_read",
              12023: "unclaimed_tip_read",
-             58003: "dorm_layout_saved",
-             58189: "idol_pve_updated",
+             58003: "dorm_template_saved" if kind == "dorm_template_mutation" else "dorm_layout_saved",
+             58189: "idol_camp_deployed" if kind == "idol_camp_deploy" else "idol_pve_updated",
              16015: "draw_up_selection_updated",
              73005: "trust_gifts_exchanged",
              32009: "hall_interaction_recorded" if kind == "hall_interaction" else "profile_updated",
-             91001: "story_chat_updated"}[module.PROVIDER_COMMAND]
+             76151: "pt_scroll_updated", 64077: "cultivate_hero_claimed",
+             91001: "story_chat_updated", 83016: "sphero_state_updated"}[module.PROVIDER_COMMAND]
             if result == 0 else "local_gear_rejected",
             response_values=response_values,
             notifications=notifications or [],
-            setting=None if transaction is None else ("role_transaction", (transaction, revision)),
+            setting=None if transaction is None else (
+                "role_transactions" if type(transaction) is list else "role_transaction",
+                (transaction, revision)),
         )
 
-    from v5_server.business.h07_account_snapshot import InitializationError
+    from v5_server.business.h07_account_snapshot import InitializationError, role_wallet_inputs
     from v5_server.business.h07_role_transactions import inventory_notification
     from v5_server.business.h07_task_rewards import task_progress_notifications
     settings = plan._settings_store.snapshot()
@@ -688,27 +831,71 @@ def handle_gear_rpc(connection, frame):
         if transaction is None:
             return reply(2)
         # 58102 represents either dispatch or cancellation on the same wire.
-        if frame.command in (58100, 58102, 58106):
+        if frame.command in (58100, 58102, 58104, 58106, 58108, 58114, 58116, 58120, 58138, 58164, 58186):
             kind = transaction["kind"]
         validate_transaction(transaction)
-        _day, _days, initial, sources = plan._daily_sign_snapshot(
-            now, settings, include_role_transactions=False,
-        )
+        initial, sources = role_wallet_inputs(plan, now, settings)
         before_providers, after_providers = {}, {}
         required_providers = {module.PROVIDER_COMMAND,
                               *getattr(module, "DEPENDENCY_PROVIDER_COMMANDS", ())}
+        if kind in ('hall_interaction', 'dorm_deploy', 'dorm_gift'):
+            required_providers.add(14503)
+        if kind == 'profile_special_view':
+            required_providers.update((14501, 32011))
+        if kind == 'chip_unlock':
+            required_providers.add(53001)
+        if kind.startswith('canteen_human_'):
+            required_providers.add(58169)
+        private_before = ({projector_key(module): None} if is_mimir_chips else None)
         before_own, before, _sources, _rewards = plan._role_projection(
             now, settings, initial, sources, provider_overlays=before_providers,
             provider_commands=required_providers,
+            **({"private_projectors": private_before} if private_before is not None else {}),
         )
+        if kind == "astrolabe_equip_by_list" and module.already_equipped(before_own, transaction["request"]):
+            return reply(0, response_values={"result": 0})
+        if kind == "dance_diy_sequence_save":
+            provider = before_providers.get(58195)
+            if provider is None:
+                provider = _seed_values(plan).get(58195, {})
+            if module.already_saved(provider, request["sequence"]):
+                return reply(0, response_values={"result": 0})
+        if kind == "sticker_suit_reward":
+            provider = before_providers.get(32009)
+            if provider is None:
+                provider = _seed_values(plan).get(32009)
+            due = module.pending_suits(provider, transaction["request"]["reward_id_list"])
+            if not due:
+                return reply(0, response_values={"result": 0, "reward_list": []})
+            # Each permanent receipt identifies one newly earned suit even when
+            # the native request mixes an old claim with a newly completed set.
+            transaction["request"]["reward_id_list"] = due
         candidate = deepcopy(settings)
-        candidate["role_transactions"].append(transaction)
-        private = ({projector_key(module): None} if hasattr(module, "response_for_transition") else None)
+        extra_factory = getattr(module, "supplemental_transactions", None)
+        extras = (extra_factory(frame.command, request, transaction, _seed_values(plan), now)
+                  if extra_factory is not None else [])
+        if type(extras) is not list or len(extras) > 1:
+            raise ValueError("gear-supplemental-transactions-invalid")
+        pt_supplement = (frame.command == 76154 and module.PROVIDER_COMMAND == 76151
+                         and kind == "pt_scroll_ticket_claim")
+        cultivate_supplement = (module.__name__ == "v5_server.business.h09_cultivate_hero"
+                               and frame.command in (64078, 64084))
+        if extras and (not (pt_supplement or cultivate_supplement)
+                       or type(extras[0]) is not dict
+                       or extras[0].get("kind") != "timed_material_grant"):
+            raise ValueError("gear-supplemental-transaction-scope-invalid")
+        transactions = [transaction, *extras]
+        candidate["role_transactions"].extend(transactions)
+        private = ({projector_key(module): None}
+                   if hasattr(module, "response_for_transition") or is_mimir_chips else None)
         after_own, after, final_sources, _rewards = plan._role_projection(
             now, candidate, initial, sources, provider_overlays=after_providers,
             provider_commands=required_providers,
             **({"private_projectors": private} if private is not None else {}),
         )
+        runtime = getattr(plan, '_sqlite_runtime', None)
+        if runtime is not None:
+            runtime.role_checkpoint.mark_role_preview(candidate, now)
         values = _seed_values(plan)
         command = module.PROVIDER_COMMAND
         before_provider = before_providers.get(command, values.get(command))
@@ -716,17 +903,25 @@ def handle_gear_rpc(connection, frame):
         wallet_sources = (_sources if kind in {
             "module_material_resolve", "weapon_module_upgrade", "servant_decompose", "servant_merge",
             "item_exchange",
-            "accumulate_sign_reward", "canteen_task_claim",
+            "accumulate_sign_reward", "canteen_task_claim", "return_sign_claim", "return_resource_retrieve",
             "equip_decompose",
             "diamond_exchange",
             "total_recharge_claim", "total_recharge_append", "version_recharge_claim",
             "relation_story_reward",
             "newbie_level_reward",
             "activity_point_reward",
-            "skin_story_reward",
+            "skin_story_reward", "sticker_suit_reward", "canteen_furniture_upgraded",
         } else None)
         preview_values = preview_values_with_balances(values, before, wallet_sources)
         preview_values.update(before_providers)
+        if module.__name__ == "v5_server.business.h09_cultivate_hero":
+            from .h09_cultivate_adapter import activity_overlay as cultivate_activity_overlay
+            preview_values[11001] = cultivate_activity_overlay(plan, preview_values.get(11001, {}), now)
+            if kind == module.DAILY_KIND:
+                from .h09_cultivate_adapter import daily_point_provider
+                runtime = getattr(plan, "_sqlite_runtime", None)
+                task_projector = runtime.role_state.get("task_projector") if runtime is not None else None
+                preview_values[12119] = daily_point_provider(task_projector)
         if kind == "canteen_task_claim":
             # The provider overlay carries current entrust rows but can still
             # contain seed wallet values; replay absolute balances afterward.
@@ -742,7 +937,7 @@ def handle_gear_rpc(connection, frame):
         # The after projection already validates and applies this transaction.
         # Result-only modules need no third preview against seed-time levels.
         grant_notifications = []
-        if private is not None:
+        if private is not None and hasattr(module, "response_for_transition"):
             dto = private[projector_key(module)]
             response_values = module.response_for_transition(frame.command, request, transaction, dto)
             if hasattr(module, "notifications_for_transition"):
@@ -750,8 +945,12 @@ def handle_gear_rpc(connection, frame):
                 allowed = {(17023, "p17_pb.sc_17023")} if frame.command == 58018 else {(58027, "p58_pb.sc_58027")}
                 if (module.__name__ == "v5_server.business.h08_canteen_business"):
                     allowed = {(17023, "p17_pb.sc_17023")}
-                    if (frame.command != 58106 and grant_notifications):
+                    if (frame.command not in (58106, 58116, 58120) and grant_notifications):
                         raise ValueError("canteen-business-notification-invalid")
+                elif module.__name__ == 'v5_server.business.h08_idol_pve':
+                    allowed = {(58171, 'p58_pb.sc_58171')}
+                    if frame.command != 58166 and grant_notifications:
+                        raise ValueError('idol-training-notification-invalid')
                 elif module.__name__ != "v5_server.business.h08_canteen_claim":
                     raise ValueError("gear-private-notification-invalid")
                 if (type(grant_notifications) is not list
@@ -761,9 +960,10 @@ def handle_gear_rpc(connection, frame):
                     raise ValueError("gear-private-notification-invalid")
                 if module.__name__ == "v5_server.business.h08_canteen_business":
                     wallet = dto.get("wallet")
+                    item_id = 2 if transaction.get("kind") == "canteen_furniture_upgraded" else 39
                     expected = ([] if wallet is None else [(17023, "p17_pb.sc_17023",
-                        {"normal_items": [{"id": 39, "num": wallet}]})])
-                    if (wallet is not None and (type(wallet) is not int or not 0 <= wallet <= 0xFFFFFFFF)) or grant_notifications != expected:
+                        {"normal_items": [{"id": item_id, "num": wallet}]})])
+                    if (wallet is not None and (type(wallet) is not int or not 0 <= wallet <= 0x7FFFFFFF)) or grant_notifications != expected:
                         raise ValueError("canteen-business-notification-invalid")
                 if frame.command in (58100, 58102):
                     expected_fatigue = [
@@ -774,7 +974,8 @@ def handle_gear_rpc(connection, frame):
                             or grant_notifications[0][2] != {"fatigue_list": expected_fatigue}
                             or len({row["archives_id"] for row in expected_fatigue}) != len(expected_fatigue)):
                         raise ValueError("canteen-fatigue-notification-invalid")
-        elif getattr(module, "RESULT_ONLY_RESPONSE", False):
+        elif (getattr(module, "RESULT_ONLY_RESPONSE", False)
+              and frame.command not in getattr(module, "DYNAMIC_RESPONSE_COMMANDS", ())):
             response_values = {"result": 0}
         else:
             current, _own, _costs, _refunds = module.Projector(preview_values).preview(
@@ -788,6 +989,24 @@ def handle_gear_rpc(connection, frame):
                         or note[0] != 17023 or note[1] != "p17_pb.sc_17023"
                         or type(note[2]) is not dict for note in grant_notifications)):
                     raise ValueError("gear-grant-notification-invalid")
+        private_changed = False
+        if is_mimir_chips:
+            dto = private[projector_key(module)]
+            before_dto = private_before[projector_key(module)]
+            if (type(dto) is not dict or set(dto) != {"mimir_loadouts"}
+                    or type(dto["mimir_loadouts"]) is not dict
+                    or type(before_dto) is not dict
+                    or set(before_dto) != {"mimir_loadouts"}
+                    or type(before_dto["mimir_loadouts"]) is not dict):
+                raise ValueError("mimir-private-projector-invalid")
+            private_changed = (
+                before_dto["mimir_loadouts"] != dto["mimir_loadouts"]
+            )
+        elif module.__name__ == "v5_server.business.h09_sphero_projector":
+            # Schedule edits change the private projector while the 83016
+            # summary provider and wallet can remain identical.
+            dto = private[projector_key(module)]
+            private_changed = (type(dto) is dict and dto.get("changed") is True)
         validate_response = getattr(module, "validate_response", None)
         valid_response = (type(response_values) is dict and response_values.get("result") == 0
                           if validate_response is None else
@@ -808,13 +1027,58 @@ def handle_gear_rpc(connection, frame):
             before_providers.get(provider, values.get(provider))
             == after_providers.get(provider, values.get(provider))
             for provider in required_providers
-        ))
+        ) and not private_changed)
         changed = sorted(item for item in set(before) | set(after)
                          if before.get(item, 0) != after.get(item, 0))
         notifications = [*grant_notifications, *provider_notifications]
+        if command == 76151:
+            notifications.extend(module.state_notifications(before_provider, after_provider,
+                request['activity_id'], values[11001]['activity_list'], now))
+            notifications.extend(module.material_notifications(plan, extras, before_own, preview_values))
+        if kind.startswith('canteen_human_'):
+            fatigue = [{'archives_id': row['archives_id'], 'fatigue': row['fatigue']}
+                       for row in after_provider['backhome_hero']]
+            if (any(type(row['archives_id']) is not int or type(row['fatigue']) is not int
+                    or row['archives_id'] <= 0 or not 0 <= row['fatigue'] <= 140 for row in fatigue)
+                    or len({row['archives_id'] for row in fatigue}) != len(fatigue)):
+                raise ValueError('canteen-human-fatigue-notification-invalid')
+            notifications.append((58027, 'p58_pb.sc_58027', {'fatigue_list': fatigue}))
+            # This narrow home overlay may still carry seed inventory rows.
+            # The authoritative wallet also includes pantry acquired later.
+            ingredients = {ident for recipe in module.RULES_DOCUMENT['recipes'].values()
+                           for ident in recipe['ingredients'] if final_sources.get(ident) == 58001}
+            if ingredients:
+                notifications.append(inventory_notification(ingredients, after, final_sources, values))
+        elif kind == "canteen_furniture_upgraded":
+            old_heroes = {row.get("archives_id"): row for row in before_provider.get("backhome_hero", [])
+                          if type(row) is dict}
+            changed_fatigue = [
+                {"archives_id": row["archives_id"], "fatigue": row["fatigue"]}
+                for row in after_provider.get("backhome_hero", [])
+                if type(row) is dict and row.get("archives_id") in old_heroes
+                and old_heroes[row["archives_id"]].get("fatigue") != row.get("fatigue")
+            ]
+            if changed_fatigue:
+                notifications.append((58027, "p58_pb.sc_58027", {"fatigue_list": changed_fatigue}))
+        if kind == 'chip_unlock':
+            before_achievement = before_providers.get(53001, values.get(53001))
+            after_achievement = after_providers.get(53001, values.get(53001))
+            if type(before_achievement) is dict and type(after_achievement) is dict:
+                from v5_server.business import h08_achievement
+                achievement_note = h08_achievement.progress_notification(
+                    before_achievement, after_achievement,
+                )
+                if achievement_note is not None:
+                    notifications.append(achievement_note)
+        if kind in ('hall_interaction', 'dorm_deploy', 'dorm_gift'):
+            previous_oath = before_providers.get(14503, values.get(14503))
+            current_oath = after_providers.get(14503, values.get(14503))
+            if current_oath is not None and current_oath != previous_oath:
+                notifications.append((14503, 'p14_pb.sc_14503', current_oath))
         if not hasattr(plan, "_task_replay_checkpoint"):
             plan._task_replay_checkpoint = ReplayCheckpoint()
-        task_effects = (
+        from . import h08_idol_weekly as weekly_tasks
+        task_effects = (kind == 'idol_train' or kind in weekly_tasks.HOME_EVENTS or
             not getattr(module, "NO_TASK_EFFECT", False)
             or getattr(module, "REPLAY_TASK_STATE", False)
             or kind in getattr(module, "TASK_TRANSACTION_KINDS", ())
@@ -825,8 +1089,12 @@ def handle_gear_rpc(connection, frame):
         ) if task_effects else None)
         if progress is not None:
             notifications.append(progress)
-        inventory = (inventory_notification(changed, after, final_sources, values)
-                     if changed and not getattr(module, "CUSTOM_INVENTORY_NOTIFICATIONS", False) else None)
+        inventory_values = dict(values) if kind == 'dorm_open' else values
+        if kind == 'dorm_open':
+            inventory_values[58001] = after_provider
+        inventory = (inventory_notification(changed, after, final_sources, inventory_values)
+                     if changed and (not getattr(module, "CUSTOM_INVENTORY_NOTIFICATIONS", False)
+                                  or kind == "rhythm_game_settlement") else None)
         if command == 46011:
             old_servants = {r["uid"]: r for r in before_provider["servant_list"]}
             new_servants = {r["uid"]: r for r in after_provider["servant_list"]}
@@ -851,7 +1119,7 @@ def handle_gear_rpc(connection, frame):
                 inventory[2]["equip_list"] = removed
         if inventory is not None:
             notifications.append(inventory)
-        if (getattr(module, "NOTIFY_HERO", False)
+        if ((getattr(module, "NOTIFY_HERO", False) or kind in getattr(module, 'NOTIFY_HERO_KINDS', ()))
                 and kind not in getattr(module, "HERO_NOTIFY_EXCLUDED_KINDS", ())):
             old_heroes = {row["hero_base_info"]["id"]: row for row in before_own["hero_info_list"]}
             for row in after_own["hero_info_list"]:
@@ -860,6 +1128,12 @@ def handle_gear_rpc(connection, frame):
         if ((command == 67001 and kind not in ("station_skill", "station_unlock"))
                 or getattr(module, "NOTIFY_PROVIDER", False)
                 or kind in getattr(module, "NOTIFY_PROVIDER_KINDS", ()) or kind == "equip_inherit"):
+            if kind == "idol_rank_claim":
+                from . import h08_idol_weekly as weekly
+                from .h07_task_rewards import project_task_state
+                task_values = _seed_values(plan)
+                task = project_task_state(task_values, settings, now, checkpoint=plan._task_replay_checkpoint)
+                after_provider = dict(after_provider, point=weekly.points(task.tasks, task_values, now))
             notifications.append((command, f"p{command // 1000}_pb.sc_{command}", after_provider))
     except (ValueError, InitializationError):
         return reply(2)
@@ -871,7 +1145,7 @@ def handle_gear_rpc(connection, frame):
     if unchanged and progress is None and not must_commit:
         return reply(0, response_values=response_values)
     try:
-        return reply(0, transaction=transaction, revision=settings["revision"],
+        return reply(0, transaction=(transactions if extras else transaction), revision=settings["revision"],
                      notifications=notifications, response_values=response_values)
     except InitializationError as error:
         if error.code in ("settings-store-role-revision-conflict", "settings-store-role-ledger-limit"):

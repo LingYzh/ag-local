@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -68,6 +69,10 @@ class ItemGrantTests(unittest.TestCase):
         self.assertEqual(grants.wallet_provider(1), 15009)
         self.assertEqual(grants.wallet_provider(41201), 17009)
         self.assertEqual(grants.wallet_provider(91020), 17009)
+        self.assertEqual(rules.ITEM_RULES[30013], {
+            'id': 30013, 'limit': 0, 'param': {'1': 80}, 'source_table': 'ItemCfg',
+            'sub_type': 2, 'time_configured': False, 'type': 10, 'use': 0})
+        self.assertEqual(grants.wallet_provider(30013), 17009)
         self.assertEqual(grants.wallet_provider(952201), 58001)
         self.assertEqual(grants.wallet_provider(104701), None)
 
@@ -130,7 +135,7 @@ class ItemGrantTests(unittest.TestCase):
         item_ids = [
             1, 11066, 20001, 30024, 41201, 410001, 104701, 2540006,
             2110111, 2001, 3002, 1013011, 952201, 4001, 91020, 6000,
-            7001, 8001, 11001, 9001,
+            7001, 8001, 11001, 9001, 30015,
         ]
         expected_types = set(rules.SUPPORTED_TYPES)
         self.assertEqual({rules.ITEM_RULES[item_id]["type"] for item_id in item_ids},
@@ -148,10 +153,11 @@ class ItemGrantTests(unittest.TestCase):
         self.assertEqual(rewards, before_rewards)
         self.assertEqual(result.own["piece_list"], [{"id": 1066, "num": 3}])
         self.assertEqual(result.wallet_rewards, {
-            1: 1, 20001: 1, 30024: 1, 41201: 1, 1013011: 1, 91020: 1, 952201: 1,
+            1: 1, 20001: 1, 30024: 1, 41201: 1, 1013011: 1, 91020: 1, 952201: 1, 30015: 1,
         })
         self.assertEqual(result.wallet_sources[1], 15009)
         self.assertEqual(result.wallet_sources[41201], 17009)
+        self.assertEqual(result.wallet_sources[30015], 17009)
         self.assertEqual(result.wallet_sources[952201], 58001)
         self.assertEqual(result.provider_updates[58001]["furnitures"], [
             {"furniture_id": 952201, "num": 5, "give_num": 2},
@@ -268,6 +274,87 @@ class ItemGrantTests(unittest.TestCase):
         self.assertEqual(result.notifications[0][2]["normal_items"], [
             {"id": 104701, "num": 1, "time_valid": 0},
         ])
+
+    def test_skin_and_profile_rewards_share_one_detached_provider_copy(self):
+        own, values = _own(), _values()
+        profile_before = deepcopy(values[32009])
+        original_clone = grants.deepcopy
+        profile_clones = []
+
+        def tracked_clone(value):
+            if type(value) is dict and set(profile_before).issubset(value):
+                profile_clones.append(value)
+            return original_clone(value)
+
+        with patch.object(grants, "deepcopy", side_effect=tracked_clone):
+            result = grants.grant_rewards(
+                own, values, [_reward(104701), _reward(6000)], _NOW,
+            )
+
+        self.assertEqual(len(profile_clones), 1)
+        self.assertEqual(values[32009], profile_before)
+        profile = result.provider_updates[32009]
+        self.assertEqual(profile["icon_list"], [
+            {"id": 2110472, "lasted_time": 0, "obtain_time": _NOW},
+        ])
+        scene = rules.ITEM_RULES[6000]
+        scene_field = grants._PROFILE_ROUTES[scene["type"]][0]
+        scene_id = scene["scene_id"]
+        self.assertEqual(profile[scene_field], [
+            {"id": scene_id, "lasted_time": 0, "obtain_time": _NOW},
+        ])
+        profile["icon_list"][0]["id"] = 1
+        self.assertEqual(values[32009], profile_before)
+
+    def test_equipment_preflight_checks_uids_and_notifies_without_cloning_provider(self):
+        from v5_server.business import h07_gear_rpc
+
+        own, values = _own(), _values()
+        values[13009]["equip_list"] = [{"equip_id": 101}]
+        own_before, values_before = deepcopy(own), deepcopy(values)
+        real_clone = h07_gear_rpc.clone_provider_value
+
+        with patch.object(h07_gear_rpc, "clone_provider_value", wraps=real_clone) as clone:
+            preflight = grants.grant_rewards(
+                own, values, [_reward(540004)], _NOW, equipment_uids=[102],
+                include_equipment_provider_update=False,
+            )
+        clone.assert_not_called()
+        self.assertEqual(preflight.provider_updates, {})
+        self.assertIsNot(preflight.own, own)
+        self.assertEqual(values, values_before)
+        self.assertEqual(own, own_before)
+        self.assertEqual(
+            preflight.notifications[0][2]["equip_list"][0]["equip_id"], 102,
+        )
+
+        published = grants.grant_rewards(
+            own, values, [_reward(540004)], _NOW, equipment_uids=[102],
+        )
+        self.assertEqual(preflight.notifications, published.notifications)
+        self.assertIsNot(published.provider_updates[13009], values[13009])
+        self.assertEqual(len(published.provider_updates[13009]["equip_list"]), 2)
+        shared = grants.grant_rewards(
+            own, values, [_reward(540004)], _NOW, equipment_uids=[103],
+            share_unchanged_own=True,
+        )
+        self.assertIs(shared.own, own)
+        self.assertEqual(len(shared.provider_updates[13009]["equip_list"]), 2)
+        copied_fragment = grants.grant_rewards(
+            own, values, [_reward(11066)], _NOW, share_unchanged_own=True,
+        )
+        self.assertIsNot(copied_fragment.own, own)
+        self.assertEqual(own["piece_list"], [{"id": 1066, "num": 2}])
+        with self.assertRaisesRegex(ValueError, "equipment-uid-collision"):
+            grants.grant_rewards(
+                own, values, [_reward(540004)], _NOW, equipment_uids=[101],
+                include_equipment_provider_update=False,
+            )
+        with self.assertRaisesRegex(ValueError, "equipment-provider-update-required"):
+            grants.grant_rewards(
+                own, values, [_reward(540004), _reward(1)], _NOW,
+                equipment_uids=[102], include_equipment_provider_update=False,
+            )
 
     def test_counts_uid_validation_and_expiring_rewards_fail_closed(self):
         self.assertEqual(grants.servant_reward_count([_reward(2540006, 2)]), 2)

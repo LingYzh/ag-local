@@ -37,6 +37,341 @@ def _one_goods_per_cycle(shop_id):
 
 
 class ConfiguredShopTests(unittest.TestCase):
+    def test_sql_engraving_purchase_reuses_the_candidate_grant_and_wallet(self):
+        from unittest.mock import patch
+
+        from tests.network.test_h09_rogueteam_run_sql import _borrow_policy10_fixture
+
+        fx = _borrow_policy10_fixture(self)
+        plan = fx.plan
+        runtime = plan._sqlite_runtime
+        runtime.role_state["balances"][41002] = 100
+        runtime.role_state["sources"][41002] = 17009
+        runtime.role_checkpoint.clear()
+        checkpoint = runtime.role_checkpoint
+        reused = []
+        real_reuse = checkpoint.reuse_role_preview
+
+        def record_reuse(settings, now):
+            result = real_reuse(settings, now)
+            reused.append(result)
+            return result
+
+        real_preview = shop.Projector._preview
+        previewed_shop_ids = []
+
+        def count_purchase_preview(projector, transaction, *args, **kwargs):
+            if kwargs.get("settle_wallet", True):
+                previewed_shop_ids.append(transaction["target_id"])
+            return real_preview(projector, transaction, *args, **kwargs)
+
+        before = fx.auth.summary(plan)
+        before_revision = plan._settings_store.snapshot()["revision"]
+        with patch.object(
+            shop.Projector, "_preview", autospec=True,
+            side_effect=count_purchase_preview,
+        ), patch.object(
+            checkpoint, "reuse_role_preview", side_effect=record_reuse,
+        ), patch.object(plan, "_role_projection", wraps=plan._role_projection) as projections:
+            response, frames, _request = fx.call(20012, {
+                "shop_id": 32,
+                "buy_source": 0,
+                "buy_goods_list": [{
+                    "buy_id": 32000015,
+                    "buy_num": 1,
+                    "cost_items": [{"id": 41002, "num": 15}],
+                    "buy_type": 0,
+                }],
+            })
+
+        self.assertEqual(response["result"], 0)
+        self.assertEqual(response["give_items"], [{"id": 540003, "num": 1}])
+        self.assertEqual(response["cost_items"], [{"id": 41002, "num": 15}])
+        self.assertEqual([frame.command for frame in frames].count(20013), 1)
+        self.assertEqual(reused, [True])
+        self.assertEqual(previewed_shop_ids, [32])
+        self.assertFalse(any(13009 in (call.kwargs.get("provider_commands") or ())
+                             for call in projections.call_args_list))
+
+        settings = plan._settings_store.snapshot()
+        transaction = settings["role_transactions"][-1]
+        equipment_uids = transaction["request"]["equipment_uids"]
+        self.assertEqual(len(equipment_uids), 1)
+        equip_uid = equipment_uids[0]
+        self.assertEqual(transaction["target_id"], 32)
+        self.assertEqual(transaction["timestamp"], fx.auth.NOW)
+        self.assertEqual(plan._settings_store.snapshot()["revision"], before_revision + 1)
+        self.assertEqual(
+            fx.auth.summary(plan)["heads"]["role"],
+            before["heads"]["role"] + 1,
+        )
+        self.assertEqual(runtime.role_state["prior_time"], fx.auth.NOW)
+        self.assertEqual(runtime.role_state["balances"][41002], 85)
+        self.assertEqual(runtime.role_state["sources"][41002], 17009)
+
+        equipment_owner = runtime.role_state["gear_projectors"][13009]
+        equipment_rows = equipment_owner._provider["equip_list"]
+        purchased = [row for row in equipment_rows if row["equip_id"] == equip_uid]
+        self.assertEqual(len(purchased), 1)
+        self.assertEqual(purchased[0]["prefab_id"], 540003)
+
+        # Rebuild the read checkpoint at the committed ledger boundary. The
+        # purchase remains applied once, with its wallet and owner intact.
+        checkpoint.clear()
+        balances, sources = plan._sqlite_runtime.daily_wallet(fx.auth.NOW, settings)[1:]
+        own, replayed_balances, replayed_sources, row_rewards = plan._role_projection(
+            fx.auth.NOW, settings, balances, sources,
+        )
+        self.assertEqual(replayed_balances[41002], 85)
+        self.assertEqual(replayed_sources[41002], 17009)
+        self.assertEqual(sum(row["equip_id"] == equip_uid for row in
+                             plan._sqlite_runtime.role_checkpoint._entry[3]
+                             ["gear_projectors"][13009]._provider["equip_list"]), 1)
+        self.assertEqual(row_rewards[-1], [{"id": 540003, "num": 1}])
+        self.assertEqual(plan._sqlite_runtime.role_checkpoint._entry[3]["prior_time"], fx.auth.NOW)
+        self.assertIsInstance(own, dict)
+
+    def test_engraving_quote_projects_pending_role_facts_in_same_commit(self):
+        from unittest.mock import patch
+        from tests.network.test_h09_rogueteam_run_sql import _borrow_policy10_fixture
+        from v5_server.business import h08_profile
+
+        fixture = _borrow_policy10_fixture(self)
+        plan = fixture.plan
+        store = plan._settings_store
+        runtime = plan._sqlite_runtime
+        runtime.role_state["balances"][41002] = 100
+        runtime.role_state["sources"][41002] = 17009
+        runtime.role_checkpoint.clear()
+        original_maintenance = store._maintenance_candidate
+        before = runtime.store.heads["role"].count
+
+        def stage_pending(token, now, command):
+            original_maintenance(token, now, command)
+            if command == 20012:
+                history = token["candidate"]["role_transactions"]
+                history.append(h08_profile.make_transaction(12030, {"month": 3, "day": 1}, now))
+                token["maintenance"] = history.pending
+
+        with patch.object(store, "_maintenance_candidate", side_effect=stage_pending), \
+                patch.object(plan, "_role_projection", wraps=plan._role_projection) as projections:
+            reply, _, _ = fixture.call(20012, {
+                "shop_id": 32, "buy_source": 0, "buy_goods_list": [{
+                    "buy_id": 32000015, "buy_num": 1, "buy_type": 0,
+                    "cost_items": [{"id": 41002, "num": 15}],
+                }],
+            })
+        self.assertEqual(reply["result"], 0)
+        self.assertTrue(any(13009 in (call.kwargs.get("provider_commands") or ())
+                            for call in projections.call_args_list))
+        rows = list(runtime.store.read_history(runtime.store.heads["role"], before, 2))
+        self.assertEqual([row["kind"] for row in rows], ["profile_birthday", "configured_shop_purchase"])
+        self.assertEqual(runtime.role_state["balances"][41002], 85)
+
+    def test_shared_engraving_preview_reuses_unchanged_own_and_transfers_equipment(self):
+        from unittest.mock import patch
+
+        from v5_server.business import h07_gear_rpc
+        from v5_server.business import h08_item_grants
+
+        timestamp = _ts(2026, 11, 19)
+        own = {"hero_info_list": [], "piece_list": [], "archives": []}
+        equipment_provider = {"equip_list": []}
+        values = {
+            10503: {"timestamp": timestamp},
+            13009: equipment_provider,
+            20009: {"shop_item_list": []},
+        }
+        transaction = {
+            "kind": "configured_shop_purchase", "target_id": 32,
+            "items": [{"id": 32000015, "num": 1}],
+            "timestamp": timestamp,
+            "request": {"servant_uids": [], "equipment_uids": [101]},
+        }
+        real_clone = h07_gear_rpc.clone_provider_value
+        cloned = []
+
+        def counted_clone(value, memo=None):
+            cloned.append(value)
+            return real_clone(value, memo)
+
+        with patch.object(h08_item_grants, "deepcopy", side_effect=counted_clone), \
+                patch.object(h07_gear_rpc, "clone_provider_value", side_effect=counted_clone):
+            trial, next_own, costs, refunds = shop.Projector(values).preview_for_tasks(
+                transaction, own, values, shared=True,
+            )
+
+        self.assertIs(next_own, own)
+        self.assertEqual(costs, {41002: 15})
+        self.assertEqual(refunds, {})
+        self.assertEqual(trial._main_rewards, [{"id": 540003, "num": 1}])
+        self.assertEqual(sum(value is own for value in cloned), 0)
+        self.assertEqual(sum(value is equipment_provider for value in cloned), 1)
+        update = trial._provider_updates[13009]
+        self.assertIsNot(update, equipment_provider)
+        self.assertEqual(len(update["equip_list"]), 1)
+        self.assertEqual(values[13009]["equip_list"], [])
+
+        accepted = {}
+        with patch.object(h07_gear_rpc, "clone_provider_value", side_effect=counted_clone):
+            h07_gear_rpc.accept_provider_updates(
+                shop, trial, accepted, transfer_updates=True,
+            )
+        self.assertIs(accepted[13009]._provider, update)
+        self.assertEqual(trial._provider_updates, {})
+        self.assertEqual(sum(value is update for value in cloned), 0)
+
+    def test_shop_transient_provider_transfer_preserves_aliases_and_failure_atomicity(self):
+        from v5_server.business import h07_gear_rpc
+
+        producer = shop.Projector({20009: {"shop_item_list": []}})
+        shared_row = {"nested": []}
+        updates = {
+            13009: {"equip_list": [shared_row]},
+            32009: {"tag_info_list": [shared_row]},
+        }
+        producer._provider_updates = updates
+        accepted = {}
+        h07_gear_rpc.accept_provider_updates(
+            shop, producer, accepted, transfer_updates=True,
+        )
+        self.assertIs(
+            accepted[13009]._provider["equip_list"][0],
+            accepted[32009]._provider["tag_info_list"][0],
+        )
+        self.assertEqual(producer._provider_updates, {})
+        public = {}
+        accepted[13009].render_into(public)
+        self.assertIsNot(public[13009], accepted[13009]._provider)
+        public[13009]["equip_list"][0]["nested"].append("changed")
+        self.assertEqual(shared_row["nested"], [])
+
+        bad = {13009: {"equip_list": []}, 99999: {"unexpected": True}}
+        producer._provider_updates = bad
+        prior = dict(accepted)
+        with self.assertRaisesRegex(ValueError, "gear-secondary-provider-invalid"):
+            h07_gear_rpc.accept_provider_updates(shop, producer, accepted)
+        self.assertEqual(accepted, prior)
+        self.assertIs(producer._provider_updates, bad)
+
+    def test_shop_provider_updates_are_detached_by_default(self):
+        from v5_server.business import h07_gear_rpc
+
+        producer = shop.Projector({20009: {"shop_item_list": []}})
+        inventory = {"equip_list": [{"equip_id": 103}]}
+        producer._provider_updates = {13009: inventory}
+        accepted = {}
+        h07_gear_rpc.accept_provider_updates(shop, producer, accepted)
+        self.assertEqual(producer._provider_updates, {})
+        self.assertIsNot(accepted[13009]._provider, inventory)
+        accepted[13009]._provider["equip_list"][0]["equip_id"] = 104
+        self.assertEqual(inventory["equip_list"][0]["equip_id"], 103)
+
+    def test_preview_advance_copy_detaches_provider_only_once(self):
+        from unittest.mock import patch
+
+        before = _ts(2026, 10, 27, 12)
+        after = _ts(2026, 10, 28, 12)
+        values = {
+            10503: {"timestamp": before},
+            20009: {"shop_item_list": [_store_goods(4, [4034501], buy_times=1)]},
+        }
+        projector = shop.Projector(values)
+        original_row = projector._provider["shop_item_list"][0]["goods_list"][0]
+        real_deepcopy = shop.deepcopy
+        copied = []
+
+        def counted_deepcopy(value):
+            copied.append(value)
+            return real_deepcopy(value)
+
+        with patch.object(shop, "deepcopy", side_effect=counted_deepcopy):
+            advanced = projector._advance_copy(after)
+
+        self.assertEqual(copied, [projector._provider])
+        self.assertIsNot(advanced._provider, projector._provider)
+        self.assertEqual(advanced._provider["shop_item_list"][0]["goods_list"][0]["buy_times"], 0)
+        self.assertEqual(original_row["buy_times"], 1)
+
+        copied.clear()
+        with patch.object(shop, "deepcopy", side_effect=counted_deepcopy):
+            older = projector._advance_copy(before - 1)
+        self.assertEqual(copied, [projector._provider])
+        self.assertIsNot(older._provider, projector._provider)
+        older._provider["shop_item_list"][0]["goods_list"][0]["buy_times"] += 1
+        self.assertEqual(original_row["buy_times"], 1)
+
+    def test_equipment_provider_borrow_is_scoped_to_read_only_grant_validation(self):
+        from v5_server.business.h07_gear_rpc import (
+            _GrantedProvider, borrow_equipment_provider_for_readonly_lookup,
+        )
+        from v5_server.business.h08_item_grants import grant_rewards
+
+        owner = _GrantedProvider(13009, {"equip_list": [{"equip_id": 101}]})
+        original = deepcopy(owner._provider)
+
+        public = {}
+        owner.render_into(public)
+        self.assertIsNot(public[13009], owner._provider)
+        public[13009]["equip_list"][0]["equip_id"] = 999
+        self.assertEqual(owner._provider, original)
+
+        with borrow_equipment_provider_for_readonly_lookup():
+            private = {}
+            owner.render_into(private)
+            self.assertIs(private[13009], owner._provider)
+            with self.assertRaisesRegex(ValueError, "equipment-uid-collision"):
+                grant_rewards(
+                    {}, private, [{"id": 540003, "num": 1}], _ts(2026, 11, 19),
+                    equipment_uids=[101],
+                )
+            grant = grant_rewards(
+                {}, private, [{"id": 540003, "num": 1}], _ts(2026, 11, 19),
+                equipment_uids=[102],
+            )
+
+        self.assertEqual(owner._provider, original)
+        self.assertEqual(grant.provider_updates[13009]["equip_list"][0], {"equip_id": 101})
+        self.assertEqual(grant.provider_updates[13009]["equip_list"][-1]["equip_id"], 102)
+        detached_again = {}
+        owner.render_into(detached_again)
+        self.assertIsNot(detached_again[13009], owner._provider)
+
+    def test_public_shop_render_and_response_objects_are_detached(self):
+        values = {
+            20009: {"shop_item_list": [_store_goods(4, [4034501])]},
+        }
+        projector = shop.Projector(values)
+        provider_before = deepcopy(projector._provider)
+        seed_before = deepcopy(values)
+        views = [
+            projector.response["changed_shop_info"],
+            projector.shop_info,
+            projector.values()[20009]["shop_item_list"][0],
+            projector.render_into(deepcopy(values))[20009]["shop_item_list"][0],
+        ]
+
+        for view in views:
+            view["goods_list"][0]["buy_times"] = 99
+            self.assertEqual(projector._provider, provider_before)
+            self.assertEqual(values, seed_before)
+
+    def test_unobserved_generated_clock_preserves_stock_in_the_closed_checkpoint(self):
+        from v5_server.business.h09_state_codec import encode_state, decode_state
+        from v5_server.network.codec import Codec
+        values = {10503: {'timestamp': 0},
+                  20009: {'shop_item_list': [_store_goods(4, [4034501], buy_times=1)]}}
+        projected = shop.Projector(values)
+        self.assertEqual(projected._seed_timestamp, 0)
+        self.assertTrue(all(key is None for key in projected._period_keys.values()))
+        codec = Codec.__new__(Codec)
+        restored = decode_state(encode_state(projected, codec=codec, validate_root=False),
+                                codec=codec, validate_root=False)
+        restored.advance(_ts(2026, 11, 16, 12))
+        projected.advance(_ts(2026, 11, 16, 12))
+        self.assertEqual(vars(restored), vars(projected))
+        self.assertEqual(projected.values()[20009]['shop_item_list'][0]['goods_list'][0]['buy_times'], 1)
+
     def test_cached_read_does_not_consume_the_next_daily_reset(self):
         # Role replay borrows a validated checkpoint through a shallow read copy.
         # Reading across a day boundary must leave the historical checkpoint
@@ -60,16 +395,73 @@ class ConfiguredShopTests(unittest.TestCase):
         self.assertEqual(cold.values()[20009]["shop_item_list"][0]["goods_list"][0]["buy_times"], 0)
 
     def test_rule_catalog_covers_reviewed_store_counts_and_fingerprint(self):
-        self.assertEqual(rules.SHOP_IDS, {3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 17, 220, 308})
+        self.assertEqual(rules.SHOP_IDS, {3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 17, 32, 220, 308})
         self.assertEqual(
             {shop_id: len(rows) for shop_id, rows in rules.SKU_RULES.items()},
             {3: 526, 4: 60, 5: 8, 6: 3, 10: 14, 11: 94, 12: 128, 13: 10,
-             14: 53, 15: 108, 17: 26, 220: 5, 308: 10},
+             14: 53, 15: 108, 17: 26, 32: 459, 220: 5, 308: 10},
         )
         self.assertEqual(shop.RULES_SHA256, rules.RULES_SHA256)
         self.assertEqual(shop.RPC_SPECS, {})
         self.assertEqual(shop.PROVIDER_COMMAND, 20009)
         self.assertEqual(shop.REPLAY_KEY, (20009, "configured_shop"))
+
+    def test_purchase_task_candidate_appends_without_cloning_or_scanning_history(self):
+        from v5_server.business.h09_history import HistoryHead, HistoryView
+
+        transaction = {"kind": "configured_shop_purchase", "timestamp": 123}
+        old_row = {"kind": "prior", "timestamp": 100}
+        ledger = [old_row]
+        settings = {"revision": 4, "role_transactions": ledger,
+                    "unrelated": {"kept": True}}
+        candidate = shop._candidate_settings_with_transaction(
+            settings, ledger, transaction,
+        )
+        self.assertIsNot(candidate, settings)
+        self.assertIs(candidate["unrelated"], settings["unrelated"])
+        self.assertEqual(ledger, [old_row])
+        self.assertEqual(candidate["role_transactions"], [old_row, transaction])
+        self.assertIs(candidate["role_transactions"][0], old_row)
+
+        reads = []
+        head = HistoryHead("save", "commit", "role", 1000, "chain")
+        history = HistoryView(
+            head, lambda *_args: reads.append(_args) or [], tail=[old_row],
+        )
+        candidate = shop._candidate_settings_with_transaction(
+            settings, history, transaction,
+        )
+        self.assertEqual(len(history), 1001)
+        self.assertEqual(len(candidate["role_transactions"]), 1002)
+        self.assertEqual(candidate["role_transactions"][-1], transaction)
+        self.assertEqual(reads, [])
+
+    def test_static_engraving_shelf_uses_native_templates_and_has_no_live_stock(self):
+        from v5_server.business.h07_equipment_rules import PREFABS
+        from v5_server.business.h08_item_grants import equipment_reward_count
+
+        values = {20009: {'shop_item_list': []}}
+        self.assertEqual(shop.allowed_targets(values), {'configured_shop_purchase': {32}})
+        projector = shop.Projector(values)
+        self.assertEqual(projector.render_into(values), {20009: {'shop_item_list': []}})
+        catalog = rules.SKU_RULES[32]
+        self.assertEqual(len(catalog), 459)
+        self.assertTrue(set(range(32000400, 32000460)) <= catalog.keys())
+        materials = {32000229: (40801, 1), 32000230: (40802, 2), 32000231: (40803, 10)}
+        self.assertEqual(catalog[32000015]['reward_id'], 540003)
+        for goods_id, rule in catalog.items():
+            with self.subTest(goods_id=goods_id):
+                if goods_id in materials:
+                    reward, cost = materials[goods_id]
+                    self.assertEqual(rule['reward_id'], reward)
+                    count = 0
+                else:
+                    self.assertIn(rule['reward_id'], PREFABS)
+                    cost, count = 15, 1
+                self.assertEqual(equipment_reward_count([{'id': rule['reward_id'], 'num': 1}]), count)
+                self.assertEqual(shop._scaled_costs(32, goods_id, 2, _ts(2026, 11, 19)), {41002: 2 * cost})
+                self.assertIsNone(projector._check_row(32, goods_id, {}, values,
+                    _ts(2026, 11, 19), check_activity=True))
 
     def test_period_boundaries_are_hkt_five_am(self):
         # Monthly rollover, Monday weekly rollover, and daily rollover.

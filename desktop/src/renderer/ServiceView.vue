@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { UApp } from '@lingyzh/ui';
-import { ApButton, ApClientSettings, ApGmWorkspace, ApNotice, ApRequestLog, ApSaveManager, ApServiceConsole } from './ui';
+import { AgInventorySummary, AgSaveBackupPanel, ApButton, ApClientSettings, ApGmWorkspace, ApNotice, ApRequestLog, ApSaveManager, ApServiceConsole } from './ui';
 import type { ApServiceConsoleState, ApServiceEvent, GmHistoryEntry, GmSubmitPayload } from './ui';
 import { callDesktop } from './api/desktop';
 import { getLocalRequests } from './api/request-log';
@@ -16,6 +16,8 @@ import { gmErrorDetail, isPositiveSafeInteger } from '../shared/gm-contracts';
 import type { GmReceipt, GmSendPayload, GmView } from '../shared/gm-contracts';
 import FoundationView from './FoundationView.vue';
 import { useDeploymentSettings } from './useDeploymentSettings';
+import type { SaveBackupInspection } from '../shared/save-backup-contracts';
+import { isSaveInventory, type SaveInventory } from '../shared/save-inventory-contracts';
 
 const emit = defineEmits<{
     components: []
@@ -36,6 +38,15 @@ const gmSnapshot = ref<GmView | null>(null);
 const gmBusy = ref(false);
 const gmError = ref<string | null>(null);
 const gmSuccess = ref<string | null>(null);
+const backupBusy = ref(false);
+const backupPhase = ref<string | null>(null);
+const backupError = ref<string | null>(null);
+const backupSuccess = ref<string | null>(null);
+const backupInspection = ref<SaveBackupInspection | null>(null);
+const inventory = ref<SaveInventory | null>(null);
+const inventoryBusy = ref(false);
+const inventoryError = ref<string | null>(null);
+let inventoryGeneration = 0;
 const requestEntries = ref<RequestLogEntry[]>([]);
 const requestCursor = ref(0);
 const requestInstanceId = ref<string | null>(null);
@@ -100,6 +111,8 @@ const canConfigure = computed(() => {
         && !clientIsActive
         && !busy.value
         && !gmBusy.value
+        && !backupBusy.value
+        && !inventoryBusy.value
         && !launchingClient.value;
 });
 const settings = useDeploymentSettings(canConfigure, () => { poll(); });
@@ -109,8 +122,57 @@ watch(() => deploymentStatus.value?.activeSaveId, (id, previous) => {
     if (id === previous) return;
     gmError.value = null;
     gmSuccess.value = null;
+    backupInspection.value = null;
+    backupError.value = null;
+    backupSuccess.value = null;
+    inventory.value = null;
+    inventoryError.value = null;
+    inventoryGeneration += 1;
     gmOperationIds = new GmOperationIdTracker(() => crypto.randomUUID());
 });
+async function refreshInventory(): Promise<void> {
+    if (inventoryBusy.value || backupBusy.value || settingsBusy.value) return;
+    const saveId = deploymentStatus.value?.activeSaveId;
+    if (!saveId) return;
+    const generation = ++inventoryGeneration;
+    inventoryBusy.value = true;
+    inventoryError.value = null;
+    try {
+        const result = await callDesktop('getSaveInventory');
+        if (disposed || generation !== inventoryGeneration || deploymentStatus.value?.activeSaveId !== saveId) return;
+        if (!isSaveInventory(result) || result.saveId !== saveId) throw new Error('INVENTORY_SAVE_CHANGED');
+        inventory.value = result;
+    } catch {
+        if (!disposed && generation === inventoryGeneration) {
+            inventory.value = null;
+            inventoryError.value = '当前存档资产读取未完成，请稍后重试。';
+        }
+    } finally { inventoryBusy.value = false; }
+}
+async function backupOperation(method: 'exportSaveBackup' | 'chooseSaveBackup' | 'restoreSaveBackup' | 'clearSaveBackup'): Promise<void> {
+    if (backupBusy.value || inventoryBusy.value || settingsBusy.value) return;
+    const saveId = deploymentStatus.value?.activeSaveId;
+    backupBusy.value = true;
+    backupError.value = null;
+    backupSuccess.value = null;
+    backupPhase.value = ({ exportSaveBackup: '正在导出并校验备份', chooseSaveBackup: '正在检查备份文件',
+        restoreSaveBackup: '正在恢复独立存档并核对配置', clearSaveBackup: '正在清除备份选择' })[method];
+    if (method === 'chooseSaveBackup' || method === 'clearSaveBackup') backupInspection.value = null;
+    try {
+        const result = await callDesktop(method);
+        if (disposed) return;
+        if (result.restoredSaveId) { await settings.refresh(); await poll(); }
+        else if (deploymentStatus.value?.activeSaveId !== saveId) return;
+        backupInspection.value = result.inspection;
+        if (result.inspection && !result.inspection.verified) {
+            backupError.value = '备份文件完整，但存档规则与当前运行版本不兼容，暂不能恢复。';
+        }
+        if (result.exportedFileLabel) backupSuccess.value = `备份已导出并通过校验：${result.exportedFileLabel}`;
+        if (result.restoredSaveId) backupSuccess.value = '已恢复为独立存档并切换，原存档仍保留在列表中。';
+    } catch {
+        if (!disposed) backupError.value = '备份操作未完成。请检查所选文件，并在退出客户端、停止服务后重试。';
+    } finally { backupBusy.value = false; backupPhase.value = null; }
+}
 const eventLabels: Record<string, [string, string]> = {
     configured: ['本机配置已核对', '已读取当前运行配置和存档摘要。'],
     configuration_invalid: ['运行配置需要检查', '当前启动配置未通过校验，请检查环境后刷新。'],
@@ -433,7 +495,7 @@ function poll(): void {
 }
 
 function operate(action: 'startLocalService' | 'stopLocalService' | 'refreshLocalService'): void {
-    if (busy.value || gmBusy.value || settingsBusy.value || disposed) return;
+    if (busy.value || gmBusy.value || settingsBusy.value || backupBusy.value || inventoryBusy.value || disposed) return;
     if (action !== 'refreshLocalService' && (launchingClient.value || client.value?.blocksServiceShutdown)) return;
     if (action === 'startLocalService' && !status.value?.canStart) return;
     if (action === 'stopLocalService' && !status.value?.canStop) return;
@@ -490,6 +552,7 @@ onMounted(() => {
 });
 onUnmounted(() => {
     disposed = true;
+    inventoryGeneration += 1;
     requestGeneration += 1;
     clearInterval(timer);
     clearInterval(requestTimer);
@@ -501,9 +564,9 @@ onUnmounted(() => {
     <UApp :theme="dark ? 'dark' : 'light'">
         <ApServiceConsole
             :state="viewState"
-            :can-start="!!status?.canStart && !gmBusy && !settingsBusy"
-            :can-stop="!!status?.canStop && !gmBusy && !settingsBusy"
-            :busy="!!busy || gmBusy || settingsBusy"
+            :can-start="!!status?.canStart && !gmBusy && !settingsBusy && !backupBusy && !inventoryBusy"
+            :can-stop="!!status?.canStop && !gmBusy && !settingsBusy && !backupBusy && !inventoryBusy"
+            :busy="!!busy || gmBusy || settingsBusy || backupBusy || inventoryBusy"
             :dark="dark"
             :instance-id="snapshot?.instanceId?.slice(0, 8) ?? null"
             :manifest-short="snapshot?.manifestSha256?.slice(0, 16) ?? null"
@@ -518,7 +581,7 @@ onUnmounted(() => {
             :error-text="error?.detail ?? status?.lastError?.detail ?? null"
             :poll-error-text="statusReadError?.detail ?? null"
             :client-state="client?.state ?? 'idle'"
-            :client-can-launch="!!client?.canLaunch && !settingsBusy && !busy && !gmBusy"
+            :client-can-launch="!!client?.canLaunch && !settingsBusy && !busy && !gmBusy && !backupBusy && !inventoryBusy"
             :client-busy="launchingClient || ['checking', 'credentials', 'launching'].includes(client?.state ?? '')"
             :client-error-text="clientError?.detail ?? client?.lastError?.detail ?? null"
             :client-poll-error-text="clientReadError?.detail ?? null"
@@ -585,6 +648,35 @@ onUnmounted(() => {
                         @activate="settings.activateSave"
                         @refresh="settings.refresh"
                         @choose-data="settings.chooseData"
+                    />
+                    <AgSaveBackupPanel
+                        :active-save-name="activeSaveName"
+                        :busy="backupBusy || settingsBusy"
+                        :can-export="canConfigure && !!deploymentStatus?.activeSaveId"
+                        :can-restore="canConfigure && !!deploymentStatus?.clientDirectory"
+                        :phase-text="backupPhase"
+                        :error-text="backupError"
+                        :success-text="backupSuccess"
+                        :inspection="backupInspection"
+                        :restore-blocker="canConfigure ? null : '请先正常退出客户端并停止本地服务。'"
+                        @export="backupOperation('exportSaveBackup')"
+                        @choose="backupOperation('chooseSaveBackup')"
+                        @restore="backupOperation('restoreSaveBackup')"
+                        @clear="backupOperation('clearSaveBackup')"
+                    />
+                    <ApNotice v-if="inventory?.pendingDrawRecovery" tone="warning" title="上次抽取结果待确认">
+                        请返回卡池 {{ inventory.pendingDrawPool }} 并选择{{ inventory.pendingDrawCount === 10 ? '十连' : '单抽' }}。
+                        下次点击会先恢复上次结果，不再扣费；确认结果后可继续抽取。
+                    </ApNotice>
+                    <AgInventorySummary
+                        :save-id="deploymentStatus?.activeSaveId ?? null"
+                        :save-name="activeSaveName"
+                        :items="inventory?.items ?? []"
+                        :heroes="inventory?.heroes ?? []"
+                        :loading="inventoryBusy"
+                        :error-text="inventoryError"
+                        :updated-label="inventory ? `r${inventory.revision} · ${formatTime(inventory.readAt)}` : '点击刷新资产读取当前存档'"
+                        @refresh="refreshInventory"
                     />
                     <ApNotice :tone="status?.configured ? 'success' : 'warning'" :title="status?.configured ? '本机配置已核对' : '本机配置需要处理'">
                         {{ status?.configured ? '每次开服都会校验运行文件与环境，并保留现有账号和游戏进度。' : '请查看运行记录中的配置错误。服务尚未启动。' }}

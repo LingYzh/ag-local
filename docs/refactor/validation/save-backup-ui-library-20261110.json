@@ -1,0 +1,27 @@
+{
+    "format_version": 1,
+    "date": "2026-11-10",
+    "phase": "component-library-visual-acceptance-before-system-integration",
+    "component": "desktop/src/renderer/ui/AgSaveBackupPanel.vue",
+    "demo": "desktop/src/renderer/demo/SaveBackupDemo.vue",
+    "inventory_component": "desktop/src/renderer/ui/AgInventorySummary.vue",
+    "inventory_demo": "desktop/src/renderer/demo/InventorySummaryDemo.vue",
+    "preview_route": "#components -> Ag* / Ap* interaction primitives",
+    "tokens": "Existing Argon colors, typography, surfaces, borders and radii; no third-party UI replacement.",
+    "acceptance": {
+        "root_viewed_light": true,
+        "root_viewed_dark": true,
+        "root_viewed_minimum_width_800": true,
+        "no_horizontal_overflow": true,
+        "restore_requires_successful_inspection": true,
+        "running_lock_disables_restore": true,
+        "busy_disables_conflicting_actions": true,
+        "inventory_items_and_heroes_root_viewed": true,
+        "inventory_filter_and_20_row_pagination": true,
+        "typecheck": "vue-tsc passed",
+        "backend_or_real_backup_tested": false
+    },
+    "theme_fix": "LibraryDocsView now follows Argon themeMode and sets an explicit UApp light/dark theme. Previously nested data-theme=light overrode dark tokens while the root attribute was dark; visual checks now verify computed backgrounds, not only attributes.",
+    "evidence": "qa/resume-20261110/backup-ui-preview/{result.json,backup-light.png,backup-dark.png,backup-minimum.png,inventory-light.png,inventory-dark-heroes.png}",
+    "next": "Implement verified export/inspect/restore backend and IPC, then connect the approved component and perform production-flow acceptance."
+}

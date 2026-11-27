@@ -45,7 +45,8 @@ class DanceSequenceDeleteContractTests(unittest.TestCase):
             58200, {"pos": 2}, 100, _values(),
         ))
         self.assertEqual(dance.allowed_targets(_values()), {
-            "dance_diy_sequence_delete": {1, 3},
+            "dance_diy_sequence_delete": set(range(1, 11)),
+            "dance_diy_sequence_save": set(range(1, 11)),
         })
         self.assertTrue(dance.RULES_DOCUMENT["source_sha256"]["IdolTraineeData"])
         self.assertTrue(dance.RESULT_ONLY_RESPONSE)
@@ -89,6 +90,37 @@ class DanceSequenceDeleteContractTests(unittest.TestCase):
         self.assertIsNone(dance.make_transaction_from_seed(
             58200, {"pos": 1}, 100, too_many,
         ))
+
+    def test_editor_replaces_only_native_fields_and_preserves_shared_rows(self):
+        values = _values()
+        values[58195]["sequence_list"][0]["base_sequence"]["legacy"] = 42
+        original = deepcopy(values)
+        actor = dance.Projector(values)
+        for music, count in ((1001, 16), (1002, 9), (1003, 10), (1004, 8), (1005, 10)):
+            sequence = dict(pos=1, base_sequence=dict(scene_id=105, music_id=music,
+                                                      action_id_list=[5101] + [0] * (count - 1)))
+            transaction = dance.make_transaction(58198, {"sequence": sequence}, 100)
+            actor.apply(transaction, {}, values, {}, {})
+            actual = actor.render_into(deepcopy(values))[58195]
+            expected = deepcopy(original[58195])
+            expected["sequence_list"][0]["base_sequence"].update(sequence["base_sequence"])
+            self.assertEqual(actual, expected)
+            self.assertTrue(dance.already_saved(actual, sequence))
+            for wrong in ([1001] * (count + 1), [9999] * count, [True] * count):
+                sequence["base_sequence"]["action_id_list"] = wrong
+                self.assertIsNone(dance.make_transaction(58198, {"sequence": sequence}, 100))
+        self.assertEqual(values, original)
+
+    def test_schema18_deleted_slot_can_be_reused(self):
+        values = _values()
+        actor = dance.Projector(values)
+        del actor._saved_sequences
+        actor._delete_positions.add(3)
+        self.assertEqual([r["pos"] for r in actor.render_into(deepcopy(values))[58195]["sequence_list"]], [1])
+        base = dict(scene_id=101, music_id=1004, action_id_list=[0] * 8)
+        row = {"pos": 3, "base_sequence": base}
+        actor.apply(dance.make_transaction(58198, {"sequence": row}, 100), {}, values, {}, {})
+        self.assertTrue(dance.already_saved(actor.render_into(deepcopy(values))[58195], row))
 
 
 if __name__ == "__main__":

@@ -193,9 +193,12 @@ class RandomBattleRpcTests(unittest.TestCase):
         with patch.object(h.plan._codec, 'encode', side_effect=fail):
             self.assertEqual(self.decode(h.settle(session.battle_id), 54033)['result'], 2)
         self.assertEqual(h.plan._settings_store.snapshot(), before)
-        with patch.object(h.plan._settings_store, 'commit_role_transaction',
-                          side_effect=SettingsStoreError('test-save-failure')):
+        # This battle records both equipment and proficiency, so the store
+        # commits the pair through its batch transaction entry point.
+        with patch.object(h.plan._settings_store, 'commit_role_transactions',
+                          side_effect=SettingsStoreError('test-save-failure')) as commit_batch:
             self.assertEqual(self.decode(h.settle(session.battle_id), 54033)['result'], 2)
+        commit_batch.assert_called_once()
         self.assertEqual(h.plan._settings_store.snapshot(), before)
         result = self.decode(h.settle(session.battle_id), 54033)
         self.assertEqual(result['result'], 0)

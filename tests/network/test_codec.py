@@ -1,11 +1,13 @@
 import hashlib
+from copy import copy
 import json
 from pathlib import Path
 import struct
 import unittest
 import zlib
+from types import MappingProxyType
 
-from v5_server.network.codec import Codec, CodecError, Limits, decode_body
+from v5_server.network.codec import Codec, CodecError, Field, Limits, decode_body
 
 
 def field(name, number, type_, label="optional", ref=None):
@@ -22,6 +24,18 @@ def msg(name, *fields):
 
 
 class CodecTests(unittest.TestCase):
+    def test_extension_and_base_codec_validate_their_own_field_names(self):
+        base = codec([msg("test.root", field("n", 1, "uint32"))])
+        self.assertEqual(base.encode("test.root", {"n": 1}), b"\x08\x01")
+        extended = copy(base)
+        extended.messages = MappingProxyType({
+            "test.root": (*base.messages["test.root"], Field("extra", 2, "uint32", "optional", None)),
+        })
+        for _ in range(2):
+            self.assertEqual(extended.encode("test.root", {"extra": 7}), b"\x10\x07")
+            with self.assertRaisesRegex(CodecError, "unknown field"):
+                base.encode("test.root", {"extra": 7})
+
     def setUp(self):
         self.codec = codec([
             msg("test.root", field("n", 1, "uint64", "required"),

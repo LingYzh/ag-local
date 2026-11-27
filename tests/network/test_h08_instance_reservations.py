@@ -41,6 +41,20 @@ class InstanceReservationsTest(unittest.TestCase):
                     "kind": "configured_shop_purchase", "request": {"servant_uids": values},
                 })
 
+    def test_consecutive_engraving_purchases_reserve_equipment_across_transactions(self):
+        from v5_server.business.h09_receipts import extract_role_capability_delta
+        maximum = {"servant": 7, "equipment": 2338}
+        for expected in ([2339, 2340], [2341]):
+            purchase = {"kind": "configured_shop_purchase", "target_id": 32,
+                        "request": {"servant_uids": [], "equipment_uids": expected}}
+            delta = extract_role_capability_delta(purchase, highwater=maximum)
+            self.assertEqual(delta["granted"]["equip_lock"], expected)
+            self.assertEqual(delta["granted"]["equip_decompose"], expected)
+            self.assertEqual(delta["highwater"], {"servant": 7, "equipment": expected[-1]})
+            maximum = delta["highwater"]
+        with self.assertRaises(SettingsStoreError):
+            _extend_granted_role_targets({"equip_lock": {2341}}, purchase)
+
     def test_overflow_and_absent_capabilities_are_rejected(self):
         plan = SimpleNamespace(_settings_store=SimpleNamespace(
             _allowed_role_targets={"servant_lock": {0xFFFFFFFFFFFFFFFF}}))

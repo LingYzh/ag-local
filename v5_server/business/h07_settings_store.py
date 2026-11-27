@@ -23,15 +23,16 @@ _MAX_CONTINUOUS_REWARD_CLAIMS = 400
 _MAX_ROLE_TRANSACTIONS = 1024
 _MAX_ROLE_TRANSACTION_ITEMS = 32
 _ROLE_TRANSACTION_KINDS = frozenset(
-    {"favor_gift", "trust_gift", "trust_upgrade", "picture_view", "picture_reward",
-     "super_story_read", "hero_story_reward", "archive_wallpaper_hero", "task_reward",
+    {"newbie_task_observation", "mainline_instance_reward", "hero_proficiency", "favor_gift", "trust_gift", "trust_upgrade", "picture_view", "picture_reward",
+     "super_story_read", "hero_story_reward", "archive_wallpaper_hero", "task_reward", "task_instance_reward", "task_provider_reward",
      "task_activity_reward", "stamina_purchase", "gold_purchase", "stamina_dessert", "stamina_item",
      "station_weekly_open", "station_shop_purchase", "general_shop_purchase",
      "fixed_shop_purchase",
      "mail_attachment_claim", "mail_delete",
      "hero_break", "weapon_break", "hero_skill", "hero_attribute", "hero_exp", "weapon_exp", "hero_one_key", "weapon_one_key", "hero_star",
-     "passport_level_buy", "passport_reward", "weak_guide_finish",
-     "gm_mail", "gm_message", "gm_chat_read"}
+     "passport_level_buy", "passport_reward", "passport_level_buy_v2", "passport_reward_v2",
+     "passport_period_adopt", "passport_period_rollover", "weak_guide_finish",
+     "gm_mail", "gm_message", "gm_chat_read", "timed_material_grant","timed_material_spend"}
 )
 _BINDING_KEYS = frozenset(
     {"session_config_sha256", "seed_sha256", "content_config_sha256"}
@@ -240,7 +241,8 @@ def _copy_allowed_role_targets(value: object) -> dict[str, set[int]]:
             or any(
                 type(target_id) is not int
                 or not 1 <= target_id <= (_UINT64_MAX if kind in {
-                    "mail_attachment_claim", "mail_delete", "servant_lock", "servant_refine"} else _UINT32_MAX)
+                    "mail_attachment_claim", "mail_delete", "servant_lock", "servant_refine",
+                    "chapter_map_move"} else _UINT32_MAX)
                 for target_id in target_ids
             )
         ):
@@ -916,6 +918,85 @@ def _normalize_role_transaction(
 ) -> dict:
     if type(transaction) is not dict:
         raise SettingsStoreError(invalid_code)
+    if transaction.get('kind') in {'passport_period_adopt', 'passport_period_rollover'}:
+        from v5_server.business.h07_passport import weekly_period_start
+        kind = transaction['kind']
+        request = transaction.get('request')
+        fields = {'period_start', 'premium_until'} if kind == 'passport_period_adopt' else {'period_start'}
+        timestamp = transaction.get('timestamp')
+        if (set(transaction) != {'kind', 'target_id', 'items', 'timestamp', 'request'}
+                or type(transaction.get('target_id')) is not int or transaction['target_id'] != 1
+                or transaction.get('items') != [] or type(request) is not dict or set(request) != fields
+                or not _is_uint(timestamp, _UINT32_MAX) or timestamp == 0
+                or type(request.get('period_start')) is not int
+                or request['period_start'] != weekly_period_start(timestamp)
+                or (kind == 'passport_period_adopt' and not _is_uint(request['premium_until'], _UINT32_MAX))):
+            raise SettingsStoreError(invalid_code)
+        if 1 not in allowed_role_targets.get(kind, set()):
+            raise SettingsStoreError('settings-store-value-not-owned')
+        return copy.deepcopy(transaction)
+    if transaction.get('kind') == 'newbie_task_observation':
+        from .h09_newbie_v3_events import validate_user_observation
+        try:
+            validate_user_observation(transaction)
+        except ValueError:
+            raise SettingsStoreError(invalid_code) from None
+        if 3 not in allowed_role_targets.get('newbie_task_observation', set()):
+            raise SettingsStoreError('settings-store-value-not-owned')
+        return copy.deepcopy(transaction)
+    if transaction.get('kind') in ('timed_material_grant','timed_material_spend'):
+        from v5_server.business import h08_item_use
+        try:
+            h08_item_use.validate_intent(transaction)
+        except ValueError:
+            raise SettingsStoreError(invalid_code) from None
+        if transaction['target_id'] not in allowed_role_targets.get(transaction['kind'], set()):
+            raise SettingsStoreError('settings-store-value-not-owned')
+        return copy.deepcopy(transaction)
+    if transaction.get('kind') == 'mainline_instance_reward':
+        from v5_server.business.h08_item_grants import validate_mainline_instance_transaction
+        try:
+            validate_mainline_instance_transaction(transaction)
+        except ValueError:
+            raise SettingsStoreError(invalid_code) from None
+        if transaction['target_id'] not in allowed_role_targets.get('chapter_mainline_clear', set()):
+            raise SettingsStoreError('settings-store-value-not-owned')
+        return copy.deepcopy(transaction)
+    if transaction.get('kind') == 'hero_proficiency':
+        from v5_server.business.h07_role_transactions import validate_proficiency_transaction
+        try:
+            validate_proficiency_transaction(transaction)
+        except ValueError:
+            raise SettingsStoreError(invalid_code) from None
+        battle_kind = transaction['request']['battle_kind']
+        if transaction['target_id'] not in allowed_role_targets.get(battle_kind, set()):
+            raise SettingsStoreError('settings-store-value-not-owned')
+        return copy.deepcopy(transaction)
+    if transaction.get('kind') == 'task_provider_reward':
+        from v5_server.business.h08_item_grants import validate_task_provider_transaction
+        try:
+            validate_task_provider_transaction(transaction)
+        except ValueError:
+            raise SettingsStoreError(invalid_code) from None
+        if transaction['target_id'] not in allowed_role_targets.get('task_provider_reward', set()):
+            raise SettingsStoreError('settings-store-value-not-owned')
+        return copy.deepcopy(transaction)
+    if transaction.get("kind") == "task_instance_reward":
+        from v5_server.business.h08_item_grants import validate_task_instance_transaction
+        try:
+            validate_task_instance_transaction(transaction)
+        except ValueError:
+            raise SettingsStoreError(invalid_code) from None
+        if transaction["target_id"] not in allowed_role_targets.get("task_instance_reward", set()):
+            raise SettingsStoreError("settings-store-value-not-owned")
+        return copy.deepcopy(transaction)
+    if transaction.get("kind") == "task_reward":
+        from v5_server.business.h08_item_grants import task_instance_rewards, task_provider_rewards
+        try:
+            if task_instance_rewards(transaction.get("target_id")) or task_provider_rewards(transaction.get("target_id")):
+                raise SettingsStoreError(invalid_code)
+        except ValueError:
+            raise SettingsStoreError(invalid_code) from None
     from v5_server.business.h07_gear_rpc import module_for_kind, validate_transaction
     gear_module = module_for_kind(transaction.get("kind"))
     if gear_module is not None:
@@ -973,7 +1054,7 @@ def _normalize_role_transaction(
             or item_id <= previous_item_id
         ):
             raise SettingsStoreError(invalid_code)
-        if kind not in {"hero_skill", "hero_attribute", "passport_level_buy", "passport_reward"} and item_id not in allowed_role_item_ids:
+        if kind not in {"hero_skill", "hero_attribute", "passport_level_buy", "passport_reward", "passport_level_buy_v2", "passport_reward_v2"} and item_id not in allowed_role_item_ids:
             raise SettingsStoreError("settings-store-value-not-owned")
         normalized_items.append({"id": item_id, "num": item_num})
         previous_item_id = item_id
@@ -981,9 +1062,9 @@ def _normalize_role_transaction(
     required_items = {
         "favor_gift", "trust_gift", "stamina_item", "station_shop_purchase",
         "general_shop_purchase", "hero_exp", "weapon_exp", "hero_one_key",
-        "weapon_one_key", "hero_skill", "hero_attribute", "passport_level_buy",
+        "weapon_one_key", "hero_skill", "hero_attribute", "passport_level_buy", "passport_level_buy_v2",
     }
-    optional_items = {"passport_reward"}
+    optional_items = {"passport_reward", "passport_reward_v2"}
     if (kind in required_items and not normalized_items) or (
         kind not in required_items | optional_items and normalized_items
     ):
@@ -1014,11 +1095,11 @@ def _normalize_role_transaction(
             validate_guide_transaction(transaction)
         except ValueError:
             raise SettingsStoreError(invalid_code) from None
-    if kind == "passport_level_buy" and (
+    if kind in {"passport_level_buy", "passport_level_buy_v2"} and (
             target_id != 1 or len(normalized_items) != 1
             or normalized_items[0]["id"] != 14 or normalized_items[0]["num"] > 70):
         raise SettingsStoreError(invalid_code)
-    if kind == "passport_reward" and (
+    if kind in {"passport_reward", "passport_reward_v2"} and (
             not 33001 <= target_id <= 33070
             or normalized_items not in ([], [{"id": 1, "num": 1}])):
         raise SettingsStoreError(invalid_code)
@@ -1035,6 +1116,12 @@ def _normalize_role_transaction(
     return normalized
 
 
+def equipment_grant_targets():
+    from v5_server.business import h07_equipment, h07_equipment_enchant
+    return (h07_equipment.TRANSACTION_KINDS - {"equip_wear"}
+            | h07_equipment_enchant.TRANSACTION_KINDS | {"equip_decompose"})
+
+
 def _extend_granted_role_targets(targets: dict[str, set[int]], transaction: dict) -> None:
     """Admit only identifiers granted by an earlier normalized acquisition.
 
@@ -1043,7 +1130,90 @@ def _extend_granted_role_targets(targets: dict[str, set[int]], transaction: dict
     A lock/refine request cannot introduce its own ownership capability.
     Hero targets can also be admitted by a prior validated hero acquisition.
     """
-    if transaction["kind"] == "hero_item_use":
+    if transaction['kind'] == 'tower_v1':
+        from . import h09_tower_projector as tower
+        from . import h07_equipment, h07_equipment_enchant
+        from .h08_hero_choice import hero_targets
+        try:
+            tower.validate_intent(transaction)
+            for row in transaction['items']:
+                if row['id'] == 1139:
+                    for kind, ids in hero_targets(1139, allow_choice_templates=True).items():
+                        targets.setdefault(kind, set()).update(ids)
+            allocation = transaction['request']['allocation']
+            equipment_kinds = (h07_equipment.TRANSACTION_KINDS - {'equip_wear'}
+                               | h07_equipment_enchant.TRANSACTION_KINDS | {'equip_decompose'})
+            for namespace, lock_kind, kinds, maximum in (
+                ('equipment', 'equip_lock', equipment_kinds, _UINT32_MAX),
+                ('servant', 'servant_lock', ('servant_lock', 'servant_refine'), _UINT64_MAX),
+            ):
+                next_uid = _capability_max(targets.setdefault(lock_kind, set())) + 1
+                for uid in allocation[namespace + '_uids']:
+                    if type(uid) is not int or uid != next_uid or uid > maximum:
+                        raise ValueError('tower-uid-invalid')
+                    for kind in kinds:
+                        targets.setdefault(kind, set()).add(uid)
+                    next_uid += 1
+        except (ValueError, KeyError, TypeError):
+            raise SettingsStoreError('settings-store-state-invalid') from None
+    elif transaction['kind'] == 'newbie_v3':
+        from . import h09_newbie_v3_projector as modern
+        from . import h09_newbie_v3_data as modern_data
+        from .h08_hero_choice import hero_targets
+        try:
+            modern.validate_intent(transaction)
+            action, body = transaction['request']['action'], transaction['request']['body']
+            if action == modern.ACTION_CLAIM_SIGN:
+                for row in transaction['items']:
+                    if row['id'] in modern_data.SIGN_HERO_ITEM_IDS:
+                        for kind, ids in hero_targets(row['id'], allow_choice_templates=True).items():
+                            targets.setdefault(kind, set()).update(ids)
+            if action == modern.ACTION_CLAIM_LEVEL:
+                reserved = targets.setdefault('servant_lock', set())
+                next_uid = _capability_max(reserved) + 1
+                for uid in body['servant_uids']:
+                    if type(uid) is not int or uid != next_uid or uid > _UINT64_MAX:
+                        raise ValueError('newbie-v3-uid-invalid')
+                    for kind in ('servant_lock', 'servant_refine'):
+                        targets.setdefault(kind, set()).add(uid)
+                    next_uid += 1
+        except (ValueError, KeyError, TypeError):
+            raise SettingsStoreError('settings-store-state-invalid') from None
+    elif transaction['kind'] == 'newbie_sign_claim':
+        from v5_server.business import h09_newbie_sign
+        from v5_server.business.h08_hero_choice import hero_targets
+        try:
+            h09_newbie_sign.validate_intent(transaction)
+            hero_id = h09_newbie_sign.REWARDS[transaction['target_id'] - 1][0]
+            if hero_id in h09_newbie_sign.HEROES:
+                for kind, ids in hero_targets(hero_id, allow_choice_templates=True).items():
+                    targets.setdefault(kind, set()).update(ids)
+        except (ValueError, KeyError, TypeError):
+            raise SettingsStoreError('settings-store-state-invalid') from None
+    elif transaction['kind'] == 'draw_execute':
+        from v5_server.business import h08_draw_queries, h09_draw_rules
+        from v5_server.business.h08_hero_choice import hero_targets
+        try:
+            h08_draw_queries.validate_intent(transaction)
+            hero_ids = set(h09_draw_rules.STANDARD_S + h09_draw_rules.LIMITED_S
+                           + h09_draw_rules.A_HEROES + h09_draw_rules.B_HEROES)
+            for row in transaction['request']['rows']:
+                if type(row) is not dict or type(row.get('id')) is not int:
+                    raise ValueError('draw-row-invalid')
+                if row['id'] in hero_ids:
+                    for kind, ids in hero_targets(row['id'], allow_choice_templates=True).items():
+                        targets.setdefault(kind, set()).update(ids)
+            reserved = targets.setdefault('servant_lock', set())
+            next_uid = _capability_max(reserved) + 1
+            for uid in transaction['request']['servant_uids']:
+                if type(uid) is not int or uid != next_uid or uid > _UINT64_MAX:
+                    raise ValueError('draw-uid-invalid')
+                for kind in ('servant_lock', 'servant_refine'):
+                    targets.setdefault(kind, set()).add(uid)
+                next_uid += 1
+        except (ValueError, KeyError, TypeError):
+            raise SettingsStoreError('settings-store-state-invalid') from None
+    elif transaction["kind"] == "hero_item_use":
         from v5_server.business.h08_hero_choice import earned_hero_targets
         try:
             earned = earned_hero_targets(transaction)
@@ -1051,6 +1221,34 @@ def _extend_granted_role_targets(targets: dict[str, set[int]], transaction: dict
             raise SettingsStoreError("settings-store-state-invalid") from None
         for kind, ids in earned.items():
             targets.setdefault(kind, set()).update(ids)
+    elif transaction["kind"] == "hero_fragment_unlock":
+        from v5_server.business.h07_hero_fragment_exchange import validate_intent
+        from v5_server.business.h08_hero_choice import hero_targets
+        try:
+            validate_intent(transaction)
+            earned = hero_targets(transaction["target_id"], allow_choice_templates=True)
+        except ValueError:
+            raise SettingsStoreError("settings-store-state-invalid") from None
+        for kind, ids in earned.items():
+            targets.setdefault(kind, set()).update(ids)
+        from v5_server.business.h07_archive_texts import ARCHIVE_HERO_IDS
+        from v5_server.business import h07_favor_gifts, h07_role_archive_rules, h07_role_stories
+        hero_id = transaction["target_id"]
+        targets.setdefault("archive_wallpaper_hero", set()).add(hero_id)
+        if hero_id in h07_role_archive_rules.HERO_STORY_REWARDS:
+            targets.setdefault("hero_story_reward", set()).add(hero_id)
+        for archive_id, forms in ARCHIVE_HERO_IDS.items():
+            if hero_id in forms:
+                from v5_server.business.h07_role_collections import allowed_picture_targets
+                pictures = allowed_picture_targets({"hero_info_list": [{"hero_base_info": {"id": hero_id},
+                    "unlock": 1}], "archives": [{"archive_id": archive_id}]})
+                for kind in ("picture_view", "picture_reward"):
+                    targets.setdefault(kind, set()).update(pictures)
+                if archive_id in h07_favor_gifts.supported_archive_ids():
+                    targets.setdefault("favor_gift", set()).add(archive_id)
+                    targets.setdefault("super_story_read", set()).update(
+                        story for story, rule in h07_role_stories.SUPER_STORY_PICTURES.items()
+                        if rule[0] == archive_id)
     elif (transaction["kind"] == "chapter_mainline_clear"
             and transaction["target_id"] == 1030007
             and transaction["request"]["first_clear"]):
@@ -1071,38 +1269,66 @@ def _extend_granted_role_targets(targets: dict[str, set[int]], transaction: dict
         # Capabilities retain consumed identifiers. A later drop therefore
         # cannot reuse the highest UID after that equipment was melted.
         reserved = targets.setdefault("equip_lock", set())
-        next_uid = max(reserved, default=0) + 1
+        next_uid = _capability_max(reserved) + 1
         for uid in transaction["request"]["new_equip_ids"]:
             if uid != next_uid:
                 raise SettingsStoreError("settings-store-state-invalid")
             for kind in kinds:
                 targets.setdefault(kind, set()).add(uid)
             next_uid += 1
+    elif transaction["kind"] in ('mainline_instance_reward', 'pt_scroll_battle'):
+        from v5_server.business import h07_equipment, h07_equipment_enchant
+        kinds = (h07_equipment.TRANSACTION_KINDS - {'equip_wear'}
+                 | h07_equipment_enchant.TRANSACTION_KINDS | {'equip_decompose'})
+        reserved = targets.setdefault('equip_lock', set())
+        next_uid = _capability_max(reserved) + 1
+        for uid in transaction['request']['equipment_uids']:
+            if type(uid) is not int or uid != next_uid or uid > _UINT32_MAX:
+                raise SettingsStoreError('settings-store-state-invalid')
+            for kind in kinds:
+                targets.setdefault(kind, set()).add(uid)
+            next_uid += 1
+    elif transaction["kind"] == "sphero_battle_v1":
+        equipment_uids = transaction["request"].get("equipment_uids", [])
+        if type(equipment_uids) is not list:
+            raise SettingsStoreError("settings-store-state-invalid")
+        if equipment_uids:
+            from v5_server.business import h07_equipment, h07_equipment_enchant
+            kinds = (h07_equipment.TRANSACTION_KINDS - {"equip_wear"}
+                     | h07_equipment_enchant.TRANSACTION_KINDS | {"equip_decompose"})
+            reserved = targets.setdefault("equip_lock", set())
+            next_uid = _capability_max(reserved) + 1
+            for uid in equipment_uids:
+                if type(uid) is not int or uid != next_uid or uid > _UINT32_MAX:
+                    raise SettingsStoreError("settings-store-state-invalid")
+                for kind in kinds:
+                    targets.setdefault(kind, set()).add(uid)
+                next_uid += 1
     elif transaction["kind"] == "servant_merge":
         reserved = targets.setdefault("servant_lock", set())
         uid = transaction["request"]["new_uid"]
-        if (type(uid) is not int or uid != max(reserved, default=0) + 1
+        if (type(uid) is not int or uid != _capability_max(reserved) + 1
                 or uid > 0xFFFFFFFFFFFFFFFF):
             raise SettingsStoreError("settings-store-state-invalid")
         for kind in ("servant_lock", "servant_refine"):
             targets.setdefault(kind, set()).add(uid)
     elif transaction["kind"] in {
             "configured_shop_purchase", "daily_shop_assets_buy", "asset_item_use",
-            "newbie_level_reward"}:
+            "newbie_level_reward", "task_instance_reward"}:
         reserved = targets.setdefault("servant_lock", set())
-        next_uid = max(reserved, default=0) + 1
+        next_uid = _capability_max(reserved) + 1
         for uid in transaction["request"]["servant_uids"]:
             if type(uid) is not int or uid != next_uid or uid > 0xFFFFFFFFFFFFFFFF:
                 raise SettingsStoreError("settings-store-state-invalid")
             for kind in ("servant_lock", "servant_refine"):
                 targets.setdefault(kind, set()).add(uid)
             next_uid += 1
-        if transaction["kind"] in {"daily_shop_assets_buy", "asset_item_use"}:
-            from v5_server.business import h07_equipment, h07_equipment_enchant
-            kinds = (h07_equipment.TRANSACTION_KINDS - {"equip_wear"}
-                     | h07_equipment_enchant.TRANSACTION_KINDS | {"equip_decompose"})
+        if (transaction["kind"] in {"daily_shop_assets_buy", "asset_item_use", "task_instance_reward"}
+                or (transaction["kind"] == "configured_shop_purchase"
+                    and "equipment_uids" in transaction["request"])):
+            kinds = equipment_grant_targets()
             equipment_reserved = targets.setdefault("equip_lock", set())
-            next_uid = max(equipment_reserved, default=0) + 1
+            next_uid = _capability_max(equipment_reserved) + 1
             for uid in transaction["request"]["equipment_uids"]:
                 if type(uid) is not int or uid != next_uid or uid > _UINT32_MAX:
                     raise SettingsStoreError("settings-store-state-invalid")
@@ -1116,6 +1342,11 @@ def _extend_granted_role_targets(targets: dict[str, set[int]], transaction: dict
             targets.setdefault("mail_delete", set()).add(transaction["mail_id"])
     elif transaction["kind"] == "gm_message":
         targets.setdefault("gm_chat_read", set()).add(transaction["message_id"])
+
+
+def _capability_max(values):
+    maximum = getattr(values, 'maximum', None)
+    return maximum if type(maximum) is int else max(values, default=0)
 
 
 def _validate_role_transactions(
@@ -1138,6 +1369,25 @@ def _validate_role_transactions(
         )
         if item["timestamp"] < previous_timestamp:
             raise SettingsStoreError("settings-store-state-invalid")
+        if item['kind'] == 'chapter_map_advance':
+            from v5_server.business.h08_chapter_v2_map import validate_advance_chain
+            try:
+                validate_advance_chain(normalized[-2] if len(normalized) > 1 else None,
+                                       normalized[-1] if normalized else None, item)
+            except ValueError:
+                raise SettingsStoreError('settings-store-state-invalid') from None
+        if item['kind'] == 'mainline_instance_reward':
+            from v5_server.business.h08_item_grants import validate_mainline_instance_pair
+            try:
+                validate_mainline_instance_pair(normalized[-1] if normalized else None, item)
+            except ValueError:
+                raise SettingsStoreError('settings-store-state-invalid') from None
+        if item['kind'] == 'hero_proficiency':
+            from v5_server.business.h07_role_transactions import validate_proficiency_pair
+            try:
+                validate_proficiency_pair(normalized[-1] if normalized else None, item)
+            except ValueError:
+                raise SettingsStoreError('settings-store-state-invalid') from None
         normalized.append(item)
         _extend_granted_role_targets(targets, item)
         previous_timestamp = item["timestamp"]
@@ -2117,6 +2367,25 @@ class SettingsStore:
                         allowed_role_item_ids=self._allowed_role_item_ids,
                         invalid_code="settings-store-role-transaction-invalid",
                     )
+                    if item['kind'] == 'chapter_map_advance':
+                        from v5_server.business.h08_chapter_v2_map import validate_advance_chain
+                        try:
+                            validate_advance_chain(normalized[-2] if len(normalized) > 1 else None,
+                                                   normalized[-1] if normalized else None, item)
+                        except ValueError:
+                            raise SettingsStoreError('settings-store-role-transaction-invalid') from None
+                    if item['kind'] == 'mainline_instance_reward':
+                        from v5_server.business.h08_item_grants import validate_mainline_instance_pair
+                        try:
+                            validate_mainline_instance_pair(normalized[-1] if normalized else None, item)
+                        except ValueError:
+                            raise SettingsStoreError('settings-store-role-transaction-invalid') from None
+                    if item['kind'] == 'hero_proficiency':
+                        from v5_server.business.h07_role_transactions import validate_proficiency_pair
+                        try:
+                            validate_proficiency_pair(normalized[-1] if normalized else None, item)
+                        except ValueError:
+                            raise SettingsStoreError('settings-store-role-transaction-invalid') from None
                     normalized.append(item)
                     _extend_granted_role_targets(targets, item)
                 previous = (state["role_transactions"][-1]["timestamp"]

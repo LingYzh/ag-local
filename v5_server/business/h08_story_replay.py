@@ -18,6 +18,10 @@ TASK_TRANSACTION_KINDS = frozenset({"chapter_battle", "chapter_mainline_clear"})
 RESULT_ONLY_RESPONSE = True
 RPC_SPECS: dict = {}
 EXTRA_PROVIDER_COMMANDS = (46011,)
+LEGACY_MAINLINE_STORY_REPLAY_FALLBACKS = frozenset({
+    1030306, 1010601, 1010607, 1010811,
+    1010911, 1010912, 1011001, 1011018, 1011019,
+})
 _UINT32_MAX = 0xFFFF_FFFF
 _UINT64_MAX = 0xFFFF_FFFF_FFFF_FFFF
 _FATIGUE_COMMAND = 15009
@@ -29,12 +33,58 @@ _CHAPTER_CLEAR_TASKS = frozenset({6002, 6004})
 # Never expand this set: historical chapter_battle intents retain the original
 # cost/EXP semantics even after the official first-clear contract is enabled.
 LEGACY_BATTLE_STAGES = frozenset(range(1030001, 1030007))
+RESURRECTION_STAGES = frozenset(
+    stage_id for stage_id, row in rules.MAINLINE_STAGES.items()
+    if row.get("resurrection_cost", 0) > 0
+)
+RESURRECTION_STAR_STAGES = frozenset(
+    stage_id for stage_id, row in rules.MAINLINE_STAGES.items()
+    if any(condition[0] in (13, 14) for condition in row.get("star_conditions", ()))
+)
+RESURRECTION_REPORT_STAGES = RESURRECTION_STAGES | RESURRECTION_STAR_STAGES
+HIT_COUNT_STAGES = frozenset(stage for stage, row in rules.ordinary.STAGE_RULES.items()
+                             if any(cond[0] == 3 for cond in row["star_conditions"]))
+CHAPTER_FIVE_RESURRECTION_STAGES = frozenset(
+    stage_id for stage_id in RESURRECTION_STAGES
+    if 1030501 <= stage_id <= 1030508
+)
+CHAPTER_SIX_RESURRECTION_STAGES = frozenset(
+    stage_id for stage_id in RESURRECTION_STAGES
+    if 1010601 <= stage_id <= 1010613
+)
+CHAPTER_SEVEN_EIGHT_RESURRECTION_STAGES = frozenset(
+    stage_id for stage_id in RESURRECTION_STAGES
+    if 1010701 <= stage_id <= 1010811
+)
+CHAPTER_SEVEN_EIGHT_RESURRECTION_REPORT_STAGES = frozenset(
+    stage_id for stage_id in RESURRECTION_REPORT_STAGES
+    if 1010701 <= stage_id <= 1010811
+)
+CHAPTER_NINE_TEN_RESURRECTION_REPORT_STAGES = frozenset(
+    stage_id for stage_id in RESURRECTION_REPORT_STAGES
+    if 1010901 <= stage_id <= 1011019
+)
+CHAPTER_ELEVEN_RESURRECTION_REPORT_STAGES = frozenset(
+    stage_id for stage_id in RESURRECTION_REPORT_STAGES if 1011101 <= stage_id <= 1011119
+)
+MISSING_RESURRECTION_ZERO_STAGES = (
+    CHAPTER_FIVE_RESURRECTION_STAGES | CHAPTER_SIX_RESURRECTION_STAGES
+    | CHAPTER_SEVEN_EIGHT_RESURRECTION_REPORT_STAGES
+    | CHAPTER_NINE_TEN_RESURRECTION_REPORT_STAGES
+    | CHAPTER_ELEVEN_RESURRECTION_REPORT_STAGES
+    | (RESURRECTION_REPORT_STAGES & rules.ordinary.BATTLES.keys())
+)
 
 RULES_DOCUMENT = {
     "format": 3,
     "story_rules_sha256": rules.RULES_SHA256,
     "prologue_rules_sha256": prologue_rules.RULES_SHA256,
     "owned_hero_growth_rules_sha256": growth_rules.RULES_SHA256,
+    "chapter_eleven_fall_count": {
+        "stage_id": 1011118,
+        "condition": [10, 8],
+        "policy": "opcode 132 nested field 6, omitted scalar zero on a validated report; old transactions without a counter retain an unmet star",
+    },
     "chapter_battle_policy": {
         "stages": sorted(LEGACY_BATTLE_STAGES),
         "successful_outcome_only": 1,
@@ -56,12 +106,45 @@ RULES_DOCUMENT = {
         "stages": sorted(rules.MAINLINE_STAGES),
         "first_clear": "validated against current 24009; rewards/cost/EXP once",
         "replay": "clear/stars only; no stamina, EXP or drops",
+        "legacy_replay_fallback_stages": sorted(LEGACY_MAINLINE_STORY_REPLAY_FALLBACKS),
+        "completed_mainline_replay_fallback_stages": sorted(rules.LEGACY_MAINLINE_REPLAY_FALLBACKS),
+        "prerequisite_lookup": "unconfigured IDs listed by trusted mainline prerequisite rules may read one existing validated 24009 row; these IDs do not become battle targets",
         "unknown_reward_route": "reject before spending or progress mutation",
         "combat_clear_tasks": {task_id: 1 for task_id in sorted(_CHAPTER_CLEAR_TASKS)},
         "combat_clear_assignment_cfg_sha256": "732fa4fca90d5422097eac5f947f103dc4c892741d61d869c9dbc6307c097612",
         "combat_clear_task_basis": "AssignmentCfg condition 402 parameter 0, plus observed first/repeat deltas for the bounded combat stages",
         "combat_clear_task_policy": "successful bounded combat first clears and repeats; pure stories have no event; preserve legacy chapter_battle semantics",
         "owned_hero_exp": "1030108 first clear adds configured EXP to raw cumulative EXP up to global maximum, and derives level capped by current break; trial heroes and repeats are unchanged",
+        "resurrection_policy": {
+            stage_id: {"report_field": 9, "item_id": 2, "fee_each": rules.MAINLINE_STAGES[stage_id].get("resurrection_cost", 0),
+                      "successful_replay_charges": True,
+                      "charge_only_when_fee_configured": True,
+                      "missing_report_field": (
+                          "zero only on a structurally complete Chapter 5 ordinary battle UDP report"
+                          if stage_id in CHAPTER_FIVE_RESURRECTION_STAGES else
+                          "zero only on a structurally complete Chapter 6 ordinary battle UDP report"
+                          if stage_id in CHAPTER_SIX_RESURRECTION_STAGES else
+                          "zero only on a structurally complete Chapter 7/8 ordinary battle UDP report"
+                          if stage_id in CHAPTER_SEVEN_EIGHT_RESURRECTION_REPORT_STAGES else
+                          "zero only on a structurally complete Chapter 9/10 ordinary battle UDP report"
+                          if stage_id in CHAPTER_NINE_TEN_RESURRECTION_REPORT_STAGES else
+                          "zero only on a structurally complete Chapter 11 ordinary battle UDP report"
+                          if stage_id in CHAPTER_ELEVEN_RESURRECTION_REPORT_STAGES else
+                          "unknown; reject settlement rather than assume zero"
+                      ),
+                      "condition_13": "resurrect_times == 0",
+                      "condition_14": "resurrect_times <= configured limit"}
+            for stage_id in sorted(RESURRECTION_REPORT_STAGES)
+        },
+        "resurrection_fee_stages": sorted(RESURRECTION_STAGES),
+        "resurrection_star_stages": sorted(RESURRECTION_STAR_STAGES),
+        "chapter_five_missing_resurrection_zero_stages": sorted(CHAPTER_FIVE_RESURRECTION_STAGES),
+        "chapter_six_missing_resurrection_zero_stages": sorted(CHAPTER_SIX_RESURRECTION_STAGES),
+        "chapter_seven_eight_missing_resurrection_zero_stages": sorted(CHAPTER_SEVEN_EIGHT_RESURRECTION_REPORT_STAGES),
+        "chapter_nine_ten_missing_resurrection_zero_stages": sorted(CHAPTER_NINE_TEN_RESURRECTION_REPORT_STAGES),
+        "chapter_eleven_missing_resurrection_zero_stages": sorted(CHAPTER_ELEVEN_RESURRECTION_REPORT_STAGES),
+        "resurrection_count_policy": "parse and validate field 9 for either configured resurrection fees or star condition 13/14; charge item 2 only when resurrection_cost is configured",
+        "resurrection_fee_atomicity": "insufficient item_id 2 rejects the whole settlement before progress, stamina, EXP, or rewards commit",
     },
 }
 RULES_SHA256 = sha256(json.dumps(
@@ -113,8 +196,13 @@ def _legal_battle_provider(provider: object) -> bool:
     return True
 
 
-def _battle_progress_entry(provider: object, stage_id: object) -> tuple[dict, int | None] | None:
-    if (type(stage_id) is not int or stage_id not in (set(prologue_rules.STAGES) | set(rules.MAINLINE_STAGES))
+def _battle_progress_entry(provider: object, stage_id: object, *,
+                           allow_unconfigured: bool = False,
+                           require_existing: bool = False) -> tuple[dict, int | None] | None:
+    if (type(stage_id) is not int
+            or (not allow_unconfigured
+                and stage_id not in (set(prologue_rules.STAGES) | set(rules.MAINLINE_STAGES)))
+            or not _uint(stage_id, minimum=1)
             or not _legal_battle_provider(provider)):
         return None
     rows = provider["user_chapter_list"]
@@ -123,6 +211,8 @@ def _battle_progress_entry(provider: object, stage_id: object) -> tuple[dict, in
     if len(matches) > 1:
         return None
     if not matches:
+        if require_existing:
+            return None
         return ({"id": stage_id, "clear_times": 0, "star_list": [0, 0, 0]}, None)
     index, source = matches[0]
     stars = source.get("star_list", [])
@@ -153,9 +243,26 @@ def can_enter_battle(values: object, stage_id: object) -> bool:
     stage = rules.MAINLINE_STAGES.get(stage_id, prologue_rules.STAGES.get(stage_id))
     if stage is None:
         return False
+    if (stage_id in rules.LEGACY_MAINLINE_REPLAY_FALLBACKS
+            and target[0]["clear_times"] > 0):
+        return True
+    if stage_id in rules._CHAPTER19_SUPPORTED or stage_id in rules._V2_SUPPORTED:
+        user = values.get(12009)
+        required_level = (rules._V2_SUPPORTED[stage_id]['level'] if stage_id in rules._V2_SUPPORTED else 60)
+        if type(user) is not dict or type(user.get('user_level')) is not int or user['user_level'] < required_level:
+            return False
     prerequisites = stage["prerequisites"] + rules.MAINLINE_CHAPTER_PREREQUISITES.get(stage_id, ())
     for prerequisite in prerequisites:
         progress = _battle_progress_entry(provider, prerequisite)
+        if progress is None and ((stage_id in rules._V2_SUPPORTED and prerequisite == 1032228)
+                                 or (stage_id in rules._CHAPTER19_SUPPORTED and prerequisite == 1031830)):
+            matches = [row for row in provider['user_chapter_list'] if row['id'] == prerequisite]
+            if len(matches) == 1:
+                progress = (matches[0], None)
+        elif progress is None and stage_id in rules.MAINLINE_STAGES:
+            progress = _battle_progress_entry(
+                provider, prerequisite, allow_unconfigured=True, require_existing=True,
+            )
         if progress is None or progress[0]["clear_times"] < 1:
             return False
     return True
@@ -224,8 +331,17 @@ def make_battle_transaction(stage_id: int, battle_id: int, outcome: int,
 
 def make_mainline_transaction(values: dict, stage_id: int, battle_id: int,
                               outcome: int, elapsed_ms: int, dead_count: int,
-                              now: int, *, hero_ids: tuple[int, ...] = ()) -> dict | None:
+                              now: int, *, hero_ids: tuple[int, ...] = (),
+                              resurrect_times: int | None = None, fall_down_num: int | None = None,
+                              hit_count: int | None = None) -> dict | None:
     if stage_id not in rules.MAINLINE_STAGES or not can_enter_battle(values, stage_id):
+        return None
+    if stage_id in RESURRECTION_REPORT_STAGES:
+        if not _uint(resurrect_times):
+            return None
+    elif resurrect_times is None:
+        resurrect_times = 0
+    if not _uint(resurrect_times):
         return None
     row = battle_progress(values[PROVIDER_COMMAND], stage_id)
     if row is None:
@@ -236,13 +352,20 @@ def make_mainline_transaction(values: dict, stage_id: int, battle_id: int,
             servant_uid = _next_servant_uid(values)
         except ValueError:
             return None
+    request = {"battle_id": battle_id, "outcome": outcome,
+               "elapsed_ms": elapsed_ms, "dead_count": dead_count,
+               "first_clear": row["clear_times"] == 0,
+               "hero_ids": list(hero_ids), "servant_uid": servant_uid}
+    if stage_id in RESURRECTION_REPORT_STAGES:
+        request["resurrect_times"] = resurrect_times
+    if fall_down_num is not None:
+        request["fall_down_num"] = fall_down_num
+    if stage_id in HIT_COUNT_STAGES:
+        request["hit_count"] = hit_count
     transaction = {
         "kind": "chapter_mainline_clear", "target_id": stage_id, "items": [],
         "timestamp": now,
-        "request": {"battle_id": battle_id, "outcome": outcome,
-                    "elapsed_ms": elapsed_ms, "dead_count": dead_count,
-                    "first_clear": row["clear_times"] == 0,
-                    "hero_ids": list(hero_ids), "servant_uid": servant_uid},
+        "request": request,
     }
     try:
         validate_intent(transaction)
@@ -274,6 +397,16 @@ def validate_intent(transaction: object) -> None:
         fields = {"battle_id", "outcome", "elapsed_ms", "dead_count"}
         if new:
             fields |= {"first_clear", "hero_ids", "servant_uid"}
+            if type(target_id) is int and target_id in RESURRECTION_REPORT_STAGES:
+                fields.add("resurrect_times")
+            if target_id == 1011118 and type(request) is dict and "fall_down_num" in request:
+                fields.add("fall_down_num")
+                if not _uint(request["fall_down_num"]):
+                    _fail("battle-fall-count-invalid")
+            if type(target_id) is int and target_id in HIT_COUNT_STAGES:
+                fields.add("hit_count")
+                if type(request) is not dict or not _uint(request.get("hit_count")):
+                    _fail("battle-hit-count-invalid")
         if (type(target_id) is not int or target_id not in (rules.MAINLINE_STAGES if new else LEGACY_BATTLE_STAGES)
                 or type(request) is not dict
                 or set(request) != fields
@@ -284,26 +417,74 @@ def validate_intent(transaction: object) -> None:
             _fail("battle-intent-invalid")
         if new:
             heroes = request["hero_ids"]
+            from v5_server.business.h08_chapter19_map import OWNED_STAGES
+            from v5_server.business.h08_chapter_v2_map import OWNED_STAGES as V2_OWNED_STAGES
+            hybrid_stages = prologue_rules.CHAPTER_MAINLINE_HYBRID_STAGES
+            owned_stages = ({1030108, 1030109} | OWNED_STAGES | V2_OWNED_STAGES
+                            | prologue_rules.CHAPTER_MAINLINE_OWNED_STAGES)
+            hybrid_open_slots = prologue_rules.CHAPTER_MAINLINE_OPEN_SLOTS
             if (type(request["first_clear"]) is not bool or type(heroes) is not list
                     or len(heroes) > 3
                     or any(not _uint(hero_id, minimum=1) for hero_id in heroes)
                     or len(set(heroes)) != len(heroes)
                     or not _uint(request["servant_uid"], maximum=_UINT64_MAX)
                     or (bool(request["servant_uid"]) != (target_id == 1030101 and request["first_clear"]))
-                    or target_id != 1030108 and heroes
-                    or target_id == 1030108 and not heroes):
+                    or target_id not in (owned_stages | hybrid_stages) and heroes
+                    or target_id in owned_stages and not heroes
+                    or target_id in hybrid_stages
+                    and len(heroes) > hybrid_open_slots[target_id]):
                 _fail("mainline-intent-invalid")
+            if (target_id in RESURRECTION_REPORT_STAGES
+                    and not _uint(request.get("resurrect_times"))):
+                _fail("mainline-resurrection-invalid")
         return
     _fail("intent-kind-invalid")
 
 
-def battle_stars(outcome: int, elapsed_ms: int, dead_count: int, *, stage_id: int | None = None) -> list[dict[str, int]]:
+def battle_stars(outcome: int, elapsed_ms: int, dead_count: int, *,
+                 stage_id: int | None = None,
+                 resurrect_times: int | None = None, fall_down_num: int | None = None,
+                 hit_count: int | None = None) -> list[dict[str, int]]:
     """Build the observed 54033 star results for either win or quit reports."""
     if (type(outcome) is not int or outcome not in (1, 3)
             or not _uint(elapsed_ms) or not _uint(dead_count)):
         _fail("battle-report-invalid")
     seconds = elapsed_ms // 1000
     stage = rules.MAINLINE_STAGES.get(stage_id, {})
+    if stage_id in RESURRECTION_REPORT_STAGES:
+        if not _uint(resurrect_times):
+            _fail("battle-resurrection-unreported")
+    elif resurrect_times is None:
+        resurrect_times = 0
+    if "star_conditions" in stage:
+        if not _uint(resurrect_times):
+            _fail("battle-resurrection-invalid")
+        result = []
+        for index, condition in enumerate(stage["star_conditions"]):
+            kind = condition[0]
+            if kind == 8:
+                achieved = outcome == 1
+            elif kind == 1:
+                achieved = dead_count <= condition[1]
+            elif kind == 2:
+                achieved = dead_count == 0
+            elif kind == 3:
+                achieved = _uint(hit_count) and hit_count <= condition[1]
+            elif kind == 13:
+                achieved = resurrect_times == 0
+            elif kind == 14:
+                achieved = resurrect_times <= condition[1]
+            elif kind == 4:
+                achieved = elapsed_ms <= condition[1] * 1000
+            elif kind == 10 and stage_id == 1011118:
+                # Older transactions did not record falls and keep their original result.
+                achieved = _uint(fall_down_num) and fall_down_num <= condition[1]
+            else:
+                _fail("star-condition-unsupported")
+            achieved = bool(outcome == 1 and achieved)
+            result.append({"star_id": 101 + index, "now_progress": int(achieved),
+                           "need_progress": 1, "is_achieve": int(achieved)})
+        return result
     limit = stage.get("seconds", 300)
     result = [
         {"star_id": 101, "now_progress": outcome, "need_progress": 1,
@@ -338,8 +519,12 @@ def task_progress(transaction: object, refunds: object) -> dict[int, int]:
             if transaction["kind"] == "chapter_mainline_clear" and transaction["request"]["first_clear"]
             else 10 if transaction["kind"] == "chapter_battle" else 0)
     result = {task_id: cost for task_id in _CHAPTER_BATTLE_TASKS} if cost else {}
+    from v5_server.business.h08_chapter19_map import TRIAL_STAGES, OWNED_STAGES
+    from v5_server.business.h08_chapter_v2_map import TRIAL_STAGES as V2_TRIAL_STAGES, OWNED_STAGES as V2_OWNED_STAGES
     if (transaction["kind"] == "chapter_mainline_clear"
-            and rules.MAINLINE_STAGES[transaction["target_id"]]["stars"] == 3):
+            and (rules.MAINLINE_STAGES[transaction["target_id"]]["stars"] == 3
+                 or transaction['target_id'] in TRIAL_STAGES or transaction['target_id'] in OWNED_STAGES
+                 or transaction['target_id'] in V2_TRIAL_STAGES or transaction['target_id'] in V2_OWNED_STAGES)):
         result.update({task_id: 1 for task_id in _CHAPTER_CLEAR_TASKS})
     return result
 
@@ -469,7 +654,14 @@ def mainline_fragment_notifications(transaction: dict, own: dict, before: dict |
 
 def _mainline_owned_exp(transaction: dict, own: dict) -> dict:
     request = transaction["request"]
-    if transaction["target_id"] != 1030108 or not request["first_clear"]:
+    from v5_server.business.h08_chapter19_map import OWNED_STAGES
+    from v5_server.business.h08_chapter_v2_map import OWNED_STAGES as V2_OWNED_STAGES
+    from v5_server.business.h08_prologue_rules import (
+        CHAPTER_MAINLINE_OWNED_STAGES, CHAPTER_MAINLINE_HYBRID_STAGES,
+    )
+    if transaction["target_id"] not in (
+            {1030108, 1030109} | OWNED_STAGES | V2_OWNED_STAGES
+            | CHAPTER_MAINLINE_OWNED_STAGES | CHAPTER_MAINLINE_HYBRID_STAGES) or not request["first_clear"]:
         return own
     from v5_server.business.h07_character_growth import _level_for_exp
     growth = growth_rules
@@ -573,7 +765,11 @@ class Projector:
         rows[indexes[0]] = row
         trial = copy(self) if shared else deepcopy(self)
         trial._provider = provider
-        trial._settled_battles = dict(self._settled_battles)
+        if type(self._settled_battles) is dict:
+            trial._settled_battles = dict(self._settled_battles)
+        else:
+            from v5_server.business.h09_runtime_state import copy_index
+            trial._settled_battles = copy_index(self._settled_battles)
         trial._settled_battles[battle_id] = signature
         trial._response = {"result": 0}
         trial._provider_updates = {}
@@ -608,12 +804,21 @@ class Projector:
         battle_id = request["battle_id"]
         signature = (transaction["kind"], stage_id, transaction["timestamp"],
                      request["outcome"], request["elapsed_ms"], request["dead_count"])
+        if "resurrect_times" in request:
+            signature += (request["resurrect_times"],)
+        if "fall_down_num" in request:
+            signature += (request["fall_down_num"],)
+        if "hit_count" in request:
+            signature += (request["hit_count"],)
         previous = self._settled_battles.get(battle_id)
         if previous is not None:
             _fail("battle-duplicate" if previous == signature else "battle-conflict")
 
+        resurrect_times = request.get("resurrect_times", 0)
         stars = battle_stars(request["outcome"], request["elapsed_ms"], request["dead_count"],
-                             stage_id=stage_id if mainline else None)
+                             stage_id=stage_id if mainline else None,
+                             resurrect_times=resurrect_times, fall_down_num=request.get("fall_down_num"),
+                             hit_count=request.get("hit_count"))
         row["clear_times"] += 1
         row["star_list"] = [
             int(bool(row["star_list"][index]) or (index < len(stars) and bool(stars[index]["is_achieve"])))
@@ -627,7 +832,11 @@ class Projector:
 
         trial = copy(self) if shared else deepcopy(self)
         trial._provider = provider
-        trial._settled_battles = dict(self._settled_battles)
+        if type(self._settled_battles) is dict:
+            trial._settled_battles = dict(self._settled_battles)
+        else:
+            from v5_server.business.h09_runtime_state import copy_index
+            trial._settled_battles = copy_index(self._settled_battles)
         trial._settled_battles[battle_id] = signature
         trial._response = {"result": 0}
         trial._provider_updates = {}
@@ -645,24 +854,34 @@ class Projector:
         stage = rules.MAINLINE_STAGES[stage_id] if mainline else prologue_rules.STAGES[stage_id]
         cost = stage["cost"] if not mainline or first_clear else 0
         exp_reward = account_experience_reward(transaction)
-        if mainline and not cost and not exp_reward:
+        resurrection_fee = (stage.get("resurrection_cost", 0) * resurrect_times
+                            if mainline else 0)
+        if resurrection_fee > _UINT32_MAX:
+            _fail("resurrection-fee-overflow")
+        if mainline and not cost and not exp_reward and not resurrection_fee:
             return trial, own_candidate, {}, {}
 
-        fatigue_source = (self._fatigue_provider if self._fatigue_provider is not None
-                          else values.get(_FATIGUE_COMMAND))
-        if (type(fatigue_source) is not dict
-                or not _uint(fatigue_source.get("last_fatigue_recover_time"))):
-            _fail("fatigue-provider-invalid")
-        if transaction["timestamp"] < fatigue_source["last_fatigue_recover_time"]:
-            _fail("fatigue-clock-stale")
-        fatigue_provider = deepcopy(fatigue_source)
-        fatigue_provider["last_fatigue_recover_time"] = transaction["timestamp"]
-
-        fatigue_refund = _level_up_fatigue_refund(values, exp_reward)
-        trial._fatigue_provider = fatigue_provider
-        trial._fatigue_dirty = True
-        refunds = {4: fatigue_refund} if fatigue_refund else {}
-        return trial, own_candidate, {4: cost} if cost else {}, refunds
+        refunds = {}
+        costs = {}
+        if cost or exp_reward:
+            fatigue_source = (self._fatigue_provider if self._fatigue_provider is not None
+                              else values.get(_FATIGUE_COMMAND))
+            if (type(fatigue_source) is not dict
+                    or not _uint(fatigue_source.get("last_fatigue_recover_time"))):
+                _fail("fatigue-provider-invalid")
+            if transaction["timestamp"] < fatigue_source["last_fatigue_recover_time"]:
+                _fail("fatigue-clock-stale")
+            fatigue_provider = deepcopy(fatigue_source)
+            fatigue_provider["last_fatigue_recover_time"] = transaction["timestamp"]
+            fatigue_refund = _level_up_fatigue_refund(values, exp_reward)
+            trial._fatigue_provider = fatigue_provider
+            trial._fatigue_dirty = True
+            refunds = {4: fatigue_refund} if fatigue_refund else {}
+            if cost:
+                costs[4] = cost
+        if resurrection_fee:
+            costs[2] = resurrection_fee
+        return trial, own_candidate, costs, refunds
 
     def preview(self, transaction: object, own: object, values: object,
                 *, shared: bool = False) -> tuple["Projector", dict, dict[int, int], dict[int, int]]:
@@ -685,8 +904,13 @@ class Projector:
             from v5_server.business import h07_task_rewards
             next_balances, next_sources = dict(balances), dict(sources)
             for item_id, cost in costs.items():
-                if next_sources.get(item_id) != _FATIGUE_COMMAND or not _uint(next_balances.get(item_id)) or next_balances[item_id] < cost:
-                    _fail("fatigue-insufficient")
+                expected_source = (_FATIGUE_COMMAND if item_id == 4
+                                  else rules.MAINLINE_ITEM_SOURCES.get(item_id))
+                if (expected_source is None or next_sources.get(item_id) != expected_source
+                        or not _uint(next_balances.get(item_id))):
+                    _fail("fatigue-source-invalid" if item_id == 4 else "inventory-source-invalid")
+                if next_balances[item_id] < cost:
+                    _fail("fatigue-insufficient" if item_id == 4 else "currency-insufficient")
                 next_balances[item_id] -= cost
             rewards = mainline_rewards(transaction)
             for item_id, amount in list(refunds.items()) + [(row["id"], row["num"]) for row in rewards]:
@@ -760,8 +984,19 @@ __all__ = [
     "NO_TASK_EFFECT",
     "PROVIDER_COMMAND",
     "RESULT_ONLY_RESPONSE",
+    "RESURRECTION_STAGES",
+    "RESURRECTION_STAR_STAGES",
+    "RESURRECTION_REPORT_STAGES",
+    "CHAPTER_FIVE_RESURRECTION_STAGES",
+    "CHAPTER_SIX_RESURRECTION_STAGES",
+    "CHAPTER_SEVEN_EIGHT_RESURRECTION_STAGES",
+    "CHAPTER_SEVEN_EIGHT_RESURRECTION_REPORT_STAGES",
+    "CHAPTER_NINE_TEN_RESURRECTION_REPORT_STAGES",
+    "CHAPTER_ELEVEN_RESURRECTION_REPORT_STAGES",
+    "MISSING_RESURRECTION_ZERO_STAGES",
     "RULES_DOCUMENT",
     "RULES_SHA256",
+    "LEGACY_MAINLINE_STORY_REPLAY_FALLBACKS",
     "RPC_SPECS",
     "TASK_TRANSACTION_KINDS",
     "TRANSACTION_KINDS",

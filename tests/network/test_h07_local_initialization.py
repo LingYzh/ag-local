@@ -4,6 +4,7 @@ import asyncio
 import copy
 import hashlib
 import json
+from dataclasses import replace
 from pathlib import Path
 import sys
 import unittest
@@ -75,15 +76,18 @@ def _initialization_context():
     manifest["handlers"] = dict(manifest["handlers"])
     manifest["handlers"]["sdk"] = list(initialization.HANDLERS)
     manifest["handlers"]["gateway"] = [10038, 10050]
-    manifest["handlers"]["authentication"] = [10042, 10200, 10050, 32108, 12026, 14034, 32132, 19036, 27012, 38014, 38016, 32054, 14042, 14102, 32044, 14046, 32016, 30002, 30008, 30020, 30014, 30022, 14106, 14108, 12002, 14104, 73020, 73016, 11010, 34024, 73012, 73014, 14100, 52004, 52014, 71106, 71108, 71114, 28010, 28014, 28016, 12046, 15016, 17012, 67012, 20012, 30004, 14036, 46018, 14030, 14044, 34030, 34032, 34036]
+    source_admission = initialization_controller.source_admission
+    manifest["handlers"]["authentication"] = list(
+        source_admission.CORE_AUTHENTICATION_HANDLERS
+    )
+    manifest["modules"] = {
+        name: {
+            "path": str((ROOT / relative_path).resolve()),
+            "sha256": hashlib.sha256((ROOT / relative_path).read_bytes()).hexdigest(),
+        }
+        for name, relative_path in initialization_controller.MODULE_PATHS.items()
+    }
     manifest["artifacts"] = dict(manifest["artifacts"])
-    manifest["handlers"]["authentication"].extend([12112, 14014, 46016, 34034, 14120])
-    manifest["handlers"]["authentication"].extend(_GEAR_HANDLERS)
-    manifest["handlers"]["authentication"].extend((50002, 50018, 14026, 14028, 14038, 14040, 50008, 50010, 50012, 13026, 13036, 13038, 13040, 63002, 63010, 43002, 43004))
-    manifest["handlers"]["authentication"].append(35014)
-    manifest["handlers"]["authentication"].extend((54030, 54032, 54300, 54034, 17018, 24014, 13054))
-    manifest["handlers"]["authentication"].extend((54038, 15024, 19030, 32042, 56002, 44016, 44024, 42004, 42002, 69002, 32012, 32014, 32032, 32034, 32114, 32116, 32120, 32038, 32056, 19034, 91002, 91006, 91014, 91016, 16012, 16018, 53004, 53006, 45202, 45104, 45102, 45112, 20014, 20016, 45204, 45106, 44028, 44030, 18034, 16016, 16020, 14012, 30006, 50014, 13018, 14032, 73010, 14118, 46032, 14116, 46030, 20020, 15012, 14112, 14114, 15022, 58218, 52022, 58126, 58200, 88312, 30018, 17028, 17030, 34116, 13024, 34012, 34118, 71116, 44014, 44032, 15020, 73022, 52016, 52018, 73018, 59004, 60054, 68156, 14510, 58002, 58058, 63000, 58054, 12024, 58010, 58180, 58216))
-    manifest["handlers"]["authentication"].extend((58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100, 58012, 58138))
     manifest["artifacts"]["local_session_config"] = dict(
         manifest["artifacts"]["local_session_config"],
         sha256=hashlib.sha256(session_raw).hexdigest(),
@@ -131,9 +135,18 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
 
     def test_reward_asset_modules_are_bound_without_expanding_stage_roles(self):
         initialization_controller._validate_module_contract()
+        source_admission = initialization_controller.source_admission
         self.assertEqual(len(initialization.ARTIFACT_ROLES), 22)
-        self.assertEqual(len(initialization_controller.MODULE_PATHS), 151)
-        self.assertEqual(list(initialization_controller.MODULE_PATHS)[-14:], [
+        self.assertEqual(len(source_admission.CURRENT_MODULE_NAMES), 151)
+        self.assertEqual(len(source_admission.PRE_ACTUAL_LOGIN_SQLITE_MODULE_NAMES), 161)
+        self.assertEqual(len(source_admission.CURRENT_SQLITE_MODULE_NAMES), 162)
+        self.assertEqual(set(initialization_controller.MODULE_PATHS), source_admission.CORE_SQLITE_MODULE_NAMES)
+        self.assertEqual(set(self.context["manifest"]["modules"]), source_admission.CORE_SQLITE_MODULE_NAMES)
+        self.assertEqual(
+            source_admission.CORE_SQLITE_MODULE_NAMES - source_admission.CURRENT_SQLITE_MODULE_NAMES,
+            source_admission.CORE_BUSINESS_MODULE_NAMES,
+        )
+        self.assertEqual(list(initialization_controller.MODULE_PATHS)[137:151], [
             "v5_server.business.h08_hero_choice_rules",
             "v5_server.business.h08_hero_choice",
             "v5_server.business.h08_unclaimed_tips",
@@ -149,8 +162,15 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
             "v5_server.business.h08_canteen_business",
             "v5_server.business.h08_canteen_business_rules",
         ])
-        self.assertEqual(set(initialization_controller.MODULE_PATHS),
-                         initialization_controller.source_admission.CURRENT_MODULE_NAMES)
+        ordered_modules = list(initialization_controller.MODULE_PATHS)
+        self.assertEqual(
+            set(ordered_modules[151:162]),
+            source_admission.CURRENT_SQLITE_MODULE_NAMES - source_admission.CURRENT_MODULE_NAMES,
+        )
+        self.assertEqual(
+            set(ordered_modules[162:]),
+            source_admission.CORE_SQLITE_MODULE_NAMES - source_admission.CURRENT_SQLITE_MODULE_NAMES,
+        )
         self.assertEqual(
             initialization_controller.MODULE_PATHS[
                 "v5_server.business.h08_seizure_rewards"
@@ -170,7 +190,7 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
             "v5_server/business/h08_expired_materials.py",
         )
         self.assertEqual(
-            list(initialization_controller.MODULE_PATHS)[-59:-16],
+            list(initialization_controller.MODULE_PATHS)[92:135],
             ["v5_server.business.h08_daily_shop",
              "v5_server.business.h08_configured_shop_rules",
              "v5_server.business.h08_configured_shop",
@@ -283,6 +303,10 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
             initialization.STAGE_CONTRACT.authentication_handlers,
         )
         self.assertEqual(
+            initialization_controller.AUTHENTICATION_HANDLERS,
+            initialization_controller.source_admission.CORE_AUTHENTICATION_HANDLERS,
+        )
+        self.assertEqual(
             initialization_controller.AUTHENTICATION_HANDLERS[98:116],
             (35014, 54030, 54032, 54300, 54034, 17018, 24014, 13054,
              54038, 15024, 19030, 32042, 56002, 44016, 44024, 42004, 42002, 69002),
@@ -303,12 +327,23 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
             initialization_controller.AUTHENTICATION_HANDLERS[130:147],
             (16012, 16018, 53004, 53006, 45202, 45104, 45102, 45112, 20014, 20016, 45204, 45106, 44028, 44030, 18034, 16016, 16020),
         )
-        self.assertEqual(len(initialization_controller.AUTHENTICATION_HANDLERS), 205)
+        self.assertEqual(
+            len(initialization_controller.source_admission.CURRENT_AUTHENTICATION_HANDLERS),
+            205,
+        )
+        self.assertEqual(
+            initialization_controller.AUTHENTICATION_HANDLERS[:205],
+            initialization_controller.source_admission.CURRENT_AUTHENTICATION_HANDLERS,
+        )
         self.assertEqual(initialization_controller.AUTHENTICATION_HANDLERS[194:197],
                          (58018, 58164, 58186))
         self.assertEqual(initialization_controller.AUTHENTICATION_HANDLERS[197:198], (58102,))
         self.assertEqual(initialization_controller.AUTHENTICATION_HANDLERS[198:199], (12012,))
-        self.assertEqual(initialization_controller.AUTHENTICATION_HANDLERS[199:], (58104, 58114, 58106, 58100, 58012, 58138))
+        self.assertEqual(initialization_controller.AUTHENTICATION_HANDLERS[199:205], (58104, 58114, 58106, 58100, 58012, 58138))
+        self.assertEqual(
+            initialization_controller.AUTHENTICATION_HANDLERS[205:],
+            initialization_controller.source_admission.CORE_BUSINESS_AUTHENTICATION_HANDLERS,
+        )
         self.assertEqual(initialization_controller.AUTHENTICATION_HANDLERS[186:189],
                          (58002, 58058, 63000))
         self.assertEqual(
@@ -390,8 +425,12 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
                          (30004, 14036, 46018, 14030, 14044, 34030, 34032, 34036,
                           12112, 14014, 46016, 34034, 14120))
         self.assertEqual(
-            initialization.STAGE_CONTRACT.authentication_handlers[59:],
+            initialization.STAGE_CONTRACT.authentication_handlers[59:205],
             (*_GEAR_HANDLERS, 50002, 50018, 14026, 14028, 14038, 14040, 50008, 50010, 50012, 13026, 13036, 13038, 13040, 63002, 63010, 43002, 43004, 35014, 54030, 54032, 54300, 54034, 17018, 24014, 13054, 54038, 15024, 19030, 32042, 56002, 44016, 44024, 42004, 42002, 69002, 32012, 32014, 32032, 32034, 32114, 32116, 32120, 32038, 32056, 19034, 91002, 91006, 91014, 91016, 16012, 16018, 53004, 53006, 45202, 45104, 45102, 45112, 20014, 20016, 45204, 45106, 44028, 44030, 18034, 16016, 16020, 14012, 30006, 50014, 13018, 14032, 73010, 14118, 46032, 14116, 46030, 20020, 15012, 14112, 14114, 15022, 58218, 52022, 58126, 58200, 88312, 30018, 17028, 17030, 34116, 13024, 34012, 34118, 71116, 44014, 44032, 15020, 73022, 52016, 52018, 73018, 59004, 60054, 68156, 14510, 58002, 58058, 63000, 58054, 12024, 58010, 58180, 58216, 58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100, 58012, 58138),
+        )
+        self.assertEqual(
+            initialization.STAGE_CONTRACT.authentication_handlers[205:],
+            initialization_controller.source_admission.CORE_BUSINESS_AUTHENTICATION_HANDLERS,
         )
         for name in ('h07_equipment', 'h07_equipment_rules', 'h07_servants',
                      'h07_servants_rules', 'h07_gear_rpc'):
@@ -508,6 +547,19 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
         )
         fake_plan.close.assert_not_called()
 
+    def test_startup_login_lease_requires_sqlite_initialization(self):
+        context = {
+            'manifest': {'format_version': 3},
+            'artifacts': {'settings_store_config':
+                          b'{"format_version":8,"storage_kind":"sqlite-events-v1"}'},
+        }
+        self.assertTrue(initialization._sqlite_login_lease_enabled(context))
+        context['manifest']['format_version'] = 2
+        self.assertFalse(initialization._sqlite_login_lease_enabled(context))
+        context['manifest']['format_version'] = 3
+        context['artifacts']['settings_store_config'] = b'{"format_version":7}'
+        self.assertFalse(initialization._sqlite_login_lease_enabled(context))
+
     def test_v2_contract_prepares_resources_health_and_plan_from_bound_artifacts(self):
         fake_plan = Mock()
         fake_plan._continuous_rewards_enabled = True
@@ -565,8 +617,12 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
             (10038, 10050),
         )
         self.assertEqual(
-            initialization.STAGE_CONTRACT.authentication_handlers,
+            initialization.STAGE_CONTRACT.authentication_handlers[:205],
             (10042, 10200, 10050, 32108, 12026, 14034, 32132, 19036, 27012, 38014, 38016, 32054, 14042, 14102, 32044, 14046, 32016, 30002, 30008, 30020, 30014, 30022, 14106, 14108, 12002, 14104, 73020, 73016, 11010, 34024, 73012, 73014, 14100, 52004, 52014, 71106, 71108, 71114, 28010, 28014, 28016, 12046, 15016, 17012, 67012, 20012, 30004, 14036, 46018, 14030, 14044, 34030, 34032, 34036, 12112, 14014, 46016, 34034, 14120) + _GEAR_HANDLERS + (50002, 50018, 14026, 14028, 14038, 14040, 50008, 50010, 50012, 13026, 13036, 13038, 13040, 63002, 63010, 43002, 43004, 35014, 54030, 54032, 54300, 54034, 17018, 24014, 13054, 54038, 15024, 19030, 32042, 56002, 44016, 44024, 42004, 42002, 69002, 32012, 32014, 32032, 32034, 32114, 32116, 32120, 32038, 32056, 19034, 91002, 91006, 91014, 91016, 16012, 16018, 53004, 53006, 45202, 45104, 45102, 45112, 20014, 20016, 45204, 45106, 44028, 44030, 18034, 16016, 16020, 14012, 30006, 50014, 13018, 14032, 73010, 14118, 46032, 14116, 46030, 20020, 15012, 14112, 14114, 15022, 58218, 52022, 58126, 58200, 88312, 30018, 17028, 17030, 34116, 13024, 34012, 34118, 71116, 44014, 44032, 15020, 73022, 52016, 52018, 73018, 59004, 60054, 68156, 14510, 58002, 58058, 63000, 58054, 12024, 58010, 58180, 58216, 58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100, 58012, 58138),
+        )
+        self.assertEqual(
+            initialization.STAGE_CONTRACT.authentication_handlers,
+            initialization_controller.source_admission.CORE_AUTHENTICATION_HANDLERS,
         )
         self.assertEqual(local.register_timestamp, _REGISTER_TIMESTAMP)
         self.assertEqual(local.uid_sign, _UID_SIGN)
@@ -680,7 +736,7 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
         bad["manifest"]["handlers"]["authentication"] = [10042, 10200, 10050, 32108]
         cases.append(("missing-bgm-handler", bad, "h06-handler-binding"))
 
-        for command in (14034, 32132, 19036, 27012, 38014, 38016, 32054, 14042, 14102, 32044, 14046, 32016, 30002, 30008, 30020, 30014, 30022, 14106, 14108, 12002, 14104, 73020, 73016, 11010, 34024, 73012, 73014, 14100, 52004, 52014, 71106, 71108, 71114, 28010, 28014, 28016, 12046, 15016, 17012, 67012, 20012, 30004, 14036, 46018, 14030, 14044, 34030, 34032, 34036, 12112, 14014, 46016, 34034, 14120, 54030, 54032, 54300, 54034, 17018, 24014, 13054, 54038, 15024, 19030, 32042, 56002, 44016, 44024, 32012, 32014, 32032, 32034, 32114, 32116, 32120, 32038, 32056, 19034, 91002, 91006, 91014, 91016, 16012, 16018, 53004, 53006, 45202, 45104, 45102, 45112, 20014, 20016, 45204, 45106, 44028, 44030, 18034, 16016, 16020, 14012, 30006, 50014, 13018, 14032, 73010, 14118, 46032, 14116, 46030, 20020, 15012, 14112, 14114, 15022, 58218, 52022, 58126, 58200, 88312, 30018, 17028, 17030, 34116, 13024, 34012, 34118, 71116, 44014, 44032, 15020, 73022, 52016, 52018, 73018, 59004, 60054, 68156, 14510, 58002, 58058, 63000, 58054, 12024, 58010, 58180, 58216, 58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100, 58012, 58138) + _GEAR_HANDLERS:
+        for command in initialization.STAGE_CONTRACT.authentication_handlers:
             bad = copy.deepcopy(self.context)
             handlers = bad["manifest"]["handlers"]["authentication"]
             handlers.remove(command)
@@ -704,6 +760,64 @@ class H07LocalInitializationAdmissionTests(unittest.TestCase):
                     context, initialization.STAGE_CONTRACT
                 )
             self.assertEqual(caught.exception.code, expected)
+
+    def test_published_and_core_initialization_contracts_are_exact_pairs(self):
+        source_admission = initialization_controller.source_admission
+        legacy_contract = replace(
+            initialization.STAGE_CONTRACT,
+            authentication_handlers=source_admission.CURRENT_AUTHENTICATION_HANDLERS,
+        )
+        legacy_context = copy.deepcopy(self.context)
+        legacy_context["manifest"]["handlers"]["authentication"] = list(
+            source_admission.CURRENT_AUTHENTICATION_HANDLERS
+        )
+        for module_names in (
+            source_admission.CURRENT_MODULE_NAMES,
+            source_admission.PRE_ACTUAL_LOGIN_SQLITE_MODULE_NAMES,
+            source_admission.CURRENT_SQLITE_MODULE_NAMES,
+        ):
+            with self.subTest(module_count=len(module_names)):
+                paired_context = copy.deepcopy(legacy_context)
+                paired_context["manifest"]["modules"] = {
+                    name: spec
+                    for name, spec in paired_context["manifest"]["modules"].items()
+                    if name in module_names
+                }
+                self.assertEqual(
+                    set(paired_context["manifest"]["modules"]), module_names
+                )
+                login._validated_manifest_binding(paired_context, legacy_contract)
+
+        login._validated_manifest_binding(self.context, initialization.STAGE_CONTRACT)
+
+        mixed_context = copy.deepcopy(legacy_context)
+        with self.assertRaises(login.ProbeError) as caught:
+            login._validated_manifest_binding(
+                mixed_context, initialization.STAGE_CONTRACT
+            )
+        self.assertEqual(caught.exception.code, "h06-handler-binding")
+
+        for handlers in source_admission.PRE_CORE_HANDLER_CONTRACTS:
+            with self.subTest(handler_count=len(handlers)):
+                previous = replace(initialization.STAGE_CONTRACT, authentication_handlers=handlers)
+                previous_context = copy.deepcopy(self.context)
+                previous_context['manifest']['handlers']['authentication'] = list(handlers)
+                login._validated_manifest_binding(previous_context, previous)
+                with self.assertRaises(login.ProbeError) as caught:
+                    login._validated_manifest_binding(self.context, previous)
+                self.assertEqual(caught.exception.code, 'h06-handler-binding')
+
+        partial_contract = replace(
+            initialization.STAGE_CONTRACT,
+            authentication_handlers=(
+                *source_admission.CURRENT_AUTHENTICATION_HANDLERS,
+                *source_admission.CORE_BUSINESS_AUTHENTICATION_HANDLERS[:-1],
+                88208,
+            ),
+        )
+        with self.assertRaises(login.ProbeError) as caught:
+            login._validated_manifest_binding(self.context, partial_contract)
+        self.assertEqual(caught.exception.code, "h06-stage-contract-invalid")
 
     def test_previous_h06_contract_cannot_admit_initialization_roles(self):
         legacy_shaped = copy.deepcopy(self.context)

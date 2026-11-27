@@ -417,9 +417,26 @@ def _settings_snapshot(plan) -> dict:
         state = store.snapshot()
     except Exception:
         raise GmError("gm-not-ready") from None
-    if type(state) is not dict or type(state.get("role_transactions")) is not list:
+    if type(state) is not dict:
         raise GmError("gm-not-ready")
+    transactions = state.get("role_transactions")
+    if type(transactions) is not list:
+        from v5_server.business.h09_history import HistoryView
+        if not isinstance(transactions, HistoryView) or _history_backend(transactions) is None:
+            raise GmError("gm-not-ready")
     return state
+
+
+def _history_backend(transactions):
+    if type(transactions) is list:
+        return None
+    from v5_server.business.h09_history import HistoryView
+    if not isinstance(transactions, HistoryView):
+        raise GmError("gm-not-ready")
+    backend = getattr(transactions._reader, "__self__", None)
+    if backend is None or backend.heads.get("role") != transactions.head:
+        raise GmError("gm-not-ready")
+    return backend
 
 
 def _history_title(transaction: dict) -> str:
@@ -432,6 +449,14 @@ def view(plan) -> dict:
     _plan_user_id(plan)
     settings = _settings_snapshot(plan)
     transactions = settings["role_transactions"]
+    backend = _history_backend(transactions)
+    if backend is not None:
+        rows = backend.index_map("gm-view-order").page(limit=20, reverse=True)
+        for key, row in rows:
+            if (type(row) is not dict or row.get("kind") not in ("gm_mail", "gm_message")
+                    or key != gm_view_key(row)):
+                raise GmError("gm-operation-invalid")
+        transactions = [row for _, row in reversed(rows)] + list(transactions.iter_pending())
     records = []
     for transaction in transactions:
         if type(transaction) is not dict or transaction.get("kind") not in ("gm_mail", "gm_message"):
@@ -459,6 +484,62 @@ def _allocate_id(base: int, used: set[int]) -> int:
         if row_id not in used:
             return row_id
     raise GmError("gm-ledger-limit")
+
+
+def initial_gm_indexes(transactions: list[dict], *, base_mail_ids: set[int]) -> list[dict]:
+    """Build bounded-query indexes from an already validated legacy ledger offline."""
+    validate_ledger(transactions, base_mail_ids=base_mail_ids)
+    mail_ids, message_ids = set(base_mail_ids), set()
+    mail_high, message_high, authored = GM_MAIL_ID_BASE - 1, GM_MESSAGE_ID_BASE - 1, 0
+    pending, display = {}, {}
+    for row in transactions:
+        kind = row.get("kind")
+        if kind == "gm_mail":
+            display[gm_view_key(row)] = deepcopy(row)
+            if row["mail_id"] != _allocate_id(GM_MAIL_ID_BASE, mail_ids):
+                raise GmError("gm-index-id-sequence-invalid")
+            mail_ids.add(row["mail_id"])
+            mail_high = row["mail_id"]
+            authored += 1
+        elif kind == "gm_message":
+            display[gm_view_key(row)] = deepcopy(row)
+            if row["message_id"] != _allocate_id(GM_MESSAGE_ID_BASE, message_ids):
+                raise GmError("gm-index-id-sequence-invalid")
+            message_ids.add(row["message_id"])
+            message_high = row["message_id"]
+            pending[f'{row["message_id"]:020d}'] = deepcopy(row)
+            authored += int(row["origin"] == "gm")
+        elif kind == "gm_chat_read":
+            pending.pop(f'{row["target_id"]:020d}', None)
+    return [{"namespace": "gm-highwater", "kind": "map",
+             "entries": [("mail", mail_high), ("message", message_high), ("authored", authored)]},
+            {"namespace": "gm-pending-messages", "kind": "map", "entries": list(pending.items())},
+            {"namespace": "gm-view-order", "kind": "map", "entries": list(display.items())}]
+
+
+def gm_view_key(transaction: dict) -> str:
+    kind = transaction.get("kind")
+    row_id = transaction.get("mail_id") if kind == "gm_mail" else transaction.get("message_id")
+    created = transaction.get("created_at")
+    if (kind not in ("gm_mail", "gm_message") or not _uint(created, positive=True)
+            or not _uint(row_id, _UINT64_MAX, positive=True)):
+        raise GmError("gm-operation-invalid")
+    return f"{created:010d}:{row_id:020d}"
+
+
+def _indexed_next_id(backend, kind, base, reserved=()):
+    highwater = backend.index_map("gm-highwater").get(kind)
+    if type(highwater) is not int or not base - 1 <= highwater < base + GM_ID_RESERVE_COUNT:
+        raise GmError("gm-operation-invalid")
+    candidate = highwater + 1
+    while candidate in reserved and candidate < base + GM_ID_RESERVE_COUNT:
+        candidate += 1
+    if candidate >= base + GM_ID_RESERVE_COUNT:
+        raise GmError("gm-ledger-limit")
+    namespace = "gm-mail-by-id" if kind == "mail" else "gm-message-by-id"
+    if candidate in backend.index_map(namespace):
+        raise GmError("gm-operation-invalid")
+    return candidate
 
 
 def _base_mail_ids(plan) -> set[int]:
@@ -584,6 +665,20 @@ def _validate_candidate_projection(plan, settings: dict, now: int) -> None:
 
 
 def _existing_operation(transactions: list[dict], operation_id: str) -> dict | None:
+    backend = _history_backend(transactions)
+    if backend is not None:
+        for row in transactions.iter_pending():
+            if (type(row) is dict and row.get("kind") in ("gm_mail", "gm_message")
+                    and row.get("operation_id") == operation_id):
+                return row
+        from v5_server.business.h09_receipts import canonical_key
+        receipt = backend.receipt(canonical_key(["gm_operation", operation_id]))
+        if receipt is None:
+            return None
+        result = receipt["result"]
+        if type(result) is not dict or result.get("kind") not in ("gm_mail", "gm_message"):
+            raise GmError("gm-operation-invalid")
+        return {**result, "operation_id": operation_id}
     return next((row for row in transactions if type(row) is dict
                  and row.get("kind") in ("gm_mail", "gm_message")
                  and row.get("operation_id") == operation_id), None)
@@ -614,6 +709,7 @@ def prepare_send(plan, request: object) -> dict:
     payload_hash = _canonical_hash(payload)
     settings = _settings_snapshot(plan)
     transactions = settings["role_transactions"]
+    backend = _history_backend(transactions)
     existing = _existing_operation(transactions, operation_id)
     if existing is not None:
         if existing["payload_sha256"] != payload_hash:
@@ -623,9 +719,13 @@ def prepare_send(plan, request: object) -> dict:
                 "expected_revision": settings["revision"], "notifications": []}
     if expected_revision != settings.get("revision"):
         raise GmError("gm-revision-conflict")
-    if sum(1 for row in transactions if type(row) is dict and (
-            row.get("kind") == "gm_mail" or
-            row.get("kind") == "gm_message" and row.get("origin") == "gm")) >= MAX_GM_AUTHORED_RECORDS:
+    authored = (backend.index_map("gm-highwater").get("authored") if backend is not None else
+                sum(1 for row in transactions if type(row) is dict and (
+                    row.get("kind") == "gm_mail" or
+                    row.get("kind") == "gm_message" and row.get("origin") == "gm")))
+    if type(authored) is not int or authored < 0:
+        raise GmError("gm-operation-invalid")
+    if authored >= MAX_GM_AUTHORED_RECORDS:
         raise GmError("gm-ledger-limit")
     now_fn = getattr(plan, "_now", None)
     try:
@@ -641,8 +741,11 @@ def prepare_send(plan, request: object) -> dict:
     notifications = []
     if payload["kind"] == "mail":
         base_ids = _base_mail_ids(plan)
-        used_ids = mail_ids_from_ledger(transactions) | base_ids
-        mail_id = _allocate_id(GM_MAIL_ID_BASE, used_ids)
+        if backend is None:
+            used_ids = mail_ids_from_ledger(transactions) | base_ids
+            mail_id = _allocate_id(GM_MAIL_ID_BASE, used_ids)
+        else:
+            mail_id = _indexed_next_id(backend, "mail", GM_MAIL_ID_BASE, base_ids)
         deadline = now + payload["expiryDays"] * 86400
         if deadline > _UINT32_MAX:
             raise GmError("gm-operation-invalid")
@@ -678,9 +781,12 @@ def prepare_send(plan, request: object) -> dict:
         allowed = {row["char_id"] for row in _eligible_characters(plan)}
         if payload["characterId"] not in allowed:
             raise GmError("gm-character-unsupported")
-        used_ids = {row["message_id"] for row in transactions
-                    if type(row) is dict and row.get("kind") == "gm_message"}
-        message_id = _allocate_id(GM_MESSAGE_ID_BASE, used_ids)
+        if backend is None:
+            used_ids = {row["message_id"] for row in transactions
+                        if type(row) is dict and row.get("kind") == "gm_message"}
+            message_id = _allocate_id(GM_MESSAGE_ID_BASE, used_ids)
+        else:
+            message_id = _indexed_next_id(backend, "message", GM_MESSAGE_ID_BASE)
         transaction = {
             "kind": "gm_message", "target_id": 1, "items": [], "timestamp": timestamp,
             "operation_id": operation_id, "payload_sha256": payload_hash,
@@ -694,7 +800,8 @@ def prepare_send(plan, request: object) -> dict:
         message_values, _raw = _codec_roundtrip(plan, "p19_pb.sc_19039", message_values)
         notifications.append((19039, "p19_pb.sc_19039", message_values))
     try:
-        validate_ledger(candidate["role_transactions"], base_mail_ids=_base_mail_ids(plan))
+        if backend is None:
+            validate_ledger(candidate["role_transactions"], base_mail_ids=_base_mail_ids(plan))
     except ValueError:
         raise GmError("gm-operation-invalid") from None
     receipt = _prepared_receipt(transaction, operation_id, settings["revision"] + 1, duplicate=False)
@@ -822,11 +929,27 @@ def initialization_notifications(plan) -> list[tuple[int, str, dict]]:
         notifications.append(_append_directory(plan, 19001, "p19_pb.sc_19001", "friend_list", full_rows, now))
         notifications.append(_append_directory(plan, 19029, "p19_pb.sc_19029", "brief_friend_list", full_rows, now))
 
-    acked = {row["target_id"] for row in transactions
-             if type(row) is dict and row.get("kind") == "gm_chat_read"}
-    pending = [row for row in transactions
-               if type(row) is dict and row.get("kind") == "gm_message"
-               and row.get("message_id") not in acked]
+    backend = _history_backend(transactions)
+    if backend is None:
+        acked = {row["target_id"] for row in transactions
+                 if type(row) is dict and row.get("kind") == "gm_chat_read"}
+        pending = [row for row in transactions
+                   if type(row) is dict and row.get("kind") == "gm_message"
+                   and row.get("message_id") not in acked]
+    else:
+        pending, cursor = [], None
+        index = backend.index_map("gm-pending-messages")
+        while True:
+            page = index.page(after_key=cursor, limit=128)
+            if not page:
+                break
+            for key, row in page:
+                if (type(row) is not dict or row.get("kind") != "gm_message"
+                        or not _uint(row.get("message_id"), _UINT64_MAX, positive=True)
+                        or key != f'{row["message_id"]:020d}'):
+                    raise GmError("gm-operation-invalid")
+                pending.append(row)
+            cursor = page[-1][0]
     pending.sort(key=lambda row: (row["timestamp"], row["message_id"]))
     batch = []
     for transaction in pending:
@@ -927,12 +1050,18 @@ def handle_chat_rpc(connection, frame):
         try:
             timestamp = _timestamp_for(settings, now)
             payload = {"kind": "message", "characterId": character_id, "body": normalized_body}
+            history = settings["role_transactions"]
+            backend = _history_backend(history)
+            if backend is None:
+                message_id = _allocate_id(GM_MESSAGE_ID_BASE,
+                    {row["message_id"] for row in history
+                     if type(row) is dict and row.get("kind") == "gm_message"})
+            else:
+                message_id = _indexed_next_id(backend, "message", GM_MESSAGE_ID_BASE)
             transaction = {
                 "kind": "gm_message", "target_id": 1, "items": [], "timestamp": timestamp,
                 "operation_id": str(uuid.uuid4()), "payload_sha256": _canonical_hash(payload),
-                "message_id": _allocate_id(GM_MESSAGE_ID_BASE,
-                    {row["message_id"] for row in settings["role_transactions"]
-                     if type(row) is dict and row.get("kind") == "gm_message"}),
+                "message_id": message_id,
                 "character_id": character_id, "created_at": now, "body": normalized_body,
                 "origin": "player",
             }
@@ -940,7 +1069,8 @@ def handle_chat_rpc(connection, frame):
             candidate = deepcopy(settings)
             candidate["role_transactions"].append(transaction)
             _validate_candidate_projection(plan, candidate, now)
-            validate_ledger(candidate["role_transactions"], base_mail_ids=_base_mail_ids(plan))
+            if backend is None:
+                validate_ledger(candidate["role_transactions"], base_mail_ids=_base_mail_ids(plan))
             notification_values, _raw = _codec_roundtrip(
                 plan, "p19_pb.sc_19039", _message_values(plan, transaction),
             )
@@ -987,12 +1117,18 @@ def handle_chat_rpc(connection, frame):
             or len(message_ids) != len(set(message_ids))):
         connection._reject(frame.command, "gm-chat-ack-payload-invalid")
     settings = _settings_snapshot(plan)
-    messages = {row["message_id"] for row in settings["role_transactions"]
-                if type(row) is dict and row.get("kind") == "gm_message"}
-    acked = {row["target_id"] for row in settings["role_transactions"]
-             if type(row) is dict and row.get("kind") == "gm_chat_read"}
-    accepted = [message_id for message_id in message_ids
-                if message_id in messages and message_id not in acked]
+    history = settings["role_transactions"]
+    backend = _history_backend(history)
+    if backend is None:
+        messages = {row["message_id"] for row in history
+                    if type(row) is dict and row.get("kind") == "gm_message"}
+        acked = {row["target_id"] for row in history
+                 if type(row) is dict and row.get("kind") == "gm_chat_read"}
+        accepted = [message_id for message_id in message_ids
+                    if message_id in messages and message_id not in acked]
+    else:
+        pending_index = backend.index_map("gm-pending-messages")
+        accepted = [message_id for message_id in message_ids if f"{message_id:020d}" in pending_index]
     if accepted:
         now = plan._now()
         try:
@@ -1002,7 +1138,8 @@ def handle_chat_rpc(connection, frame):
                             for message_id in accepted]
             candidate = deepcopy(settings)
             candidate["role_transactions"].extend(transactions)
-            validate_ledger(candidate["role_transactions"], base_mail_ids=_base_mail_ids(plan))
+            if backend is None:
+                validate_ledger(candidate["role_transactions"], base_mail_ids=_base_mail_ids(plan))
             store.commit_role_transactions(transactions, expected_revision=settings["revision"])
             event = "gm_chat_cache_acknowledged"
         except Exception as error:

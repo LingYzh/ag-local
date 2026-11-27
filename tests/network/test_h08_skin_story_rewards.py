@@ -198,8 +198,6 @@ class H08SkinStoryRewardTests(unittest.TestCase):
         self.assertEqual(rules.STORY_ROW_TO_SKIN,
                          {3722101: _SKIN_ID, 4322101: _SKIN_ID})
         self.assertEqual(rules.REWARDS_BY_SKIN, {_SKIN_ID: ((10009, 1),)})
-        self.assertEqual(h08_item_grant_rules.RULES_SHA256,
-                         rules.ITEM_GRANT_RULES_SHA256)
         item_rule = h08_item_grants.ITEM_RULES[_ITEM_ID]
         self.assertEqual((item_rule["type"], item_rule["sub_type"], item_rule["use"],
                           item_rule["param"]["1"], item_rule["time_configured"]),

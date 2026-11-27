@@ -15,7 +15,9 @@ async function fixture() {
     const root = await mkdtemp(path.join(tmpdir(), 'deploy-test-')); roots.push(root);
     const bundle = path.join(root, 'first-run-bundle'); const files = [];
     for (const relative of ['runtime/python.exe', 'runtime/python314.dll', 'runtime/Lib/os.py', 'application/tools/deploy/first_run.py',
-        'application/tools/deploy/device-library.ps1', 'application/tools/deploy/device-certificates.ps1', 'application/tools/deploy/settings_metadata.py']) {
+        'application/tools/deploy/device-library.ps1', 'application/tools/deploy/device-certificates.ps1', 'application/tools/deploy/settings_metadata.py',
+        'application/tools/deploy/activate_sqlite_instance.py', 'application/tools/deploy/save_archive.py',
+        'application/tools/deploy/save_inventory.py']) {
         const file = path.join(bundle, ...relative.split('/')); await mkdir(path.dirname(file), { recursive: true });
         const content = Buffer.from(relative); await writeFile(file, content);
         files.push({ path: relative, sha256: hash(content), size: content.length, role: relative.startsWith('runtime/') ? 'runtime' : 'deploy_helper' });
@@ -43,6 +45,97 @@ function trust(certs: Array<Record<string, string>>, library: string, installed:
     return { valid: true, sid, library_id: id, library_root: library, trust: certs.map(c => ({ host: c.dns, thumbprint: c.thumbprint, public_der_sha256: c.public_der_sha256, installed })) };
 }
 describe('first deployment controller', () => {
+    it('restores through the trusted factory and keeps the original catalog entry', async () => {
+        const f = await fixture(); const catalog = path.join(f.root, 'catalog.json');
+        const oldId = '2b346119-1734-4f16-9ad9-3e5d060f0002';
+        const oldEntry = { id: oldId, name: 'Original', runtimePath: f.runtimePath, runtimeSha256: hash(await readFile(f.runtimePath)) };
+        await writeFile(catalog, JSON.stringify({ format_version: 2, active_id: oldId, entries: [oldEntry],
+            setup_complete: true, client_directory: f.client, data_parent: null }));
+        const archive = path.join(f.root, 'checked.agbackup'); await writeFile(archive, 'checked backup');
+        const archiveSha = hash(Buffer.from('checked backup'));
+        const run = vi.fn(async (_exe: string, args: string[]) => {
+            if (args.includes('inspect')) return { verified: true, runtime_compatible: true, name: 'Player', archive_sha256: archiveSha,
+                metadata: { nickname: 'Fixture', level: 1 }, created_utc: '2026-11-10T00:00:00Z' };
+            if (args.includes('--restore-archive')) return { ...f.result, name: 'Player（恢复）' };
+            if (args.includes('metadata')) return { valid: true, nickname: 'Fixture', level: 1, origin: 'inherited', updated_at_ms: 1000 };
+            return trust(f.certs, f.result.library_root, true);
+        });
+        const c = new DeploymentSetup({ descriptorPath: f.descriptor, catalogPath: catalog,
+            currentSid: async () => sid, chooseDirectory: async () => null, chooseBackupFile: async () => archive,
+            readConfiguration: f.readConfiguration, activate: f.activate, assertSwitchAllowed: f.assertSwitchAllowed, run });
+        await c.chooseBackup();
+        expect((await c.restoreBackup()).restoredSaveId).toBe(id);
+        const saved = JSON.parse(await readFile(catalog, 'utf8'));
+        expect(saved.active_id).toBe(id); expect(saved.entries).toHaveLength(2);
+        expect(saved.entries.find((row: { id: string }) => row.id === oldId)).toEqual(oldEntry);
+        expect(run).toHaveBeenCalledWith(expect.any(String), expect.arrayContaining([
+            '--restore-archive', archive, '--restore-sha256', archiveSha]), undefined, expect.any(Function));
+        expect(f.activate).toHaveBeenCalledOnce();
+    });
+    it('pins a checked backup and rejects changed bytes before starting a restore factory', async () => {
+        const f = await fixture(); const archive = path.join(f.root, 'checked.agbackup');
+        await writeFile(archive, 'checked backup');
+        const run = vi.fn(async (_exe: string, args: string[]) => args.includes('inspect') ? {
+            verified: true, runtime_compatible: true, name: 'Player', archive_sha256: hash(Buffer.from('checked backup')),
+            metadata: { nickname: 'Fixture', level: 1 }, created_utc: '2026-11-10T00:00:00Z',
+        } : { valid: true });
+        const c = new DeploymentSetup({ descriptorPath: f.descriptor, catalogPath: path.join(f.root, 'catalog.json'),
+            currentSid: async () => sid, chooseDirectory: async () => null, chooseBackupFile: async () => archive,
+            readConfiguration: f.readConfiguration, activate: f.activate, assertSwitchAllowed: f.assertSwitchAllowed, run });
+        expect((await c.chooseBackup()).inspection).toMatchObject({ name: 'Player', verified: true, level: 1 });
+        await writeFile(archive, 'changed backup');
+        await expect(c.restoreBackup()).rejects.toMatchObject({ code: 'DEPLOYMENT_BACKUP_FILE_CHANGED' });
+        expect(run).toHaveBeenCalledTimes(1); expect(f.activate).not.toHaveBeenCalled();
+        expect(c.isBusy()).toBe(false);
+        expect((await c.clearBackup()).inspection).toBeNull();
+        await expect(c.restoreBackup()).rejects.toMatchObject({ code: 'DEPLOYMENT_BACKUP_SELECTION_CHANGED' });
+    });
+    it('clears a previous verified file when replacement inspection fails', async () => {
+        const f = await fixture(); const archive = path.join(f.root, 'checked.agbackup');
+        await writeFile(archive, 'checked backup');
+        const run = vi.fn().mockResolvedValueOnce({ verified: true, runtime_compatible: true, name: 'Player', archive_sha256: 'a'.repeat(64),
+            metadata: { nickname: 'Fixture', level: 1 }, created_utc: '2026-11-10T00:00:00Z' }).mockResolvedValueOnce({ verified: false });
+        const c = new DeploymentSetup({ descriptorPath: f.descriptor, catalogPath: path.join(f.root, 'catalog.json'),
+            currentSid: async () => sid, chooseDirectory: async () => null, chooseBackupFile: async () => archive,
+            readConfiguration: f.readConfiguration, activate: f.activate, assertSwitchAllowed: f.assertSwitchAllowed, run });
+        expect((await c.chooseBackup()).inspection?.verified).toBe(true);
+        await expect(c.chooseBackup()).rejects.toMatchObject({ code: 'DEPLOYMENT_BACKUP_RESULT_INVALID' });
+        await expect(c.restoreBackup()).rejects.toMatchObject({ code: 'DEPLOYMENT_BACKUP_SELECTION_CHANGED' });
+        expect(f.activate).not.toHaveBeenCalled();
+    });
+    it('shows an intact but incompatible archive without enabling restore', async () => {
+        const f = await fixture(); const archive = path.join(f.root, 'future.agbackup'); await writeFile(archive, 'future');
+        const c = new DeploymentSetup({ descriptorPath: f.descriptor, catalogPath: path.join(f.root, 'catalog.json'),
+            currentSid: async () => sid, chooseDirectory: async () => null, chooseBackupFile: async () => archive,
+            readConfiguration: f.readConfiguration, activate: f.activate, assertSwitchAllowed: f.assertSwitchAllowed,
+            run: async () => ({ verified: true, runtime_compatible: false, name: 'Future', archive_sha256: hash(Buffer.from('future')),
+                metadata: { nickname: 'Fixture', level: 1 }, created_utc: '2026-11-10T00:00:00Z' }) });
+        expect((await c.chooseBackup()).inspection).toMatchObject({ name: 'Future', verified: false });
+        await expect(c.restoreBackup()).rejects.toMatchObject({ code: 'DEPLOYMENT_BACKUP_SELECTION_CHANGED' });
+        expect(f.activate).not.toHaveBeenCalled();
+    });
+    it('reads pinned SQLite metadata without a first-run bundle and rejects helper drift', async () => {
+        const f = await fixture(); const catalog = path.join(f.root, 'catalog.json');
+        const helper = path.join(f.instance, 'tools', 'deploy', 'save_storage.py');
+        await mkdir(path.dirname(helper), { recursive: true }); await writeFile(helper, 'helper');
+        const python = path.join(f.root, 'python.exe'); await writeFile(python, 'python');
+        const profile = path.join(f.instance, 'control', 'profile.json');
+        await writeFile(profile, JSON.stringify({ format_version: 4, deployment_instance: { path: path.join(f.instance, 'control', 'deployment.json') },
+            launch_files: { 'tools/deploy/save_storage.py': hash(await readFile(helper)) } }));
+        const config = { profilePath: profile, profileSha256: hash(await readFile(profile)), repositoryRoot: f.instance,
+            pythonPath: python, pythonSha256: hash(await readFile(python)) } as LocalGameConfigurationInput;
+        await writeFile(catalog, JSON.stringify({ format_version: 1, active_id: id, entries: [{ id, name: 'Player', runtimePath: f.runtimePath, runtimeSha256: hash(await readFile(f.runtimePath)) }] }));
+        const run = vi.fn(async () => ({ verified: true, revision: 670, transactionCount: 545, updatedAt: '2026-01-01T00:00:00Z',
+            valid: true, nickname: 'Player', level: 11, updated_at_ms: 1000, origin: 'inherited' }));
+        const c = new DeploymentSetup({ descriptorPath: null, catalogPath: catalog, currentSid: async () => sid,
+            chooseDirectory: async () => null, readConfiguration: async () => config,
+            activate: f.activate, assertSwitchAllowed: f.assertSwitchAllowed, run });
+        expect((await c.refreshMetadata()).saves[0]).toMatchObject({ level: 11, nickname: 'Player', metadataError: false });
+        expect(run).toHaveBeenCalledWith(python, expect.arrayContaining(['--display-metadata', '--profile-sha', config.profileSha256]));
+        await writeFile(helper, 'changed');
+        expect((await c.refreshMetadata()).saves[0].metadataError).toBe(true);
+        expect(run).toHaveBeenCalledTimes(1);
+    });
     it('checks the active catalog runtime pin while retaining unreadable inactive entries', async () => {
         const f = await fixture(); const catalog = path.join(f.root, 'catalog.json');
         const other = '2b346119-1734-4f16-9ad9-3e5d060f0002';

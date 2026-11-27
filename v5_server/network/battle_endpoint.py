@@ -10,7 +10,8 @@ import time
 
 from v5_server.network.battle_wire import Packet, AppFrame, ProtocolError, decode_packet, encode_packet
 from v5_server.network.battle_report import (
-    BattleReportError, parse_battle_report, parse_prologue_report,
+    BattleReportError, PrologueReport, PrologueReportWithResurrection,
+    parse_battle_report, parse_prologue_report, parse_mode_report,
     _read_key, _read_varint, _skip_value,
 )
 from v5_server.network.battle_channel import BattleChannel
@@ -160,8 +161,32 @@ class BattleEndpoint(asyncio.DatagramProtocol):
             if session.mode == "seizure":
                 report = parse_battle_report(frame.body)
                 event_code = "seizure-report-accepted"
-            elif session.mode in ("prologue", "resource", "black_zone", "dream_reconstruction", "hero_trial"):
-                report = parse_prologue_report(frame.body)
+            elif session.mode in ('warchess', 'polyhedron', 'pinball', 'rogueteam', 'ash_shoot', 'skuld', 'summer_pub', 'summer_board', 'quanzhou', 'osiris', 'hodur', 'tower', 'teaching', 'core_normal', 'core_challenge', 'sphero', 'pt_scroll'):
+                report = parse_mode_report(frame.body)
+                event_code = session.mode + '-report-accepted'
+            elif session.mode in ("prologue", "resource", "black_zone", "dream_reconstruction", "dream_normal", "mythic_normal", "hero_trial"):
+                preserve_resurrection = False
+                default_missing_resurrection = False
+                if session.mode == "prologue":
+                    from v5_server.business import h08_story_replay
+                    preserve_resurrection = session.stage_id in h08_story_replay.RESURRECTION_REPORT_STAGES
+                    default_missing_resurrection = (
+                        session.stage_id in h08_story_replay.MISSING_RESURRECTION_ZERO_STAGES
+                    )
+                report = parse_prologue_report(
+                    frame.body, preserve_resurrection=preserve_resurrection,
+                    preserve_falls=session.mode == "prologue" and session.stage_id == 1011118,
+                    preserve_hits=session.mode == "prologue" and session.stage_id in h08_story_replay.HIT_COUNT_STAGES,
+                )
+                if default_missing_resurrection and type(report) is PrologueReport:
+                    # Supported mainline ordinary-battle paths treat an
+                    # omitted field 9 on an otherwise valid report as zero.
+                    # Keep normalization at this exact UDP boundary.
+                    report = PrologueReportWithResurrection(
+                        report.battle_id, report.player_id, report.outcome,
+                        report.elapsed_ms, report.stat_ids, report.stat_values,
+                        report.dead_count, 0, fall_down_num=report.fall_down_num, hit_count=report.hit_count,
+                    )
                 event_code = f"{session.mode}-report-accepted"
             else:
                 raise BattleSessionError("battle-opcode-unavailable")

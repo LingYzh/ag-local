@@ -1,0 +1,111 @@
+{
+  "format_version": 1,
+  "status": "completed-and-paused-at-user-request",
+  "date": "2026-11-10",
+  "storage": {
+    "kind": "sqlite-events-v1",
+    "schema": 1,
+    "settings_config": 8,
+    "profile": 4,
+    "modules": 162,
+    "database": "D:\\AGLocalInstances\\CurrentUser\\sqlite-20261110-d2ff2082-0ae7-4711-bdb1-3b6dba0267c3\\promoted.sqlite3",
+    "installation_id": "f8b92d94-d246-405b-888e-92f2a8e42eb7",
+    "revision": 677,
+    "commit_id": "653f6e21ab55fa117342c97e752fdf89",
+    "heads": {
+      "daily": {
+        "chain_head": "b4b15352712aaa3d80127c7908c5162a9bbe5f942c84ffab57520e413c5202c9",
+        "count": 21
+      },
+      "login": {
+        "chain_head": "b915f3a71235f5fe4fb26bb5872a8e1123829f103b3e1007e7545e2fe63820f0",
+        "count": 1
+      },
+      "monthly": {
+        "chain_head": "6cd1141280155ade3a127bf4fb5c0b996a9577b04bae9f8499735827ab03846b",
+        "count": 21
+      },
+      "role": {
+        "chain_head": "0104b31d54f8ae30aa2311eafc9bca54cb509cd97402eb45d65c99431f0a6efc",
+        "count": 547
+      },
+      "settings": {
+        "chain_head": "983c1d316756295090f89c7fe14a6851efc32b9d1808ecbcd4b68596643d83ab",
+        "count": 1
+      },
+      "seven": {
+        "chain_head": "a44ca11ee52b48594ada351b7ab0f66531ce9ddec6aff98c678c4a58044abf77",
+        "count": 21
+      }
+    },
+    "receipts": 194,
+    "cumulative_login_days": 7,
+    "actual_login_receipts": 1
+  },
+  "legacy": {
+    "revision": 670,
+    "role_count": 545,
+    "sha256": "e91fe63226678ee39be52bec2d65bf82943256c2d1a5d6c4e5d867bdad8f10d0",
+    "retained_read_only": true
+  },
+  "runtime": {
+    "path": "D:\\AGLocalInstances\\CurrentUser\\sqlite-refresh-20261110-22052ac5-9a17-464c-b0c0-0c86c3537e97\\control\\desktop-runtime.json",
+    "sha256": "daabe89db8015394f430c976ae1b494bb51f6f789272897104d1545de5a06533",
+    "profile_path": "D:\\AGLocalInstances\\CurrentUser\\sqlite-refresh-20261110-22052ac5-9a17-464c-b0c0-0c86c3537e97\\control\\profile.json",
+    "profile_sha256": "41c457c959d39ddf3a14614cf1a13529412c4b65924be3d4ed7e9afc4f9cd83b",
+    "catalog_sha256": "5f0dfc22afb933ab63f1b0c43d51999ca58360ed057e0bfd686aaf7831340081",
+    "asar_sha256": "f4070f10014553c782fb7a09dde8472a26261e5e2bb57a04e8d92e28b3fb8c7f",
+    "bundle_sha256": "80eaf18cf66b53b320fb2b2b8076c8c2e46ab527f884c7179b9cae7627fd72f4",
+    "package_directory": "D:\\ag-local\\desktop\\out\\sqlite-verified-9ccd84be-d199-4bbe-9b66-e0a750cc056e\\Masurca Regulus-win32-x64",
+    "launcher_verify_exit_code": 0
+  },
+  "verification": {
+    "sqlite_targeted": 113,
+    "desktop_passed": 188,
+    "desktop_skipped": 1,
+    "network_total": 1998,
+    "network_passed": 1994,
+    "network_skipped": 3,
+    "network_failed": 1,
+    "baseline_failure": "test_h08_mainline_clear.MainlineClearTests.test_stage7_captured_max_transcended_branch_and_unknown_branches_are_atomic",
+    "baseline_reproduced_in_head": "340821d",
+    "deployment_targeted": 26,
+    "runtime_controller_targeted": 45,
+    "capacity_histories": [
+      1547,
+      10547,
+      100547
+    ],
+    "capacity_normal_commit_history_reads": [
+      0,
+      0,
+      0
+    ],
+    "formal_confirmed_commits": 7,
+    "formal_confirmed_snapshot_matches": true,
+    "native_qa_warm_cold": true,
+    "formal_base_warm_cold": true,
+    "formal_w02_single_client_and_readonly_cold_recovery": true,
+    "formal_client_service_manager_closed": true,
+    "final_index_specs_verified": 31
+  },
+  "evidence": {
+    "final_index_path": "D:\\ag-local\\qa\\long-term-save-design-20261109\\native-sqlite-acceptance-9a1d8b6a-9285-4979-a8d4-836dcadcd17e\\refresh-evidence-index.json",
+    "final_index_sha256": "ebbebc6fdc520cf9392416d53689159f1bfc7291345442ba58ebcc9a6e84030e",
+    "qa_w02_index_path": "D:\\ag-local\\qa\\long-term-save-design-20261109\\native-sqlite-acceptance-9a1d8b6a-9285-4979-a8d4-836dcadcd17e\\w02-evidence-index.json",
+    "qa_w02_index_sha256": "24d702998161907fc98105a23bdb2983d3d7ec28e63814ad63afa9ad75cb4e24"
+  },
+  "next_scope_not_started": [
+    "fresh-save factory default SQLite",
+    "remaining fresh-save conditional business",
+    "domain capacity guards review",
+    "period identities",
+    "draw/oath/chips/limited entitlements"
+  ],
+  "git": {
+    "branch": "main",
+    "head": "340821d",
+    "committed": false,
+    "pushed": false
+  }
+}

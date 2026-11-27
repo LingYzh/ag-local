@@ -53,6 +53,9 @@ class SkinRoleReplayTests(unittest.TestCase):
         requests = self._requests("clothing")
         first, _ = gear_fixture.GearAtomicRpcTests._send(self, connection, 20012, requests[0])
         self.assertEqual(first["result"], 0)
+        # The shop previews its private inventory and need not warm the public
+        # role projection. Exercise a real read before changing only the skin.
+        self._project(plan, plan._settings_store.snapshot())
         plan._settings_store.commit_skin(1074, 107401)
         settings = plan._settings_store.snapshot()
         offset = len(checkpoint.restore_offsets)
@@ -67,6 +70,7 @@ class SkinRoleReplayTests(unittest.TestCase):
         self.assertEqual(second["result"], 0)
         current = plan._settings_store.snapshot()
         self.assertEqual(self._project(plan, current, overlays={}), self._legacy(plan, current))
+        self._project(plan, current)
         self.assertEqual(checkpoint.restore_offsets[-1], (2, 2))
 
     def test_seed_zero_missing_and_explicit_values_keep_distinct_context(self):

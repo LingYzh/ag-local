@@ -124,8 +124,10 @@ class ResourceRpcTests(unittest.TestCase):
         self.assertIn(14007, [f.command for f in frames])
         after = h.plan._settings_store.snapshot()
         self.assertEqual(after['revision'], before['revision'] + 1)
-        self.assertEqual(after['role_transactions'][-1]['kind'], 'resource_battle')
-        self.assertEqual(len(after['role_transactions'][-1]['request']['rng_seed']), 32)
+        self.assertEqual([row['kind'] for row in after['role_transactions'][-2:]],
+                         ['resource_battle', 'hero_proficiency'])
+        self.assertEqual(len(after['role_transactions'][-2]['request']['rng_seed']), 32)
+        self.assertEqual(self.decode(frames, 14007)['hero']['clear_times'], 1)
         retried = h.settle(session.battle_id)
         self.assertEqual(self.decode(retried, 54033), result)
         self.assertEqual(h.plan._settings_store.snapshot(), after)
@@ -158,6 +160,7 @@ class ResourceRpcTests(unittest.TestCase):
                 state = h.plan._settings_store.snapshot()
                 self.assertEqual(state['revision'], before['revision']+1)
                 self.assertEqual(state['role_transactions'][-1]['request']['battle_times'], 3)
+                self.assertEqual(self.decode(frames, 14007)['hero']['clear_times'], 3)
                 _, balances, _ = rpc._state(h.plan, state, h.plan._now())
                 self.assertEqual(balances[4], 1000-3*domain.rules.STAGES[stage]['cost'])
                 self.assertEqual(self.decode(h.settle(session.battle_id),54033)['battle_result'],result)
@@ -268,7 +271,16 @@ class ResourceRpcTests(unittest.TestCase):
         self.assertEqual(self.decode(frames, 54033)['result'], 2)
         self.assertEqual(h.plan._settings_store.snapshot(), before)
         self.assertFalse(session.settled)
-        with patch.object(h.plan._settings_store, 'commit_role_transaction', side_effect=SettingsStoreError('synthetic-cas')):
+        def fail_hero(message, values):
+            if message == 'p14_pb.sc_14007':
+                raise CodecError('synthetic-hero-encode-failure')
+            return original(message, values)
+        with patch.object(h.plan._codec, 'encode', side_effect=fail_hero):
+            frames = h.settle(session.battle_id)
+        self.assertEqual(self.decode(frames, 54033)['result'], 2)
+        self.assertEqual(h.plan._settings_store.snapshot(), before)
+        self.assertFalse(session.settled)
+        with patch.object(h.plan._settings_store, 'commit_role_transactions', side_effect=SettingsStoreError('synthetic-cas')):
             frames = h.settle(session.battle_id)
         self.assertEqual(self.decode(frames, 54033)['result'], 2)
         self.assertEqual(h.plan._settings_store.snapshot(), before)

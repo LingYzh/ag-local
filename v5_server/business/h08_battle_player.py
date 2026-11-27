@@ -159,6 +159,9 @@ def _validate_loadout(common: dict, player_ids: list[int], values: dict,
 
     if len(generic_chips) > _formation_rules.MIMIR_CHIP_LIMIT:
         _fail("mimir-chip-limit-exceeded")
+    current_mimir_chips = _chips.mimir_loadout_for_kernel(values, mimir_id)
+    if current_mimir_chips is not None and current_mimir_chips != generic_chips:
+        _fail("mimir-chip-loadout-mismatch")
 
     # Reuse the formation RPC's configured combo role checks and Mimir/type-2
     # ownership checks. The battle request accepts owner_id=player_id, while
@@ -583,7 +586,105 @@ def _validate_prologue_entry(common: object, player_id: int, values: object) -> 
     return stage
 
 
-def _prologue_trial_hero(standard_id: int) -> dict:
+def _build_mainline_hybrid_player(values, common, player_id, *, channel, server):
+    stage_id = common.get("dest") if type(common) is dict else None
+    if stage_id not in _prologue_rules.CHAPTER_MAINLINE_HYBRID_STAGES:
+        _prologue_error("stage-unsupported")
+    stage = _prologue_rules.STAGES[stage_id]
+    trial_data = _prologue_rules.CHAPTER_MAINLINE_TRIAL_DATA_BY_STAGE[stage_id]
+    fixed_ids = stage["standard_ids"]
+    refs = common.get("hero_list")
+    if (type(refs) is not list
+            or not len(fixed_ids) <= len(refs) <= len(fixed_ids) + stage["open_slots"]):
+        _prologue_error("team-shape-invalid")
+
+    fixed_common = dict(common)
+    fixed_common["hero_list"] = refs[:len(fixed_ids)]
+    _validate_prologue_entry(fixed_common, player_id, values)
+
+    owned_refs = refs[len(fixed_ids):]
+    for ref in owned_refs:
+        if (type(ref) is not dict or set(ref) - {"hero_id", "hero_type", "owner_id"}
+                or not _uint(ref.get("hero_id"), minimum=1)
+                or type(ref.get("hero_type")) is not int or ref["hero_type"] != _HERO_TYPE_OWN):
+            _prologue_error("team-entry-invalid")
+        if "owner_id" in ref and (
+                not _uint(ref["owner_id"], _UINT64_MAX)
+                or ref["owner_id"] not in (0, player_id)):
+            _prologue_error("team-owner-mismatch")
+
+    trial_data = trial_data["standard"]
+    fixed_hero_ids = {
+        trial_data[str(standard_id)]["hero_id"] for standard_id in fixed_ids
+    }
+    if any(ref["hero_id"] in fixed_hero_ids for ref in owned_refs):
+        _prologue_error("team-trial-owned-hero-duplicate")
+
+    own_cards = []
+    player_level = _provider(values, 12009, "user").get("user_level")
+    if not _uint(player_level):
+        _prologue_error("user-level-invalid")
+    if owned_refs:
+        owned_common = dict(common)
+        owned_common["hero_list"] = owned_refs
+        # Some mainline hybrid entries define the combo/Mimir loadout for the
+        # fixed trial team. Validate local heroes through the existing owned
+        # hero/loadout path without treating that fixed trial loadout as the
+        # player's saved formation.
+        entry_rules = _prologue_rules.ENTRY_RULES[stage_id]
+        if entry_rules["cooperate_unique_skill_id"] != 0 or entry_rules["mimir_info"][0].get("mimir_id"):
+            owned_common["cooperate_unique_skill_id"] = 0
+            owned_common["cooperate_unique_skill_level"] = 1
+            owned_common["mimir_info"] = [{"mimir_id": 0, "hero_id": 0}]
+        owned_player = build_player(
+            values, owned_common, player_id, channel=channel, server=server,
+        )
+        own_cards = owned_player["player_info"]["player_battle_info"]["hero_list"]
+        player_level = owned_player["player_info"]["player_battle_info"]["level"]
+
+    trial_cards = [_prologue_trial_hero(ident, stage_id=stage_id) for ident in fixed_ids]
+    return {"player_info": {"player_id": player_id, "player_battle_info": {
+        "channel": channel, "server": server, "level": player_level,
+        "hero_list": trial_cards + own_cards,
+    }}}
+
+
+def _prologue_trial_hero(standard_id: int, *, stage_id: int | None = None) -> dict:
+    if stage_id in _prologue_rules.CHAPTER_MAINLINE_TRIAL_DATA_BY_STAGE:
+        from v5_server.business import h08_chapter19_map
+        return h08_chapter19_map.trial_hero(
+            standard_id, _prologue_rules.CHAPTER_MAINLINE_TRIAL_DATA_BY_STAGE[stage_id],
+        )
+    if standard_id in (107, 305):
+        from v5_server.business import h08_chapter19_map
+        return h08_chapter19_map.trial_hero(
+            standard_id, _prologue_rules.CHAPTER_FIVE_TRIAL_DATA,
+        )
+    if standard_id in (100101, 109, 116603):
+        from v5_server.business import h08_chapter19_map
+        return h08_chapter19_map.trial_hero(
+            standard_id, _prologue_rules.CHAPTER_EARLY_TRIAL_DATA,
+        )
+    if standard_id == 109:
+        from v5_server.business import h08_chapter19_map
+        return h08_chapter19_map.trial_hero(
+            standard_id, _prologue_rules.CHAPTER_THREE_TRIAL_DATA,
+        )
+    if standard_id in (101, 103, 104, 301, 319, 320):
+        from v5_server.business import h08_chapter19_map
+        return h08_chapter19_map.trial_hero(
+            standard_id, _prologue_rules.CHAPTER_FOUR_TRIAL_DATA,
+        )
+    if standard_id in (111, 112, 113, 115):
+        from v5_server.business import h08_chapter19_map
+        return h08_chapter19_map.trial_hero(
+            standard_id, _prologue_rules.CHAPTER_SIX_TRIAL_DATA,
+        )
+    if standard_id == 114:
+        from v5_server.business import h08_chapter19_map
+        return h08_chapter19_map.trial_hero(
+            standard_id, _prologue_rules.CHAPTER_SEVEN_EIGHT_TRIAL_DATA,
+        )
     template = _prologue_rules.TRIAL_HEROES.get(standard_id)
     if type(template) is not dict:
         _prologue_error("trial-template-missing")
@@ -650,7 +751,7 @@ def build_prologue_player(
     channel: int,
     server: int,
 ) -> dict:
-    """Build p54 sc_54003 for only the configured prologue trial stages.
+    """Build p54 sc_54003 for fixed prologue and chapter battle stages.
 
     The type-2 trial heroes are produced from the pinned static templates.
     Values observed only in the wire samples remain explicit, bounded
@@ -661,11 +762,67 @@ def build_prologue_player(
     if not _uint(channel) or not _uint(server):
         _prologue_error("session-location-invalid")
 
-    if type(common) is dict and common.get("dest") == 1030108:
+    from v5_server.business import h09_chapter_empty_team
+    if type(common) is dict and common.get("dest") in h09_chapter_empty_team.STAGES:
+        try:
+            h09_chapter_empty_team.validate_entry(common)
+        except ValueError as error:
+            _prologue_error(str(error))
+        user_level = _provider(values, 12009, "user").get("user_level")
+        if not _uint(user_level):
+            _prologue_error("user-level-invalid")
+        return {
+            "player_info": {
+                "player_id": player_id,
+                "player_battle_info": {
+                    "channel": channel,
+                    "server": server,
+                    "level": user_level,
+                    "hero_list": [],
+                },
+            },
+        }
+
+    from v5_server.business import h08_chapter19_map
+    from v5_server.business import h08_chapter_v2_map
+    trial_stages = dict(h08_chapter19_map.TRIAL_STAGES)
+    trial_stages.update(h08_chapter_v2_map.TRIAL_STAGES)
+    if type(common) is dict and common.get('dest') in trial_stages:
+        selected = h08_chapter19_map.validate_trial_team(common['dest'], common, player_id, trial_stages)
+        trial_data = (h08_chapter_v2_map.rules.TRIAL_DATA if common['dest'] in h08_chapter_v2_map.TRIAL_STAGES
+                      else h08_chapter19_map.rules.TRIAL_DATA)
+        if (common.get('cooperate_unique_skill_id', 0) != 0
+                or common.get('cooperate_unique_skill_level', 0) not in (0, 1)):
+            _prologue_error('chapter19-combo-unsupported')
+        rows = common.get('mimir_info', [])
+        if type(rows) is not list or len(rows) > 1 or any(
+                type(row) is not dict or row.get('mimir_id', 0) != 0 or row.get('hero_id', 0) != 0
+                or row.get('chip_list', []) or row.get('hero_chip_list', []) for row in rows):
+            _prologue_error('chapter19-mimir-unsupported')
+        level = _provider(values, 12009, 'user').get('user_level')
+        if not _uint(level):
+            _prologue_error('user-level-invalid')
+        return {'player_info': {'player_id': player_id, 'player_battle_info': {
+            'channel': channel, 'server': server, 'level': level,
+            'hero_list': [h08_chapter19_map.trial_hero(ident, trial_data) for ident in selected]}}}
+
+    if type(common) is dict and common.get("dest") in (
+            _prologue_rules.CHAPTER_MAINLINE_HYBRID_STAGES):
+        return _build_mainline_hybrid_player(
+            values, common, player_id, channel=channel, server=server,
+        )
+
+    if type(common) is dict and common.get("dest") in (
+            {1030108, 1030109} | h08_chapter19_map.OWNED_STAGES
+            | h08_chapter_v2_map.OWNED_STAGES | _prologue_rules.CHAPTER_MAINLINE_OWNED_STAGES):
         for field, expected in (("type", 1), ("activity_id", 0),
                                 ("battle_times", 1), ("battle_vs", 305)):
             if type(common.get(field)) is not int or common[field] != expected:
                 _prologue_error("entry-" + field + "-unsupported")
+        free_slots = _prologue_rules.CHAPTER_MAINLINE_OPEN_SLOTS.get(common["dest"])
+        refs = common.get("hero_list")
+        if free_slots and (type(refs) is not list or len(refs) > free_slots):
+            _prologue_error("team-shape-invalid")
         return build_player(values, common, player_id, channel=channel, server=server)
 
     stage = _validate_prologue_entry(common, player_id, values)
@@ -681,7 +838,7 @@ def build_prologue_player(
                 "channel": channel,
                 "server": server,
                 "hero_list": [
-                    _prologue_trial_hero(standard_id)
+                    _prologue_trial_hero(standard_id, stage_id=common.get("dest"))
                     for standard_id in stage["standard_ids"]
                 ],
                 "level": user_level,

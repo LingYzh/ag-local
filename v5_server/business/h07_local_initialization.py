@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Mapping
 from dataclasses import replace
 import hashlib
 import json
@@ -80,6 +81,25 @@ STAGE_CONTRACT = _login.StageContract(
         14510,
         58002, 58058, 63000, 58054, 12024, 58010, 58180, 58216,
         58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100, 58012, 58138,
+        16010, 14016, 50006, 50016, 14512, 14514, 14516,
+        58130, 58132, 58134, 58136, 58166, 44026,
+        24030, 24032, 24034, 24036, 24038, 24062, 24064, 24066, 24068,
+        14110, 14122, 34110, 11081, 61048, 61050,
+        45108, 45110, 45004, 45006, 44010, 44012, 59002, 59006,
+        49002, 49004, 49006, 49008, 49016, 49024,
+        18010, 18012, 18014, 18016, 18018, 18020, 18022, 18024, 18026, 18028, 18030, 18032,
+        66000, 66002, 66004, 66034, 66036, 66038,
+        12120, 89402, 89404, 88030, 88100, 88306, 88300, 88316, 88008, 88200, 88202, 88218,
+        88004, 88024, 88102, 88222, 88224, 24052, 24054, 59012, 59014, 89422, 89424, 89426,
+        75006, 75010, 75012,
+        89018, 89030, 89434, 89804,
+        89016, 89022, 89028, 89034, 89432, 89436, 89802, 89806,
+        89014, 89026, 89036, 89038, 89438, 88212, 23012, 12030, 89702, 89704, 89706, 89708, 89002, 89004, 89006, 89008, 84332, 84334,
+            89102, 89104, 89108, 89116, 89118, 89120, 89122, 89126, 89128, 89130, 89138, 89142, 89144, 89146, 89148,
+            85000, 85010, 85012, 85014, 85016, 85018, 85020, 85022, 85024, 85026, 85028, 85036, 85038, 58198, 32058, 32068, 32070, 32122, 32124, 32126, 32128, 32130, 79602, 28820, 28822, 28830, 28832, 28834, 32134, 13042,
+            89602, 89604, 89606, 89608, 89610, 89612, 89616, 89618, 89620, 89622, 89624, 89626, 89628,
+            32040, 32060, 32064, 32112, 32206, 32208,
+            83003, 83005, 83007, 83009, 83011, 83013, 83018, 83022, 83024, 83040, 83126, 59016, 59018, 59020, 59022, 59024, 58040, 58142, 58144, 58146, 58174, 58024, 62012, 62016, 62020, 76152, 76154, 58154, 58192, 68152, 68186, 64078, 64084, 58116, 58108, 58120, 63006,
     ),
     phase="initialization",
     gateway_handlers=(10038, 10050),
@@ -540,6 +560,23 @@ class _PublicSdkQueriesExtension:
         return _resources.ExtensionResult(response, request_kind, status=200)
 
 
+def _sqlite_login_lease_enabled(context):
+    if type(context) is not dict or type(context.get('manifest')) is not dict:
+        return False
+    artifacts = context.get('artifacts')
+    if context['manifest'].get('format_version') != 3 or not isinstance(artifacts, Mapping):
+        return False
+    raw = artifacts.get('settings_store_config')
+    if type(raw) is not bytes:
+        return False
+    try:
+        config = _resources._base._decode_json(raw)
+    except (ValueError, TypeError, RecursionError):
+        return False
+    return (type(config) is dict and config.get('format_version') == 8
+            and config.get('storage_kind') == 'sqlite-events-v1')
+
+
 def prepare(context):
     """Validate the real initialization contract and construct its trusted plan."""
     initialization_plan = None
@@ -587,6 +624,7 @@ def prepare(context):
             context,
             contract=STAGE_CONTRACT,
             stage_resources=stage_resources,
+            renew_local_login=_sqlite_login_lease_enabled(context),
         )
         if (
             initialization_plan is None
@@ -604,6 +642,9 @@ def prepare(context):
             hashlib.sha256(context["artifacts"]["navigation_catalog"]).hexdigest(),
         )
         initialization_plan.configure_settings(context["artifacts"]["settings_store_config"])
+        runtime = getattr(initialization_plan, "_sqlite_runtime", None)
+        if runtime is not None:
+            runtime.warm_legacy_checkpoint()
         if "battle_udp" in rows:
             from v5_server.business.h08_battle_session import BattleSessions
             def owner_valid(owner):

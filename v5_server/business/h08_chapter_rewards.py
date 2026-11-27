@@ -1,4 +1,4 @@
-"""Fixed chapter-star reward claims for the observed 10300 chapter."""
+"""Fixed-client mainline chapter-star rewards and once-only claims."""
 from __future__ import annotations
 
 from copy import deepcopy
@@ -19,10 +19,79 @@ _UINT32_MAX = 0xFFFF_FFFF
 _CHAPTER_ID = 10300
 _STAGE_IDS = frozenset(range(1030001, 1030008))
 _STAR_THRESHOLDS = (6, 15, 21)
+# Frozen ChapterCfg stage ranges and the three chest thresholds.
+_CHAPTER_CHESTS = (
+    (10100, (6, 9, 15), ((1010001, 1010005),)),
+    (10101, (9, 18, 35), ((1010101, 1010113),)),
+    (10102, (9, 18, 33), ((1010201, 1010211),)),
+    (10103, (9, 18, 30), ((1010301, 1010310),)),
+    (10104, (9, 18, 34), ((1010401, 1010412),)),
+    (10105, (9, 18, 31), ((1010501, 1010513),)),
+    (10106, (9, 18, 35), ((1010601, 1010613),)),
+    (10107, (9, 15, 28), ((1010701, 1010710),)),
+    (10108, (9, 18, 31), ((1010801, 1010811),)),
+    (10109, (9, 18, 32), ((1010901, 1010912),)),
+    (10110, (13, 26, 51), ((1011001, 1011019),)),
+    (10111, (13, 26, 49), ((1011101, 1011119),)),
+    (10112, (11, 21, 37), ((1011201, 1011215),)),
+    (10113, (11, 26, 39), ((1011301, 1011315),)),
+    (10114, (11, 26, 38), ((1011401, 1011416),)),
+    (10115, (6, 15, 22), ((1011501, 1011508),)),
+    (10116, (10, 22, 34), ((1011601, 1011612),)),
+    (10117, (10, 27, 42), ((1031701, 1031716),)),
+    (10118, (11, 26, 39), ((1031801, 1031815),)),
+    (10119, (51, 101, 152), ((1011901, 1011918), (1031900, 1031997))),
+    (10120, (10, 27, 41), ((1032001, 1032017),)),
+    (10121, (5, 10, 15), ((1032101, 1032109),)),
+    (10122, (20, 40, 60), ((1032201, 1032228),)),
+    (10123, (20, 40, 60), ((1032301, 1032301),)),
+    (10124, (20, 40, 60), ((1032401, 1032417), (1032450, 1032458), (1032460, 1032467), (1032470, 1032472), (1032475, 1032478), (1032480, 1032482), (1032485, 1032487))),
+    (10125, (20, 40, 60), ((1032501, 1032514), (1032550, 1032562), (1032570, 1032572), (1032575, 1032577), (1032580, 1032582), (1032585, 1032589), (1132554, 1132554))),
+    (10201, (6, 9, 18), ((1020101, 1020106),)),
+    (10202, (6, 9, 18), ((1020201, 1020206),)),
+    (10203, (6, 9, 18), ((1020301, 1020306),)),
+    (10204, (6, 9, 18), ((1020401, 1020406),)),
+    (10205, (6, 9, 18), ((1020501, 1020506),)),
+    (10206, (6, 9, 18), ((1020601, 1020606),)),
+    (10207, (6, 9, 18), ((1020701, 1020706),)),
+    (10208, (6, 9, 18), ((1020801, 1020806),)),
+    (10209, (6, 9, 18), ((1020901, 1020906),)),
+    (10210, (6, 9, 18), ((1021001, 1021006),)),
+    (10211, (6, 9, 18), ((1021101, 1021106),)),
+    (10300, (6, 15, 21), ((1030001, 1030007),)),
+    (10301, (6, 9, 13), ((1030101, 1030109),)),
+    (10302, (2, 6, 10), ((1030201, 1030206),)),
+    (10303, (5, 8, 12), ((1030301, 1030306),)),
+    (10304, (10, 21, 30), ((1030401, 1030412),)),
+    (10305, (7, 13, 20), ((1030501, 1030508),)),
+    (11112, (10, 27, 42), ((1011216, 1011231),)),
+    (11113, (5, 12, 20), ((1011316, 1011325),)),
+    (11115, (7, 13, 19), ((1011509, 1011515),)),
+    (11116, (9, 21, 32), ((1011613, 1011624),)),
+    (11117, (10, 27, 44), ((1031717, 1031732),)),
+    (11118, (10, 27, 39), ((1031816, 1031830),)),
+    (11120, (10, 24, 35), ((1032018, 1032032),)),
+    (11121, (12, 26, 40), ((1032110, 1032125),)),
+    (11123, (20, 40, 60), ((1032302, 1032322), (1032349, 1032362), (1032371, 1032387), (1132309, 1132309))),
+    (12112, (10, 17, 26), ((1011232, 1011243),)),
+    (12113, (6, 9, 15), ((1011326, 1011330),)),
+    (12115, (12, 22, 35), ((1011516, 1011529),)),
+    (12121, (8, 20, 29), ((1032126, 1032140),)),
+)
+_CHAPTER_RULES = {
+    chapter: (frozenset(stage for first, last in ranges for stage in range(first, last + 1)), thresholds)
+    for chapter, thresholds, ranges in _CHAPTER_CHESTS
+}
 _REWARDS = {
     1: ((1, 20), (40301, 15), (40802, 1)),
     2: ((1, 30), (40301, 25), (40802, 2)),
     3: ((1, 40), (40301, 30), (40802, 3)),
+}
+_HARD_CHAPTERS = frozenset(range(10201, 10212))
+_HARD_REWARDS = {
+    1: ((1, 30), (40301, 50), (40802, 3)),
+    2: ((1, 40), (40301, 75), (40802, 4)),
+    3: ((1, 50), (40301, 100), (40803, 1)),
 }
 _SOURCE_FIELDS = {15009: "currency_list", 17009: "material_list"}
 
@@ -45,9 +114,14 @@ RULES_DOCUMENT = {
     "star_thresholds": list(_STAR_THRESHOLDS),
     "rewards": {str(key): [list(row) for row in value] for key, value in _REWARDS.items()},
     "supported_stages": sorted(_STAGE_IDS),
-    "claim_policy": "missing 10300 provider row means unclaimed; preserve all other rows; once only",
+    "first_chapter_apc_sha256": "f70350e79dff12855fb9c6c7d0df70fd07b4a03fbe1bd42b9e44f041051fab74",
+    "first_chapter": {"id": 10301, "stars": [6, 9, 13], "stages": sorted(_CHAPTER_RULES[10301][0])},
+    "configured_chests": _CHAPTER_CHESTS,
+    "hard_chapters": sorted(_HARD_CHAPTERS),
+    "hard_rewards": _HARD_REWARDS,
+    "claim_policy": "missing chapter provider row means unclaimed; preserve all other rows; once only",
     "provider_notification": "disabled; persist 24017 state and return the captured 24015 reward list",
-    "inventory_sources": {"1": 15009, "40301": 17009, "40802": 17009},
+    "inventory_sources": {"1": 15009, "40301": 17009, "40802": 17009, "40803": 17009},
 }
 RULES_SHA256 = sha256(json.dumps(
     RULES_DOCUMENT, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
@@ -67,7 +141,7 @@ def _normalized_request(command: object, request: object) -> dict | None:
             or type(request) is not dict or set(request) != {"id", "treasure_id"}):
         return None
     chapter_id, treasure_id = request["id"], request["treasure_id"]
-    if (not _uint(chapter_id, minimum=1) or chapter_id != _CHAPTER_ID
+    if (not _uint(chapter_id, minimum=1) or chapter_id not in _CHAPTER_RULES
             or not _uint(treasure_id, minimum=1) or treasure_id not in _REWARDS):
         return None
     return {"id": chapter_id, "treasure_id": treasure_id}
@@ -78,12 +152,12 @@ def validate_intent(transaction: object) -> None:
     if (type(transaction) is not dict or set(transaction) != fields
             or transaction.get("kind") != "chapter_star_reward"
             or type(transaction.get("target_id")) is not int
-            or transaction["target_id"] != _CHAPTER_ID
+            or transaction["target_id"] not in _CHAPTER_RULES
             or type(transaction.get("items")) is not list or transaction["items"] != []
             or not _uint(transaction.get("timestamp"), minimum=1)):
         _fail("intent-invalid")
     normalized = _normalized_request(24014, transaction.get("request"))
-    if normalized is None or normalized != transaction["request"]:
+    if normalized is None or normalized != transaction["request"] or normalized['id'] != transaction['target_id']:
         _fail("request-invalid")
 
 
@@ -93,7 +167,7 @@ def make_transaction(command: int, request: object, now: int) -> dict | None:
         return None
     transaction = {
         "kind": "chapter_star_reward",
-        "target_id": _CHAPTER_ID,
+        "target_id": normalized['id'],
         "items": [],
         "timestamp": now,
         "request": normalized,
@@ -134,16 +208,15 @@ def _validated_claim_provider(value: object) -> dict:
     return provider
 
 
-def _validated_progress(value: object) -> tuple[dict, int]:
+def _chapter_stars(value: object, chapter_id: int = _CHAPTER_ID) -> int:
     if type(value) is not dict or type(value.get("user_chapter_list")) is not list:
         _fail("progress-provider-missing")
-    provider = deepcopy(value)
     target_rows: dict[int, dict] = {}
-    for row in provider["user_chapter_list"]:
+    for row in value["user_chapter_list"]:
         if type(row) is not dict or not _uint(row.get("id"), minimum=1):
             _fail("progress-row-invalid")
         stage_id = row["id"]
-        if stage_id not in _STAGE_IDS:
+        if stage_id not in _CHAPTER_RULES[chapter_id][0]:
             continue
         if stage_id in target_rows:
             _fail("progress-duplicate-stage")
@@ -154,21 +227,21 @@ def _validated_progress(value: object) -> tuple[dict, int]:
                 or any(type(star) is not int or star not in (0, 1) for star in stars)):
             _fail("progress-star-list-invalid")
         target_rows[stage_id] = row
-    return provider, sum(
+    return sum(
         sum(row["star_list"]) for row in target_rows.values()
     )
 
 
-def _claim_row(provider: dict, *, create: bool) -> dict:
+def _claim_row(provider: dict, *, create: bool, chapter_id: int = _CHAPTER_ID) -> dict:
     gain_list = provider.get("gain_list", [])
-    matches = [row for row in gain_list if row.get("id") == _CHAPTER_ID]
+    matches = [row for row in gain_list if row.get("id") == chapter_id]
     if len(matches) > 1:
         _fail("claim-provider-duplicate-chapter")
     if not matches:
         if not create:
             _fail("claim-provider-chapter-missing")
         row = {
-            "id": _CHAPTER_ID,
+            "id": chapter_id,
             "reward_list": [
                 {"reward_order": order, "is_received": 0}
                 for order in (1, 2, 3)
@@ -185,9 +258,9 @@ def _claim_row(provider: dict, *, create: bool) -> dict:
     return row
 
 
-def _reward_list(treasure_id: int) -> list[dict[str, int]]:
-    return [{"id": item_id, "num": amount}
-            for item_id, amount in _REWARDS[treasure_id]]
+def _reward_list(chapter_id: int, treasure_id: int) -> list[dict[str, int]]:
+    table = _HARD_REWARDS if chapter_id in _HARD_CHAPTERS else _REWARDS
+    return [{"id": item_id, "num": amount} for item_id, amount in table[treasure_id]]
 
 
 def allowed_targets(values: object) -> dict[str, set[int]]:
@@ -195,10 +268,10 @@ def allowed_targets(values: object) -> dict[str, set[int]]:
         return {"chapter_star_reward": set()}
     try:
         _validated_claim_provider(values.get(PROVIDER_COMMAND))
-        _validated_progress(values.get(_PROGRESS_COMMAND))
+        _chapter_stars(values.get(_PROGRESS_COMMAND))
     except ValueError:
         return {"chapter_star_reward": set()}
-    return {"chapter_star_reward": {_CHAPTER_ID}}
+    return {"chapter_star_reward": set(_CHAPTER_RULES)}
 
 
 def validate_response(command: int, request: object, response_values: object) -> bool:
@@ -216,7 +289,7 @@ def validate_response(command: int, request: object, response_values: object) ->
                 or not _uint(row.get("id"), minimum=1)
                 or not _uint(row.get("num"), minimum=1)):
             return False
-    return actual == _reward_list(normalized["treasure_id"])
+    return actual == _reward_list(normalized["id"], normalized["treasure_id"])
 
 
 def failure_response(command: int, request: object, result: int) -> dict:
@@ -246,16 +319,16 @@ class Projector:
             _fail("projection-invalid")
         source = self._provider if self._provider is not None else values.get(PROVIDER_COMMAND)
         provider = _validated_claim_provider(source)
-        progress_provider, stars = _validated_progress(values.get(_PROGRESS_COMMAND))
-        del progress_provider
+        chapter_id = transaction['target_id']
+        stars = _chapter_stars(values.get(_PROGRESS_COMMAND), chapter_id)
         treasure_id = transaction["request"]["treasure_id"]
-        if stars < _STAR_THRESHOLDS[treasure_id - 1]:
+        if stars < _CHAPTER_RULES[chapter_id][1][treasure_id - 1]:
             _fail("stars-insufficient")
-        claim = _claim_row(provider, create=True)
+        claim = _claim_row(provider, create=True, chapter_id=chapter_id)
         reward_rows = {row["reward_order"]: row for row in claim["reward_list"]}
         if reward_rows[treasure_id]["is_received"] == 1:
             _fail("already-claimed")
-        rewards = _reward_list(treasure_id)
+        rewards = _reward_list(chapter_id, treasure_id)
         reward_rows[treasure_id]["is_received"] = 1
         trial = deepcopy(self)
         trial._provider = provider

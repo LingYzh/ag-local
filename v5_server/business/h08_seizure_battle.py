@@ -58,7 +58,10 @@ def _batch(connection, frame, rows, *, transaction=None, revision=None):
     ) for offset, (command, message, values) in enumerate(rows))
     # Encode everything, then commit exactly once, before emitting any success.
     if transaction is not None:
-        connection._plan._save_setting("role_transaction", transaction, revision)
+        if type(transaction) is list:
+            connection._plan._save_setting("role_transactions", transaction, revision)
+        else:
+            connection._plan._save_setting("role_transaction", transaction, revision)
     connection._last_request_index = frame.index
     connection._last_ack = frame.server_index
     connection._highest_server_index = start + len(frames) - 1
@@ -96,6 +99,13 @@ def handle_battle_rpc(connection, frame):
     if frame.command == 54034:
         request = connection._decode_owned_rpc(frame, "p54_pb.cs_54034",
             "story-request-invalid", {"stage_id", "activity_id"}, optional_fields={"activity_id"})
+        from . import h09_skuld_battle
+        from . import h09_summer_pub_battle as pub
+        if request['stage_id'] in pub.game.BATTLES:
+            return pub.enter(connection, frame, request, sessions, story=True) if sessions is not None else _failure(connection, frame)
+        if h09_skuld_battle.reserved_story(request):
+            return (h09_skuld_battle.enter(connection, frame, request, sessions, story=True)
+                    if sessions is not None else _failure(connection, frame))
         return _enter_story(connection, frame, request, sessions) if sessions is not None else _failure(connection, frame)
     fields = {"common_info", "is_restarted_battle"} if frame.command == 54030 else {"battle_id"}
     request = connection._decode_owned_rpc(frame, f"p54_pb.cs_{frame.command}",
@@ -108,9 +118,60 @@ def handle_battle_rpc(connection, frame):
 
 
 def _enter(connection, frame, request, sessions):
+    from . import h09_pt_scroll_battle
+    if h09_pt_scroll_battle.reserved(request.get('common_info')):
+        return h09_pt_scroll_battle.enter(connection, frame, request, sessions)
+    from . import h09_sphero_battle
+    if h09_sphero_battle.reserved(request.get('common_info')):
+        return h09_sphero_battle.enter(connection, frame, request, sessions)
+    from . import h09_quanzhou_battle
+    if h09_quanzhou_battle.reserved(request.get('common_info')):
+        return h09_quanzhou_battle.enter(connection, frame, request, sessions)
+    from . import h09_core_normal_battle
+    if h09_core_normal_battle.reserved(request.get('common_info')):
+        return h09_core_normal_battle.enter(connection, frame, request, sessions)
+    from . import h09_core_challenge_battle
+    if h09_core_challenge_battle.reserved(request.get('common_info')):
+        return h09_core_challenge_battle.enter(connection, frame, request, sessions)
+    from . import h09_teaching_battle
+    if h09_teaching_battle.reserved(request.get('common_info')):
+        return h09_teaching_battle.enter(connection, frame, request, sessions)
+    from . import h09_tower_battle
+    if h09_tower_battle.reserved(request.get('common_info')):
+        return h09_tower_battle.enter(connection, frame, request, sessions)
+    from . import h09_hodur_battle
+    if h09_hodur_battle.reserved(request.get('common_info')):
+        return h09_hodur_battle.enter(connection, frame, request, sessions)
+    from . import h09_osiris_battle
+    if h09_osiris_battle.reserved(request.get('common_info')):
+        return h09_osiris_battle.enter(connection, frame, request, sessions)
+    from . import h09_skuld_battle
+    from . import h09_summer_pub_battle as pub
+    from . import h09_summer_board_battle as board_battle
+    if board_battle.reserved(request.get('common_info')):
+        return board_battle.enter(connection,frame,request,sessions)
+    if pub.reserved(request.get('common_info')):
+        return pub.enter(connection, frame, request, sessions)
+    if h09_skuld_battle.reserved(request.get('common_info')):
+        return h09_skuld_battle.enter(connection, frame, request, sessions)
+    from . import h09_ash_battle
+    if h09_ash_battle.reserved(request.get('common_info')):
+        return h09_ash_battle.enter(connection, frame, request, sessions)
     from v5_server.business.h08_battle_player import build_player
     from v5_server.business import h07_formations as formations
     from v5_server.business.h07_account_snapshot import InitializationError
+    from v5_server.business import h09_warchess_battle
+    if h09_warchess_battle.reserved(request.get('common_info')):
+        return h09_warchess_battle.enter(connection, frame, request, sessions)
+    from v5_server.business import h09_polyhedron_battle
+    if h09_polyhedron_battle.reserved(request.get('common_info')):
+        return h09_polyhedron_battle.enter(connection, frame, request, sessions)
+    from v5_server.business import h09_pinball_battle
+    if h09_pinball_battle.reserved(request.get('common_info')):
+        return h09_pinball_battle.enter(connection, frame, request, sessions)
+    from v5_server.business import h09_rogueteam_battle
+    if h09_rogueteam_battle.reserved(request.get('common_info')):
+        return h09_rogueteam_battle.enter(connection, frame, request, sessions)
     session = None
     try:
         common = request["common_info"]
@@ -121,7 +182,7 @@ def _enter(connection, frame, request, sessions):
         if type(common) is dict and common.get("type") in (2, 8, 9):
             from v5_server.business.h08_resource_battle_rpc import enter
             return enter(connection, frame, request, sessions)
-        if type(common) is dict and common.get("type") in (35, 100):
+        if type(common) is dict and common.get("type") in (10, 11, 35, 100):
             from v5_server.business.h08_weekly_modes import enter
             return enter(connection, frame, request, sessions)
         if (request["is_restarted_battle"] != 0 or type(common) is not dict
@@ -130,19 +191,20 @@ def _enter(connection, frame, request, sessions):
                 or common.get("battle_vs", 305) != 305 or common.get("opts", [])):
             raise BattleSessionError("battle-entry-out-of-scope")
         plan = connection._plan
+        now = plan._now()
         settings = plan._settings_store.snapshot()
-        values = _projection(plan, settings, plan._now())
+        values = _projection(plan, settings, now)
         provider = values.get(35011, {})
         if common.get("dest") != provider.get("stage_id"):
             raise BattleSessionError("battle-stage-unavailable")
         config = connection._base._broker._config
         player = build_player(values, common, config.user_id,
                               channel=config.channel_id, server=config.server_id)
-        now = plan._now()
         transaction = formations.make_battle_transaction(
             common["dest"], common, now, values[14009], values, config.user_id,
         )
-        session = sessions.issue(connection, config.user_id, stage_id=common["dest"])
+        session = sessions.issue(connection, config.user_id, stage_id=common["dest"],
+                                 selection_snapshot=scores._logical_score_day(now))
         session.hero_ids = tuple(row["hero_id"] for row in common["hero_list"])
         rows = [
             (54031, "p54_pb.sc_54031", {"result": 0}),
@@ -165,6 +227,61 @@ def _enter(connection, frame, request, sessions):
 def _settle(connection, frame, request, sessions):
     from v5_server.business.h07_account_snapshot import InitializationError
     try:
+        owned = sessions.owned(connection, request['battle_id'])
+    except BattleSessionError:
+        return _failure(connection, frame)
+    if owned.mode == 'quanzhou':
+        from .h09_quanzhou_battle import settle
+        return settle(connection, frame, owned, sessions)
+    if owned.mode == 'pt_scroll':
+        from .h09_pt_scroll_battle import settle
+        return settle(connection, frame, owned, sessions)
+    if owned.mode == 'core_normal':
+        from .h09_core_normal_battle import settle
+        return settle(connection, frame, owned, sessions)
+    if owned.mode == 'core_challenge':
+        from .h09_core_challenge_battle import settle
+        return settle(connection, frame, owned, sessions)
+    if owned.mode == 'teaching':
+        from .h09_teaching_battle import settle
+        return settle(connection, frame, owned, sessions)
+    if owned.mode == 'warchess':
+        from v5_server.business.h09_warchess_battle import settle
+        return settle(connection, frame, owned, sessions)
+    if owned.mode == 'polyhedron':
+        from v5_server.business.h09_polyhedron_battle import settle
+        return settle(connection, frame, owned, sessions)
+    if owned.mode == 'pinball':
+        from v5_server.business.h09_pinball_battle import settle
+        return settle(connection, frame, owned, sessions)
+    if owned.mode == 'rogueteam':
+        from v5_server.business.h09_rogueteam_battle import settle
+        return settle(connection, frame, owned, sessions)
+    if owned.mode == 'ash_shoot':
+        from .h09_ash_battle import settle
+        return settle(connection, frame, owned, sessions)
+    if owned.mode == 'hodur':
+        from .h09_hodur_battle import settle
+        return settle(connection, frame, owned, sessions)
+    if owned.mode == 'tower':
+        from .h09_tower_battle import settle
+        return settle(connection, frame, owned, sessions)
+    if owned.mode == 'osiris':
+        from .h09_osiris_battle import settle
+        return settle(connection, frame, owned, sessions)
+    if owned.mode=='summer_board':
+        from .h09_summer_board_battle import settle
+        return settle(connection,frame,owned,sessions)
+    if owned.mode in ('summer_pub', 'summer_pub_story'):
+        from .h09_summer_pub_battle import settle
+        return settle(connection, frame, owned, sessions)
+    if owned.mode in ('skuld', 'skuld_story'):
+        from .h09_skuld_battle import settle
+        return settle(connection, frame, owned, sessions)
+    if owned.mode == 'sphero':
+        from .h09_sphero_battle import settle
+        return settle(connection, frame, owned, sessions)
+    try:
         session = sessions.owned(connection, request["battle_id"])
         if session.mode == "story":
             return _settle_story(connection, frame, session, sessions)
@@ -175,15 +292,18 @@ def _settle(connection, frame, request, sessions):
         if session.mode == "resource":
             from v5_server.business.h08_resource_battle_rpc import settle
             return settle(connection, frame, session, sessions)
-        if session.mode in ("black_zone", "dream_reconstruction"):
+        if session.mode in ("black_zone", "dream_reconstruction", "dream_normal", "mythic_normal"):
             from v5_server.business.h08_weekly_modes import settle
             return settle(connection, frame, session, sessions)
-        if session.report is None:
-            raise BattleSessionError("battle-result-not-ready")
         if session.settled:
             return _batch(connection, frame, deepcopy(session.response))
         plan = connection._plan
         now = plan._now()
+        if session.selection_snapshot != scores._logical_score_day(now):
+            sessions.invalidate(session)
+            raise BattleSessionError("battle-score-day-expired")
+        if session.report is None:
+            raise BattleSessionError("battle-result-not-ready")
         settings = plan._settings_store.snapshot()
         transaction = scores.make_score_transaction(session.report, now, stage_id=session.stage_id)
         if transaction is None:
@@ -208,6 +328,14 @@ def _settle(connection, frame, request, sessions):
                 "hero_id_list": list(session.hero_ids),
             }}),
         ]
+        from .h09_newbie_v3_adapter import available
+        if available(plan):
+            from .h07_gear_rpc import _seed_values
+            from .h07_task_rewards import task_progress_notifications
+            progress = task_progress_notifications(_seed_values(plan), settings, candidate, now,
+                                                   checkpoint=plan._sqlite_runtime.task_checkpoint)
+            if progress is not None:
+                rows.insert(len(rows) - 1, progress)
         frames = _batch(connection, frame, rows, transaction=transaction, revision=settings["revision"])
         sessions.mark_settled(session, tuple(deepcopy(rows)))
         return frames
@@ -226,6 +354,16 @@ def _enter_hero_trial(connection, frame, request, sessions):
             raise BattleSessionError('hero-trial-restart-unsupported')
         plan, now = connection._plan, connection._plan._now()
         settings = plan._settings_store.snapshot()
+        if getattr(plan, '_sqlite_runtime', None) is not None:
+            from . import h09_teaching_adapter as teaching_adapter
+            from . import h09_teaching_battle as teaching_battle
+            from . import h09_teaching_progress as teaching_progress
+            observed = teaching_adapter.observe(plan, settings, now)
+            clear_times = teaching_progress.clear_times(trial.STAGE, observed['values'])
+            if type(clear_times) is not int:
+                raise BattleSessionError('hero-trial-progress-unknown')
+            if clear_times > 0:
+                return teaching_battle.enter(connection, frame, request, sessions)
         values = _projection(plan, settings, now)
         trial.validate_entry_state(values)
         config = connection._base._broker._config
@@ -320,11 +458,29 @@ def _enter_prologue(connection, frame, request, sessions):
             channel=config.channel_id, server=config.server_id)
         if not chapters.can_enter_battle(values, common["dest"]):
             raise BattleSessionError("prologue-stage-locked")
-        from v5_server.business.h08_prologue_rules import STAGES, TRIAL_HEROES
+        from v5_server.business.h08_prologue_rules import (
+            CHAPTER_MAINLINE_HYBRID_STAGES, CHAPTER_MAINLINE_OWNED_STAGES,
+            STAGES, TRIAL_HEROES,
+        )
+        from v5_server.business import h08_chapter19_map, h08_chapter_v2_map
+        owned_stages = ({1030108, 1030109} | h08_chapter19_map.OWNED_STAGES
+                        | h08_chapter_v2_map.OWNED_STAGES | CHAPTER_MAINLINE_OWNED_STAGES)
+        hybrid_stages = CHAPTER_MAINLINE_HYBRID_STAGES
         stage = STAGES[common["dest"]]
+        hero_refs = common.get("hero_list", [])
+        if type(hero_refs) is not list:
+            raise BattleSessionError("prologue-team-invalid")
+        if common["dest"] in hybrid_stages:
+            owned_hero_ids = tuple(
+                row["hero_id"] for row in hero_refs
+                if row.get("hero_type") == 1
+            )
+        else:
+            owned_hero_ids = tuple(row["hero_id"] for row in hero_refs)
         if common["dest"] in chapters.rules.MAINLINE_STAGES:
             preflight = chapters.make_mainline_transaction(values, common["dest"], 1, 1, 0, 0, now,
-                hero_ids=tuple(row["hero_id"] for row in common["hero_list"]) if common["dest"] == 1030108 else ())
+                hero_ids=owned_hero_ids if common["dest"] in (owned_stages | hybrid_stages) else (),
+                resurrect_times=0, hit_count=0 if common["dest"] in chapters.HIT_COUNT_STAGES else None)
             if preflight is None:
                 raise BattleSessionError("mainline-intent-invalid")
             _trial, _own, costs, _refunds = chapters.Projector(values).preview(preflight, values[14009], values)
@@ -335,10 +491,28 @@ def _enter_prologue(connection, frame, request, sessions):
             raise BattleSessionError("prologue-stamina-insufficient")
         session = sessions.issue(connection, config.user_id,
                                  stage_id=common["dest"], mode="prologue")
-        session.hero_ids = (tuple(row["hero_id"] for row in common["hero_list"])
-                            if common["dest"] == 1030108 else
-                            tuple(TRIAL_HEROES[standard_id]["hero_config_id"]
-                                  for standard_id in stage["standard_ids"]))
+        if common['dest'] in h08_chapter_v2_map.STAGE_EVENTS:
+            from v5_server.business.h08_chapter19_map import _candidate
+            map_projector, _map_own, _map_values = _candidate(plan, settings, h08_chapter_v2_map, now)
+            session.chapter_map_token = map_projector.battle_token(common['dest'])
+        if common["dest"] in (
+                owned_stages | set(h08_chapter19_map.TRIAL_STAGES)
+                | set(h08_chapter_v2_map.TRIAL_STAGES)):
+            session.hero_ids = owned_hero_ids
+            session.owned_hero_ids = owned_hero_ids if common["dest"] in owned_stages else ()
+        elif common["dest"] in chapters.prologue_rules.CHAPTER_MAINLINE_TRIAL_DATA_BY_STAGE:
+            standards = chapters.prologue_rules.CHAPTER_MAINLINE_TRIAL_DATA_BY_STAGE[common["dest"]]["standard"]
+            fixed_hero_ids = tuple(standards[str(template)]["hero_id"] for template in stage["standard_ids"])
+            session.owned_hero_ids = owned_hero_ids if common["dest"] in hybrid_stages else ()
+            session.hero_ids = fixed_hero_ids + session.owned_hero_ids
+        else:
+            session.hero_ids = tuple(
+                                TRIAL_HEROES[standard_id]["hero_config_id"]
+                                if standard_id in TRIAL_HEROES else
+                                chapters.prologue_rules.CHAPTER_EARLY_TRIAL_DATA["standard"][str(standard_id)]["hero_id"]
+                                for standard_id in stage["standard_ids"]
+            )
+            session.owned_hero_ids = ()
         return _batch(connection, frame, [
             (54031, "p54_pb.sc_54031", {"result": 0}),
             (54003, "p54_pb.sc_54003", player),
@@ -354,25 +528,33 @@ def _enter_prologue(connection, frame, request, sessions):
 
 
 def _settle_prologue(connection, frame, session, sessions):
-    from v5_server.business import h08_story_replay as chapters
+    from v5_server.business import (
+        h08_story_replay as chapters, h08_chapter19_map, h08_chapter_v2_map,
+        h08_prologue_rules,
+    )
     from v5_server.business.h07_account_snapshot import InitializationError
     from v5_server.business.h07_gear_rpc import _seed_values
     from v5_server.business.h07_role_transactions import inventory_notification
     from v5_server.business.h07_task_rewards import task_progress_notifications
-    from v5_server.network.battle_report import PrologueReport
+    from v5_server.network.battle_report import PrologueReport, PrologueReportWithResurrection
     try:
         if session.settled:
             return _batch(connection, frame, deepcopy(session.response))
         report = session.report
-        if type(report) is not PrologueReport:
+        if type(report) not in (PrologueReport, PrologueReportWithResurrection):
             raise BattleSessionError("prologue-result-not-ready")
         plan, now = connection._plan, connection._plan._now()
+        needs_resurrection_report = session.stage_id in chapters.RESURRECTION_REPORT_STAGES
+        if needs_resurrection_report and type(report) is not PrologueReportWithResurrection:
+            raise BattleSessionError("prologue-resurrection-unreported")
+        resurrect_times = report.resurrect_times if needs_resurrection_report else 0
         result = {
             "battle_id": session.battle_id, "result": report.outcome, "dest": session.stage_id,
             "timestamp": now, "clear_times": int(report.outcome == 1), "target_times": 1,
             "use_seconds": report.elapsed_ms // 1000,
             "star_list": chapters.battle_stars(report.outcome, report.elapsed_ms, report.dead_count,
-                stage_id=session.stage_id if session.stage_id in chapters.rules.MAINLINE_STAGES else None),
+                stage_id=session.stage_id if session.stage_id in chapters.rules.MAINLINE_STAGES else None,
+                resurrect_times=resurrect_times, fall_down_num=report.fall_down_num, hit_count=report.hit_count),
             "all_drop_list": [{"battle_times": 1, "gain_list": [], "extra_list": []}],
             "hero_id_list": list(session.hero_ids),
         }
@@ -385,7 +567,15 @@ def _settle_prologue(connection, frame, session, sessions):
                 transaction = chapters.make_mainline_transaction(
                     before_values, session.stage_id, session.battle_id, report.outcome,
                     report.elapsed_ms, report.dead_count, now,
-                    hero_ids=session.hero_ids if session.stage_id == 1030108 else (),
+                    hero_ids=getattr(session, "owned_hero_ids", session.hero_ids) if session.stage_id in (
+                        {1030108, 1030109} | h08_chapter19_map.OWNED_STAGES
+                        | h08_chapter_v2_map.OWNED_STAGES
+                        | h08_prologue_rules.CHAPTER_MAINLINE_OWNED_STAGES
+                        | h08_prologue_rules.CHAPTER_MAINLINE_HYBRID_STAGES
+                    ) else (),
+                    resurrect_times=resurrect_times,
+                    fall_down_num=report.fall_down_num,
+                    hit_count=report.hit_count,
                 )
             else:
                 transaction = chapters.make_battle_transaction(
@@ -394,13 +584,26 @@ def _settle_prologue(connection, frame, session, sessions):
                 )
             if transaction is None:
                 raise BattleSessionError("prologue-intent-invalid")
+            from v5_server.business.h07_role_transactions import proficiency_transaction
+            proficiency = proficiency_transaction(transaction)
+            transactions = [transaction] + ([proficiency] if proficiency else [])
+            map_token = getattr(session, 'chapter_map_token', '')
+            if map_token and transaction['kind'] == 'chapter_mainline_clear':
+                from v5_server.business.h08_chapter19_map import _candidate
+                map_projector, _map_own, _map_values = _candidate(plan, settings, h08_chapter_v2_map, now)
+                if map_projector.battle_token(session.stage_id) == map_token:
+                    transactions.append({'kind': 'chapter_map_advance', 'target_id': session.stage_id,
+                        'items': [], 'timestamp': now,
+                        'request': {'token': map_token, 'battle_id': session.battle_id}})
             candidate = deepcopy(settings)
-            candidate["role_transactions"].append(transaction)
+            candidate["role_transactions"].extend(transactions)
             after_values, after, sources = _prologue_state(plan, candidate, now)
             progress = chapters.battle_progress(after_values[24009], session.stage_id)
             if progress is None:
                 raise BattleSessionError("prologue-progress-missing")
             rows.append((24009, "p24_pb.sc_24009", {"user_chapter_list": [progress]}))
+            if any(t['kind'] == 'chapter_map_advance' for t in transactions):
+                rows.append((24061, 'p24_pb.sc_24061', deepcopy(after_values[24061])))
             total_exp = after_values[23009]["total_exp"]
             if total_exp != before_values[23009]["total_exp"]:
                 rows.append((17023, "p17_pb.sc_17023", {"normal_items": [{"id": 12, "num": total_exp}]}))
@@ -411,6 +614,8 @@ def _settle_prologue(connection, frame, session, sessions):
                                                checkpoint=plan._task_replay_checkpoint)
             if tasks is not None:
                 rows.append(tasks)
+            if after_values.get(14503) is not None and after_values.get(14503) != before_values.get(14503):
+                rows.append((14503, 'p14_pb.sc_14503', deepcopy(after_values[14503])))
             changed = {item_id for item_id in set(before) | set(after)
                        if before.get(item_id, 0) != after.get(item_id, 0)}
             if changed:
@@ -425,9 +630,12 @@ def _settle_prologue(connection, frame, session, sessions):
             rows.extend(archive_unlock_notifications(before_values[14009], after_values[14009]))
             if transaction["kind"] == "chapter_mainline_clear":
                 result["all_drop_list"][0]["gain_list"] = chapters.mainline_rewards(transaction)
+                from .h09_newbie_v3_adapter import transition_notifications
+                rows.extend(transition_notifications(before_values, after_values))
             revision = settings["revision"]
         rows.append((54033, "p54_pb.sc_54033", {"result": 0, "battle_result": result}))
-        frames = _batch(connection, frame, rows, transaction=transaction, revision=revision)
+        commit = (transactions if len(transactions) > 1 else transaction) if transaction is not None else None
+        frames = _batch(connection, frame, rows, transaction=commit, revision=revision)
         sessions.mark_settled(session, tuple(deepcopy(rows)))
         return frames
     except (ValueError, KeyError, TypeError, CodecError, InitializationError):
@@ -442,17 +650,26 @@ def _enter_story(connection, frame, request, sessions):
         if request.get("activity_id", 0) != 0:
             raise BattleSessionError("story-activity-unavailable")
         plan = connection._plan
-        values = _projection(plan, plan._settings_store.snapshot(), plan._now())
+        values, _balances, _sources = _prologue_state(plan, plan._settings_store.snapshot(), plan._now())
         stage_id = request["stage_id"]
-        if stage_id in stories.rules.MAINLINE_STAGES and stories.rules.MAINLINE_STAGES[stage_id]["stars"] == 1:
+        from v5_server.business.h08_prologue_rules import STAGES as battle_stages
+        if (stage_id in stories.rules.MAINLINE_STAGES and stage_id not in battle_stages
+                and stories.rules.MAINLINE_STAGES[stage_id]["stars"] in (0, 1)):
             preflight = stories.make_mainline_transaction(values, stage_id, 1, 1, 0, 0, plan._now())
             if preflight is None:
-                raise BattleSessionError("story-stage-locked")
-            stories.Projector(values).preview(preflight, values[14009], values)
+                if not _can_replay_legacy_mainline_story(stories, values, stage_id):
+                    raise BattleSessionError("story-stage-locked")
+            else:
+                stories.Projector(values).preview(preflight, values[14009], values)
         elif stage_id not in stories.allowed_targets(values)["chapter_story_replay"]:
             raise BattleSessionError("story-replay-unavailable")
         session = sessions.issue(connection, connection._base._broker._config.user_id,
                                  stage_id=stage_id, mode="story")
+        from v5_server.business import h08_chapter_v2_map as chapter_map
+        if stage_id in chapter_map.STAGE_EVENTS:
+            from v5_server.business.h08_chapter19_map import _candidate
+            map_projector, _own, _values = _candidate(plan, plan._settings_store.snapshot(), chapter_map, plan._now())
+            session.chapter_map_token = map_projector.battle_token(stage_id)
         return _batch(connection, frame, [(54035, "p54_pb.sc_54035", {
             "result": 0, "battle_id": session.battle_id,
         })])
@@ -460,6 +677,11 @@ def _enter_story(connection, frame, request, sessions):
         if session is not None:
             sessions.cancel(session)
         return _failure(connection, frame)
+
+
+def _can_replay_legacy_mainline_story(stories, values, stage_id):
+    return (stage_id in stories.LEGACY_MAINLINE_STORY_REPLAY_FALLBACKS
+            and stage_id in stories.allowed_targets(values)["chapter_story_replay"])
 
 
 def _settle_story(connection, frame, session, sessions):
@@ -475,12 +697,31 @@ def _settle_story(connection, frame, session, sessions):
             before_values, before_balances, _sources = _prologue_state(plan, settings, now)
             transaction = stories.make_mainline_transaction(before_values, session.stage_id,
                 session.battle_id, 1, 0, 0, now)
+            if (transaction is None
+                    and _can_replay_legacy_mainline_story(stories, before_values, session.stage_id)):
+                transaction = stories.make_transaction(session.stage_id, session.battle_id, now)
         else:
             transaction = stories.make_transaction(session.stage_id, session.battle_id, now)
         if transaction is None:
             raise BattleSessionError("story-intent-invalid")
+        transactions = [transaction]
+        from v5_server.business import h08_chapter_v2_map as chapter_map
+        map_token = getattr(session, 'chapter_map_token', '')
+        if map_token and transaction['kind'] == 'chapter_mainline_clear':
+            from v5_server.business.h08_chapter19_map import _candidate
+            map_projector, _map_own, _map_values = _candidate(plan, settings, chapter_map, now)
+            if map_projector.battle_token(session.stage_id) == map_token:
+                transactions.append({'kind': 'chapter_map_advance', 'target_id': session.stage_id,
+                    'items': [], 'timestamp': now,
+                    'request': {'token': map_token, 'battle_id': session.battle_id}})
+        if (transaction['kind'] == 'chapter_mainline_clear' and session.stage_id == 1030106
+                and transaction['request']['first_clear']):
+            from v5_server.business.h07_gear_rpc import next_instance_ids
+            transactions.append({'kind': 'mainline_instance_reward', 'target_id': 1030106,
+                'items': [{'id': 410029, 'num': 1}], 'timestamp': now,
+                'request': {'equipment_uids': next_instance_ids(plan, settings, 1, namespace='equip')}})
         candidate = deepcopy(settings)
-        candidate["role_transactions"].append(transaction)
+        candidate["role_transactions"].extend(transactions)
         if transaction["kind"] == "chapter_mainline_clear":
             after_values, after_balances, sources = _prologue_state(plan, candidate, now)
             provider = after_values[24009]
@@ -492,14 +733,29 @@ def _settle_story(connection, frame, session, sessions):
             (54033, "p54_pb.sc_54033", {"result": 0, "battle_result": {
                 "battle_id": session.battle_id, "result": 1, "dest": session.stage_id,
                 "timestamp": now, "clear_times": 1, "target_times": 1, "use_seconds": 0,
-                "star_list": [{"star_id": 101, "now_progress": 1, "need_progress": 1, "is_achieve": 1}],
+                "star_list": ([{"star_id": 101, "now_progress": 1, "need_progress": 1, "is_achieve": 1}]
+                              if stories.rules.MAINLINE_STAGES.get(session.stage_id, {}).get('stars', 1) else []),
                 "all_drop_list": [{"battle_times": 1, "gain_list": [], "extra_list": []}],
                 "hero_id_list": [],
             }}),
         ]
         if transaction["kind"] == "chapter_mainline_clear":
             from v5_server.business.h07_role_transactions import inventory_notification
+            from .h09_newbie_v3_adapter import transition_notifications
+            for notification in transition_notifications(before_values, after_values):
+                rows.insert(-1, notification)
+            if after_values.get(14503) is not None and after_values.get(14503) != before_values.get(14503):
+                rows.insert(-1, (14503, 'p14_pb.sc_14503', deepcopy(after_values[14503])))
             rows[-1][2]["battle_result"]["all_drop_list"][0]["gain_list"] = stories.mainline_rewards(transaction)
+            if len(transactions) > 1 and transactions[1]['kind'] == 'mainline_instance_reward':
+                from v5_server.business.h07_task_rewards import _add_task_instances
+                notification = _add_task_instances(None, before_values, after_values, before_values)
+                if notification is None or len(notification[2].get('equip_list', [])) != 1:
+                    raise BattleSessionError('mainline-instance-projection-invalid')
+                rows[-1][2]['battle_result']['all_drop_list'][0]['gain_list'].extend(transactions[1]['items'])
+                rows.insert(-1, notification)
+            if any(t['kind'] == 'chapter_map_advance' for t in transactions):
+                rows.insert(-1, (24061, 'p24_pb.sc_24061', deepcopy(after_values[24061])))
             changed = {item_id for item_id in set(before_balances) | set(after_balances)
                        if before_balances.get(item_id, 0) != after_balances.get(item_id, 0)}
             if changed:
@@ -509,7 +765,7 @@ def _settle_story(connection, frame, session, sessions):
                 rows.insert(-1, (17023, "p17_pb.sc_17023", {"weapon_list": [{
                     "uid": servant_uid, "item": {"id": 2340001, "num": 1},
                 }]}))
-        frames = _batch(connection, frame, rows, transaction=transaction, revision=settings["revision"])
+        frames = _batch(connection, frame, rows, transaction=transactions, revision=settings["revision"])
         sessions.mark_settled(session, tuple(deepcopy(rows)))
         return frames
     except (ValueError, KeyError, TypeError, CodecError, InitializationError):

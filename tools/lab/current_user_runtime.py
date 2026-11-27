@@ -177,7 +177,7 @@ def verified_inputs(deployment_path, deployment_sha):
     app = plain(initial["application_root"], directory=True)
     profile_path = plain(Path(initial["control_root"]) / "profile.json", directory=False)
     preliminary = read_json(profile_path)
-    require(preliminary.get("format_version") == 3, "profile-version")
+    require(preliminary.get("format_version") in (3, 4), "profile-version")
     expected_service = preliminary["launch_files"]["tools/lab/run_local_service.py"]
     service = load_code(app / "tools/lab/run_local_service.py", expected_service, "aglocal_pinned_service")
     profile, approved, template_raw, profile_sha = service.load_profile(profile_path)

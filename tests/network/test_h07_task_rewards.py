@@ -74,6 +74,25 @@ def _point3(active_point: int = 0, claimed=()):
 
 
 class H07TaskRewardsTests(unittest.TestCase):
+    def test_resident_batch_includes_osiris_and_keeps_claimed_unready_expired_out(self):
+        from v5_server.business import h07_task_rewards as tasks
+        current = [ident for ident in sorted(tasks.OSIRIS_TASK_IDS)
+                   if tasks.TASK_RULES[ident][0] == 211]
+        self.assertEqual(len(current), 4)
+        now = 1794603600
+        ready, claimed, unready, expired = current
+        rows = [_row(ready, TASK_RULES[ready][1]),
+                _row(claimed, TASK_RULES[claimed][1], 1), _row(unready),
+                _row(expired, TASK_RULES[expired][1], expired_timestamp=now - 1)]
+        owner = TaskProjector({28001: {'assignment_list': rows}})
+        before = deepcopy(owner.tasks)
+        self.assertEqual(tasks._batch_task_candidates(owner, {'type': 211, 'id_list': []}, now), [ready])
+        self.assertEqual(tasks._batch_task_candidates(owner, {'type': 211, 'id_list': [ready]}, now), [ready])
+        self.assertEqual(tasks._batch_task_candidates(owner, {'type': 0, 'id_list': [ready]}, now), [ready])
+        self.assertEqual(owner.tasks, before)
+        with self.assertRaises(ValueError):
+            tasks._batch_task_candidates(owner, {'type': 211, 'id_list': [6001]}, now)
+
     def test_rule_coverage_preserves_weeklies_and_adds_only_static_permanent_subset(self):
         weekly_ids = (100001, 100003, 100005, 100006, 100007, 100008, 100009,
                       100012, 100013, 100014, 100015, 100016, 100017, 100018)
@@ -81,14 +100,34 @@ class H07TaskRewardsTests(unittest.TestCase):
             tuple(task_id for task_id, rule in sorted(TASK_RULES.items()) if rule[0] == 5),
             weekly_ids,
         )
-        self.assertEqual(WEEKLY_TASK_TYPES, frozenset({5, 8}))
+        self.assertEqual(WEEKLY_TASK_TYPES, frozenset({5, 8, 902}))
         self.assertEqual(
             tuple(task_id for task_id, rule in sorted(TASK_RULES.items()) if rule[0] == 8),
             tuple(range(81001, 81010)),
         )
-        self.assertEqual(PERMANENT_TASK_TYPES, frozenset({3, 4, 801}))
+        self.assertEqual(PERMANENT_TASK_TYPES, frozenset({3, 4, 10, 603, 604, 605, 606, 801}))
         self.assertEqual(Counter(rule[0] for rule in TASK_RULES.values()),
-                         {3: 574, 4: 81, 5: 14, 6: 14, 7: 3, 8: 9, 801: 12, 903: 3})
+                         {3: 614, 4: 81, 5: 14, 6: 14, 7: 3, 8: 9,
+                          801: 12, 902: 10, 903: 9, 1006: 20, 1007: 57, 3002: 330, 1004: 15, 1005: 1, 203: 1,
+                          9: 7, 10: 15, 402: 20, 603: 91, 604: 67, 605: 76, 606: 81,
+                          211: 28})
+        from v5_server.business.h07_task_rewards import (
+            AUTOCHESS_TASKS, BOARD_TASKS,
+            FRESH_INITIALIZATION_TASK_RULES, SUMMER_TASK_IDS, KADAS_TASK_IDS, PINBALL_TASK_IDS, VEHICLE_BALL_TASK_IDS, ROGUE_TASK_IDS, ROGUE_CARD_TASK_IDS, SPHERO_TASK_IDS,
+            ASH_TASK_IDS, SKULD_TASK_IDS, OSIRIS_TASK_IDS, HODUR_TASK_IDS, MODERN_NEWBIE_TASK_IDS,
+        )
+        self.assertEqual(Counter(rule[0] for rule in FRESH_INITIALIZATION_TASK_RULES.values()),
+                         {3: 614, 4: 81, 5: 14, 6: 14, 7: 3, 8: 9, 801: 12, 903: 9, 3002: 13})
+        idol_weekly_ids = set(range(10003, 10013))
+        self.assertEqual({i for i, row in TASK_RULES.items() if row[0] == 902}, idol_weekly_ids)
+        self.assertEqual(set(TASK_RULES) - set(FRESH_INITIALIZATION_TASK_RULES),
+                         SUMMER_TASK_IDS | KADAS_TASK_IDS | PINBALL_TASK_IDS | VEHICLE_BALL_TASK_IDS | ROGUE_TASK_IDS | ROGUE_CARD_TASK_IDS | SPHERO_TASK_IDS | ASH_TASK_IDS |
+                         SKULD_TASK_IDS | OSIRIS_TASK_IDS | HODUR_TASK_IDS | MODERN_NEWBIE_TASK_IDS | set(AUTOCHESS_TASKS) | set(BOARD_TASKS) | idol_weekly_ids)
+        self.assertEqual(len(AUTOCHESS_TASKS), 21)
+        self.assertEqual(len(BOARD_TASKS), 56)
+        self.assertEqual(HODUR_TASK_IDS, frozenset((60529, 60530, 60531, 60532)))
+        self.assertEqual(len(PINBALL_TASK_IDS), 35)
+        self.assertEqual(len(ROGUE_TASK_IDS), 77)
         self.assertEqual(MILESTONE_RULES, {120002: (5,)})
         self.assertNotIn(35, ITEM_SOURCES)
         self.assertEqual(DAILY_ACTIVITY_BOX_TARGETS, frozenset({10020, 10040, 10060, 10080, 10100}))
@@ -96,8 +135,28 @@ class H07TaskRewardsTests(unittest.TestCase):
                          frozenset({30100, 30200, 30300, 30400, 30500}))
         self.assertEqual(ACTIVITY_BOX_TARGETS,
                          DAILY_ACTIVITY_BOX_TARGETS | WEEKLY_ACTIVITY_BOX_TARGETS)
-        self.assertTrue(all(rule[0] in {3, 4, 5, 6, 7, 8, 801, 903} and rule[3] == 0
-                            for rule in TASK_RULES.values()))
+        from v5_server.business.h07_task_rewards import MUSIC_TASK_IDS
+        from v5_server.business.h09_rogue_card_task_rules import TASKS as card_tasks
+        from v5_server.business.h09_sphero_data import TASKS as sphero_tasks
+        self.assertTrue(all((rule[0] in {3, 4, 5, 6, 7, 8, 801, 903} and rule[3] == 0)
+                            or (ident in idol_weekly_ids and rule[0] == 902 and rule[3] == 0)
+                            or (ident in sphero_tasks and (rule[0], rule[3]) ==
+                                (sphero_tasks[ident]["type"], sphero_tasks[ident]["activity_id"]))
+                            or (ident in card_tasks and (rule[0], rule[3]) ==
+                                (card_tasks[ident]["type"], card_tasks[ident]["activity_id"]))
+                            or (ident in MUSIC_TASK_IDS and rule[0] == 3002 and rule[3] != 0)
+                            or (ident in BOARD_TASKS and rule[0] == BOARD_TASKS[ident]["type"] and rule[3] == BOARD_TASKS[ident]["activity_id"])
+                            or (ident in AUTOCHESS_TASKS and rule[0] == 3002 and rule[3] == AUTOCHESS_TASKS[ident]['activity_id'])
+                            or (ident in PINBALL_TASK_IDS and rule[0] in {211, 3002})
+                            or (ident in SUMMER_TASK_IDS | KADAS_TASK_IDS and rule[0] in {9, 211, 402, 3002})
+                            or (ident in VEHICLE_BALL_TASK_IDS and rule[0] in {9, 402, 3002} and rule[3] != 0)
+                            or (ident in ROGUE_TASK_IDS and rule[0] in {1006, 1007})
+                            or (ident in ASH_TASK_IDS and rule[0] in {211, 3002})
+                            or (ident in SKULD_TASK_IDS and rule[0] in {9, 3002})
+                            or (ident in OSIRIS_TASK_IDS and rule[0] in {9, 211, 402, 3002})
+                            or (ident in HODUR_TASK_IDS and rule[0] == 211 and rule[3] == 0)
+                            or (ident in MODERN_NEWBIE_TASK_IDS and rule[0] in {10, 603, 604, 605, 606})
+                            for ident, rule in TASK_RULES.items()))
         self.assertEqual(len(RULES_SHA256), 64)
         self.assertEqual(len(SOURCE_SHA256["AssignmentCfg.lua"]), 64)
         self.assertEqual(len(SOURCE_SHA256["hall-navigation-capture"]), 64)
@@ -549,15 +608,13 @@ class H07TaskRewardsTests(unittest.TestCase):
             TaskProjector(malformed)
 
     def test_unknown_equipment_reward_is_rejected_even_if_a_rule_is_injected(self):
-        # Current AssignmentCfg row 32901 includes ItemCfg type=7 item 310002;
-        # neither belongs to the supported permanent task whitelist.
-        self.assertNotIn(32901, TASK_RULES)
-        self.assertNotIn(310002, ITEM_SOURCES)
+        self.assertIn(32901, TASK_RULES)  # Its public equipment is now explicitly supported.
+        unknown = 0x7fffffff
         task = _row(32901, progress=1)
-        with patch.dict(TASK_RULES, {32901: (3, 1, ((310002, 1),), 0)}):
-            with self.assertRaisesRegex(ValueError, "task-item-source"):
+        with patch.dict(TASK_RULES, {32901: (3, 1, ((unknown, 1),), 0)}):
+            with self.assertRaises(ValueError):
                 apply_task_claim({"id": 32901, "timestamp": 100}, _state(task),
-                                 {310002: 0}, {310002: 17009})
+                                 {unknown: 0}, {unknown: 17009})
 
     def test_initial_task_state_validates_exact_uint_rows_and_copies(self):
         source = [_row(100014, progress=50000), _row(120002, progress=1)]

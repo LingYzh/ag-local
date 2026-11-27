@@ -113,8 +113,8 @@ class H08FragmentChoiceTests(unittest.TestCase):
         self.assertEqual({box: {amount for _reward, amount in options}
                           for box, options in h08_item_use.FRAGMENT_MULTI_CHOICE_PACKAGES.items()},
                          {30009: {1}, 30026: {1}, 30090: {5}, 30203: {10}})
-        self.assertEqual(h08_item_use.BLOCKED_CHOICE_PACKAGES.get(30054),
-                         "trial-skin-expiry-contract-pending")
+        self.assertNotIn(30054, h08_item_use.ASSET_CHOICE_PACKAGES)
+        self.assertEqual(h08_item_use._PACKAGE_SOURCES[30054], 17009)
 
     def test_all_servant_choice_rows_and_selector_callers_match_frozen_sources(self):
         expected = {

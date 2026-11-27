@@ -319,9 +319,9 @@ class SeizureScorePersistenceTests(unittest.TestCase):
         with self.assertRaises(BattleReportError):
             parse_battle_report(_report_body(wave_id=False))
         with self.assertRaises(BattleReportError):
-            parse_battle_report(_report_body(outcome=2))
-        with self.assertRaises(BattleReportError):
-            BattleReport(1, 42, 2, 1000, 1)
+            parse_battle_report(_report_body(outcome=4))
+        self.assertIsNotNone(seizure.make_score_transaction(
+            BattleReport(1, 42, 2, 1000, 0), _RESET - 10))
 
     def test_duplicate_battle_id_rejects_identical_and_conflicting_replays_atomically(self):
         values = _values()

@@ -709,7 +709,7 @@ CONDITIONS = {
 }
 
 POLICY = {
-    "version": 4,
+    "version": 5,
     "supported_conditions": [1014, 1015, 1025, 1026, 1027],
     "unknown_condition": "business-reject-without-state-change",
     "duplicate_unlock": "success-without-charge-or-new-ledger-row",
@@ -721,10 +721,61 @@ POLICY = {
     "duplicate_install": "success-without-state-change",
     "install_notification": "50019-result-only; client-callback-updates-hero-chip-state",
     "install_cost": "none",
+    "mimir_manage_wire": "50006(kernel_id,secondary_id,oper=1|2)->50007(result); 50016(kernel_id)->50017(result)",
+    "mimir_manage_evidence": "APC-5.03-compatibility-implementation; caller bytecode/traces and frozen service/operation candidates; no official positive RPC or native relogin-loadout sample",
+    "mimir_secondary_limit": 2,
+    "mimir_secondary_ownership": "oper-1 and final loadout require configured owned type-2 chips; oper-2 request must be configured type-2",
+    "mimir_secondary_exclusion": "reject duplicate chip IDs and repeated nonzero configured spec_char across the entire resulting list",
+    "mimir_unknown_loadout": "missing kernel key is unknown; 50006 rejects until explicit 50016 clear or 50014 full proposal replacement",
+    "mimir_known_empty": "present kernel key with empty list means confirmed cleared; repeated empty/reset operations are idempotent",
+    "mimir_fresh_state": "fresh-policy-v10 creates known-empty entries only for currently unlocked configured kernels; newly unlocked type-1 kernels start known-empty",
+    "mimir_legacy_state": "absent projector field or absent kernel key remains unknown; never infer from 50001 or saved battle teams",
+    "mimir_wire_reload": "50007/50017 callbacks mutate client ChipData; sc_50001 has no current Mimir equipment field, so relogin refill is unverified",
+    "mimir_plan_apply": "50014 is a full replacement: ResetChip then ordered SetEnabledChipID callbacks; accepted selection is persisted as current internal kernel loadout",
     "module_order": "base-then-configured-extras-in-order",
     "task_effect": "none-only-item47-cost-no-gold-or-task-event",
 }
-RULES_SHA256 = sha256(json.dumps({"source": SOURCE_SHA256,
-    "dispatcher": DISPATCH_SHA256, "chips": CHIPS, "conditions": CONDITIONS,
-    "policy": POLICY}, sort_keys=True, separators=(",", ":"),
-    ensure_ascii=True).encode("ascii")).hexdigest()
+
+# Reviewed fixed extension descriptors for the two Mimir management RPC pairs.
+# The frozen client schema omits these messages, so this remains an APC 5.03
+# compatibility contract until an official positive capture/native check exists.
+CODEC_EXTENSION_DOCUMENT = {
+    "p50_pb.cs_50006": [
+        {"name": "kernel_id", "number": 1, "type": "uint32", "label": "required", "ref": None},
+        {"name": "secondary_id", "number": 2, "type": "uint32", "label": "required", "ref": None},
+        {"name": "oper", "number": 3, "type": "uint32", "label": "required", "ref": None},
+    ],
+    "p50_pb.sc_50007": [
+        {"name": "result", "number": 1, "type": "uint32", "label": "required", "ref": None},
+    ],
+    "p50_pb.cs_50016": [
+        {"name": "kernel_id", "number": 1, "type": "uint32", "label": "required", "ref": None},
+    ],
+    "p50_pb.sc_50017": [
+        {"name": "result", "number": 1, "type": "uint32", "label": "required", "ref": None},
+    ],
+}
+
+MIMIR_EVIDENCE_SHA256 = {
+    "caller_bytes": "3eee6f7fdf89948bb7114b92ef745ae67d8c99a9d827730cf9cc4f9c2fd06d86",
+    "caller_traces": "70a496f80b4c26fdf285ccb28f16249d8e75e2152e30c0420ef4b2f4093269cf",
+    "upstream_codec": "4defa6a56279b108a26f01fefd2fb029f55fbd2f39d196d5c5e8890e26674816",
+    "upstream_operations": "e04230a94bd8a310e2b1bc3ca76f2e853e9b116dc0a88f8c9b66d64b64ba09ec",
+    "upstream_chip_service": "68d1635762b311da2a2e591627c1fe5558d946b621e5d80bf0a5ad63236d4934",
+    "upstream_achievement_service": "8dac2dfe9c35c31ea4d4c49176adc69bf0a472e9f3ea7385162c18b9f058eed5",
+    "upstream_proposal_guard": "bc8f457f653de235daeaf69a72383b8e8d120c93001da8307bb5364241a65ad3",
+    "upstream_schema_without_mimir_messages": "744ebf0cf3b7bb6f4ca93e15428c34f8ea4541c42986b500c38ecc1b8c997729",
+}
+
+RULES_DOCUMENT = {
+    "source": SOURCE_SHA256,
+    "dispatcher": DISPATCH_SHA256,
+    "chips": CHIPS,
+    "conditions": CONDITIONS,
+    "policy": POLICY,
+    "codec_extensions": CODEC_EXTENSION_DOCUMENT,
+    "mimir_evidence_sha256": MIMIR_EVIDENCE_SHA256,
+}
+RULES_SHA256 = sha256(json.dumps(
+    RULES_DOCUMENT, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+).encode("ascii")).hexdigest()

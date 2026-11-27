@@ -1,6 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, session, shell, utilityProcess } from 'electron';
 import { realpath, stat, readFile } from 'node:fs/promises';
-import { mkdirSync, mkdtempSync } from 'node:fs';
+import { lstatSync, mkdirSync, mkdtempSync, realpathSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { IPC_CHANNELS } from '../shared/contracts';
@@ -18,11 +18,23 @@ import { DesktopCloseGuard } from './desktop-close-guard';
 import { runLocalGameSmoke } from './local-game-smoke';
 import { DeploymentSetup } from './deployment-setup';
 import { normalizeDeploymentRequest } from '../shared/deployment-contracts';
+import { runSQLiteActivationGuard } from './sqlite-activation';
 
 const smoke = process.argv.includes('--foundation-smoke');
 const h08Smoke = process.argv.includes('--h08-desktop-smoke');
 const testWindow = smoke || h08Smoke;
+const isolatedUserData = process.argv.find(value => value.startsWith('--isolated-user-data='))?.slice('--isolated-user-data='.length);
+const activationStage = process.argv.find(value => value.startsWith('--activate-sqlite-stage='))?.slice('--activate-sqlite-stage='.length);
+const activationSha = process.argv.find(value => value.startsWith('--sqlite-stage-sha='))?.slice('--sqlite-stage-sha='.length);
+if (activationStage !== undefined && (!app.isPackaged || testWindow || isolatedUserData !== undefined
+    || !activationSha || !/^[0-9a-f]{64}$/.test(activationSha))) throw new Error('Invalid activation guard arguments');
 const smokeOutput = process.argv.find(value => value.startsWith('--smoke-output='))?.slice('--smoke-output='.length);
+if (isolatedUserData !== undefined) {
+    if (testWindow || !isAbsolute(isolatedUserData) || !lstatSync(isolatedUserData).isDirectory()
+        || realpathSync(isolatedUserData) !== isolatedUserData) throw new Error('Invalid isolated user data directory');
+    app.setPath('userData', isolatedUserData);
+    app.setPath('sessionData', isolatedUserData);
+}
 if (testWindow) {
     if (!smokeOutput || !isAbsolute(smokeOutput)) throw new Error('Smoke test requires an explicit absolute output directory');
     mkdirSync(smokeOutput, { recursive: true });
@@ -93,6 +105,11 @@ function registerBridge(): void {
     handle(IPC_CHANNELS.deploymentMetadataRefresh, () => setup().refreshMetadata(), true);
     handle(IPC_CHANNELS.deploymentData, () => setup().chooseData(), true);
     handle(IPC_CHANNELS.deploymentAdd, () => setup().addExisting(), true);
+    handle(IPC_CHANNELS.backupExport, () => setup().exportBackup(), true);
+    handle(IPC_CHANNELS.backupChoose, () => setup().chooseBackup(), true);
+    handle(IPC_CHANNELS.backupRestore, () => setup().restoreBackup(), true);
+    handle(IPC_CHANNELS.backupClear, () => setup().clearBackup(), true);
+    handle(IPC_CHANNELS.saveInventory, () => setup().readInventory());
     ipcMain.handle(IPC_CHANNELS.deploymentPrepare, async (event, ...args): Promise<Result<unknown>> => {
         if (!window || event.sender !== window.webContents || args.length !== 1
             || !isTrustedRenderer(event.senderFrame?.url ?? '', expectedUrl,
@@ -240,12 +257,23 @@ async function createWindow(): Promise<void> {
         if (descriptorPath) {
             try { descriptorVersion = JSON.parse(await readFile(descriptorPath, 'utf8')).version; } catch { /* show setup */ }
         }
-        const legacy = !firstRun || descriptorVersion === 1;
+        const legacy = isolatedUserData === undefined && (!firstRun || descriptorVersion === 1);
         deployment = new DeploymentSetup({ descriptorPath: descriptorVersion === 2 ? descriptorPath : null,
             catalogPath: join(app.getPath('userData'), 'deployment-catalog-v1.json'), legacyConfigured: legacy,
             chooseDirectory: async title => {
                 const choice = await dialog.showOpenDialog(window!, { title, properties: ['openDirectory', 'dontAddToRecent'] });
                 return choice.canceled ? null : choice.filePaths[0] ?? null;
+            },
+            chooseBackupFile: async () => {
+                const choice = await dialog.showOpenDialog(window!, { title: '检查存档备份', properties: ['openFile', 'dontAddToRecent'],
+                    filters: [{ name: 'AG Local 存档备份', extensions: ['agbackup'] }] });
+                return choice.canceled ? null : choice.filePaths[0] ?? null;
+            },
+            chooseBackupDestination: async () => {
+                const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+                const choice = await dialog.showSaveDialog(window!, { title: '导出存档备份', defaultPath: `save-${stamp}.agbackup`,
+                    filters: [{ name: 'AG Local 存档备份', extensions: ['agbackup'] }] });
+                return choice.canceled ? null : choice.filePath ?? null;
             },
             assertSwitchAllowed: async () => {
                 localClient?.assertServiceChangeAllowed();
@@ -326,7 +354,21 @@ async function createWindow(): Promise<void> {
 }
 
 if (!smoke && !app.requestSingleInstanceLock()) {
-    app.quit();
+    if (activationStage !== undefined) app.exit(2);
+    else app.quit();
+} else if (activationStage !== undefined) {
+    // Hold the same default-userData singleton used by every desktop version.
+    // No renderer or normal service/client entry is created in this mode.
+    app.whenReady().then(async () => {
+        await runSQLiteActivationGuard({ stagePath: activationStage, stageSha256: activationSha!,
+            userData: app.getPath('userData'), descriptorPath: join(process.resourcesPath, 'local-runtime.json'),
+            operation: process.argv.includes('--sqlite-stage-recover') ? 'recover' : 'activate',
+            inspectOnly: process.argv.includes('--sqlite-stage-inspect') });
+        app.exit(0);
+    }).catch(error => {
+        console.error(JSON.stringify({ stage: 'sqlite_activation_guard', error: fault(error) }));
+        app.exit(1);
+    });
 } else {
     app.on('second-instance', () => {
         if (window?.isMinimized()) window.restore();

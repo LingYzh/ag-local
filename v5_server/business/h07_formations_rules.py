@@ -56,5 +56,8 @@ _RULES = {"source": SOURCE_SHA256, "combo_skill_roles": COMBO_SKILL_ROLES,
               "save_policy": BATTLE_ENTRY_SAVE_POLICY,
           },
           "chip_rules_sha256": CHIP_RULES_SHA256}
+MULTI_CHESS_TEAM_TYPE = 105
+_RULES["multi_chess_save"] = {"type": MULTI_CHESS_TEAM_TYPE, "request": 63006,
+                             "provider": "chess_teams_info_list", "cont_id": 0}
 RULES_DOCUMENT = _RULES
 RULES_SHA256 = sha256(json.dumps(_RULES, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")).hexdigest()

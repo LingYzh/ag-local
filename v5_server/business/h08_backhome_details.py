@@ -16,9 +16,77 @@ _DOCUMENT_KEYS = frozenset({
     "format_version", "tuple", "seed_sha256", "session_config_sha256",
     "schema_sha256", "capture_sha256", "decoded_sha256", "details",
 })
+_FRESH_DOCUMENT_KEYS = frozenset({'format_version', 'tuple', 'seed_sha256', 'session_config_sha256',
+                                  'schema_sha256', 'policy_sha256', 'source_sha256', 'details'})
 _CURRENT_TUPLE = {"version": "5.3.1", "app": 307, "resource": 321}
 _HASH_RE = re.compile(r"[0-9a-f]{64}\Z", re.ASCII)
 _UINT32_MAX = 0xFFFFFFFF
+
+# Frozen APC new-account compatibility policy, not a captured player save.
+FRESH_BACKHOME_SOURCE_SHA256 = 'd722a54d142113fc2cdfb4d94b0b1d4ab18c9e56285c268a0ada9a07975b6809'
+FRESH_FOOD_SOURCE_SHA256 = '4ffe7a15ba583c6c7b967057f44e67e8d63de9a619d5209ad00e9b4987b7db1c'
+FRESH_SUIT_IDS = (3011001, 3010002, 3010001, 3103001, 3103002, 3103003, 3103004,
+                  3003001, 3104001, 3104002, 3104003, 3104004, 3004002, 3004001,
+                  3101001, 3101002, 3101003, 3101004, 3001002, 3001001, 3003002)
+FRESH_ARCHIVE_HEROES = {
+    1011:1211,1012:1012,1013:1013,1015:1015,1016:1016,1017:1017,1019:1119,1020:1020,
+    1021:1021,1022:1022,1024:1024,1026:1026,1027:1127,1028:1028,1032:1132,1033:1133,
+    1034:1034,1035:1035,1037:1137,1038:1138,1039:1139,1041:1041,1042:1042,1043:1043,
+    1044:1044,1045:1045,1046:1046,1047:1047,1048:1248,1049:1049,1050:1150,1052:1052,
+    1053:1053,1054:1054,1055:1055,1056:1156,1058:1158,1059:1059,1060:1060,1061:1061,
+    1066:1166,1067:1067,1068:1068,1070:1170,1071:1071,1072:1072,1073:1073,1074:1074,
+    1075:1075,1076:1076,1077:1077,1080:1080,1081:1081,1083:1083,1084:1284,1085:1085,
+    1089:1089,1093:1093,1094:1194,1095:1095,1096:1096,1097:1197,1099:1199,
+}
+
+
+INITIAL_ENTRUST_IDS = (1, 20001, 30001, 20003)
+
+
+def initial_entrust(pos: int) -> dict:
+    return {'pos': pos, 'id': INITIAL_ENTRUST_IDS[pos - 1], 'hero_list': [], 'tags': [],
+            'num_max': 3, 'refresh_times': 0, 'start_time': 0, 'duration': 1200}
+
+
+def fresh_backhome(own: dict, now: int) -> tuple[dict, dict]:
+    """Build the reviewed public-config/APC empty-account home and detail."""
+    from v5_server.business.h07_archive_texts import ARCHIVE_HERO_IDS
+    if type(now) is not int or not 1 <= now <= _UINT32_MAX or type(own) is not dict:
+        _fail('backhome-fresh-invalid')
+    rows = own.get('hero_info_list')
+    if type(rows) is not list:
+        _fail('backhome-fresh-invalid')
+    owned = {row['hero_base_info']['id'] for row in rows if type(row) is dict
+             and type(row.get('hero_base_info')) is dict and row.get('unlock') == 1
+             and type(row['hero_base_info'].get('id')) is int}
+    owned_archives = {archive for archive, forms in ARCHIVE_HERO_IDS.items() if owned.intersection(forms)}
+    heroes = [{'archives_id': archive, 'hero_id': hero, 'fatigue': 140, 'feed_times': 0,
+               'total_feed_times': 0, 'is_lock': int(archive not in owned_archives)}
+              for archive, hero in sorted(FRESH_ARCHIVE_HEROES.items())]
+    entrust = [initial_entrust(pos) for pos in range(1, len(INITIAL_ENTRUST_IDS) + 1)]
+    canteen = {'id': 4, 'entrust': entrust, 'signature_dish': [], 'careers': [], 'accruing_earnings': 0}
+    home = {'canteens': [deepcopy(canteen)], 'canteen_furnitures': [
+        {'uid': ident, 'level': 1} for ident in (1,2,3,4,10,11,12,13,14,15,16,17)],
+        'backhome_hero': heroes, 'last_fatigue_update_time': now, 'dorm': [], 'ingredients': [],
+        'theatrical_list': [], 'hero_setting': [], 'daily_game_currency_num': 0, 'exhibition_id': 5,
+        'furnitures': [], 'backhome_suit_id_list': list(FRESH_SUIT_IDS), 'share_is_open': True,
+        'received_be_visited_gift_num': 0}
+    rich = dict(canteen, business={'earnings': 0, 'last_earnings_update_time': now,
+                                   'last_receive_earnings_time': now},
+                attractive={'dynamic': 0, 'dynamic_update_time': now})
+    detail = {'result': 0, 'canteens': [rich], 'ingredients': [],
+              'food': [{'id': ident, 'proficiency': 0, 'num': 0} for ident in range(101,125)],
+              'dorms': [], 'exhibition_id': 5, 'template': [], 'furnitures': []}
+    return home, detail
+
+
+def fresh_backhome_document(detail: dict, *, seed_sha256: str, session_config_sha256: str,
+                            schema_sha256: str, policy_sha256: str) -> dict:
+    return {'format_version': 2, 'tuple': dict(_CURRENT_TUPLE), 'seed_sha256': seed_sha256,
+            'session_config_sha256': session_config_sha256, 'schema_sha256': schema_sha256,
+            'policy_sha256': policy_sha256,
+            'source_sha256': {'account_db': FRESH_BACKHOME_SOURCE_SHA256, 'canteen_food': FRESH_FOOD_SOURCE_SHA256},
+            'details': deepcopy(detail)}
 
 
 def _fail(code: str) -> None:
@@ -130,7 +198,7 @@ class BackhomeDetailsCatalog:
 
     __slots__ = (
         "_codec", "_details", "_canteen_ids", "_dorm_ids",
-        "_layout_furniture_ids", "_sha256", "_capture_sha256", "_decoded_sha256",
+        "_layout_furniture_ids", "_sha256", "_capture_sha256", "_decoded_sha256", "_fresh",
     )
 
     def __deepcopy__(self, memo):
@@ -147,9 +215,10 @@ class BackhomeDetailsCatalog:
         session_config_sha256: str,
         schema_sha256: str,
     ) -> None:
-        if type(document) is not dict or set(document) != _DOCUMENT_KEYS:
+        if type(document) is not dict or set(document) not in (_DOCUMENT_KEYS, _FRESH_DOCUMENT_KEYS):
             _fail("backhome-details-document-shape-invalid")
-        if type(document.get("format_version")) is not int or document["format_version"] != 1:
+        fresh = document.get('format_version') == 2 and set(document) == _FRESH_DOCUMENT_KEYS
+        if type(document.get("format_version")) is not int or (not fresh and document["format_version"] != 1):
             _fail("backhome-details-format-invalid")
         tuple_value = document.get("tuple")
         if (type(tuple_value) is not dict or set(tuple_value) != set(_CURRENT_TUPLE)
@@ -164,8 +233,8 @@ class BackhomeDetailsCatalog:
         if (document.get("seed_sha256") != seed_sha256
                 or document.get("session_config_sha256") != session_config_sha256
                 or document.get("schema_sha256") != schema_sha256
-                or not _valid_hash(document.get("capture_sha256"))
-                or not _valid_hash(document.get("decoded_sha256"))):
+                or (not fresh and (not _valid_hash(document.get("capture_sha256"))
+                                   or not _valid_hash(document.get("decoded_sha256"))))):
             _fail("backhome-details-document-binding-invalid")
         if type(seed_records) is not list:
             _fail("backhome-details-seed-invalid")
@@ -174,7 +243,7 @@ class BackhomeDetailsCatalog:
         if details.get("result") != 0:
             _fail("backhome-details-success-base-required")
         canteens = _id_map(_repeated(details, "canteens"), "id")
-        dorms = _id_map(_repeated(details, "dorms"), "id")
+        dorms = _id_map(_repeated(details, "dorms"), "id", require_nonempty=not fresh)
 
         home_records = [record for record in seed_records
                         if type(record) is dict and record.get("command") == 58001]
@@ -182,10 +251,25 @@ class BackhomeDetailsCatalog:
             _fail("backhome-details-seed-home-not-unique")
         seed_home = _roundtrip(codec, "p58_pb.sc_58001", home_records[0].get("values"))
         seed_canteens = _id_map(_repeated(seed_home, "canteens"), "id")
-        seed_dorms = _id_map(_repeated(seed_home, "dorm"), "id")
+        seed_dorms = _id_map(_repeated(seed_home, "dorm"), "id", require_nonempty=not fresh)
         if (set(canteens) != set(seed_canteens)
                 or set(dorms) != set(seed_dorms)):
             _fail("backhome-details-seed-room-set-mismatch")
+
+        if fresh:
+            from v5_server.business.h07_account_snapshot import configured_fresh_policy
+            own_rows = [record.get('values') for record in seed_records if type(record) is dict and record.get('command') == 14009]
+            if (configured_fresh_policy({
+                    'initialization_policy_sha256': document.get('policy_sha256')
+                }) is None
+                    or document.get('source_sha256') != {'account_db': FRESH_BACKHOME_SOURCE_SHA256,
+                                                          'canteen_food': FRESH_FOOD_SOURCE_SHA256}
+                    or len(own_rows) != 1):
+                _fail('backhome-details-fresh-policy-invalid')
+            expected_home, expected_details = fresh_backhome(own_rows[0], seed_home['last_fatigue_update_time'])
+            if (_roundtrip(codec, 'p58_pb.sc_58001', expected_home) != seed_home
+                    or _roundtrip(codec, 'p58_pb.sc_58003', expected_details) != details):
+                _fail('backhome-details-fresh-baseline-invalid')
 
         seed_furnitures = _repeated(seed_home, "furnitures")
         seed_furniture_ids = set()
@@ -204,8 +288,9 @@ class BackhomeDetailsCatalog:
         self._dorm_ids = frozenset(dorms)
         self._layout_furniture_ids = layout_furniture_ids
         self._sha256 = _document_sha256(document)
-        self._capture_sha256 = document["capture_sha256"]
-        self._decoded_sha256 = document["decoded_sha256"]
+        self._capture_sha256 = document.get("capture_sha256")
+        self._decoded_sha256 = document.get("decoded_sha256")
+        self._fresh = fresh
 
     @property
     def sha256(self) -> str:
@@ -219,15 +304,23 @@ class BackhomeDetailsCatalog:
     def decoded_sha256(self) -> str:
         return self._decoded_sha256
 
-    def render(self, current_home: dict) -> dict:
+    def render(self, current_home: dict, *, accepted_details: dict | None = None) -> dict:
         """Render rich read-only details with current shared local 58001 state."""
         current = _roundtrip(self._codec, "p58_pb.sc_58001", current_home)
         current_canteens = _id_map(_repeated(current, "canteens"), "id")
-        current_dorms = _id_map(_repeated(current, "dorm"), "id")
+        current_dorms = _id_map(_repeated(current, "dorm"), "id", require_nonempty=not getattr(self, '_fresh', False))
         if set(current_canteens) != self._canteen_ids:
             _fail("backhome-details-current-canteen-join-invalid")
-        if set(current_dorms) != self._dorm_ids:
+        additions = set(current_dorms) - self._dorm_ids
+        if not self._dorm_ids <= set(current_dorms):
             _fail("backhome-details-current-dorm-join-invalid")
+        accepted_rooms = {}
+        if additions:
+            if type(accepted_details) is not dict:
+                _fail('backhome-details-added-room-unproven')
+            accepted_rooms = _id_map(_repeated(accepted_details, 'dorms'), 'id')
+            if set(accepted_rooms) != set(current_dorms):
+                _fail('backhome-details-added-room-unproven')
 
         current_furnitures = _repeated(current, "furnitures")
         current_furniture_ids = set()
@@ -248,8 +341,15 @@ class BackhomeDetailsCatalog:
         dorm_fields = _common_field_descriptors(
             self._codec, "p58_pb.dorm_net_rec", "p58_pb.dorm_concise_net_rec",
         )
-        for row in result["dorms"]:
+        for row in result.get("dorms", []):
             _copy_common_fields(row, current_dorms[row["id"]], dorm_fields)
+        if additions:
+            result.setdefault('dorms', [])
+            for room_id in sorted(additions):
+                accepted = accepted_rooms[room_id]
+                row = deepcopy(accepted)
+                _copy_common_fields(row, current_dorms[room_id], dorm_fields)
+                result['dorms'].append(row)
 
         result["ingredients"] = deepcopy(_repeated(current, "ingredients"))
         result["furnitures"] = deepcopy(current_furnitures)
@@ -339,6 +439,17 @@ def _current_home_provider(connection: Any, now: int | None = None) -> dict | No
     if type(records) is not list:
         return None
     now = plan._now() if now is None else now
+    if getattr(plan, '_sqlite_runtime', None) is not None:
+        seed = next((record['values'] for record in records
+                     if type(record) is dict and record.get('command') == 58001), None)
+        if type(seed) is not dict:
+            return None
+        settings = plan._settings_store.snapshot()
+        _, _, balances, sources = plan._daily_sign_snapshot(now, settings, include_role_transactions=False)
+        overlays = {}
+        plan._role_projection(now, settings, balances, sources, provider_overlays=overlays,
+                              provider_commands={58001})
+        return deepcopy(overlays.get(58001, seed))
     providers = plan._provider_values(now)
     if type(providers) is not tuple:
         return None
@@ -376,11 +487,15 @@ def _handle_home_query(connection: Any, frame: ClientFrame) -> tuple:
             "backhome_details_current_provider_unavailable", {"result": 2},
         )
     try:
-        response_values = catalog.render(current_home)
         overlay, business_managed = _current_layout_overlay(connection._plan, now)
+        response_values = catalog.render(current_home, accepted_details=overlay)
         if overlay is not None:
-            layouts = _id_map(_repeated(overlay, "dorms"), "id")
-            if set(layouts) != catalog._dorm_ids:
+            # Template RPCs own the 58003.template field through the shared
+            # projector. Preserve it on the rich-details query response too.
+            if "template" in overlay:
+                response_values["template"] = deepcopy(overlay["template"])
+            layouts = _id_map(_repeated(overlay, "dorms"), "id", require_nonempty=not getattr(catalog, '_fresh', False))
+            if set(layouts) != {row['id'] for row in response_values['dorms']}:
                 _fail("backhome-details-layout-overlay-room-set-invalid")
             for room in response_values["dorms"]:
                 room["layout"] = deepcopy(layouts[room["id"]]["layout"])

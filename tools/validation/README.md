@@ -13,7 +13,7 @@ $pythonExe = Join-Path (Get-Location).Path 'qa/python-environment-local/venv/Scr
 
 输出文件必须不存在。运行器显式加入自身所在仓库的导入路径，执行各组 `unittest`，记录逐项结果、跳过原因、源码 SHA-256、基线提交和环境摘要；测试前后源码变化时整次验证失败。它不依赖当前目录或 `PYTHONPATH` 来导入业务模块。原始控制、分帧和静态恢复测试，以及迁入的证据工具测试均由同一入口发现。
 
-默认要求五组测试目录都存在且非空；要单独复核标准库控制面或静态恢复，可使用 `--group controlled_service`、`--group network` 或 `--group static_protocol`。子集报告明确列出未执行的组，不能算作全量通过。`python_environment` 组会核对锁定的 Windows x64 虚拟环境，因此全量验收须使用上面的固定环境。
+默认要求六组测试目录都存在且非空；要单独复核标准库控制面或静态恢复，可使用 `--group controlled_service`、`--group network` 或 `--group static_protocol`。子集报告明确列出未执行的组，不能算作全量通过。`python_environment` 组会核对锁定的 Windows x64 虚拟环境，因此全量验收须使用上面的固定环境。
 
 ## Electron source / package smoke
 

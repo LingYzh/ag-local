@@ -6,6 +6,7 @@ import io
 import json
 from pathlib import Path
 import socket
+import subprocess
 import sys
 import tempfile
 import threading
@@ -82,10 +83,59 @@ class FakeProcess:
 
 
 class RunLocalServiceTests(unittest.TestCase):
+    def test_owned_prepare_errors_are_bounded_exceptions(self):
+        with self.assertRaisesRegex(service.ServiceError, '^startup-preparation-invalid$'):
+            service._OwnedParser().error('private detailed parser input')
+
+    def test_owned_failure_exits_without_waiting_for_open_parent_pipe(self):
+        with tempfile.TemporaryDirectory() as directory:
+            profile = Path(directory) / 'profile.json'
+            profile.write_text('{}', encoding='ascii')
+            child = subprocess.Popen([sys.executable, '-I', '-B', str(REPOSITORY_ROOT / 'tools/lab/run_local_service.py'),
+                                      '--profile', str(profile), '--desktop-control', INSTANCE],
+                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            try:
+                self.assertEqual(child.wait(timeout=8), 1)
+                output = child.stdout.read()
+                self.assertIn(b'"kind":"failure"', output)
+                self.assertEqual(child.stderr.read(), b'')
+            finally:
+                child.stdin.close()
+                if child.poll() is None:
+                    child.wait(timeout=8)
+                child.stdout.close()
+                child.stderr.close()
+
+    def test_large_seed_json_uses_explicit_artifact_limit(self):
+        from tools.lab import run_sdk_initialization_login as controller
+        raw = b'{"seed":"' + b'x' * controller.MAX_TOKEN_RESPONSE_BYTES + b'"}'
+        with self.assertRaises(controller.ControllerError):
+            controller._strict_json(raw)
+        self.assertEqual(len(controller._strict_json(raw, controller.MAX_INITIALIZATION_ARTIFACT_BYTES)['seed']),
+                         controller.MAX_TOKEN_RESPONSE_BYTES)
     def test_initialization_runner_pins_current_admission_modules_and_handler_order(self):
         from tools.lab import run_sdk_initialization_login as controller
+        from v5_server.business.h06_local_login import _validated_manifest_binding
+        from v5_server.business.h07_local_initialization import STAGE_CONTRACT
 
-        self.assertEqual(len(controller.MODULE_PATHS), 151)
+        controller._validate_module_contract()
+        with self.assertRaisesRegex(ValueError, 'h06-context-invalid'):
+            _validated_manifest_binding(None, STAGE_CONTRACT)
+        self.assertEqual(len(controller.MODULE_PATHS), 409)
+        self.assertEqual(controller.AUTHENTICATION_HANDLERS[-134:], (
+            75006, 75010, 75012, 89018, 89030, 89434, 89804,
+            89016, 89022, 89028, 89034, 89432, 89436, 89802, 89806,
+            89014, 89026, 89036, 89038, 89438, 88212, 23012, 12030, 89702, 89704, 89706, 89708, 89002, 89004, 89006, 89008, 84332, 84334,
+            89102, 89104, 89108, 89116, 89118, 89120, 89122, 89126, 89128, 89130, 89138, 89142, 89144, 89146, 89148,
+            85000, 85010, 85012, 85014, 85016, 85018, 85020, 85022, 85024, 85026, 85028, 85036, 85038, 58198, 32058, 32068, 32070, 32122, 32124, 32126, 32128, 32130, 79602, 28820, 28822, 28830, 28832, 28834, 32134, 13042,
+            89602, 89604, 89606, 89608, 89610, 89612, 89616, 89618, 89620, 89622, 89624, 89626, 89628,
+            32040, 32060, 32064, 32112, 32206, 32208,
+            83003, 83005, 83007, 83009, 83011, 83013, 83018, 83022, 83024, 83040, 83126, 59016, 59018, 59020, 59022, 59024, 58040, 58142, 58144, 58146, 58174, 58024, 62012, 62016, 62020, 76152, 76154, 58154, 58192, 68152, 68186, 64078, 64084, 58116, 58108, 58120, 63006,
+        ))
+        self.assertEqual(set(controller.MODULE_PATHS), local_service_binding.CORE_SQLITE_MODULE_NAMES)
+        self.assertEqual(controller.MODULE_PATHS['v5_server.business.h09_birthday_mail'],
+                         'v5_server/business/h09_birthday_mail.py')
+        self.assertEqual(len(local_service_binding.CURRENT_SQLITE_MODULE_NAMES), 162)
         self.assertEqual(controller.MODULE_PATHS["v5_server.business.h07_hero_star_rules"],
                          "v5_server/business/h07_hero_star_rules.py")
         self.assertEqual(controller.MODULE_PATHS["v5_server.business.h08_hero_trial"],
@@ -185,7 +235,7 @@ class RunLocalServiceTests(unittest.TestCase):
                          (58018, 58164, 58186))
         self.assertEqual(local_service_binding.CURRENT_AUTHENTICATION_HANDLERS[:194],
                          local_service_binding.PRE_SDK_PRODUCERS_AUTHENTICATION_HANDLERS)
-        self.assertEqual(list(controller.MODULE_PATHS)[142:], [
+        self.assertEqual(list(controller.MODULE_PATHS)[142:151], [
             'v5_server.business.h08_idol_pve',
             'v5_server.business.h08_idol_score',
             'v5_server.business.h08_canteen_claim',
@@ -196,7 +246,7 @@ class RunLocalServiceTests(unittest.TestCase):
             'v5_server.business.h08_canteen_business',
             'v5_server.business.h08_canteen_business_rules',
         ])
-        self.assertEqual(list(controller.MODULE_PATHS)[135:], [
+        self.assertEqual(list(controller.MODULE_PATHS)[135:151], [
             'v5_server.business.h08_backhome_details',
             'v5_server.business.h08_draw_details_rules',
             'v5_server.business.h08_hero_choice_rules',
@@ -549,23 +599,31 @@ class RunLocalServiceTests(unittest.TestCase):
 
     def test_admission_rejection_only_accepts_exact_drained_exited_evidence(self):
         payload = b'{"event":"admission_failed","code":"MODULE_PATH_MISMATCH"}\n'
-        for label, stderr, stdout_count, exit_code, blocked in (
-                ("valid", payload, 0, 1, False),
-                ("unknown", b'{"event":"admission_failed","code":"OTHER"}\n', 0, 1, False),
-                ("extra-stderr", payload + b'extra\n', 0, 1, False),
-                ("stdout", payload, 1, 1, False),
-                ("wrong-exit", payload, 0, 2, False),
-                ("occupied-port", payload, 0, 1, True)):
+        phase_rejection = json.dumps({"event": "phase_rejected", "instance": INSTANCE,
+                                      "phase": "initialization", "code": "h05-local-mix-identity-window"},
+                                     separators=(",", ":")).encode("utf-8") + b"\n"
+        for label, stderr, stdout_count, exit_code, blocked, accepted in (
+                ("valid", payload, 0, 1, False, True),
+                ("phase-rejected", phase_rejection, 0, 1, False, True),
+                ("phase-rejected-wrong-instance", phase_rejection.replace(INSTANCE.encode(), b"wrong-instance"), 0, 1, False, False),
+                ("phase-rejected-wrong-phase", phase_rejection.replace(b"initialization", b"sdk"), 0, 1, False, False),
+                ("phase-rejected-invalid-code", phase_rejection.replace(b"h05-local-mix-identity-window", b"not a code"), 0, 1, False, False),
+                ("unknown", b'{"event":"admission_failed","code":"OTHER"}\n', 0, 1, False, False),
+                ("extra-stderr", payload + b'extra\n', 0, 1, False, False),
+                ("stdout", payload, 1, 1, False, False),
+                ("wrong-exit", payload, 0, 2, False, False),
+                ("occupied-port", payload, 0, 1, True, False)):
             with self.subTest(label=label), tempfile.TemporaryDirectory() as directory:
                 output = Path(directory)
                 (output / "service-stderr.txt").write_bytes(stderr)
-                phase = service.OwnedPhase({"listeners": []}, {"sha256": MANIFEST_HASH}, output, INSTANCE)
+                phase = service.OwnedPhase({"listeners": [], "phase": "initialization"},
+                                           {"sha256": MANIFEST_HASH}, output, INSTANCE)
                 phase.process = FakeProcess(); phase.process.returncode = exit_code
                 phase.stdout_line_count = stdout_count
                 phase.thread = threading.Thread(target=lambda: None)
                 phase.thread.start(); phase.thread.join()
                 with patch.object(service, "assert_ports_free", side_effect=(service.ServiceError("port") if blocked else None)) as bind:
-                    if label == "valid":
+                    if accepted:
                         self.assertEqual(phase.close(), "admission-rejected-no-listener")
                         self.assertEqual(bind.call_count, 2)
                     else:

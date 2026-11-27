@@ -211,6 +211,264 @@ MODULE_PATHS = {
     "v5_server.business.h08_normal_guides_rules": "v5_server/business/h08_normal_guides_rules.py",
     "v5_server.business.h08_canteen_business": "v5_server/business/h08_canteen_business.py",
     "v5_server.business.h08_canteen_business_rules": "v5_server/business/h08_canteen_business_rules.py",
+    "v5_server.business.h09_history": "v5_server/business/h09_history.py",
+    "v5_server.business.h09_sqlite_schema": "v5_server/business/h09_sqlite_schema.py",
+    "v5_server.business.h09_sqlite_store": "v5_server/business/h09_sqlite_store.py",
+    "v5_server.business.h09_state_schema": "v5_server/business/h09_state_schema.py",
+    "v5_server.business.h09_state_codec": "v5_server/business/h09_state_codec.py",
+    "v5_server.business.h09_state_parts": "v5_server/business/h09_state_parts.py",
+    "v5_server.business.h09_runtime_state": "v5_server/business/h09_runtime_state.py",
+    "v5_server.business.h09_settings_store": "v5_server/business/h09_settings_store.py",
+    "v5_server.business.h09_receipts": "v5_server/business/h09_receipts.py",
+    "v5_server.business.h09_confirmed_effects": "v5_server/business/h09_confirmed_effects.py",
+    "v5_server.business.h09_actual_login": "v5_server/business/h09_actual_login.py",
+    "v5_server.business.h09_draw_rules": "v5_server/business/h09_draw_rules.py",
+    "v5_server.business.h08_chapter19_map": "v5_server/business/h08_chapter19_map.py",
+    "v5_server.business.h08_chapter19_rules": "v5_server/business/h08_chapter19_rules.py",
+    "v5_server.business.h08_chapter_v2_map": "v5_server/business/h08_chapter_v2_map.py",
+    "v5_server.business.h08_chapter_v2_map_rules": "v5_server/business/h08_chapter_v2_map_rules.py",
+    "v5_server.business.h09_hero_appearance": "v5_server/business/h09_hero_appearance.py",
+    "v5_server.business.h09_hero_appearance_rules": "v5_server/business/h09_hero_appearance_rules.py",
+    "v5_server.business.h09_resident_music": "v5_server/business/h09_resident_music.py",
+    "v5_server.business.h09_resident_music_rules": "v5_server/business/h09_resident_music_rules.py",
+    "v5_server.business.h09_dream_advance_rules": "v5_server/business/h09_dream_advance_rules.py",
+    "v5_server.business.h09_dream_normal_data": "v5_server/business/h09_dream_normal_data.py",
+    "v5_server.business.h09_dream_normal_rules": "v5_server/business/h09_dream_normal_rules.py",
+    "v5_server.business.h09_mythic_normal_rules": "v5_server/business/h09_mythic_normal_rules.py",
+    "v5_server.business.h09_newbie_sign": "v5_server/business/h09_newbie_sign.py",
+    "v5_server.business.h09_warchess": "v5_server/business/h09_warchess.py",
+    "v5_server.business.h09_warchess_rules": "v5_server/business/h09_warchess_rules.py",
+    "v5_server.business.h09_warchess_hex_rules": "v5_server/business/h09_warchess_hex_rules.py",
+    "v5_server.business.h09_warchess_data_rules": "v5_server/business/h09_warchess_data_rules.py",
+    "v5_server.business.h09_warchess_data_maps_a": "v5_server/business/h09_warchess_data_maps_a.py",
+    "v5_server.business.h09_warchess_data_maps_b": "v5_server/business/h09_warchess_data_maps_b.py",
+    "v5_server.business.h09_warchess_adapter": "v5_server/business/h09_warchess_adapter.py",
+    "v5_server.business.h09_warchess_battle": "v5_server/business/h09_warchess_battle.py",
+    "v5_server.business.h09_backhome_skill_rules": "v5_server/business/h09_backhome_skill_rules.py",
+    "v5_server.business.h09_backhome_skills": "v5_server/business/h09_backhome_skills.py",
+    "v5_server.business.h09_canteen_human": "v5_server/business/h09_canteen_human.py",
+    "v5_server.business.h09_canteen_staff": "v5_server/business/h09_canteen_staff.py",
+    "v5_server.business.h09_polyhedron": "v5_server/business/h09_polyhedron.py",
+    "v5_server.business.h09_polyhedron_rules": "v5_server/business/h09_polyhedron_rules.py",
+    "v5_server.business.h09_polyhedron_data_contract": "v5_server/business/h09_polyhedron_data_contract.py",
+    "v5_server.business.h09_polyhedron_data_cfg": "v5_server/business/h09_polyhedron_data_cfg.py",
+    "v5_server.business.h09_polyhedron_data_catalog": "v5_server/business/h09_polyhedron_data_catalog.py",
+    "v5_server.business.h09_polyhedron_data_trials": "v5_server/business/h09_polyhedron_data_trials.py",
+    "v5_server.business.h09_polyhedron_projector": "v5_server/business/h09_polyhedron_projector.py",
+    "v5_server.business.h09_polyhedron_adapter": "v5_server/business/h09_polyhedron_adapter.py",
+    "v5_server.business.h09_polyhedron_receipts": "v5_server/business/h09_polyhedron_receipts.py",
+    "v5_server.business.h09_polyhedron_battle": "v5_server/business/h09_polyhedron_battle.py",
+    "v5_server.business.h09_polyhedron_task_rules": "v5_server/business/h09_polyhedron_task_rules.py",
+    "v5_server.business.h09_pinball": "v5_server/business/h09_pinball.py",
+    "v5_server.business.h09_ash": "v5_server/business/h09_ash.py",
+    "v5_server.business.h09_newbie_task_data": "v5_server/business/h09_newbie_task_data.py",
+    "v5_server.business.h09_newbie_lifecycle": "v5_server/business/h09_newbie_lifecycle.py",
+    "v5_server.business.h09_ash_data": "v5_server/business/h09_ash_data.py",
+    "v5_server.business.h09_ash_projector": "v5_server/business/h09_ash_projector.py",
+    "v5_server.business.h09_ash_adapter": "v5_server/business/h09_ash_adapter.py",
+    "v5_server.business.h09_ash_battle": "v5_server/business/h09_ash_battle.py",
+    "v5_server.business.h09_ash_receipts": "v5_server/business/h09_ash_receipts.py",
+    "v5_server.business.h09_ash_shared_progress": "v5_server/business/h09_ash_shared_progress.py",
+    "v5_server.business.h09_skuld": "v5_server/business/h09_skuld.py",
+    "v5_server.business.h09_skuld_data": "v5_server/business/h09_skuld_data.py",
+    "v5_server.business.h09_skuld_projector": "v5_server/business/h09_skuld_projector.py",
+    "v5_server.business.h09_skuld_adapter": "v5_server/business/h09_skuld_adapter.py",
+    "v5_server.business.h09_skuld_battle": "v5_server/business/h09_skuld_battle.py",
+    "v5_server.business.h09_skuld_receipts": "v5_server/business/h09_skuld_receipts.py",
+    "v5_server.business.h09_skuld_shared_progress": "v5_server/business/h09_skuld_shared_progress.py",
+    "v5_server.business.h09_osiris": "v5_server/business/h09_osiris.py",
+    "v5_server.business.h09_osiris_data": "v5_server/business/h09_osiris_data.py",
+    "v5_server.business.h09_osiris_seed": "v5_server/business/h09_osiris_seed.py",
+    "v5_server.business.h09_osiris_projector": "v5_server/business/h09_osiris_projector.py",
+    "v5_server.business.h09_osiris_adapter": "v5_server/business/h09_osiris_adapter.py",
+    "v5_server.business.h09_osiris_battle": "v5_server/business/h09_osiris_battle.py",
+    "v5_server.business.h09_osiris_receipts": "v5_server/business/h09_osiris_receipts.py",
+    "v5_server.business.h09_osiris_shared_progress": "v5_server/business/h09_osiris_shared_progress.py",
+    "v5_server.business.h09_newbie_v3": "v5_server/business/h09_newbie_v3.py",
+    "v5_server.business.h09_newbie_v3_data": "v5_server/business/h09_newbie_v3_data.py",
+    "v5_server.business.h09_newbie_v3_grants": "v5_server/business/h09_newbie_v3_grants.py",
+    "v5_server.business.h09_newbie_v3_tasks": "v5_server/business/h09_newbie_v3_tasks.py",
+    "v5_server.business.h09_newbie_v3_facts": "v5_server/business/h09_newbie_v3_facts.py",
+    "v5_server.business.h09_newbie_v3_events": "v5_server/business/h09_newbie_v3_events.py",
+    "v5_server.business.h09_newbie_v3_projector": "v5_server/business/h09_newbie_v3_projector.py",
+    "v5_server.business.h09_newbie_v3_adapter": "v5_server/business/h09_newbie_v3_adapter.py",
+    "v5_server.business.h09_newbie_v3_receipts": "v5_server/business/h09_newbie_v3_receipts.py",
+    "v5_server.business.h09_newbie_v3_completion": "v5_server/business/h09_newbie_v3_completion.py",
+    "v5_server.business.h09_hodur_data": "v5_server/business/h09_hodur_data.py",
+    "v5_server.business.h09_hodur": "v5_server/business/h09_hodur.py",
+    "v5_server.business.h09_hodur_projector": "v5_server/business/h09_hodur_projector.py",
+    "v5_server.business.h09_hodur_tasks": "v5_server/business/h09_hodur_tasks.py",
+    "v5_server.business.h09_hodur_adapter": "v5_server/business/h09_hodur_adapter.py",
+    "v5_server.business.h09_hodur_battle": "v5_server/business/h09_hodur_battle.py",
+    "v5_server.business.h09_hodur_receipts": "v5_server/business/h09_hodur_receipts.py",
+    "v5_server.business.h09_tower_data": "v5_server/business/h09_tower_data.py",
+    "v5_server.business.h09_tower": "v5_server/business/h09_tower.py",
+    "v5_server.business.h09_tower_grants": "v5_server/business/h09_tower_grants.py",
+    "v5_server.business.h09_tower_projector": "v5_server/business/h09_tower_projector.py",
+    "v5_server.business.h09_tower_tasks": "v5_server/business/h09_tower_tasks.py",
+    "v5_server.business.h09_tower_adapter": "v5_server/business/h09_tower_adapter.py",
+    "v5_server.business.h09_tower_battle": "v5_server/business/h09_tower_battle.py",
+    "v5_server.business.h09_tower_receipts": "v5_server/business/h09_tower_receipts.py",
+    "v5_server.business.h09_teaching_data": "v5_server/business/h09_teaching_data.py",
+    "v5_server.business.h09_teaching_player": "v5_server/business/h09_teaching_player.py",
+    "v5_server.business.h09_teaching_progress": "v5_server/business/h09_teaching_progress.py",
+    "v5_server.business.h09_teaching_owner": "v5_server/business/h09_teaching_owner.py",
+    "v5_server.business.h09_teaching_tasks": "v5_server/business/h09_teaching_tasks.py",
+    "v5_server.business.h09_teaching_adapter": "v5_server/business/h09_teaching_adapter.py",
+    "v5_server.business.h09_teaching_battle": "v5_server/business/h09_teaching_battle.py",
+    "v5_server.business.h09_teaching_receipts": "v5_server/business/h09_teaching_receipts.py",
+    "v5_server.business.h09_birthday_rules": "v5_server/business/h09_birthday_rules.py",
+    "v5_server.business.h09_profile_expiry": "v5_server/business/h09_profile_expiry.py",
+    "v5_server.business.h09_core_verification_data": "v5_server/business/h09_core_verification_data.py",
+    "v5_server.business.h09_core_verification_grants": "v5_server/business/h09_core_verification_grants.py",
+    "v5_server.business.h09_core_normal": "v5_server/business/h09_core_normal.py",
+    "v5_server.business.h09_core_normal_projector": "v5_server/business/h09_core_normal_projector.py",
+    "v5_server.business.h09_core_normal_receipts": "v5_server/business/h09_core_normal_receipts.py",
+    "v5_server.business.h09_core_normal_adapter": "v5_server/business/h09_core_normal_adapter.py",
+    "v5_server.business.h09_core_normal_battle": "v5_server/business/h09_core_normal_battle.py",
+    "v5_server.business.h09_core_verification_conditions": "v5_server/business/h09_core_verification_conditions.py",
+    "v5_server.business.h09_core_challenge_scope": "v5_server/business/h09_core_challenge_scope.py",
+    "v5_server.business.h09_core_challenge": "v5_server/business/h09_core_challenge.py",
+    "v5_server.business.h09_core_challenge_projector": "v5_server/business/h09_core_challenge_projector.py",
+    "v5_server.business.h09_core_challenge_adapter": "v5_server/business/h09_core_challenge_adapter.py",
+    "v5_server.business.h09_core_challenge_battle": "v5_server/business/h09_core_challenge_battle.py",
+    "v5_server.business.h09_pinball_rules": "v5_server/business/h09_pinball_rules.py",
+    "v5_server.business.h09_pinball_projector": "v5_server/business/h09_pinball_projector.py",
+    "v5_server.business.h09_pinball_adapter": "v5_server/business/h09_pinball_adapter.py",
+    "v5_server.business.h09_pinball_receipts": "v5_server/business/h09_pinball_receipts.py",
+    "v5_server.business.h09_pinball_task_rules": "v5_server/business/h09_pinball_task_rules.py",
+    "v5_server.business.h09_dorm_skill_effects": "v5_server/business/h09_dorm_skill_effects.py",
+    "v5_server.business.h09_pinball_battle_rules": "v5_server/business/h09_pinball_battle_rules.py",
+    "v5_server.business.h09_pinball_battle": "v5_server/business/h09_pinball_battle.py",
+    "v5_server.business.h09_chapter_empty_team": "v5_server/business/h09_chapter_empty_team.py",
+    "v5_server.business.h09_canteen_human_receipts": "v5_server/business/h09_canteen_human_receipts.py",
+    "v5_server.business.h09_rogueteam_activity_rules": "v5_server/business/h09_rogueteam_activity_rules.py",
+    "v5_server.business.h09_rogueteam_intents": "v5_server/business/h09_rogueteam_intents.py",
+    "v5_server.business.h09_rogueteam_outside": "v5_server/business/h09_rogueteam_outside.py",
+    "v5_server.business.h09_rogueteam_point_rules": "v5_server/business/h09_rogueteam_point_rules.py",
+    "v5_server.business.h09_rogueteam_progression": "v5_server/business/h09_rogueteam_progression.py",
+    "v5_server.business.h09_rogueteam_progression_data": "v5_server/business/h09_rogueteam_progression_data.py",
+    "v5_server.business.h09_rogueteam_projector": "v5_server/business/h09_rogueteam_projector.py",
+    "v5_server.business.h09_rogueteam_random": "v5_server/business/h09_rogueteam_random.py",
+    "v5_server.business.h09_rogueteam_receipts": "v5_server/business/h09_rogueteam_receipts.py",
+    "v5_server.business.h09_rogueteam_adapter": "v5_server/business/h09_rogueteam_adapter.py",
+    "v5_server.business.h09_rogueteam_rules": "v5_server/business/h09_rogueteam_rules.py",
+    "v5_server.business.h09_rogueteam_data": "v5_server/business/h09_rogueteam_data.py",
+    "v5_server.business.h09_rogueteam_event_data": "v5_server/business/h09_rogueteam_event_data.py",
+    "v5_server.business.h09_rogueteam": "v5_server/business/h09_rogueteam.py",
+    "v5_server.business.h09_rogueteam_events": "v5_server/business/h09_rogueteam_events.py",
+    "v5_server.business.h09_rogueteam_pool301": "v5_server/business/h09_rogueteam_pool301.py",
+    "v5_server.business.h09_rogueteam_heroes": "v5_server/business/h09_rogueteam_heroes.py",
+    "v5_server.business.h09_rogueteam_trial_rules": "v5_server/business/h09_rogueteam_trial_rules.py",
+    "v5_server.business.h09_rogueteam_controls": "v5_server/business/h09_rogueteam_controls.py",
+    "v5_server.business.h09_rogueteam_preparation": "v5_server/business/h09_rogueteam_preparation.py",
+    "v5_server.business.h09_rogueteam_tactics": "v5_server/business/h09_rogueteam_tactics.py",
+    "v5_server.business.h09_rogueteam_tactic_bag": "v5_server/business/h09_rogueteam_tactic_bag.py",
+    "v5_server.business.h09_rogueteam_task_data": "v5_server/business/h09_rogueteam_task_data.py",
+    "v5_server.business.h09_rogueteam_task_rules": "v5_server/business/h09_rogueteam_task_rules.py",
+    "v5_server.business.h09_rogueteam_active": "v5_server/business/h09_rogueteam_active.py",
+    "v5_server.business.h09_rogueteam_run_state": "v5_server/business/h09_rogueteam_run_state.py",
+    "v5_server.business.h09_rogueteam_run_actions": "v5_server/business/h09_rogueteam_run_actions.py",
+    "v5_server.business.h09_rogueteam_shared_progress": "v5_server/business/h09_rogueteam_shared_progress.py",
+    "v5_server.business.h09_rogueteam_run_facts": "v5_server/business/h09_rogueteam_run_facts.py",
+    "v5_server.business.h09_rogueteam_presentation": "v5_server/business/h09_rogueteam_presentation.py",
+    "v5_server.business.h09_rogueteam_battle_actions": "v5_server/business/h09_rogueteam_battle_actions.py",
+    "v5_server.business.h09_rogueteam_window_actions": "v5_server/business/h09_rogueteam_window_actions.py",
+    "v5_server.business.h09_rogueteam_player": "v5_server/business/h09_rogueteam_player.py",
+    "v5_server.business.h09_rogueteam_battle": "v5_server/business/h09_rogueteam_battle.py",
+    "v5_server.business.h09_rogueteam_room_actions": "v5_server/business/h09_rogueteam_room_actions.py",
+    "v5_server.business.h09_birthday_mail": "v5_server/business/h09_birthday_mail.py",
+    "v5_server.business.h09_vehicle_ball": "v5_server/business/h09_vehicle_ball.py",
+    "v5_server.business.h09_vehicle_ball_adapter": "v5_server/business/h09_vehicle_ball_adapter.py",
+    "v5_server.business.h09_vehicle_ball_data": "v5_server/business/h09_vehicle_ball_data.py",
+    "v5_server.business.h09_vehicle_ball_projector": "v5_server/business/h09_vehicle_ball_projector.py",
+    "v5_server.business.h09_vehicle_ball_receipts": "v5_server/business/h09_vehicle_ball_receipts.py",
+    "v5_server.business.h09_vehicle_ball_rules": "v5_server/business/h09_vehicle_ball_rules.py",
+    "v5_server.business.h09_vehicle_ball_task_rules": "v5_server/business/h09_vehicle_ball_task_rules.py",
+    "v5_server.business.h09_summer_pub": "v5_server/business/h09_summer_pub.py",
+    "v5_server.business.h09_summer_pub_adapter": "v5_server/business/h09_summer_pub_adapter.py",
+    "v5_server.business.h09_summer_pub_battle": "v5_server/business/h09_summer_pub_battle.py",
+    "v5_server.business.h09_summer_pub_data": "v5_server/business/h09_summer_pub_data.py",
+    "v5_server.business.h09_summer_pub_projector": "v5_server/business/h09_summer_pub_projector.py",
+    "v5_server.business.h09_summer_pub_receipts": "v5_server/business/h09_summer_pub_receipts.py",
+    "v5_server.business.h09_summer_pub_tasks": "v5_server/business/h09_summer_pub_tasks.py",
+    "v5_server.business.h09_summer_pub_teams": "v5_server/business/h09_summer_pub_teams.py",
+    "v5_server.business.h08_ordinary_chapters": "v5_server/business/h08_ordinary_chapters.py",
+    "v5_server.business.h08_chapter_eleven_rules": "v5_server/business/h08_chapter_eleven_rules.py",
+    "v5_server.business.h09_kadas_adapter": "v5_server/business/h09_kadas_adapter.py",
+    "v5_server.business.h09_kadas_data": "v5_server/business/h09_kadas_data.py",
+    "v5_server.business.h09_kadas_projector": "v5_server/business/h09_kadas_projector.py",
+    "v5_server.business.h09_kadas_race": "v5_server/business/h09_kadas_race.py",
+    "v5_server.business.h09_kadas_task_rules": "v5_server/business/h09_kadas_task_rules.py",
+    "v5_server.business.h09_autochess_adapter": "v5_server/business/h09_autochess_adapter.py",
+    "v5_server.business.h09_autochess_battle": "v5_server/business/h09_autochess_battle.py",
+    "v5_server.business.h09_autochess_combat": "v5_server/business/h09_autochess_combat.py",
+    "v5_server.business.h09_autochess_combat_data": "v5_server/business/h09_autochess_combat_data.py",
+    "v5_server.business.h09_autochess_enemy": "v5_server/business/h09_autochess_enemy.py",
+    "v5_server.business.h09_autochess_enemy_data": "v5_server/business/h09_autochess_enemy_data.py",
+    "v5_server.business.h09_autochess_positions": "v5_server/business/h09_autochess_positions.py",
+    "v5_server.business.h09_autochess_preparation": "v5_server/business/h09_autochess_preparation.py",
+    "v5_server.business.h09_autochess_progress": "v5_server/business/h09_autochess_progress.py",
+    "v5_server.business.h09_autochess_progress_data": "v5_server/business/h09_autochess_progress_data.py",
+    "v5_server.business.h09_autochess_projector": "v5_server/business/h09_autochess_projector.py",
+    "v5_server.business.h09_autochess_props": "v5_server/business/h09_autochess_props.py",
+    "v5_server.business.h09_autochess_receipts": "v5_server/business/h09_autochess_receipts.py",
+    "v5_server.business.h09_autochess_round": "v5_server/business/h09_autochess_round.py",
+    "v5_server.business.h09_autochess_session": "v5_server/business/h09_autochess_session.py",
+    "v5_server.business.h09_autochess_shop": "v5_server/business/h09_autochess_shop.py",
+    "v5_server.business.h09_autochess_shop_data": "v5_server/business/h09_autochess_shop_data.py",
+    "v5_server.business.h09_summer_board_activity": "v5_server/business/h09_summer_board_activity.py",
+    "v5_server.business.h09_summer_board_adapter": "v5_server/business/h09_summer_board_adapter.py",
+    "v5_server.business.h09_summer_board_battle": "v5_server/business/h09_summer_board_battle.py",
+    "v5_server.business.h09_summer_board_board": "v5_server/business/h09_summer_board_board.py",
+    "v5_server.business.h09_summer_board_chance": "v5_server/business/h09_summer_board_chance.py",
+    "v5_server.business.h09_summer_board_data": "v5_server/business/h09_summer_board_data.py",
+    "v5_server.business.h09_summer_board_games": "v5_server/business/h09_summer_board_games.py",
+    "v5_server.business.h09_summer_board_movement": "v5_server/business/h09_summer_board_movement.py",
+    "v5_server.business.h09_summer_board_nested": "v5_server/business/h09_summer_board_nested.py",
+    "v5_server.business.h09_summer_board_npc": "v5_server/business/h09_summer_board_npc.py",
+    "v5_server.business.h09_summer_board_points": "v5_server/business/h09_summer_board_points.py",
+    "v5_server.business.h09_summer_board_progress": "v5_server/business/h09_summer_board_progress.py",
+    "v5_server.business.h09_summer_board_projector": "v5_server/business/h09_summer_board_projector.py",
+    "v5_server.business.h09_summer_board_props": "v5_server/business/h09_summer_board_props.py",
+    "v5_server.business.h09_summer_board_session": "v5_server/business/h09_summer_board_session.py",
+    "v5_server.business.h09_summer_board_support": "v5_server/business/h09_summer_board_support.py",
+    "v5_server.business.h09_quanzhou": "v5_server/business/h09_quanzhou.py",
+    "v5_server.business.h09_quanzhou_contract_data": "v5_server/business/h09_quanzhou_contract_data.py",
+    "v5_server.business.h09_quanzhou_adapter": "v5_server/business/h09_quanzhou_adapter.py",
+    "v5_server.business.h09_quanzhou_battle": "v5_server/business/h09_quanzhou_battle.py",
+    "v5_server.business.h09_quanzhou_data": "v5_server/business/h09_quanzhou_data.py",
+    "v5_server.business.h09_quanzhou_projector": "v5_server/business/h09_quanzhou_projector.py",
+    "v5_server.business.h09_quanzhou_receipts": "v5_server/business/h09_quanzhou_receipts.py",
+    "v5_server.business.h08_return_rewards": "v5_server/business/h08_return_rewards.py",
+    "v5_server.business.h08_return_rewards_rules": "v5_server/business/h08_return_rewards_rules.py",
+    "v5_server.business.h09_pt_scroll": "v5_server/business/h09_pt_scroll.py",
+    "v5_server.business.h09_pt_scroll_battle": "v5_server/business/h09_pt_scroll_battle.py",
+    "v5_server.business.h09_pt_scroll_data": "v5_server/business/h09_pt_scroll_data.py",
+    "v5_server.business.h09_pt_scroll_rules": "v5_server/business/h09_pt_scroll_rules.py",
+    "v5_server.business.h08_idol_rank": "v5_server/business/h08_idol_rank.py",
+    "v5_server.business.h08_idol_weekly": "v5_server/business/h08_idol_weekly.py",
+    "v5_server.business.h09_rhythm_game": "v5_server/business/h09_rhythm_game.py",
+    "v5_server.business.h09_limited_draw": "v5_server/business/h09_limited_draw.py",
+    "v5_server.business.h09_limited_draw_data": "v5_server/business/h09_limited_draw_data.py",
+    "v5_server.business.h09_sphero_adapter": "v5_server/business/h09_sphero_adapter.py",
+    "v5_server.business.h09_sphero_battle": "v5_server/business/h09_sphero_battle.py",
+    "v5_server.business.h09_sphero_data": "v5_server/business/h09_sphero_data.py",
+    "v5_server.business.h09_sphero_leisure_data": "v5_server/business/h09_sphero_leisure_data.py",
+    "v5_server.business.h09_sphero_projector": "v5_server/business/h09_sphero_projector.py",
+    "v5_server.business.h09_sphero_receipts": "v5_server/business/h09_sphero_receipts.py",
+    "v5_server.business.h09_profile_expiry_notices": "v5_server/business/h09_profile_expiry_notices.py",
+    "v5_server.business.h09_rogue_card_adapter": "v5_server/business/h09_rogue_card_adapter.py",
+    "v5_server.business.h09_rogue_card_data": "v5_server/business/h09_rogue_card_data.py",
+    "v5_server.business.h09_rogue_card_projector": "v5_server/business/h09_rogue_card_projector.py",
+    "v5_server.business.h09_rogue_card_receipts": "v5_server/business/h09_rogue_card_receipts.py",
+    "v5_server.business.h09_rogue_card_rules": "v5_server/business/h09_rogue_card_rules.py",
+    "v5_server.business.h09_rogue_card_task_rules": "v5_server/business/h09_rogue_card_task_rules.py",
+    "v5_server.business.h09_quanzhou_trial_data": "v5_server/business/h09_quanzhou_trial_data.py",
+    "v5_server.business.h09_cultivate_data": "v5_server/business/h09_cultivate_data.py",
+    "v5_server.business.h09_cultivate_hero": "v5_server/business/h09_cultivate_hero.py",
+    "v5_server.business.h09_cultivate_adapter": "v5_server/business/h09_cultivate_adapter.py",
+    "v5_server.business.h09_canteen_manual_receipts": "v5_server/business/h09_canteen_manual_receipts.py",
 }
 SEIZURE_REWARD_HANDLERS = (35014,)
 BATTLE_AUTHENTICATION_HANDLERS = (54030, 54032, 54300)
@@ -324,8 +582,8 @@ def _unique_object(pairs):
     return value
 
 
-def _strict_json(raw: bytes):
-    if type(raw) is not bytes or not raw or len(raw) > MAX_TOKEN_RESPONSE_BYTES:
+def _strict_json(raw: bytes, maximum=MAX_TOKEN_RESPONSE_BYTES):
+    if type(raw) is not bytes or not raw or len(raw) > maximum:
         raise ControllerError("token-response-size")
     if raw.startswith(b"\xef\xbb\xbf"):
         raise ControllerError("token-response-bom")
@@ -351,7 +609,7 @@ VOICE_HASHES = (
 def _validate_module_contract() -> None:
     contract = init_login.STAGE_CONTRACT
     if (
-        len(MODULE_PATHS) != 151
+        len(MODULE_PATHS) != len(source_admission.CORE_SQLITE_MODULE_NAMES)
         or len(source_admission.PRE_CONTRACT_EXHAUSTION_MODULE_NAMES) != 118
         or len(source_admission.CURRENT_CONTRACT_EXHAUSTION_MODULE_NAMES) != 17
         or source_admission.CURRENT_CONTRACT_EXHAUSTION_MODULE_NAMES != frozenset({
@@ -373,7 +631,7 @@ def _validate_module_contract() -> None:
             "v5_server.business.h08_oath_story_reads",
             "v5_server.business.h08_oath_story_read_rules",
         })
-        or set(MODULE_PATHS) != source_admission.CURRENT_MODULE_NAMES
+        or set(MODULE_PATHS) != source_admission.CORE_SQLITE_MODULE_NAMES
         or source_admission.PRE_REMAINING_CATALOG_MODULE_NAMES
         != source_admission.PRE_EVIDENCE_MODULE_NAMES - source_admission.CURRENT_REMAINING_CATALOG_MODULE_NAMES
         or source_admission.PRE_SAMPLE_COMPLETION_MODULE_NAMES
@@ -544,11 +802,15 @@ def _validate_module_contract() -> None:
         or BATTLE_UDP_PORT_HANDLERS != (100, 123, 130, 132)
         or AUTHENTICATION_HANDLERS.count(32054) != 1
         or AUTHENTICATION_HANDLERS != tuple(contract.authentication_handlers)
-        or len(AUTHENTICATION_HANDLERS) != 205
-        or len(set(AUTHENTICATION_HANDLERS)) != 205
+        or len(AUTHENTICATION_HANDLERS) != len(source_admission.CORE_AUTHENTICATION_HANDLERS)
+        or len(set(AUTHENTICATION_HANDLERS)) != len(source_admission.CORE_AUTHENTICATION_HANDLERS)
         or len(source_admission.PRE_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS) != 172
         or len(source_admission.CURRENT_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS) != 14
-        or AUTHENTICATION_HANDLERS != source_admission.CURRENT_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS != source_admission.CORE_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS[205:] != source_admission.CORE_BUSINESS_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS[205:417] != source_admission.PRE_BUSINESS_INTEGRATION_BUSINESS_HANDLERS
+        or AUTHENTICATION_HANDLERS[417:] != source_admission.BUSINESS_INTEGRATION_AUTHENTICATION_HANDLERS
+        or len(AUTHENTICATION_HANDLERS) != 423
         or AUTHENTICATION_HANDLERS[:145] != source_admission.PRE_DRAW_SELECTION_AUTHENTICATION_HANDLERS
         or AUTHENTICATION_HANDLERS[:145][-47:-29]
         != (*SEIZURE_REWARD_HANDLERS, *BATTLE_AUTHENTICATION_HANDLERS,
@@ -594,10 +856,10 @@ def _validate_module_contract() -> None:
         or AUTHENTICATION_HANDLERS[197:198] != (58102,)
         or AUTHENTICATION_HANDLERS[198:199] != (12012,)
         or AUTHENTICATION_HANDLERS[:199] != source_admission.PRE_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS
-        or AUTHENTICATION_HANDLERS[199:] != (58104, 58114, 58106, 58100, 58012, 58138)
+        or AUTHENTICATION_HANDLERS[199:205] != (58104, 58114, 58106, 58100, 58012, 58138)
         or source_admission.CURRENT_CANTEEN_BUSINESS_AUTHENTICATION_HANDLERS != (58104, 58114, 58106)
         or AUTHENTICATION_HANDLERS[:203] != source_admission.PRE_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS
-        or AUTHENTICATION_HANDLERS[203:] != source_admission.CURRENT_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS
+        or AUTHENTICATION_HANDLERS[203:205] != source_admission.CURRENT_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS
         or source_admission.CURRENT_CANTEEN_REFRESH_MEAL_AUTHENTICATION_HANDLERS != (58012, 58138)
         or source_admission.PRE_NORMAL_GUIDES_AUTHENTICATION_HANDLERS
         != (*source_admission.PRE_CANTEEN_DISPATCH_AUTHENTICATION_HANDLERS, 58102)
@@ -646,6 +908,25 @@ def _validate_module_contract() -> None:
             73022, 52016, 52018, 73018, 59004, 60054, 68156, 14510,
             58002, 58058, 63000, 58054, 12024, 58010, 58180, 58216,
             58018, 58164, 58186, 58102, 12012, 58104, 58114, 58106, 58100, 58012, 58138,
+            16010, 14016, 50006, 50016, 14512, 14514, 14516,
+            58130, 58132, 58134, 58136, 58166, 44026,
+            24030, 24032, 24034, 24036, 24038, 24062, 24064, 24066, 24068,
+            14110, 14122, 34110, 11081, 61048, 61050,
+            45108, 45110, 45004, 45006, 44010, 44012, 59002, 59006,
+            49002, 49004, 49006, 49008, 49016, 49024,
+            18010, 18012, 18014, 18016, 18018, 18020, 18022, 18024, 18026, 18028, 18030, 18032,
+            66000, 66002, 66004, 66034, 66036, 66038,
+            12120, 89402, 89404, 88030, 88100, 88306, 88300, 88316, 88008, 88200, 88202, 88218,
+            88004, 88024, 88102, 88222, 88224, 24052, 24054, 59012, 59014, 89422, 89424, 89426,
+            75006, 75010, 75012,
+            89018, 89030, 89434, 89804,
+            89016, 89022, 89028, 89034, 89432, 89436, 89802, 89806,
+            89014, 89026, 89036, 89038, 89438, 88212, 23012, 12030, 89702, 89704, 89706, 89708, 89002, 89004, 89006, 89008, 84332, 84334,
+            89102, 89104, 89108, 89116, 89118, 89120, 89122, 89126, 89128, 89130, 89138, 89142, 89144, 89146, 89148,
+            85000, 85010, 85012, 85014, 85016, 85018, 85020, 85022, 85024, 85026, 85028, 85036, 85038, 58198, 32058, 32068, 32070, 32122, 32124, 32126, 32128, 32130, 79602, 28820, 28822, 28830, 28832, 28834, 32134, 13042,
+            89602, 89604, 89606, 89608, 89610, 89612, 89616, 89618, 89620, 89622, 89624, 89626, 89628,
+            32040, 32060, 32064, 32112, 32206, 32208,
+            83003, 83005, 83007, 83009, 83011, 83013, 83018, 83022, 83024, 83040, 83126, 59016, 59018, 59020, 59022, 59024, 58040, 58142, 58144, 58146, 58174, 58024, 62012, 62016, 62020, 76152, 76154, 58154, 58192, 68152, 68186, 64078, 64084, 58116, 58108, 58120, 63006,
         )
     ):
         raise ControllerError("local-initialization-module-contract-mismatch")
@@ -823,7 +1104,7 @@ def _prepare(args, parser, *, approved_runtime=None, output_root=None):
     if _sha256(settings_store_config_raw) != args.settings_store_config_sha256:
         parser.error("settings store config hash binding mismatch")
     try:
-        settings_store_config = _strict_json(settings_store_config_raw)
+        settings_store_config = _strict_json(settings_store_config_raw, MAX_CONFIG_BYTES)
         settings_binding = settings_store_config.get("binding") if type(settings_store_config) is dict else None
         settings_path_text = settings_store_config.get("path") if type(settings_store_config) is dict else None
         settings_format = settings_store_config.get("format_version") if type(settings_store_config) is dict else None
@@ -840,19 +1121,24 @@ def _prepare(args, parser, *, approved_runtime=None, output_root=None):
                 "navigation_catalog_sha256", "progression_catalog_sha256", "daily_sign_asset_sha256",
                 "seven_day_activity_asset_sha256", "reward_capture_sha256",
             }
-        elif settings_format == 7:
+        elif settings_format in (7, 8):
             expected_settings_keys = {
                 "format_version", "path", "binding", "archive_text_policy",
                 "navigation_catalog_sha256", "progression_catalog_sha256", "daily_sign_asset_sha256",
                 "seven_day_activity_asset_sha256", "reward_capture_sha256", "role_gift_rules_sha256",
             }
+            if settings_format == 8:
+                expected_settings_keys |= {"storage_kind", "save_id"}
         else:
             expected_settings_keys = set()
         if (
             type(settings_store_config) is not dict
             or set(settings_store_config) != expected_settings_keys
             or type(settings_store_config.get("format_version")) is not int
-            or settings_format not in (6, 7)
+            or settings_format not in (6, 7, 8)
+            or (settings_format == 8 and (settings_store_config.get("storage_kind") != "sqlite-events-v1"
+                or not source_admission._valid_uuid(settings_store_config.get("save_id"))
+                or type(settings_path_text) is not str or Path(settings_path_text).suffix not in (".sqlite3", ".db")))
             or type(settings_binding) is not dict
             or set(settings_binding) != {"session_config_sha256", "seed_sha256", "content_config_sha256"}
             or settings_binding != {
@@ -864,8 +1150,8 @@ def _prepare(args, parser, *, approved_runtime=None, output_root=None):
             or not settings_path_text
         ):
             raise ValueError("settings store config shape or binding mismatch")
-        if settings_format in (6, 7):
-            seed_value = _strict_json(initialization_bytes["seed"])
+        if settings_format in (6, 7, 8):
+            seed_value = _strict_json(initialization_bytes["seed"], MAX_INITIALIZATION_ARTIFACT_BYTES)
             generated = type(seed_value) is dict and seed_value.get("format_version") == 6
             source_fields = ({"initialization_policy_sha256", "preset_sha256"} if generated
                              else {"capture_sha256", "decoded_sha256"})
@@ -896,8 +1182,12 @@ def _prepare(args, parser, *, approved_runtime=None, output_root=None):
                 )
             ):
                 raise ValueError("archive text policy shape or binding mismatch")
+        role_rules_match = settings_role_gift_rules_digest == _role_transactions.RULES_SHA256
+        if settings_format == 8 and not role_rules_match:
+            from v5_server.business.h09_runtime_state import compatible_ruleset
+            role_rules_match = compatible_ruleset(settings_role_gift_rules_digest, _role_transactions.RULES_SHA256)
         if (
-            settings_format not in (6, 7)
+            settings_format not in (6, 7, 8)
             or not _validate_digest(settings_navigation_digest)
             or settings_navigation_digest != args.navigation_catalog_sha256
             or not _validate_digest(settings_progression_digest)
@@ -908,9 +1198,9 @@ def _prepare(args, parser, *, approved_runtime=None, output_root=None):
             or settings_seven_day_digest != _continuous_rewards.SEVEN_DAY_ACTIVITY_ASSET_SHA256
             or not _validate_digest(settings_reward_capture_digest)
             or settings_reward_capture_digest != _continuous_rewards.OFFICIAL_REWARD_CAPTURE_SHA256
-            or (settings_format == 7 and (
+            or (settings_format in (7, 8) and (
                 not _validate_digest(settings_role_gift_rules_digest)
-                or settings_role_gift_rules_digest != _role_transactions.RULES_SHA256
+                or not role_rules_match
             ))
         ):
             raise ValueError("settings bindings do not match navigation, progression, reward assets, and role gift rules")

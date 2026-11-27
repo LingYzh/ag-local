@@ -86,15 +86,21 @@ EXPIRED_ITEM_EXCHANGE_RULES: dict[int, tuple[int, int] | None] = {
     54063: (2, 10),
     54116: (2, 1),
 }
+TIMED_EXPIRED_ITEM_RULES = {item_id: (2, 10_000) for item_id in (
+    1010490205, 1011970105, 1010220105, 1010760205, 1010700105, 1010740105, 1010420505,
+    1110490205, 1111390705, 1110220105, 1110760205, 1110700105, 1110740105, 1110420505)}
 
 
 def _rules_document() -> dict:
     return {
-        "source": {"ItemCfg.lua": SOURCE_ITEMCFG_SHA256},
+        "source": {"ItemCfg.lua": SOURCE_ITEMCFG_SHA256,
+                   "ItemCfg2.lua": "a3457eb6d2084db2d16c132ce895a917136b9e63ec23d1aaee1c0d4258f8bba6"},
         "expired_item_exchange": [
             [item_id, None if rule is None else list(rule)]
             for item_id, rule in sorted(EXPIRED_ITEM_EXCHANGE_RULES.items())
         ],
+        "timed_expired_item_exchange": [[item_id, list(rule)]
+                                         for item_id, rule in sorted(TIMED_EXPIRED_ITEM_RULES.items())],
         "provider": PROVIDER_COMMAND,
         "claim_target": _COLLECTION_TARGET,
         "claim_queue": "invalid_item_list",
@@ -195,7 +201,7 @@ def _validated_provider(value: object) -> tuple[dict, dict[int, int]]:
                 or ("convert_from" in row and not _validate_convert_from(row["convert_from"]))):
             _fail("invalid-row")
         item_id, amount = row["id"], row["num"]
-        if item_id not in EXPIRED_ITEM_EXCHANGE_RULES:
+        if item_id not in EXPIRED_ITEM_EXCHANGE_RULES and item_id not in TIMED_EXPIRED_ITEM_RULES:
             _fail("item-not-supported")
         current = totals.get(item_id, 0)
         if current > _UINT32_MAX - amount:
@@ -219,7 +225,8 @@ def _validate_inventory_route(values: dict, item_id: int) -> int:
 def _refunds_for(totals: dict[int, int]) -> dict[int, int]:
     refunds: dict[int, int] = {}
     for item_id, amount in totals.items():
-        rule = EXPIRED_ITEM_EXCHANGE_RULES[item_id]
+        rule = (EXPIRED_ITEM_EXCHANGE_RULES[item_id] if item_id in EXPIRED_ITEM_EXCHANGE_RULES
+                else TIMED_EXPIRED_ITEM_RULES[item_id])
         if rule is None:
             continue
         reward_id, rate = rule

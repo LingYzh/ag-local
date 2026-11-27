@@ -486,6 +486,227 @@ class H05TLSMixLoginTests(unittest.IsolatedAsyncioTestCase):
             login.prepare(stale_context)
         self.assertEqual(caught.exception.code, "h05-local-mix-identity-window")
 
+    def test_opt_in_startup_lease_keeps_old_pins_ephemeral_and_finite(self):
+        startup_ms = 1_850_000_000_000
+        old_created_ms = startup_ms - login.MAX_SEED_AGE_MS - 1
+        seed = _make_seed(created_ms=old_created_ms, prefix="7")
+        identity = _make_identity(seed, created_ms=old_created_ms, prefix="8")
+        seed_bytes = seed_module.serialize_seed(seed)
+        identity_bytes = mix_module.serialize_identity(identity)
+        context = self.make_context(seed_bytes=seed_bytes, identity_bytes=identity_bytes)
+        binding = resources_probe.prepare_context_binding(
+            context,
+            entry=login.ENTRY,
+            artifact_roles=login.ARTIFACT_ROLES,
+            handlers=login.HANDLERS,
+        )
+        pinned_artifacts = dict(context["artifacts"])
+
+        with patch.object(
+            login.time, "time_ns", return_value=startup_ms * 1_000_000
+        ):
+            with self.assertRaises(login.ProbeError) as caught:
+                login.prepare_from_binding(context, binding)
+            self.assertEqual(caught.exception.code, "h05-local-mix-identity-window")
+
+            prepared = login.prepare_from_binding(
+                context, binding, renew_local_login=True
+            )
+
+        self.assertIsInstance(prepared.extension, login._MixLoginExtension)
+        extension = prepared.extension
+        expected_response = mix_module.build_mix_response(
+            identity,
+            seed,
+            hashlib.sha256(seed_bytes).hexdigest(),
+        )
+        expected_response["data"].update(
+            modifyDate=startup_ms,
+            expireDate=startup_ms + login.MAX_MIX_IDENTITY_AGE_MS,
+        )
+        self.assertEqual(json.loads(extension.mix_response), expected_response)
+        self.assertEqual(extension.token_response, pinned_artifacts["sdk_token_response"])
+        self.assertEqual(dict(context["artifacts"]), pinned_artifacts)
+        self.assertEqual(context["artifacts"]["local_sdk_cache_seed"], seed_bytes)
+        self.assertEqual(context["artifacts"]["local_mix_identity"], identity_bytes)
+
+    def test_opt_in_startup_lease_rejects_future_seed_and_identity_pins(self):
+        startup_ms = 1_850_000_000_000
+        future_ms = startup_ms + login.MAX_CLOCK_SKEW_MS + 1
+
+        future_seed = _make_seed(created_ms=future_ms, prefix="5")
+        future_seed_identity = _make_identity(
+            future_seed, created_ms=startup_ms, prefix="6"
+        )
+        future_seed_context = self.make_context(
+            seed_bytes=seed_module.serialize_seed(future_seed),
+            identity_bytes=mix_module.serialize_identity(future_seed_identity),
+        )
+        future_seed_binding = resources_probe.prepare_context_binding(
+            future_seed_context,
+            entry=login.ENTRY,
+            artifact_roles=login.ARTIFACT_ROLES,
+            handlers=login.HANDLERS,
+        )
+
+        seed = _make_seed(created_ms=startup_ms, prefix="9")
+        future_identity = _make_identity(seed, created_ms=future_ms, prefix="a")
+        future_identity_context = self.make_context(
+            seed_bytes=seed_module.serialize_seed(seed),
+            identity_bytes=mix_module.serialize_identity(future_identity),
+        )
+        future_identity_binding = resources_probe.prepare_context_binding(
+            future_identity_context,
+            entry=login.ENTRY,
+            artifact_roles=login.ARTIFACT_ROLES,
+            handlers=login.HANDLERS,
+        )
+
+        boundary_ms = startup_ms + login.MAX_CLOCK_SKEW_MS
+        boundary_seed = _make_seed(created_ms=boundary_ms, prefix="b")
+        boundary_identity = _make_identity(
+            boundary_seed, created_ms=boundary_ms, prefix="c"
+        )
+        boundary_context = self.make_context(
+            seed_bytes=seed_module.serialize_seed(boundary_seed),
+            identity_bytes=mix_module.serialize_identity(boundary_identity),
+        )
+        boundary_binding = resources_probe.prepare_context_binding(
+            boundary_context,
+            entry=login.ENTRY,
+            artifact_roles=login.ARTIFACT_ROLES,
+            handlers=login.HANDLERS,
+        )
+
+        with patch.object(
+            login.time, "time_ns", return_value=startup_ms * 1_000_000
+        ):
+            for context, binding, code in (
+                (future_seed_context, future_seed_binding, "h05-local-seed-window"),
+                (
+                    future_identity_context,
+                    future_identity_binding,
+                    "h05-local-mix-identity-window",
+                ),
+            ):
+                with self.subTest(code=code):
+                    with self.assertRaises(login.ProbeError) as caught:
+                        login.prepare_from_binding(
+                            context, binding, renew_local_login=True
+                        )
+                    self.assertEqual(caught.exception.code, code)
+
+            boundary_prepared = login.prepare_from_binding(
+                boundary_context, boundary_binding, renew_local_login=True
+            )
+
+        boundary_response = json.loads(boundary_prepared.extension.mix_response)["data"]
+        self.assertEqual(boundary_response["createDate"], boundary_ms)
+        self.assertEqual(boundary_response["modifyDate"], boundary_ms)
+        self.assertEqual(
+            boundary_response["expireDate"],
+            startup_ms + login.MAX_MIX_IDENTITY_AGE_MS,
+        )
+
+    async def test_opt_in_startup_lease_preserves_pinned_mix_checks_until_expiry(self):
+        startup_ms = 1_850_000_000_000
+        old_created_ms = startup_ms - login.MAX_SEED_AGE_MS - 1
+        seed = _make_seed(created_ms=old_created_ms, prefix="d")
+        identity = _make_identity(seed, created_ms=old_created_ms, prefix="e")
+        context = self.make_context(
+            seed_bytes=seed_module.serialize_seed(seed),
+            identity_bytes=mix_module.serialize_identity(identity),
+        )
+        binding = resources_probe.prepare_context_binding(
+            context,
+            entry=login.ENTRY,
+            artifact_roles=login.ARTIFACT_ROLES,
+            handlers=login.HANDLERS,
+        )
+        with patch.object(
+            login.time, "time_ns", return_value=startup_ms * 1_000_000
+        ):
+            prepared = login.prepare_from_binding(
+                context, binding, renew_local_login=True
+            )
+
+        extension = prepared.extension
+        self.assertEqual(
+            extension.token_response, context["artifacts"]["sdk_token_response"]
+        )
+
+        class _BodyReader:
+            def __init__(self, body: bytes):
+                self.body = body
+
+            async def readexactly(self, amount: int) -> bytes:
+                assert amount == len(self.body)
+                return self.body
+
+        async def post_mix(timestamp_ms: int, *, channel_json: str | None = None):
+            request = _mix_request(
+                _mix_form(seed, timestamp_ms=timestamp_ms, channel_json=channel_json)
+            )
+            header, separator, body = request.partition(b"\r\n\r\n")
+            self.assertTrue(separator)
+            return await extension._handle_mix_login(
+                _BodyReader(body), header + b"\r\n\r\n"
+            )
+
+        with patch.object(
+            login.time, "time_ns", return_value=startup_ms * 1_000_000
+        ):
+            accepted = await post_mix(startup_ms)
+            accepted_event = accepted.events[0][1]
+            self.assertEqual(accepted.status, 200)
+            self.assertTrue(accepted_event["request_contract_matched"])
+            self.assertTrue(accepted_event["local_seed_token_matched"])
+            self.assertTrue(accepted_event["local_sdk_user_id_matched"])
+
+            wrong_channel = await post_mix(
+                startup_ms,
+                channel_json=_channel_json(
+                    seed,
+                    mutate=lambda value: value["data"].__setitem__(
+                        "token", "foreign-token"
+                    ),
+                ),
+            )
+            self.assertEqual(wrong_channel.status, 400)
+            self.assertEqual(
+                wrong_channel.events[0][1]["contract_rejection_reason"],
+                "sdk-identity-mismatch",
+            )
+
+            for timestamp_ms in (
+                startup_ms - login.MAX_CLOCK_SKEW_MS - 1,
+                startup_ms + login.MAX_CLOCK_SKEW_MS + 1,
+            ):
+                with self.subTest(timestamp_ms=timestamp_ms):
+                    stale_request = await post_mix(timestamp_ms)
+                    self.assertEqual(stale_request.status, 400)
+                    self.assertEqual(
+                        stale_request.events[0][1]["contract_rejection_reason"],
+                        "clock-window",
+                    )
+
+        expires_ms = startup_ms + login.MAX_MIX_IDENTITY_AGE_MS
+        with patch.object(
+            login.time, "time_ns", return_value=expires_ms * 1_000_000
+        ):
+            at_expiry = await post_mix(expires_ms)
+        self.assertEqual(at_expiry.status, 200)
+
+        with patch.object(
+            login.time, "time_ns", return_value=(expires_ms + 1) * 1_000_000
+        ):
+            after_expiry = await post_mix(expires_ms + 1)
+        self.assertEqual(after_expiry.status, 400)
+        self.assertEqual(
+            after_expiry.events[0][1]["contract_rejection_reason"],
+            "identity-window",
+        )
+
     async def test_health_exposes_exact_eleven_safe_fields(self):
         context = self.make_context()
         prepared = login.prepare(context)

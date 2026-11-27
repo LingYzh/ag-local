@@ -50,7 +50,12 @@ def _pairs(pairs):
     return result
 
 
+_ONE_BYTE_VARINTS = tuple(bytes([i]) for i in range(128))
+
+
 def _varint(value: int) -> bytes:
+    if 0 <= value < 128:
+        return _ONE_BYTE_VARINTS[value]
     result = bytearray()
     while value > 127:
         result.append((value & 127) | 128)
@@ -119,6 +124,7 @@ class Codec:
         except (KeyError, TypeError, ValueError, RecursionError) as error:
             raise CodecError("invalid schema") from error
         self.messages = MappingProxyType(messages)
+        self._field_names = {}
         self.limits = limits
         self.schema_sha256 = expected_sha256
 
@@ -137,7 +143,13 @@ class Codec:
         if depth > self.limits.depth or not isinstance(values, dict):
             raise CodecError("invalid message/depth")
         fields = self._fields(name)
-        if set(values) - {f.name for f in fields}:
+        # Schema extensions replace field tuples on a shallow codec clone.
+        # Cache by the tuple used for this message, including on those clones.
+        entry = self._field_names.get(name)
+        if entry is None or entry[0] is not fields:
+            entry = (fields, frozenset(f.name for f in fields))
+            self._field_names[name] = entry
+        if not entry[1].issuperset(values):
             raise CodecError("unknown field")
         for f in fields:
             if f.name not in values:
@@ -175,6 +187,12 @@ class Codec:
         t = f.type
         if t == "message":
             return self._encode(f.ref, value, budget, depth + 1)
+        if t == "uint32":
+            if type(value) is not int:
+                raise CodecError("integer value required")
+            if not 0 <= value <= 0xffffffff:
+                raise CodecError("integer out of range")
+            return _varint(value)
         if t == "string":
             if not isinstance(value, str):
                 raise CodecError("string required")
@@ -214,6 +232,9 @@ class Codec:
         if type(data) is not bytes or len(data) > self.limits.bytes:
             raise CodecError("message byte budget exceeded")
         result = self._decode(name, data, [0], 0)
+        if name == 'p89_pb.cs_89806':
+            # The client's Mode 4 ResetAll sends only activity_id.
+            result.setdefault('stage_id', 0)
         self._validate(name, result)
         return result
 

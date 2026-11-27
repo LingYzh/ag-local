@@ -1,8 +1,9 @@
-"""Bounded 58010 local persistence for existing owned dorm layouts.
+"""Bounded local persistence for dorm layouts and 58003 dorm templates.
 
-Only current placement coordinates and quarter-turn rotations may change. Layout
-ownership, group membership, furniture multiplicities, suit metadata and room
-inventory are all carried forward from the enriched 58003 provider.
+58010 can change only placement coordinates and quarter-turn rotations; the
+template RPCs can change only the provider's template list. Room ownership,
+furniture multiplicities, suit metadata and unrelated dorm fields are carried
+forward from their existing providers.
 """
 from __future__ import annotations
 
@@ -16,7 +17,7 @@ PROVIDER_COMMAND = 58003
 DEPENDENCY_PROVIDER_COMMANDS = (58001,)
 EXTRA_PROVIDER_COMMANDS = ()
 REPLAY_KEY = (58003, "dorm_layout")
-TRANSACTION_KINDS = frozenset({"dorm_layout_save"})
+TRANSACTION_KINDS = frozenset({"dorm_layout_save", "dorm_template_mutation"})
 NO_TASK_EFFECT = True
 RESULT_ONLY_RESPONSE = True
 NOTIFY_PROVIDER = False
@@ -35,11 +36,29 @@ _GROUP_FIELDS = frozenset({"type", "default_suit_id", "furniture_pos"})
 _PLACEMENT_FIELDS = frozenset({"furniture_id", "x", "y", "rotation"})
 _REQUEST_FIELDS = frozenset({"architecture_id", "furniture_layout"})
 _REQUEST_OPTIONAL_FIELDS = frozenset({"picture_link"})
+_TEMPLATE_SAVE, _TEMPLATE_RENAME, _TEMPLATE_DELETE = 58040, 58142, 58144
+_TEMPLATE_TYPE = frozenset({2, 3})
+_TEMPLATE_IDS = 40
+_TEMPLATE_POSITIONS = 20
+_TEMPLATE_RECORD_FIELDS = frozenset({"id", "type", "name", "furniture_pos_list", "pos"})
 
 RPC_SPECS = {
     _COMMAND: (
         "dorm_layout_save", _REQUEST_MESSAGE, _RESPONSE_MESSAGE,
         set(_REQUEST_FIELDS | _REQUEST_OPTIONAL_FIELDS), set(),
+    ),
+    _TEMPLATE_SAVE: (
+        "dorm_template_mutation", "p58_pb.cs_58040", "p58_pb.sc_58041",
+        {"id", "type", "name", "architecture_id", "furniture_pos_list", "pos", "host_info"},
+        {"furniture_pos_list"},
+    ),
+    _TEMPLATE_RENAME: (
+        "dorm_template_mutation", "p58_pb.cs_58142", "p58_pb.sc_58143",
+        {"id", "name"}, set(),
+    ),
+    _TEMPLATE_DELETE: (
+        "dorm_template_mutation", "p58_pb.cs_58144", "p58_pb.sc_58145",
+        {"id"}, set(),
     ),
 }
 
@@ -68,13 +87,13 @@ RULES_DOCUMENT = {
         "never accept a remote object or persist remote URLs."
     ),
     "effects": {
-        "provider": "58003.dorms[architecture_id].layout only",
+        "provider": "58003.dorms[architecture_id].layout or 58003.template only",
         "own_account": "unchanged",
         "inventory": "58001.furnitures unchanged",
         "tasks": "unchanged",
         "timers": "none",
         "notifications": "none",
-        "response": "58011 {result:uint32} only",
+        "response": "58011/58041/58143/58145 {result:uint32} only",
     },
     "wire": {
         "cs_58010": [
@@ -90,6 +109,15 @@ RULES_DOCUMENT = {
             "furniture_id:uint32", "x:int32", "y:int32", "rotation:int32",
         ],
         "sc_58011": ["result:uint32 required"],
+    },
+    "template_rules": {
+        "commands": {"58040": "save", "58142": "rename", "58144": "delete"},
+        "source": "58003.template; room ownership and room data joined through 58001.dorm and 58003.dorms",
+        "explicit_layout": "architecture_id=0 uses supplied furniture_pos_list",
+        "room_copy": "nonzero architecture_id copies that current owned room layout",
+        "types": [2, 3], "id_range": [1, 40], "position_range": [1, 20],
+        "rename": "fixed PC GameDisplayCfg.dorm_mould_name_max=16; the client validates names before the callback",
+        "host": "host_info accepted without sharing another account's data",
     },
     "source_sha256": {
         "bundle": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019",
@@ -245,7 +273,7 @@ def _id_map(rows: object, field: str, error: str) -> dict[int, dict]:
     return result
 
 
-def _room_maps(values: object) -> tuple[dict[int, dict], dict[int, dict]]:
+def _room_maps(values: object, *, allow_empty=False) -> tuple[dict[int, dict], dict[int, dict]]:
     if type(values) is not dict:
         _fail("providers-invalid")
     home = values.get(58001)
@@ -257,7 +285,7 @@ def _room_maps(values: object) -> tuple[dict[int, dict], dict[int, dict]]:
                          "id", "home-rooms-invalid")
     rich_rooms = _id_map(_repeated(details, "dorms", "rich-rooms-invalid"),
                          "id", "rich-rooms-invalid")
-    if not home_rooms or set(home_rooms) != set(rich_rooms):
+    if (not home_rooms and not allow_empty) or set(home_rooms) != set(rich_rooms):
         _fail("room-join-invalid")
 
     inventory_rows = _repeated(home, "furnitures", "inventory-invalid")
@@ -304,7 +332,105 @@ def _request_values(request: object) -> tuple[int, dict] | None:
     return architecture_id, layout
 
 
+def _template_records(rows: object) -> list[dict]:
+    if type(rows) is not list:
+        _fail("template-provider-invalid")
+    if len(rows) > _TEMPLATE_IDS:
+        _fail("template-count-invalid")
+    rows = [dict(row) if type(row) is dict else row for row in rows]
+    ids, slots = set(), set()
+    for row in rows:
+        if (type(row) is not dict or not (set(row) == _TEMPLATE_RECORD_FIELDS
+                                          or set(row) == _TEMPLATE_RECORD_FIELDS - {"furniture_pos_list"})
+                or not _uint(row.get("id"), positive=True)
+                or row["id"] > _TEMPLATE_IDS
+                or type(row.get("type")) is not int or row["type"] not in _TEMPLATE_TYPE
+                or type(row.get("name")) is not str or not _uint(row.get("pos"), positive=True)
+                or row["pos"] > _TEMPLATE_POSITIONS
+                or ("furniture_pos_list" in row and type(row["furniture_pos_list"]) is not list)):
+            _fail("template-record-invalid")
+        row.setdefault("furniture_pos_list", [])
+        slot = (row["type"], row["pos"])
+        if row["id"] in ids or slot in slots:
+            _fail("template-duplicate-invalid")
+        ids.add(row["id"])
+        slots.add(slot)
+        _canonical_layout({"temp_id": 0, "furniture_pos_list": row["furniture_pos_list"]})
+    return rows
+
+
+def _template_payload(command, request):
+    """Normalize the one operation kept in the journal, including its room or supplied layout."""
+    if type(request) is not dict or not _uint(request.get("id"), positive=True) or request["id"] > _TEMPLATE_IDS:
+        _fail("template-id-invalid")
+    payload = dict(request)
+    if command == _TEMPLATE_SAVE:
+        payload.pop("host_info", None)
+        payload.setdefault("furniture_pos_list", [])
+        if (set(payload) != {"id", "type", "pos", "name", "architecture_id", "furniture_pos_list"}
+                or type(payload["type"]) is not int or payload["type"] not in _TEMPLATE_TYPE
+                or not _uint(payload["pos"], positive=True) or payload["pos"] > _TEMPLATE_POSITIONS
+                or not _uint(payload["architecture_id"])):
+            _fail("template-save-invalid")
+        groups = _canonical_layout({"temp_id": 0, "furniture_pos_list": payload["furniture_pos_list"]})
+        payload["furniture_pos_list"] = groups["furniture_pos_list"] if payload["architecture_id"] == 0 else []
+    elif command == _TEMPLATE_RENAME:
+        if set(payload) != {"id", "name"}:
+            _fail("template-rename-invalid")
+    elif command != _TEMPLATE_DELETE or set(payload) != {"id"}:
+        _fail("template-delete-invalid")
+    if command != _TEMPLATE_DELETE and (type(payload["name"]) is not str or not payload["name"]):
+        _fail("template-name-invalid")
+    return payload
+
+
+def _updated_templates(command, request, values):
+    records = _template_records(_repeated(values[PROVIDER_COMMAND], "template", "templates-invalid"))
+    ident = request["id"]
+    position = next((i for i, row in enumerate(records) if row["id"] == ident), None)
+    if command != _TEMPLATE_SAVE:
+        if position is None:
+            _fail("template-not-found")
+        if command == _TEMPLATE_DELETE:
+            records.pop(position)
+        else:
+            records[position] = dict(records[position], name=request["name"])
+        return records
+
+    slot = (request["type"], request["pos"])
+    if position is not None and (records[position]["type"], records[position]["pos"]) != slot:
+        _fail("template-slot-changed")
+    if any(row["id"] != ident and (row["type"], row["pos"]) == slot for row in records):
+        _fail("template-slot-occupied")
+    room_id = request["architecture_id"]
+    if room_id:
+        _home, rooms = _room_maps(values)
+        if room_id not in rooms:
+            _fail("room-not-owned")
+        groups = _canonical_layout(rooms[room_id]["layout"])["furniture_pos_list"]
+    else:
+        groups = request["furniture_pos_list"]
+        inventory = {row["furniture_id"]: row["num"] for row in values[58001].get("furnitures", [])}
+        needed = Counter(row["furniture_id"] for group in groups for row in group["furniture_pos"])
+        if any(count > inventory.get(item, 0) for item, count in needed.items()):
+            _fail("template-exceeds-inventory")
+    row = {"id": ident, "type": slot[0], "pos": slot[1], "name": request["name"],
+           "furniture_pos_list": deepcopy(groups)}
+    if position is None:
+        records.append(row)
+    else:
+        records[position] = row
+    return records
+
+
 def make_transaction(command: object, request: object, now: object) -> dict | None:
+    if command in (_TEMPLATE_SAVE, _TEMPLATE_RENAME, _TEMPLATE_DELETE) and _uint(now, positive=True):
+        try:
+            payload = _template_payload(command, request)
+        except ValueError:
+            return None
+        return {"kind": "dorm_template_mutation", "target_id": payload["id"], "items": [],
+                "timestamp": now, "request": {"command": command, "payload": payload}}
     if type(command) is not int or command != _COMMAND or not _uint(now, positive=True):
         return None
     parsed = _request_values(request)
@@ -339,6 +465,11 @@ def make_transaction_for_plan(command, request, now, plan, settings):
     """Accept the SDK callback only after its actual local object is present."""
     if type(request) is not dict:
         return None
+    if command in (_TEMPLATE_SAVE, _TEMPLATE_RENAME, _TEMPLATE_DELETE):
+        # Historical events already accepted by the previous service remain replayable.
+        if command == _TEMPLATE_RENAME and isinstance(request.get("name"), str) and len(request["name"]) > 16:
+            return None
+        return make_transaction(command, request, now)
     local_request = request
     link = request.get("picture_link", "")
     if link:
@@ -346,8 +477,20 @@ def make_transaction_for_plan(command, request, now, plan, settings):
         if store is None or not store.validate_picture_link(link):
             return None
         local_request = dict(request, picture_link="")
+    transaction = make_transaction(command, local_request, now)
+    if transaction is None:
+        return None
     from v5_server.business.h07_gear_rpc import _seed_values
-    return make_transaction_from_seed(command, local_request, now, _seed_values(plan))
+    _day, _days, balances, sources = plan._daily_sign_snapshot(now, settings, include_role_transactions=False)
+    overlays = {}
+    own, _balances, _sources, _rewards = plan._role_projection(
+        now, settings, balances, sources, provider_overlays=overlays, provider_commands={58001,58003})
+    values = dict(_seed_values(plan)); values.update(overlays); values[14009] = own
+    try:
+        Projector(values).preview(transaction, own, values)
+    except ValueError:
+        return None
+    return transaction
 
 
 def validate_intent(transaction: object) -> None:
@@ -360,6 +503,13 @@ def validate_intent(transaction: object) -> None:
             or not _uint(transaction.get("timestamp"), positive=True)):
         _fail("intent-invalid")
     request = transaction.get("request")
+    if transaction["kind"] == "dorm_template_mutation":
+        if type(request) is not dict or set(request) != {"command", "payload"}:
+            _fail("intent-invalid")
+        payload = _template_payload(request["command"], request["payload"])
+        if payload != request["payload"] or transaction["target_id"] != payload["id"]:
+            _fail("intent-invalid")
+        return
     if type(request) is not dict or set(request) != _REQUEST_FIELDS:
         _fail("intent-invalid")
     architecture_id = request.get("architecture_id")
@@ -377,12 +527,21 @@ validate_transaction = validate_intent
 
 def allowed_targets(values: object) -> dict[str, set[int]]:
     result: set[int] = set()
+    valid_rooms = False
     try:
         home_rooms, _rich_rooms = _room_maps(values)
         result = set(home_rooms)
+        valid_rooms = True
     except ValueError:
         pass
-    return {"dorm_layout_save": result}
+    if valid_rooms or (type(values) is dict and values.get(0) == {'fresh_policy_version': 10}
+                       and type(values.get(58003)) is dict):
+        # This is a capability envelope, not proof of room ownership. Preview
+        # still requires the actual current 58001/58003 room join.
+        from v5_server.business.h08_dorm_preferences import OPEN_ROOM_IDS
+        result.update(OPEN_ROOM_IDS)
+    return {"dorm_layout_save": result,
+            "dorm_template_mutation": set(range(1, _TEMPLATE_IDS + 1))}
 
 
 class Projector:
@@ -392,7 +551,7 @@ class Projector:
     RENDER_LAST = RENDER_LAST
 
     def __init__(self, values: object):
-        _room_maps(values)
+        _room_maps(values, allow_empty=True)
         provider = values.get(PROVIDER_COMMAND)
         self._provider = deepcopy(provider)
         self._layouts_by_room: dict[int, dict] = {}
@@ -400,6 +559,12 @@ class Projector:
     def preview(self, transaction: object, own: object, values: object,
                 *, shared: bool = False) -> tuple["Projector", object, dict, dict]:
         validate_intent(transaction)
+        if transaction["kind"] == "dorm_template_mutation":
+            request = transaction["request"]
+            records = _updated_templates(request["command"], request["payload"], values)
+            trial = deepcopy(self)
+            trial._provider["template"] = deepcopy(records)
+            return trial, own if shared else deepcopy(own), {}, {}
         home_rooms, rich_rooms = _room_maps(values)
         architecture_id = transaction["target_id"]
         if architecture_id not in home_rooms or architecture_id not in rich_rooms:
@@ -424,17 +589,20 @@ class Projector:
         if costs or refunds:
             _fail("unexpected-inventory-effect")
         self._layouts_by_room = trial._layouts_by_room
+        self._provider = trial._provider
         return []
 
     def _merge(self, values: object, *, detached: bool) -> dict:
         if type(values) is not dict:
             _fail("render-values-invalid")
-        if not self._layouts_by_room:
-            return values
         provider = (values[PROVIDER_COMMAND]
                     if PROVIDER_COMMAND in values else self._provider)
         if type(provider) is not dict:
             _fail("render-provider-invalid")
+        template_changed = (PROVIDER_COMMAND not in values
+                            or provider.get("template", []) != self._provider.get("template", []))
+        if not self._layouts_by_room and not template_changed:
+            return values
         rooms = _id_map(
             _repeated(provider, "dorms", "render-rooms-invalid"),
             "id", "render-rooms-invalid",
@@ -450,6 +618,8 @@ class Projector:
             )
             for room_id, layout in self._layouts_by_room.items():
                 candidate_rooms[room_id]["layout"] = deepcopy(layout)
+            if template_changed:
+                candidate["template"] = deepcopy(self._provider.get("template", []))
         else:
             candidate = dict(provider)
             candidate_rows = list(_repeated(provider, "dorms", "render-rooms-invalid"))
@@ -461,6 +631,8 @@ class Projector:
                     updated["layout"] = deepcopy(layout)
                     candidate_rows[index] = updated
             candidate["dorms"] = candidate_rows
+            if template_changed:
+                candidate["template"] = deepcopy(self._provider.get("template", []))
         values[PROVIDER_COMMAND] = candidate
         return values
 

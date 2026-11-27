@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import type { Stats } from 'node:fs';
 import { open, lstat, realpath, type FileHandle } from 'node:fs/promises';
 import path from 'node:path';
@@ -8,6 +10,7 @@ import { isRecord } from '../shared/validation';
 import { parseJsonBytes } from '../service/compatibility/json';
 
 const MAX_CONFIG_BYTES = 4 * 1024;
+const execFileAsync = promisify(execFile);
 const MAX_PROFILE_BYTES = 128 * 1024;
 const MAX_DEPLOYMENT_BYTES = 32 * 1024;
 const MAX_ADAPTER_MANIFEST_BYTES = 128 * 1024;
@@ -253,7 +256,7 @@ async function verifyDeployment(profile: Record<string, unknown>, entryRoot: str
     pythonPath: string, approvedPath: string): Promise<VerifiedDeployment | undefined> {
     if (profile.format_version === 1) return undefined;
     const code = 'LOCAL_GAME_DEPLOYMENT_INVALID';
-    if (profile.format_version !== 2 && profile.format_version !== 3) {
+    if (profile.format_version !== 2 && profile.format_version !== 3 && profile.format_version !== 4) {
         reject(code, '部署实例 profile 版本无效。');
     }
     const spec = requireFileSpec(profile.deployment_instance, code);
@@ -286,7 +289,7 @@ async function verifyDeployment(profile: Record<string, unknown>, entryRoot: str
         if (value.registry_key !== expectedRegistryKey || !isStandardSid(value.current_user_sid)) {
             reject(code, '当前用户部署实例身份无效。');
         }
-        if (profile.format_version !== 3) reject(code, '当前用户部署实例要求 profile v3。');
+        if (profile.format_version !== 3 && profile.format_version !== 4) reject(code, '当前用户部署实例要求 profile v3 或 v4。');
     } else {
         reject(code, '部署实例策略或版本无效。');
     }
@@ -310,7 +313,7 @@ async function verifyDeployment(profile: Record<string, unknown>, entryRoot: str
         await verifyCurrentUserAdapterManifest(profile, value, applicationRoot, code);
     }
     if (!isRecord(profile.launch_files)) reject(code, '部署实例启动文件绑定无效。');
-    const deploymentSources = profile.format_version === 3
+    const deploymentSources = profile.format_version === 3 || profile.format_version === 4
         ? [...DEPLOYMENT_SOURCES, ...CURRENT_USER_DEPLOYMENT_SOURCES]
         : DEPLOYMENT_SOURCES;
     for (const relative of deploymentSources) {
@@ -324,7 +327,7 @@ async function verifyDeployment(profile: Record<string, unknown>, entryRoot: str
 
 async function verifyCurrentUserAdapterManifest(profile: Record<string, unknown>, deployment: Record<string, unknown>,
     applicationRoot: string, code: string): Promise<void> {
-    if (profile.format_version !== 3) reject(code, '当前用户部署实例要求 profile v3。');
+    if (profile.format_version !== 3 && profile.format_version !== 4) reject(code, '当前用户部署实例要求 profile v3 或 v4。');
     const spec = requireFileSpec(profile.client_adapter_manifest, code);
     if (spec.path !== deployment.adapter_manifest_path) {
         reject(code, '客户端 adapter manifest 路径绑定不匹配。');
@@ -459,9 +462,11 @@ export async function readLocalGameConfiguration(configurationPath: string): Pro
             'launch_files', 'guard_hashes', 'data_root', 'store_path', 'ttl_seconds'];
         const versionKeys = isRecord(profile) && profile.format_version === 1 ? profileKeys
             : isRecord(profile) && profile.format_version === 2 ? [...profileKeys, 'deployment_instance']
-                : [...profileKeys, 'deployment_instance', 'client_adapter_manifest'];
-        if (!isRecord(profile) || (profile.format_version !== 1 && profile.format_version !== 2 && profile.format_version !== 3)
+                : [...profileKeys, 'deployment_instance', 'client_adapter_manifest',
+                    ...(isRecord(profile) && profile.format_version === 4 ? ['store_kind'] : [])];
+        if (!isRecord(profile) || (profile.format_version !== 1 && profile.format_version !== 2 && profile.format_version !== 3 && profile.format_version !== 4)
             || !exact(profile, versionKeys)
+            || (profile.format_version === 4 && profile.store_kind !== 'sqlite-events-v1')
             || !isRecord(profile.launch_files) || !isRecord(profile.guard_hashes)
             || (profile.ttl_seconds !== null && (typeof profile.ttl_seconds !== 'number'
                 || !Number.isInteger(profile.ttl_seconds)
@@ -531,7 +536,8 @@ export async function readLocalGameConfiguration(configurationPath: string): Pro
             reject('LOCAL_GAME_SAVE_CONFIG_HASH_MISMATCH', '存档配置摘要不匹配。');
         }
         const settings = parseJson(settingsInput.bytes, 'LOCAL_GAME_SAVE_CONFIG_INVALID');
-        if (!isRecord(settings) || settings.format_version !== 7 || typeof settings.path !== 'string'
+        if (!isRecord(settings) || settings.format_version !== (profile.format_version === 4 ? 8 : 7) || typeof settings.path !== 'string'
+            || (profile.format_version === 4 && (settings.storage_kind !== 'sqlite-events-v1' || typeof settings.save_id !== 'string'))
             || !isRecord(settings.binding) || !exact(settings.binding, ['session_config_sha256', 'seed_sha256', 'content_config_sha256'])
             || settings.binding.session_config_sha256 !== sessionSpec.sha256
             || settings.binding.seed_sha256 !== seedSpec.sha256
@@ -545,6 +551,32 @@ export async function readLocalGameConfiguration(configurationPath: string): Pro
         }
         await assertCanonicalPath(profile.data_root, true, 'LOCAL_GAME_PROFILE_INVALID');
 
+        let save: LocalGameSaveSummary;
+        if (profile.format_version === 4) {
+            if (!['.sqlite3', '.db'].includes(path.extname(storePath))) reject('LOCAL_GAME_SAVE_INVALID', 'SQLite 存档扩展名无效。');
+            const helperRelative = 'tools/deploy/save_storage.py';
+            const helperPath = path.join(entryRoot, ...helperRelative.split('/'));
+            const helperPin = profile.launch_files[helperRelative];
+            if (!isSha256(helperPin) || await hashStableFile(helperPath, 'LOCAL_GAME_SAVE_INVALID') !== helperPin) {
+                reject('LOCAL_GAME_SAVE_INVALID', '存档读取器摘要不匹配。');
+            }
+            let output: string;
+            try {
+                ({ stdout: output } = await execFileAsync(pythonPath, ['-I', '-S', '-B', '-X', 'utf8', helperPath,
+                    '--profile', profilePath, '--profile-sha', profileDigest],
+                { windowsHide: true, timeout: 10000, maxBuffer: 16384, encoding: 'utf8' }));
+            } catch {
+                reject('LOCAL_GAME_SAVE_INVALID', 'SQLite 存档身份或元数据校验失败。');
+            }
+            const result: unknown = JSON.parse(output);
+            if (!isRecord(result) || !exact(result, ['verified', 'revision', 'transactionCount', 'updatedAt'])
+                || result.verified !== true || !Number.isSafeInteger(result.revision) || (result.revision as number) < 0
+                || !Number.isSafeInteger(result.transactionCount) || (result.transactionCount as number) < 0
+                || typeof result.updatedAt !== 'string' || !Number.isFinite(Date.parse(result.updatedAt))) {
+                reject('LOCAL_GAME_SAVE_INVALID', 'SQLite 存档摘要无效。');
+            }
+            save = result as unknown as LocalGameSaveSummary;
+        } else {
         const storeInput = await readStableFile(storePath, MAX_SAVE_BYTES, 'LOCAL_GAME_SAVE_UNAVAILABLE');
         const store = parseJson(storeInput.bytes, 'LOCAL_GAME_SAVE_INVALID');
         if (!isRecord(store) || store.format_version !== 7 || !Number.isSafeInteger(store.revision)
@@ -557,12 +589,13 @@ export async function readLocalGameConfiguration(configurationPath: string): Pro
             reject('LOCAL_GAME_SAVE_INVALID', 'v7 存档摘要校验失败。');
         }
         const updatedAt = new Date(storeInput.metadata.mtimeMs).toISOString();
-        const save: LocalGameSaveSummary = {
+        save = {
             verified: true,
             revision: store.revision as number,
             transactionCount: store.role_transactions.length,
             updatedAt
         };
+        }
 
         return {
             configurationPath: configPath,

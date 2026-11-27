@@ -1,0 +1,147 @@
+"""Offline SummerBoard branch of fixed PC ActivityCfg.lua."""
+
+ROWS = [
+    {
+        "activity_id": 280001,
+        "theme": 28,
+        "template": 0,
+        "start_time": 0,
+        "stop_time": 0,
+        "state": 1,
+        "sub_activity_id_list": [280002],
+    },
+    {
+        "activity_id": 280002,
+        "theme": 28,
+        "template": 0,
+        "start_time": 0,
+        "stop_time": 0,
+        "state": 1,
+        "sub_activity_id_list": [280021],
+    },
+    {
+        "activity_id": 280003,
+        "theme": 28,
+        "template": 0,
+        "start_time": 0,
+        "stop_time": 0,
+        "state": 1,
+        "sub_activity_id_list": [280401, 280402, 280403, 280404, 280405],
+    },
+    {
+        "activity_id": 280004,
+        "theme": 28,
+        "template": 0,
+        "start_time": 0,
+        "stop_time": 0,
+        "state": 1,
+    },
+    {
+        "activity_id": 280021,
+        "theme": 28,
+        "template": 0,
+        "start_time": 0,
+        "stop_time": 0,
+        "state": 1,
+        "sub_activity_id_list": [283011, 280003, 280004],
+    },
+    {
+        "activity_id": 280401,
+        "theme": 28,
+        "template": 4,
+        "start_time": 0,
+        "stop_time": 0,
+        "state": 1,
+    },
+    {
+        "activity_id": 280402,
+        "theme": 28,
+        "template": 4,
+        "start_time": 0,
+        "stop_time": 0,
+        "state": 1,
+    },
+    {
+        "activity_id": 280403,
+        "theme": 28,
+        "template": 4,
+        "start_time": 0,
+        "stop_time": 0,
+        "state": 1,
+    },
+    {
+        "activity_id": 280404,
+        "theme": 28,
+        "template": 4,
+        "start_time": 0,
+        "stop_time": 0,
+        "state": 1,
+    },
+    {
+        "activity_id": 280405,
+        "theme": 28,
+        "template": 4,
+        "start_time": 0,
+        "stop_time": 0,
+        "state": 1,
+    },
+    {
+        "activity_id": 283011,
+        "theme": 28,
+        "template": 301,
+        "start_time": 0,
+        "stop_time": 0,
+        "state": 1,
+        "sub_activity_id_list": [283021, 283022, 283023, 283024, 283025],
+    },
+    {
+        "activity_id": 283021,
+        "theme": 28,
+        "template": 302,
+        "start_time": 0,
+        "stop_time": 0,
+        "state": 1,
+    },
+    {
+        "activity_id": 283022,
+        "theme": 28,
+        "template": 302,
+        "start_time": 0,
+        "stop_time": 0,
+        "state": 1,
+    },
+    {
+        "activity_id": 283023,
+        "theme": 28,
+        "template": 302,
+        "start_time": 0,
+        "stop_time": 0,
+        "state": 1,
+    },
+    {
+        "activity_id": 283024,
+        "theme": 28,
+        "template": 302,
+        "start_time": 0,
+        "stop_time": 0,
+        "state": 1,
+    },
+    {
+        "activity_id": 283025,
+        "theme": 28,
+        "template": 302,
+        "start_time": 0,
+        "stop_time": 0,
+        "state": 1,
+    },
+]
+
+
+def overlay(value):
+    rows = value.get("activity_list", [])
+    known = {row["activity_id"] for row in rows}
+    return dict(
+        value,
+        activity_list=list(rows)
+        + [dict(r) for r in ROWS if r["activity_id"] not in known],
+    )

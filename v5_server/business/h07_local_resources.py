@@ -532,7 +532,50 @@ def render_resource_overlay(values: dict, settings: dict, now: int) -> dict:
         _fail("resource-time-invalid")
     transactions = settings.get("role_transactions", [])
     if type(transactions) is not list:
-        _fail("resource-transaction-ledger-invalid")
+        if type(transactions).__module__ != "v5_server.business.h09_history":
+            _fail("resource-transaction-ledger-invalid")
+        from v5_server.business.h09_history import HistoryView
+        from v5_server.business.h09_runtime_state import lookup_runtime
+        if not isinstance(transactions, HistoryView):
+            _fail("resource-transaction-ledger-invalid")
+        runtime = lookup_runtime(transactions)
+        if runtime is None or runtime.role_state.get("prior_time", 0) > now:
+            _fail("resource-transaction-time-invalid")
+        pending = list(transactions.iter_pending())
+        projector = deepcopy(runtime.role_state.get("resource_projector"))
+        if projector is None:
+            clock = values.get(10503)
+            anchor = clock.get("timestamp") if type(clock) is dict else None
+            if not any(type(row) is dict and row.get("kind") in TRANSACTION_KINDS for row in pending) and not _uint(anchor, minimum=1):
+                return deepcopy(values)
+            projector = ResourceProjector(values)
+        else:
+            # Other domain projectors own the remainder of these shared
+            # providers. Rebase their latest values and retain only the fields
+            # that resource actions/reset logic actually change.
+            committed = projector._records
+            records = {command: deepcopy(values[command]) for command in _RESOURCE_STATE_COMMANDS
+                       if type(values.get(command)) is dict}
+            for command, fields in ((12045, ("daily_fatigue_dessert_list",)),
+                                    (15007, ("left_time_coin", "left_time_fatigue")),
+                                    (12089, ("total_buy_fatigue_times",)),
+                                    (67001, ("weekly_scene_open",))):
+                if command not in records or command not in committed:
+                    continue
+                for field in fields:
+                    if field in committed[command] and field in records[command]:
+                        records[command][field] = deepcopy(committed[command][field])
+            projector._records = records
+        prior = runtime.role_state.get("prior_time", 0)
+        for transaction in pending:
+            timestamp = transaction.get("timestamp") if type(transaction) is dict else None
+            if not _uint(timestamp, minimum=1, maximum=min(now, _UINT32_MAX)) or timestamp < prior:
+                _fail("resource-transaction-time-invalid")
+            prior = timestamp
+            if transaction.get("kind") in TRANSACTION_KINDS:
+                projector.apply(transaction)
+        projector.advance(now)
+        return projector.render_into(values)
     previous_timestamp = 0
     resource_transactions = []
     for transaction in transactions:
@@ -561,11 +604,19 @@ def _seed_values(plan) -> dict:
     records = seed.get("records") if type(seed) is dict else None
     if type(records) is not list:
         _fail("resource-seed-provider-missing")
+    # Generated V13 seeds predate the two purchase counters. The login plan
+    # supplies them as effective wire providers while retaining the seed digest.
+    effective = getattr(plan, "_provider_records", ())
+    counter_defaults = {row["command"]: row["values"] for row in effective
+                        if row["command"] in (15007, 12089)}
     values = {}
     for record in records:
         if (type(record) is dict and type(record.get("command")) is int and
                 type(record.get("values")) is dict):
             values[record["command"]] = deepcopy(record["values"])
+    for command, provider in counter_defaults.items():
+        if command not in values:
+            values[command] = deepcopy(provider)
     from v5_server.business.h07_gear_rpc import with_chapter_progress
     return with_chapter_progress(values, records)
 
@@ -763,7 +814,8 @@ def handle_resource_rpc(connection, frame):
             now, settings, base_balances, base_sources,
         )
         seed_values = _seed_values(plan)
-        before_values = render_resource_overlay(seed_values, settings, now)
+        resource_values = {cmd: seed_values[cmd] for cmd in _RESOURCE_STATE_COMMANDS if cmd in seed_values}
+        before_values = render_resource_overlay(resource_values, settings, now)
         if _already_applied(before_values, kind, target_id):
             response_values = {"result": 0}
             if frame.command == 15016:
@@ -796,7 +848,7 @@ def handle_resource_rpc(connection, frame):
         _own, after_balances, after_sources, row_rewards = plan._role_projection(
             now, candidate, base_balances, base_sources,
         )
-        after_values = render_resource_overlay(seed_values, candidate, now)
+        after_values = render_resource_overlay(resource_values, candidate, now)
         reward_totals = {}
         for reward_row in row_rewards[-len(transactions):]:
             for reward in reward_row:

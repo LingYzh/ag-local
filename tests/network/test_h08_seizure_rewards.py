@@ -68,6 +68,32 @@ class SeizureRewardTests(unittest.TestCase):
     def setUpClass(cls):
         cls.codec = Codec(_SCHEMA_PATH.read_bytes(), SCHEMA_SHA256)
 
+    def test_fresh_provider_uses_utc8_rotation_and_separate_reset_anchors(self):
+        def at(day):
+            return int(datetime(2026, 1, day, 5, tzinfo=_UTC8).timestamp())
+
+        thursday = seizure.fresh_provider(at(1))
+        self.assertEqual(thursday, {
+            'stage_id': 3070101, 'challenge_rate': 1.0,
+            'affix_info': {'affix_id_list': [9207, 9221], 'refresh_timestamp': at(3)},
+            'today_max_score': 0, 'sum_score': 0,
+            'refresh_timestamp': at(8), 'got_reward_id_list': [],
+        })
+        values = {35011: thursday, 10503: {'timestamp': at(1)}}
+        legacy = seizure.Projector(values)
+        current = seizure.Projector(values)
+        current.advance(at(3) - 1, local_schedule=True)
+        self.assertEqual(current.render_into({})[35011]['stage_id'], 3070102)
+        current.advance(at(3), local_schedule=True)
+        saturday = current.render_into({})[35011]
+        self.assertEqual(saturday, seizure.fresh_provider(at(3)))
+        self.assertEqual(saturday['stage_id'], 3070103)
+        self.assertEqual(saturday['challenge_rate'], 1.2)
+        self.assertEqual(saturday['affix_info'], {'affix_id_list': [9208, 9222], 'refresh_timestamp': at(5)})
+        self.assertEqual(saturday['refresh_timestamp'], at(8))
+        legacy.advance(at(3))
+        self.assertEqual(legacy.render_into({})[35011]['stage_id'], 3070101)
+
     def test_fixed_contract_and_protobuf_shape(self):
         self.assertEqual(seizure.PROVIDER_COMMAND, 35011)
         self.assertEqual(seizure.RPC_SPECS[35014], (

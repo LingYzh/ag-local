@@ -12,8 +12,10 @@ import math
 import re
 import threading
 import weakref
+import zlib
+from contextlib import nullcontext
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Callable, Literal
 
@@ -25,7 +27,7 @@ from v5_server.business.h06_session import (
     SessionEvent,
 )
 from v5_server.network.codec import Codec, CodecError
-from v5_server.network.framing import ClientFrame, ServerFrame
+from v5_server.network.framing import ClientFrame, ServerFrame, FramingError, encode_server_frame
 
 
 CURRENT_TUPLE = {"app": 307, "resource": 321, "version": "5.3.1"}
@@ -316,7 +318,10 @@ def _load_current_codec(schema_raw: object) -> Codec:
     with _CODEC_LOCK:
         if _CURRENT_CODEC is None:
             try:
-                _CURRENT_CODEC = Codec(schema_raw, SCHEMA_SHA256)
+                codec = Codec(schema_raw, SCHEMA_SHA256)
+                from v5_server.business.h07_chips import apply_codec_extensions
+                from v5_server.business.h08_weekly_mode_rules import apply_codec_extensions as apply_weekly_codec_extensions
+                _CURRENT_CODEC = apply_weekly_codec_extensions(apply_codec_extensions(codec))
             except CodecError:
                 raise InitializationError("initialization-schema-invalid") from None
         return _CURRENT_CODEC
@@ -705,7 +710,7 @@ class InitializationPlan:
             "trust": trust,
         }
 
-    def _provider_values(self, now: int) -> tuple[dict, ...]:
+    def _provider_values(self, now: int, *, include_birthday: bool = False) -> tuple[dict, ...]:
         player = self._seed["player"]
         starter = self._content["starter"]
         next_refresh = self._daily_boundary(now)
@@ -763,12 +768,12 @@ class InitializationPlan:
         profile = deepcopy(self._seed["profile"])
         return values[:8] + (profile, resident_tasks, qworld_functions) + values[8:]
 
-    def _encode_provider_bodies(self, now: int) -> tuple[bytes, ...]:
+    def _encode_provider_bodies(self, now: int, *, projected=None) -> tuple[bytes, ...]:
         bodies = []
         try:
-            for (_command, _provider, message), values in zip(
-                self._items, self._provider_values(now), strict=True
-            ):
+            if projected is None:
+                projected = self._provider_values(now, include_birthday=True)
+            for (_command, _provider, message), values in zip(self._items, projected, strict=True):
                 bodies.append(self._codec.encode(message, values))
         except CodecError:
             raise InitializationError("initialization-provider-encoding-failed") from None
@@ -1503,7 +1508,34 @@ class InitializationConnection:
         if boundary is not None:
             self._reject(10200, "initialization-boundary-response-unexpected")
         now = self._plan._now()
-        bodies = self._plan._encode_provider_bodies(now)
+        transaction = getattr(self._plan, '_actual_login_transaction', None)
+        context = transaction(now) if callable(transaction) else nullcontext(None)
+        with context as token:
+            frames, last_index = self._prepare_initialization_frames(now)
+            if token is not None:
+                # A body may encode successfully yet exceed a wire frame limit.
+                # Count an actual login only after every required frame fits.
+                try:
+                    for outbound in frames:
+                        encode_server_frame(outbound)
+                except FramingError:
+                    self._reject(10200, 'initialization-frame-encoding-failed')
+                token['request_token']['preflight'] = True
+                self._plan._commit_actual_login(token)
+        self._highest_server_index = last_index
+        self._next_server_index = last_index + 1
+        self._last_ack = frame.server_index
+        self._state = "initialized"
+        self._events.append(SessionEvent("initialization", 10200, "initialization_batch_ready"))
+        return frames
+
+    def _prepare_initialization_frames(self, now: int) -> tuple[tuple[ServerFrame, ...], int]:
+        cultivate_notification = getattr(self._plan, '_cultivate_hero_initialization_notification', None)
+        if callable(cultivate_notification):
+            projected = self._plan._provider_values(now, include_birthday=True)
+            bodies = self._plan._encode_provider_bodies(now, projected=projected)
+        else:
+            bodies = self._plan._encode_provider_bodies(now)
         records = list(zip(self._plan._items, bodies, strict=True))
         select_record = getattr(self._plan, "_initialization_record_enabled", None)
         if callable(select_record):
@@ -1520,10 +1552,529 @@ class InitializationConnection:
                         "initialization", command, "inactive_activity_initialization_skipped",
                     ))
             records = selected
+        login_notification = getattr(self._plan, '_actual_login_initialization_notification', None)
+        if callable(login_notification):
+            try:
+                notification = login_notification()
+                if notification is not None:
+                    command, message, values = notification
+                    position = next((index for index, record in enumerate(records)
+                                     if record[0][0] == 10201), len(records))
+                    records.insert(position, ((command, None, message), self._plan._codec.encode(message, values)))
+            except (CodecError, ValueError):
+                self._reject(10200, 'actual-login-initialization-invalid')
+        if callable(cultivate_notification):
+            try:
+                notification = cultivate_notification(now, projected)
+                if notification is not None:
+                    command, message, values = notification
+                    activity_positions = [index for index, record in enumerate(records)
+                                          if record[0][0] == 11001]
+                    position = (activity_positions[-1] + 1 if activity_positions else
+                                next((index for index, record in enumerate(records)
+                                      if record[0][0] == 10201), len(records)))
+                    records.insert(position, ((command, None, message),
+                        self._plan._codec.encode(message, values)))
+            except (CodecError, ValueError):
+                self._reject(10200, 'cultivate-hero-initialization-invalid')
+        store = getattr(self._plan, '_settings_store', None)
+        if getattr(store, 'runtime', None) is not None:
+            if not any(record[0][0] == 12097 for record in records):
+                from .h07_equipment_rules import engraving_recommendations
+                message = 'p12_pb.sc_12097'
+                try:
+                    body = self._plan._codec.encode(message, engraving_recommendations())
+                except (CodecError, ValueError):
+                    self._reject(10200, 'engraving-recommendations-initialization-invalid')
+                position = next((index for index, record in enumerate(records)
+                                 if record[0][0] == 10201), len(records))
+                records.insert(position, ((12097, None, message), body))
+            view_now = store.runtime.projection_time(now)
+            from .h07_account_snapshot import configured_fresh_policy
+            if configured_fresh_policy(self._plan._seed) is not None and all(row[0][0] != 58191 for row in records):
+                from .h07_gear_rpc import _seed_values
+                from .h07_task_rewards import project_task_state
+                from . import h08_idol_weekly as weekly
+                task_values = _seed_values(self._plan)
+                task = project_task_state(task_values, store.snapshot(), view_now, checkpoint=self._plan._task_replay_checkpoint)
+                owner = store.runtime.role_state['gear_projectors'].get(58191)
+                payload = dict(owner._provider if owner is not None else {}, point=weekly.points(task.tasks, task_values, view_now))
+                pos = next(i for i,row in enumerate(records) if row[0][0] == 10201)
+                message = 'p58_pb.sc_58191'
+                records.insert(pos, ((58191,None,message),self._plan._codec.encode(message,payload)))
+            from . import h09_pt_scroll as pt
+            pt_owner = store.runtime.role_state['gear_projectors'].get(pt.REPLAY_KEY)
+            pt_settings = store.snapshot()
+            if pt_owner is not None or any(tx['kind']=='pt_scroll_login' for tx in pt_settings['role_transactions'].pending):
+                from .h07_account_snapshot import role_wallet_inputs
+                initial,sources = role_wallet_inputs(self._plan,now,pt_settings)
+                overlays = {}
+                self._plan._role_projection(now,pt_settings,initial,sources,provider_commands={76151}, provider_overlays=overlays)
+                activity_index = next(i for i,r in enumerate(records) if r[0][0]==11001)
+                spec,activity_body = records[activity_index]
+                catalog = pt.rules.activity_overlay(self._plan._codec.decode(spec[2],activity_body),view_now)
+                records[activity_index] = (spec,self._plan._codec.encode(spec[2],catalog))
+                activities = catalog['activity_list']
+                current = overlays[76151]
+                replacements = pt.login_frames(current,activities,view_now,None)
+                records = [r for r in records if r[0][0] != 76151]
+                end_index = next(i for i,r in enumerate(records) if r[0][0]==10201)
+                rows = []
+                for cmd,msg,payload in replacements:
+                    records.insert(end_index,((cmd,None,msg),self._plan._codec.encode(msg,payload)))
+                    end_index += 1
+                    rows.extend(pt.task_rows(current,payload['activity_id']))
+                task_frames = [i for i,r in enumerate(records) if r[0][0] == 28001]
+                for index in task_frames:
+                    spec, body = records[index]
+                    tasks = self._plan._codec.decode(spec[2], body)
+                    existing = tasks.get('assignment_list', [])
+                    merged = [row for row in existing if row['id'] not in pt.rules.TASK_ROWS]
+                    if index == task_frames[-1]:
+                        merged.extend(rows)
+                    if merged != existing:
+                        tasks['assignment_list'] = merged
+                        records[index] = (spec, self._plan._codec.encode(spec[2], tasks))
+            from . import h08_return_rewards as comeback
+            owner = store.runtime.role_state['gear_projectors'].get(comeback.REPLAY_KEY)
+            pending = store.snapshot()['role_transactions'].pending
+            if owner is not None or any(tx.get('kind') == comeback.LOGIN for tx in pending):
+                from .h07_account_snapshot import role_wallet_inputs
+                settings = store.snapshot()
+                initial, sources = role_wallet_inputs(self._plan, now, settings)
+                projected = {}
+                self._plan._role_projection(now, settings, initial, sources, provider_overlays=projected,
+                                            provider_commands={62011})
+                row = comeback.login_provider(projected.get(62011), view_now)
+                pos = next((i for i, record in enumerate(records) if record[0][0] == 62011), None)
+                if row is not None:
+                    msg = 'p62_pb.sc_62011'
+                    entry = ((62011, None, msg), self._plan._codec.encode(msg, row))
+                    if pos is None:
+                        pos = next(i for i, record in enumerate(records) if record[0][0] == 10201)
+                        records.insert(pos, entry)
+                    else:
+                        records[pos] = entry
+                elif pos is not None:
+                    records.pop(pos)
+            login_token = getattr(store, '_login_token', None)
+            request_token = login_token.get('request_token') if type(login_token) is dict else None
+            if (type(request_token) is dict and request_token.get('idol_before') is not None
+                    and request_token.get('idol_after') is not None):
+                from v5_server.business.h08_idol_pve import daily_notification
+                try:
+                    note = daily_notification(request_token['idol_before'], request_token['idol_after'])
+                    if note is not None:
+                        command, message, values = note
+                        position = next((index for index, record in enumerate(records)
+                                         if record[0][0] == 10201), len(records))
+                        records.insert(position, ((command, None, message), self._plan._codec.encode(message, values)))
+                except (CodecError, ValueError):
+                    self._reject(10200, 'idol-daily-initialization-invalid')
+            # Old snapshots need the newly created resident provider on later
+            # logins, even though their immutable seed has no 61047 row.
+            if not any(item[0][0] == 61047 for item in records):
+                from v5_server.business import h09_resident_music
+                music = store.runtime.role_state['gear_projectors'].get(h09_resident_music.REPLAY_KEY)
+                if isinstance(music, h09_resident_music.Projector):
+                    try:
+                        values = music.render_into({})[61047]
+                        position = next((index for index, record in enumerate(records)
+                                         if record[0][0] == 10201), len(records))
+                        records.insert(position, ((61047, None, 'p61_pb.sc_61047'),
+                                                  self._plan._codec.encode('p61_pb.sc_61047', values)))
+                    except (CodecError, ValueError):
+                        self._reject(10200, 'resident-music-initialization-invalid')
+            if (type(request_token) is dict and request_token.get('canteen_before') is not None
+                    and request_token.get('canteen_after') is not None):
+                from v5_server.business.h08_canteen_claim import recovery_notification
+                try:
+                    note = recovery_notification(request_token['canteen_before'], request_token['canteen_after'])
+                    if note is not None:
+                        command, message, values = note
+                        position = next((index for index, record in enumerate(records)
+                                         if record[0][0] == 10201), len(records))
+                        records.insert(position, ((command, None, message), self._plan._codec.encode(message, values)))
+                except (CodecError, ValueError):
+                    self._reject(10200, 'canteen-recovery-initialization-invalid')
+            from v5_server.business.h08_chapter19_map import initialization_notifications as chapter_notifications
+            from v5_server.business.h09_polyhedron_adapter import initialization_notifications as polyhedron_notifications
+            try:
+                mode_notes = polyhedron_notifications(self._plan, store.snapshot(), view_now)
+                if mode_notes is not None:
+                    records = [record for record in records if record[0][0] not in (18001, 18005)]
+                    from v5_server.business.h09_polyhedron_adapter import activity_overlay
+                    activity_position = next((index for index, record in enumerate(records)
+                                              if record[0][0] == 11001), None)
+                    activity_value = ({'activity_list': []} if activity_position is None else
+                        self._plan._codec.decode('p11_pb.sc_11001', records[activity_position][1]))
+                    activity_record = ((11001, None, 'p11_pb.sc_11001'),
+                        self._plan._codec.encode('p11_pb.sc_11001', activity_overlay(activity_value)))
+                    if activity_position is None:
+                        records.insert(0, activity_record)
+                    else:
+                        records[activity_position] = activity_record
+                    for command, message, values in mode_notes:
+                        position = next((index for index, record in enumerate(records)
+                                         if record[0][0] == 10201), len(records))
+                        records.insert(position, ((command, None, message), self._plan._codec.encode(message, values)))
+            except (CodecError, ValueError):
+                self._reject(10200, 'polyhedron-initialization-invalid')
+            from v5_server.business.h09_pinball_adapter import initialization_notifications as pinball_notifications
+            try:
+                pinball_notes = pinball_notifications(self._plan, store.snapshot(), view_now)
+                if pinball_notes is not None:
+                    records = [record for record in records if record[0][0] != 89401]
+                    from v5_server.business.h09_pinball_adapter import activity_overlay as pinball_activities
+                    activity_position = next((index for index, record in enumerate(records)
+                                              if record[0][0] == 11001), None)
+                    activity_value = ({'activity_list': []} if activity_position is None else
+                        self._plan._codec.decode('p11_pb.sc_11001', records[activity_position][1]))
+                    activity_record = ((11001, None, 'p11_pb.sc_11001'),
+                        self._plan._codec.encode('p11_pb.sc_11001', pinball_activities(activity_value)))
+                    if activity_position is None:
+                        records.insert(0, activity_record)
+                    else:
+                        records[activity_position] = activity_record
+                    for command, message, values in pinball_notes:
+                        position = next((index for index, record in enumerate(records)
+                                         if record[0][0] == 10201), len(records))
+                        records.insert(position, ((command, None, message), self._plan._codec.encode(message, values)))
+            except (CodecError, ValueError):
+                self._reject(10200, 'pinball-initialization-invalid')
+            runtime = getattr(self._plan, "_sqlite_runtime", None)
+            if (runtime is not None and self._plan._role_transactions_enabled
+                    and not any(record[0][0] == 58195 for record in records)):
+                from . import h08_dance_sequences as dance
+                owner = runtime.role_state["gear_projectors"].get(dance.REPLAY_KEY)
+                if owner is not None:
+                    msg = "p58_pb.sc_58195"
+                    body = owner.render_into({58195: {}})[58195]
+                    position = next((i for i, record in enumerate(records) if record[0][0] == 10201), len(records))
+                    records.insert(position, ((58195, None, msg), self._plan._codec.encode(msg, body)))
+            from .h09_summer_board_adapter import current as current_board
+            board_owner = current_board(self._plan)
+            if board_owner is not None:
+                from . import h09_summer_board_activity as board_activity
+                from .h07_account_snapshot import configured_fresh_policy
+                overlays = [(51001,board_owner.history_overlay)]
+                if board_owner._claimed:
+                    def overlay_board_points(prior):
+                        return dict(prior,reward_info_list=sorted(set(prior.get('reward_info_list',[]))|set(board_owner._claimed)))
+                    overlays.append((60107,overlay_board_points))
+                if configured_fresh_policy(self._plan._seed) is not None:
+                    overlays.append((11001,board_activity.overlay))
+                for command,overlay in overlays:
+                    name = f'p{command//1000}_pb.sc_{command}'
+                    index = next((i for i,r in enumerate(records) if r[0][0]==command),None)
+                    original = {} if index is None else self._plan._codec.decode(name,records[index][1])
+                    updated = overlay(original)
+                    if updated != original:
+                        entry = ((command,None,name),self._plan._codec.encode(name,updated))
+                        if index is None:
+                            records.insert(0,entry)
+                        else:
+                            records[index]=entry
+                msg = 'p85_pb.sc_85035'
+                payload = board_owner.render_into({})[85035]
+                records = [r for r in records if r[0][0] != 85035]
+                pos = next((i for i,r in enumerate(records) if r[0][0]==10201),len(records))
+                records.insert(pos,((85035,None,msg),self._plan._codec.encode(msg,payload)))
+            from .h09_autochess_adapter import current as current_auto_chess
+            from .h09_autochess_session import board_snapshot, state_frame
+            try:
+                chess = current_auto_chess(self._plan)
+                if chess is not None:
+                    from .h07_account_snapshot import configured_fresh_policy
+                    if configured_fresh_policy(self._plan._seed) is not None:
+                        from .h09_autochess_adapter import activity_overlay
+                        pos = next((i for i,r in enumerate(records) if r[0][0] == 11001),None)
+                        tag = (11001,None,'p11_pb.sc_11001')
+                        prior = self._plan._codec.decode(tag[2],records[pos][1]) if pos is not None else {}
+                        activity = (tag,self._plan._codec.encode(tag[2],activity_overlay(prior)))
+                        if pos is None:
+                            records.insert(0,activity)
+                        else:
+                            records[pos] = activity
+                    chess_frames = [(89201, chess._provider), state_frame(chess._run)]
+                    if chess._run is not None and chess._run['state']:
+                        chess_frames.append(board_snapshot(chess._run))
+                    owned_chess = {89201,89125,89101} if chess._sequence else {cmd for cmd,body in chess_frames}
+                    records = [row for row in records if row[0][0] not in owned_chess]
+                    ready = next((i for i,row in enumerate(records) if row[0][0] == 10201),len(records))
+                    for i,(cmd,body) in enumerate(chess_frames):
+                        msg = f'p89_pb.sc_{cmd}'
+                        records.insert(ready+i, ((cmd,None,msg), self._plan._codec.encode(msg,body)))
+            except (CodecError, ValueError):
+                self._reject(10200, 'autochess-initialization-invalid')
+            from .h09_summer_pub_adapter import current as current_summer_pub
+            try:
+                pub = current_summer_pub(self._plan)
+                if pub is not None:
+                    records = [row for row in records if row[0][0] != 89011]
+                    ready = next((i for i, row in enumerate(records) if row[0][0] == 10201), len(records))
+                    message = 'p89_pb.sc_89011'
+                    records.insert(ready, ((89011, None, message), self._plan._codec.encode(message, pub)))
+            except (CodecError, ValueError):
+                self._reject(10200, 'summer-pub-initialization-invalid')
+            from v5_server.business.h09_vehicle_ball_adapter import initialization_notifications as vehicle_ball_notifications
+            try:
+                vehicle_ball_notes = vehicle_ball_notifications(self._plan, store.snapshot(), view_now)
+                if vehicle_ball_notes is not None:
+                    from v5_server.business.h09_vehicle_ball_adapter import activity_overlay as vehicle_ball_activities
+                    activity_position = next((index for index, record in enumerate(records)
+                                              if record[0][0] == 11001), None)
+                    activity_value = ({'activity_list': []} if activity_position is None else
+                        self._plan._codec.decode('p11_pb.sc_11001', records[activity_position][1]))
+                    updated_activity = vehicle_ball_activities(activity_value, view_now)
+                    from .h09_summer_pub_tasks import activity_overlay as summer_pub_activities
+                    from .h07_account_snapshot import configured_fresh_policy
+                    updated_activity = summer_pub_activities(updated_activity, view_now,
+                        fresh=configured_fresh_policy(self._plan._seed) is not None)
+                    if activity_position is None or updated_activity is not activity_value:
+                        activity_record = ((11001, None, 'p11_pb.sc_11001'),
+                            self._plan._codec.encode('p11_pb.sc_11001', updated_activity))
+                        if activity_position is None:
+                            records.insert(0, activity_record)
+                        else:
+                            records[activity_position] = activity_record
+                    for command, message, values in vehicle_ball_notes:
+                        existing = next((i for i, record in enumerate(records) if record[0][0] == command), None)
+                        ready = next((i for i, row in enumerate(records) if row[0][0] == 10201), len(records))
+                        record = ((command, None, message), self._plan._codec.encode(message, values))
+                        if existing is not None and existing < ready:
+                            records[existing] = record
+                        else:
+                            if existing is not None:
+                                del records[existing]
+                            records.insert(ready, record)
+            except (CodecError, ValueError):
+                self._reject(10200, 'vehicle-ball-initialization-invalid')
+            from v5_server.business.h09_kadas_adapter import initialization_notifications as kadas_notifications
+            try:
+                kadas_notes = kadas_notifications(self._plan, store.snapshot(), view_now)
+                if kadas_notes is not None:
+                    from v5_server.business.h09_kadas_adapter import activity_overlay as kadas_activities
+                    activity_position = next((index for index, record in enumerate(records)
+                                              if record[0][0] == 11001), None)
+                    activity_value = ({'activity_list': []} if activity_position is None else
+                        self._plan._codec.decode('p11_pb.sc_11001', records[activity_position][1]))
+                    from .h07_account_snapshot import configured_fresh_policy
+                    updated_activity = kadas_activities(activity_value, view_now,
+                        fresh=configured_fresh_policy(self._plan._seed) is not None)
+                    if activity_position is None or updated_activity is not activity_value:
+                        activity_record = ((11001, None, 'p11_pb.sc_11001'),
+                            self._plan._codec.encode('p11_pb.sc_11001', updated_activity))
+                        if activity_position is None:
+                            records.insert(0, activity_record)
+                        else:
+                            records[activity_position] = activity_record
+                    records = [record for record in records if record[0][0] != 84331]
+                    for command, message, values in kadas_notes:
+                        existing = next((i for i, record in enumerate(records) if record[0][0] == command), None)
+                        ready = next((i for i, row in enumerate(records) if row[0][0] == 10201), len(records))
+                        record = ((command, None, message), self._plan._codec.encode(message, values))
+                        if existing is not None and existing < ready:
+                            records[existing] = record
+                        else:
+                            if existing is not None:
+                                del records[existing]
+                            records.insert(ready, record)
+            except (CodecError, ValueError):
+                self._reject(10200, 'kadas-initialization-invalid')
+            from v5_server.business.h09_rogue_card_adapter import (
+                activity_overlay as rogue_card_activity_overlay,
+                initialization_notifications as rogue_card_notifications,
+            )
+            try:
+                rogue_card_notes = rogue_card_notifications(self._plan, store.snapshot(), view_now)
+                if rogue_card_notes is not None:
+                    activity_position = next((index for index, record in enumerate(records)
+                                              if record[0][0] == 11001), None)
+                    activity_value = ({'activity_list': []} if activity_position is None else
+                        self._plan._codec.decode('p11_pb.sc_11001', records[activity_position][1]))
+                    from .h07_account_snapshot import FRESH_POLICY_V13, configured_fresh_policy
+                    updated_activity = rogue_card_activity_overlay(activity_value,
+                        fresh=configured_fresh_policy(self._plan._seed) == FRESH_POLICY_V13)
+                    if activity_position is None or updated_activity is not activity_value:
+                        activity_record = ((11001, None, 'p11_pb.sc_11001'),
+                            self._plan._codec.encode('p11_pb.sc_11001', updated_activity))
+                        if activity_position is None:
+                            records.insert(0, activity_record)
+                        else:
+                            records[activity_position] = activity_record
+                    for command, message, values in rogue_card_notes:
+                        existing = next((i for i, record in enumerate(records) if record[0][0] == command), None)
+                        ready = next((i for i, row in enumerate(records) if row[0][0] == 10201), len(records))
+                        record = ((command, None, message), self._plan._codec.encode(message, values))
+                        if existing is not None and existing < ready:
+                            records[existing] = record
+                        else:
+                            if existing is not None:
+                                del records[existing]
+                            records.insert(ready, record)
+            except (CodecError, ValueError):
+                self._reject(10200, 'rogue-card-initialization-invalid')
+            from v5_server.business.h09_rogueteam_adapter import initialization_notifications as rogue_notifications
+            from .h09_ash_adapter import initialization_notifications as ash_notifications
+            try:
+                ash_notes = ash_notifications(self._plan, store.snapshot(), view_now)
+                if ash_notes is not None:
+                    # Replace only Ash's repeated60201 frame, preserving every
+                    # other activity's independent point and reward receipts.
+                    records = [record for record in records if record[0][0] not in (68181, 12119)
+                        and not (record[0][0] == 60201 and self._plan._codec.decode(
+                            'p60_pb.sc_60201', record[1]).get('activity_id') == 3639701)]
+                    from .h09_ash_adapter import activity_overlay as ash_activities
+                    position = next((i for i, record in enumerate(records) if record[0][0] == 11001), None)
+                    activity = ({'activity_list': []} if position is None else
+                        self._plan._codec.decode('p11_pb.sc_11001', records[position][1]))
+                    row = ((11001, None, 'p11_pb.sc_11001'), self._plan._codec.encode(
+                        'p11_pb.sc_11001', ash_activities(activity, view_now)))
+                    if position is None:
+                        records.insert(0, row)
+                    else:
+                        records[position] = row
+                    for command, message, values in ash_notes:
+                        position = next((i for i, record in enumerate(records) if record[0][0] == 10201), len(records))
+                        records.insert(position, ((command, None, message), self._plan._codec.encode(message, values)))
+            except (CodecError, ValueError):
+                self._reject(10200, 'ash-initialization-invalid')
+            try:
+                from .h09_osiris_adapter import initialization_notifications as osiris_notifications
+                osiris_notes = osiris_notifications(self._plan, store.snapshot(), view_now)
+                if osiris_notes is not None:
+                    records = [record for record in records if record[0][0] != 68171
+                        and not (record[0][0] == 60201 and self._plan._codec.decode(
+                            'p60_pb.sc_60201', record[1]).get('activity_id') == 323801)]
+                    from .h09_osiris_adapter import activity_overlay as osiris_activities
+                    position = next((i for i, record in enumerate(records) if record[0][0] == 11001), None)
+                    activity = ({'activity_list': []} if position is None else
+                        self._plan._codec.decode('p11_pb.sc_11001', records[position][1]))
+                    row = ((11001, None, 'p11_pb.sc_11001'), self._plan._codec.encode(
+                        'p11_pb.sc_11001', osiris_activities(activity, view_now)))
+                    if position is None:
+                        records.insert(0, row)
+                    else:
+                        records[position] = row
+                    for command, message, values in osiris_notes:
+                        position = next((i for i, record in enumerate(records) if record[0][0] == 10201), len(records))
+                        records.insert(position, ((command, None, message), self._plan._codec.encode(message, values)))
+            except (CodecError, ValueError):
+                self._reject(10200, 'osiris-initialization-invalid')
+            try:
+                from .h09_hodur_adapter import initialization_notifications as hodur_notifications
+                hodur_notes = hodur_notifications(self._plan, store.snapshot(), view_now)
+                if hodur_notes is not None:
+                    records = [record for record in records if record[0][0] != 89421]
+                    from .h09_hodur_adapter import activity_overlay as hodur_activities
+                    position = next((i for i, record in enumerate(records) if record[0][0] == 11001), None)
+                    activity = ({'activity_list': []} if position is None else
+                        self._plan._codec.decode('p11_pb.sc_11001', records[position][1]))
+                    row = ((11001, None, 'p11_pb.sc_11001'), self._plan._codec.encode(
+                        'p11_pb.sc_11001', hodur_activities(activity, view_now)))
+                    if position is None:
+                        records.insert(0, row)
+                    else:
+                        records[position] = row
+                    for command, message, values in hodur_notes:
+                        position = next((i for i, record in enumerate(records) if record[0][0] == 10201), len(records))
+                        records.insert(position, ((command, None, message), self._plan._codec.encode(message, values)))
+            except (CodecError, ValueError):
+                self._reject(10200, 'hodur-initialization-invalid')
+            try:
+                from .h09_tower_adapter import initialization_notifications as tower_notifications
+                tower_notes = tower_notifications(self._plan, store.snapshot(), view_now)
+                if tower_notes is not None:
+                    records = [record for record in records if record[0][0] != 41001]
+                    for command, message, values in tower_notes:
+                        position = next((i for i, record in enumerate(records) if record[0][0] == 10201), len(records))
+                        records.insert(position, ((command, None, message), self._plan._codec.encode(message, values)))
+            except (CodecError, ValueError):
+                self._reject(10200, 'tower-initialization-invalid')
+            try:
+                from .h09_skuld_adapter import initialization_notifications as skuld_notifications
+                skuld_notes = skuld_notifications(self._plan, store.snapshot(), view_now)
+                if skuld_notes is not None:
+                    records = [record for record in records if record[0][0] not in (24051, 24043)]
+                    from .h09_skuld_adapter import activity_overlay as skuld_activities
+                    position = next((i for i, record in enumerate(records) if record[0][0] == 11001), None)
+                    activity = ({'activity_list': []} if position is None else
+                        self._plan._codec.decode('p11_pb.sc_11001', records[position][1]))
+                    row = ((11001, None, 'p11_pb.sc_11001'), self._plan._codec.encode(
+                        'p11_pb.sc_11001', skuld_activities(activity, view_now)))
+                    if position is None:
+                        records.insert(0, row)
+                    else:
+                        records[position] = row
+                    for command, message, values in skuld_notes:
+                        position = next((i for i, record in enumerate(records) if record[0][0] == 10201), len(records))
+                        records.insert(position, ((command, None, message), self._plan._codec.encode(message, values)))
+            except (CodecError, ValueError):
+                self._reject(10200, 'skuld-initialization-invalid')
+            try:
+                rogue_notes = rogue_notifications(self._plan, store.snapshot(), view_now)
+                if rogue_notes is not None:
+                    records = [record for record in records if record[0][0] not in (88305, 88309)]
+                    from v5_server.business.h09_rogueteam_activity_rules import activity_overlay as rogue_activities
+                    activity_position = next((index for index, record in enumerate(records)
+                                              if record[0][0] == 11001), None)
+                    activity_value = ({'activity_list': []} if activity_position is None else
+                        self._plan._codec.decode('p11_pb.sc_11001', records[activity_position][1]))
+                    activity_record = ((11001, None, 'p11_pb.sc_11001'),
+                        self._plan._codec.encode('p11_pb.sc_11001', rogue_activities(activity_value)))
+                    if activity_position is None:
+                        records.insert(0, activity_record)
+                    else:
+                        records[activity_position] = activity_record
+                    for command, message, values in rogue_notes:
+                        position = next((index for index, record in enumerate(records)
+                                         if record[0][0] == 10201), len(records))
+                        records.insert(position, ((command, None, message), self._plan._codec.encode(message, values)))
+            except (CodecError, ValueError):
+                self._reject(10200, 'rogueteam-initialization-invalid')
+            try:
+                for command, message, values in chapter_notifications(self._plan, store.snapshot(), view_now):
+                    position = next((index for index, record in enumerate(records)
+                                     if record[0][0] == 10201), len(records))
+                    records.insert(position, ((command, None, message), self._plan._codec.encode(message, values)))
+            except (CodecError, ValueError):
+                self._reject(10200, 'chapter-initialization-invalid')
+            from . import h09_profile_expiry_notices
+            try:
+                profile = next((body for (command, _, _), body in records if command == 32009), None)
+                if profile is not None:
+                    pending = h09_profile_expiry_notices.pending_notifications(
+                        self._plan._codec.decode("p32_pb.sc_32009", profile), now, store)
+                    position = next((i for i, row in enumerate(records) if row[0][0] == 10201), len(records))
+                    records[position:position] = [
+                        ((command, None, message), self._plan._codec.encode(message, values))
+                        for command, message, values in pending
+                    ]
+            except (CodecError, ValueError):
+                self._reject(10200, "profile-expiry-notice-initialization-invalid")
+            from v5_server.business import h08_oath_story_reads
+            try:
+                for command, message, values in h08_oath_story_reads.initialization_notifications(
+                        self._plan, store.snapshot(), view_now):
+                    if command == 32011:
+                        existing = next((i for i, record in enumerate(records) if record[0][0] == command), None)
+                        if existing is not None:
+                            records[existing] = (records[existing][0], self._plan._codec.encode(message, values))
+                            continue
+                    position = next((index for index, record in enumerate(records)
+                                     if record[0][0] == 10201), len(records))
+                    records.insert(position, ((command, None, message), self._plan._codec.encode(message, values)))
+                for command, message, values in store.runtime.preview_oath_login(store.snapshot(), view_now):
+                    position = next((index for index, record in enumerate(records)
+                                     if record[0][0] == 10201), len(records))
+                    records.insert(position, ((command, None, message), self._plan._codec.encode(message, values)))
+            except (CodecError, ValueError):
+                self._reject(10200, 'oath-initialization-invalid')
         if getattr(self._plan, "_role_transactions_enabled", False):
             from v5_server.business.h08_weekly_modes import initialization_notifications as weekly_notifications
             try:
-                for command, message, values in weekly_notifications(self._plan):
+                for command, message, values in weekly_notifications(self._plan, now=view_now if getattr(store, 'runtime', None) is not None else now):
                     records.append(((command, None, message), self._plan._codec.encode(message, values)))
             except (CodecError, ValueError):
                 self._reject(10200, "weekly-initialization-invalid")
@@ -1533,20 +2084,78 @@ class InitializationConnection:
                     records.append(((command, None, message), self._plan._codec.encode(message, values)))
             except (CodecError, ValueError):
                 self._reject(10200, "gm-initialization-invalid")
+        try:
+            from . import h09_teaching_adapter as teaching_adapter
+            teaching_store = getattr(self._plan, "_settings_store", None)
+            teaching_runtime = getattr(teaching_store, "runtime", None)
+            teaching_now = teaching_runtime.projection_time(now) if teaching_runtime is not None else now
+            teaching_notes = None
+            if teaching_adapter.available(self._plan):
+                if teaching_store is None:
+                    raise ValueError("teaching-settings-store-unavailable")
+                teaching_notes = teaching_adapter.initialization_notifications(
+                    self._plan, teaching_store.snapshot(), teaching_now)
+            if teaching_notes is not None:
+                records = [record for record in records if record[0][0] not in (47001, 47003)]
+                for command, message, values in teaching_notes:
+                    position = next((index for index, record in enumerate(records)
+                                     if record[0][0] == 10201), len(records))
+                    records.insert(position, ((command, None, message), self._plan._codec.encode(message, values)))
+        except (CodecError, ValueError):
+            self._reject(10200, "teaching-initialization-invalid")
+        try:
+            from . import h09_core_normal_adapter as core_normal_adapter
+            core_store = getattr(self._plan, "_settings_store", None)
+            core_notes = None
+            if core_normal_adapter.available(self._plan):
+                if core_store is None:
+                    raise ValueError("core-normal-initialization-store-unavailable")
+                core_notes = core_normal_adapter.initialization_notifications(
+                    self._plan, core_store.snapshot(), now,
+                )
+            if core_notes is not None:
+                existing_commands = {record[0][0] for record in records}
+                for command, message, values in core_notes:
+                    # Preserve an already captured 75009 provider. A fresh
+                    # Core snapshot is inserted only when the batch lacks it.
+                    if command in existing_commands:
+                        continue
+                    position = next((index for index, record in enumerate(records)
+                                     if record[0][0] == 10201), len(records))
+                    records.insert(position, (
+                        (command, None, message),
+                        self._plan._codec.encode(message, values),
+                    ))
+                    existing_commands.add(command)
+        except (CodecError, ValueError):
+            self._reject(10200, "core-normal-initialization-invalid")
+        from . import h09_core_challenge_adapter as core_challenge
+        if core_challenge.available(self._plan):
+            try:
+                settings = self._plan._settings_store.snapshot()
+                for command, message, values in core_challenge.initialization_notifications(self._plan, settings, now):
+                    body = self._plan._codec.encode(message, values)
+                    position = next((index for index, record in enumerate(records)
+                                     if record[0][0] in (command, 10201)), len(records))
+                    record = ((command, None, message), body)
+                    if position < len(records) and records[position][0][0] == command:
+                        records[position] = record
+                    else:
+                        records.insert(position, record)
+            except (CodecError, ValueError):
+                self._reject(10200, "core-challenge-initialization-invalid")
         last_index = self._next_server_index + len(records) - 1
         if last_index > MAX_SERVER_INDEX:
             self._reject(10200, "server-index-exhausted")
         # Every body is encoded before the response batch or connection state is exposed.
-        frames = tuple(
-            self._server_frame(command, body, self._next_server_index + offset)
-            for offset, ((command, _provider, _message), body) in enumerate(records)
-        )
-        self._highest_server_index = last_index
-        self._next_server_index = last_index + 1
-        self._last_ack = frame.server_index
-        self._state = "initialized"
-        self._events.append(SessionEvent("initialization", 10200, "initialization_batch_ready"))
-        return frames
+        frames = []
+        for offset, ((command, _provider, _message), body) in enumerate(records):
+            frame = self._server_frame(command, body, self._next_server_index + offset)
+            if command == 12097:
+                # The fixed-client observation uses compression_flag=1 for this provider.
+                frame = replace(frame, body=zlib.compress(body), compress=1)
+            frames.append(frame)
+        return tuple(frames), last_index
 
     def handle(self, frame: ClientFrame) -> tuple[ServerFrame, ...]:
         with self._lock, self._plan._resume_lock:

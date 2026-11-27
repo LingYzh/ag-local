@@ -286,6 +286,11 @@ class FormationTests(unittest.TestCase):
 
     def test_rpc_contract_and_static_relationship_tables_are_pinned(self):
         self.assertEqual(formations.PROVIDER_COMMAND, 63005)
+        self.assertEqual(set(formations.RPC_SPECS), {63000, 63002, 63006, 63010})
+        self.assertEqual(formations.RPC_SPECS[63000], (
+            "formation_current_save", "p63_pb.cs_63000", "p63_pb.sc_63001",
+            {"team_type", "cont_team"}, set(),
+        ))
         self.assertEqual(formations.RPC_SPECS[63010], (
             "formation_save", "p63_pb.cs_63010", "p63_pb.sc_63011",
             {"team_type", "cont_team", "data"}, set(),
@@ -294,8 +299,16 @@ class FormationTests(unittest.TestCase):
             "formation_delete", "p63_pb.cs_63002", "p63_pb.sc_63003",
             {"team_type", "cont_id"}, set(),
         ))
+        self.assertEqual(formations.RPC_SPECS[63006], (
+            "formation_multi_chess", "p63_pb.cs_63006", "p63_pb.sc_63007",
+            {"team_type", "cont_team", "data"}, set(),
+        ))
         self.assertTrue(formations.NO_TASK_EFFECT)
         self.assertTrue(formations.RESULT_ONLY_RESPONSE)
+        self.assertEqual(
+            formations.RULES_SHA256,
+            "d6933c157bc12dd22c18f29fc555454fa5ee836fb6b990f93c61ac76aaa6f511",
+        )
         self.assertEqual(len(rules.COMBO_SKILL_ROLES), 85)
         self.assertEqual(len(rules.FORMATION_TAG_IDS), 9)
         self.assertEqual(rules.OWNED_HERO_TYPE, 1)
@@ -304,8 +317,10 @@ class FormationTests(unittest.TestCase):
         self.assertEqual(rules.SEIZURE_TEAM_TYPE, 11)
         self.assertEqual(rules.SEIZURE_CONT_ID, 0)
         self.assertEqual(rules.SEIZURE_TEAM_INDEX, 0)
+        self.assertEqual(rules.MULTI_CHESS_TEAM_TYPE, 105)
         self.assertEqual(formations.TRANSACTION_KINDS, frozenset({
             "formation_save", "formation_delete", "formation_battle", "formation_current_save",
+            "formation_multi_chess",
         }))
         self.assertNotIn(54030, formations.RPC_SPECS)
 

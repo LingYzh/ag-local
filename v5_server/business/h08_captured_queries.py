@@ -18,6 +18,7 @@ CAPTURED_RED_DOT_IDS = frozenset({400001012, 400001053, 400001170})
 _CAPTURED_FRIEND_REFRESH_TYPES = frozenset({1})
 _MAX_SERVER_INDEX = 0xFFFF
 _MYTHIC_RANK_ID = 1
+_MATRIX_RANK_ID = 2
 _MYTHIC_CHILD_ID = 0
 _UINT32_MAX = 0xFFFFFFFF
 _UINT64_MAX = 0xFFFFFFFFFFFFFFFF
@@ -82,6 +83,10 @@ def _handle_recommend_equip_check(connection: Any, frame: ClientFrame) -> tuple:
             frame, 32043, "p32_pb.sc_32043", "recommend_equip_check_role_not_owned",
             response_values={"result": 2},
         )
+    from .h09_newbie_v3_adapter import user_action_reply
+    response = user_action_reply(connection, frame, role_id, 'owned_recommend_equip_check_acknowledged')
+    if response is not None:
+        return response
     return connection._encode_owned_rpc_reply(
         frame, 32043, "p32_pb.sc_32043", "owned_recommend_equip_check_acknowledged"
     )
@@ -143,17 +148,20 @@ def _handle_mythic_rank_query(connection: Any, frame: ClientFrame) -> tuple:
         frame, "p69_pb.cs_69002", "mythic-rank-query-payload-invalid",
         {"rank_id", "children_id_list"}, repeated_fields={"children_id_list"},
     )
-    if (request["rank_id"] != _MYTHIC_RANK_ID or
-            request["children_id_list"] != [_MYTHIC_CHILD_ID]):
+    # The fixed black-zone result view queries MATRIX with the same child 0
+    # default used by the MYTHIC menu. The SQL runtime supports that result view.
+    local_matrix = (request['rank_id'] == _MATRIX_RANK_ID
+                    and getattr(connection._plan, '_sqlite_runtime', None) is not None)
+    if ((request['rank_id'] != _MYTHIC_RANK_ID and not local_matrix)
+            or request['children_id_list'] != [_MYTHIC_CHILD_ID]):
         return connection._encode_owned_rpc_reply(
             frame, 69003, "p69_pb.sc_69003", "mythic_rank_query_branch_not_supported",
             response_values={"result": 2},
         )
 
     user_id, nick, portrait, icon_frame = _current_local_rank_identity(connection, frame)
-    # MYTHIC battles are not open locally. Return only the captured unranked
-    # sentinel for this child; do not infer a one-player leaderboard or remote
-    # placement from the zero-valued official sample.
+    # Both views can display the captured unsigned rank-0 sentinel without
+    # creating a leaderboard entry or changing the local battle results.
     return connection._encode_owned_rpc_reply(
         frame, 69003, "p69_pb.sc_69003", "mythic_rank_unranked_local_query",
         response_values={

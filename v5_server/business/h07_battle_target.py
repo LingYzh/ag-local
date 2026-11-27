@@ -10,6 +10,7 @@ NO_TASK_EFFECT = True
 REPLAY_TASK_STATE = True
 # EquipSuitCfg.stage_up_list == 1, as filtered by SuitSelectView (321).
 SUITS = tuple(i for i in range(8, 83) if i not in (18, 20, 44))
+FRESH_STAGE_BASE = 30001
 RULES_SHA256 = sha256(json.dumps({"format": 1, "suits": SUITS,
     "bundle": "d39fcc02eb38d4966d3732d9008d75cb41913194942a4800ad5a7585104a0019"},
     sort_keys=True).encode("ascii")).hexdigest()
@@ -75,11 +76,7 @@ class Projector:
 
 
 def current_provider(provider, now):
-    """Keep snapshot rotation/guarantees; advance its daily refresh deadline only.
-
-    The isolated service has no battle settlement yet. Reading this page must
-    neither reset a guarantee counter nor run the expired client timer forever.
-    """
+    """Advance the deadline without changing the rotation or guarantees."""
     result = deepcopy(provider)
     deadline = result.get("next_refresh_time") if type(result) is dict else None
     if type(deadline) is not int or not 0 < deadline <= 0xFFFFFFFF:
@@ -89,19 +86,30 @@ def current_provider(provider, now):
     return result
 
 
+def fresh_provider(deadline):
+    return {
+        "stage_base_id": FRESH_STAGE_BASE,
+        "equip_suit_id": SUITS[0],
+        "next_refresh_time": deadline,
+        "insure_list": [{"difficulty": difficulty, "insure_times": 0}
+                        for difficulty in range(1, 6)],
+    }
+
+
 def handle_query(connection, frame):
     if frame.command != 43002 or not getattr(connection._plan, "_role_transactions_enabled", False):
         return None
     connection._decode_owned_rpc(frame, "p43_pb.cs_43002", "battle-target-query-invalid", set())
     plan = connection._plan
     from v5_server.business.h07_account_snapshot import InitializationError
+    from v5_server.business.h07_gear_rpc import _seed_values
     try:
         now, settings = plan._now(), plan._settings_store.snapshot()
         _, _, balances, sources = plan._daily_sign_snapshot(now, settings, include_role_transactions=False)
         overlays = {}
         plan._role_projection(now, settings, balances, sources, provider_overlays=overlays,
                               provider_commands={PROVIDER_COMMAND})
-        seed = next((r["values"] for r in plan._seed["records"] if r["command"] == PROVIDER_COMMAND), None)
+        seed = _seed_values(plan).get(PROVIDER_COMMAND)
         provider = current_provider(overlays.get(PROVIDER_COMMAND, seed), now)
     except (ValueError, InitializationError):
         return connection._encode_owned_rpc_reply(frame, 43003, "p43_pb.sc_43003",

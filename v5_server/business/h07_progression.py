@@ -150,6 +150,14 @@ class ProgressionCatalog:
         stories = value["normal_stories"]
         if type(stories) is not list or len(stories) > 4096 or (value["format_version"] == 1 and not stories):
             raise InitializationError("progression-stories-invalid")
+        from v5_server.business.h07_account_snapshot import configured_fresh_policy
+        public_fresh = (value['format_version'] == 2
+                        and configured_fresh_policy({
+                            'initialization_policy_sha256': sources.get('local-policy')
+                        }) is not None)
+        if public_fresh:
+            from v5_server.business.h07_role_stories import STORY_RULES
+            from v5_server.business.h07_archive_texts import ARCHIVE_HERO_IDS
         story_index = {}
         prior_id = 0
         for story in stories:
@@ -160,11 +168,16 @@ class ProgressionCatalog:
                 story["story_id"], story["archive_id"], story["minimum_exp"]
             )
             if (not _uint(story_id) or story_id <= prior_id or not _uint(archive_id) or
-                    archive_id not in archive_index or type(minimum_exp) is not int or
+                    (archive_id not in archive_index and not public_fresh) or type(minimum_exp) is not int or
                     not 0 <= minimum_exp <= _UINT32_MAX or
                     type(story["picture_ids"]) is not list or len(story["picture_ids"]) > 256 or
                     (story["picture_ids"] and not _sorted_unique(story["picture_ids"], maximum=256))):
                 raise InitializationError("progression-story-entry-invalid")
+            if public_fresh:
+                source = STORY_RULES.get(story_id)
+                if (archive_id not in ARCHIVE_HERO_IDS or source is None
+                        or source != (archive_id, minimum_exp, tuple(story['picture_ids']))):
+                    raise InitializationError('progression-story-public-rule-mismatch')
             prior_id = story_id
             story_index[story_id] = deepcopy(story)
 
@@ -462,14 +475,41 @@ def _complete_chapter_cutscene(connection, frame, settings, story_id, stage_id):
     """
     completed = (set(settings.get("story_completions", []))
                  | _seed_completed_story_ids(connection))
-    # Preserve the original prologue's reconnect idempotency. The newly
-    # captured pure-story IDs always require their exact owned story ticket,
-    # including a repeated read, so another stage cannot authorize them.
+    from v5_server.business.h08_story_rules import (
+        CHAPTER_NINE_TEN_MAINLINE_STAGES, CHAPTER_SEVEN_EIGHT_MAINLINE_STAGES, POST_STORY_IDS,
+    )
+    post_scene = story_id in POST_STORY_IDS
+    if post_scene or (story_id in completed and (
+            stage_id in CHAPTER_SEVEN_EIGHT_MAINLINE_STAGES or stage_id in CHAPTER_NINE_TEN_MAINLINE_STAGES)):
+        from v5_server.business.h08_seizure_battle import _projection
+        values = _projection(connection._plan, settings, connection._plan._now())
+        rows = values.get(24009, {}).get('user_chapter_list', [])
+        cleared = any(type(row) is dict and row.get('id') == stage_id
+                      and type(row.get('clear_times')) is int and row['clear_times'] > 0 for row in rows)
+        if post_scene and not cleared:
+            return connection._encode_owned_rpc_reply(frame, 12003, 'p12_pb.sc_12003',
+                'chapter_post_story_locked', response_values={'result': 2})
+        if cleared:
+            return connection._encode_owned_rpc_reply(
+                frame, 12003, 'p12_pb.sc_12003',
+                'chapter_post_story_completed' if post_scene else 'chapter_cleared_scene_replay',
+                setting=None if story_id in completed else ('story_completions', ([story_id],)),
+                response_values={'result': 0},
+            )
+    # Preserve prologue reconnect behavior. New pre-scenes require the exact
+    # ticket until their stage is cleared; afterward a recorded scene replays
+    # read-only against that stage's own clear record.
     if story_id not in completed or story_id != 103000101:
         sessions = getattr(connection._plan, "_battle_sessions", None)
         session = sessions.current() if sessions is not None else None
+        from v5_server.business.h08_chapter19_map import TRIAL_STAGES, OWNED_STAGES
+        from v5_server.business.h08_chapter_v2_map import TRIAL_STAGES as V2_TRIAL_STAGES, OWNED_STAGES as V2_OWNED_STAGES
+        from v5_server.business.h08_prologue_rules import STAGES as FIXED_BATTLES
+        is_battle = (stage_id in FIXED_BATTLES or stage_id in TRIAL_STAGES or stage_id in OWNED_STAGES
+                     or stage_id in V2_TRIAL_STAGES or stage_id in V2_OWNED_STAGES)
+        expected_mode = 'prologue' if is_battle else 'story'
         if (session is None or session.owner is not connection
-                or session.mode != ("prologue" if story_id == 103000101 else "story")
+                or session.mode != expected_mode
                 or session.stage_id != stage_id
                 or session.settled or session.report is not None):
             return connection._encode_owned_rpc_reply(

@@ -1,20 +1,25 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
+import { promisify } from 'node:util';
 import { progressParser } from './deployment-progress';
 import type { HelperProgress } from './deployment-progress';
-import { lstat, realpath, readFile, writeFile, rename, unlink, open, readdir } from 'node:fs/promises';
+import { lstat, realpath, readFile, writeFile, rename, unlink, open, readdir, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { parseJsonBytes } from '../service/compatibility/json';
 import { readLocalGameConfiguration } from './local-game-config';
 import type { LocalGameConfigurationInput } from './local-game-config';
 import { inventoryClient } from '../service/import/client-inventory';
 import { normalizeDeploymentRequest } from '../shared/deployment-contracts';
+import { withCatalogWriteLock } from './catalog-write-lock';
 import type { DeploymentRequest, DeploymentSetupStatus } from '../shared/deployment-contracts';
+import type { SaveBackupInspection, SaveBackupResult } from '../shared/save-backup-contracts';
+import { isSaveInventory, type SaveInventory } from '../shared/save-inventory-contracts';
 
 const SHA = /^[0-9a-f]{64}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const SID = /^S-1-(?:0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*)){1,15}$/;
 const LIMIT = 128 * 1024;
+const execFileAsync = promisify(execFile);
 type Obj = Record<string, unknown>;
 type Entry = { id: string; name: string; runtimePath: string; runtimeSha256: string };
 type Prepared = { entry: Entry; skipPrologue: boolean; client: string; data: string | null; sid: string; libraryId: string; libraryRoot: string; certificateDirectory: string; certificates: Obj[] };
@@ -22,19 +27,21 @@ type Bundle = { root: string; sha: string; python: string; pythonSha256: string;
 export interface DeploymentSetupOptions {
     descriptorPath: string | null; catalogPath: string; legacyConfigured?: boolean;
     chooseDirectory(title: string): Promise<string | null>;
+    chooseBackupFile?: () => Promise<string | null>;
+    chooseBackupDestination?: (name: string) => Promise<string | null>;
     assertSwitchAllowed(): Promise<void>;
     activate(runtimePath: string, commit: () => Promise<void>, onStage?: (stage: 'validate-config') => void): Promise<void>;
     currentSid?: () => Promise<string>;
     identifyClient?: (client: string) => Promise<string>;
     readConfiguration?: typeof readLocalGameConfiguration;
     replaceCatalog?: (filename: string, bytes: string) => Promise<void>;
-    run?: (exe: string, args: string[], env?: NodeJS.ProcessEnv, onProgress?: (progress: HelperProgress) => void) => Promise<Obj>;
+    run?: (exe: string, args: string[], env?: NodeJS.ProcessEnv, onProgress?: (progress: HelperProgress) => void, maxOutput?: number) => Promise<Obj>;
 }
 function object(value: unknown): value is Obj { return !!value && typeof value === 'object' && !Array.isArray(value); }
 function exact(v: Obj, keys: string[]): boolean { return Object.keys(v).sort().join('\0') === [...keys].sort().join('\0'); }
 function fail(code: string): never { throw { code, detail: '部署校验失败，请检查选择的目录和运行记录后重试。' }; }
-function parse(raw: Buffer): Obj {
-    if (raw.length > LIMIT) fail('DEPLOYMENT_JSON_SIZE');
+function parse(raw: Buffer, limit = LIMIT): Obj {
+    if (raw.length > limit) fail('DEPLOYMENT_JSON_SIZE');
     const value = parseJsonBytes(raw, 'DEPLOYMENT_JSON_INVALID', 'deployment');
     if (!object(value)) fail('DEPLOYMENT_JSON_INVALID');
     return value;
@@ -87,11 +94,12 @@ function validName(value: unknown): value is string {
     return typeof value === 'string' && [...value].length >= 1 && [...value].length <= 60
         && /^[\p{L}\p{M}\p{N}\p{P}\p{S} ]+$/u.test(value) && value.trim() === value;
 }
-export async function runChild(exe: string, args: string[], env?: NodeJS.ProcessEnv, onProgress?: (progress: HelperProgress) => void): Promise<Obj> {
+export async function runChild(exe: string, args: string[], env?: NodeJS.ProcessEnv, onProgress?: (progress: HelperProgress) => void, maxOutput = LIMIT): Promise<Obj> {
+    if (!Number.isSafeInteger(maxOutput) || maxOutput < LIMIT || maxOutput > 8 * 1024 * 1024) fail('DEPLOYMENT_OUTPUT_LIMIT_INVALID');
     return new Promise((resolve, reject) => {
         const child = spawn(exe, args, { windowsHide: true, shell: false, stdio: ['ignore', 'pipe', 'pipe'], env });
         let output = Buffer.alloc(0); let overflow = false;
-        child.stdout.on('data', (part: Buffer) => { if (output.length + part.length > LIMIT) overflow = true; else output = Buffer.concat([output, part]); });
+        child.stdout.on('data', (part: Buffer) => { if (output.length + part.length > maxOutput) overflow = true; else output = Buffer.concat([output, part]); });
         const parser = progressParser(onProgress ?? (() => {}));
         child.stderr.on('data', (part: Buffer) => parser.write(part));
         child.on('error', reject);
@@ -100,7 +108,7 @@ export async function runChild(exe: string, args: string[], env?: NodeJS.Process
                 parser.end();
                 if (code !== 0 || overflow) fail('DEPLOYMENT_HELPER_FAILED');
                 const lines = output.toString('utf8').trim().split(/\r?\n/);
-                resolve(parse(Buffer.from(lines.at(-1) ?? '', 'utf8')));
+                resolve(parse(Buffer.from(lines.at(-1) ?? '', 'utf8'), maxOutput));
             } catch (error) { reject(error); }
         });
     });
@@ -123,6 +131,7 @@ export class DeploymentSetup {
     private entries: Entry[] = []; private active: string | null = null; private loaded = false;
     private client: string | null = null; private data: string | null = null; private pending: Prepared | null = null;
     private pendingClient: string | null = null; private pendingExisting: Entry | null = null;
+    private pendingRestoreSha: string | null = null;
     private setupComplete = false;
     private clientVersion: string | null = null; private pendingClientVersion: string | null = null;
     private metadata = new Map<string, { nickname: string | null; level: number | null; updatedAt: string | null; lastUsedLabel: string; metadataError: boolean; origin: 'inherited' | 'new' | null }>();
@@ -135,7 +144,28 @@ export class DeploymentSetup {
         this.progress = { percent, detail }; this.stage = stage;
     }
     private committedAttempt: { name: string; skipPrologue: boolean } | null = null;
+    private backupCandidate: { archive: string; sha: string; active: string | null; inspection: SaveBackupInspection } | null = null;
     constructor(private readonly options: DeploymentSetupOptions) {}
+    async sqliteActivationInputs(): Promise<{ python: string; helper: string; bundleRoot: string; bundleSha256: string }> {
+        const bundle = await this.bundle(true);
+        const raw = await readPlain(path.join(bundle.root, 'bundle-manifest.json'), 16 * 1024 * 1024);
+        if (hash(raw) !== bundle.sha) fail('DEPLOYMENT_BUNDLE_HASH');
+        const document = parseJsonBytes(raw, 'DEPLOYMENT_MANIFEST_INVALID', 'bundle') as Obj;
+        const rows = document.files as Obj[];
+        const helperName = 'application/tools/deploy/activate_sqlite_instance.py';
+        if (!rows.some(row => row.path === helperName && row.role === 'deploy_helper')) fail('DEPLOYMENT_ACTIVATOR_MISSING');
+        // The activator imports storage and validation modules from application.
+        // Verify the complete code closure, in addition to the runtime/helpers.
+        for (const row of rows) {
+            const relative = row.path as string;
+            if (relative.toLowerCase().startsWith('application/')) {
+                if (await hashPlainFile(path.join(bundle.root, ...relative.split('/')), row.size as number) !== row.sha256)
+                    fail('DEPLOYMENT_ACTIVATOR_PIN');
+            }
+        }
+        return { python: bundle.python, helper: path.join(bundle.root, ...helperName.split('/')),
+            bundleRoot: bundle.root, bundleSha256: bundle.sha };
+    }
     private async bundle(verifyRuntime = false, onRuntime?: (completed: number, total: number) => void): Promise<Bundle> {
         const descriptor = this.options.descriptorPath;
         if (!descriptor) fail('DEPLOYMENT_BUNDLE_UNAVAILABLE');
@@ -265,6 +295,7 @@ export class DeploymentSetup {
     private async save(entries: Entry[], active: string | null, client = this.client, data = this.data, setupComplete = this.setupComplete): Promise<void> {
         const file = this.options.catalogPath; const temporary = `${file}.${randomUUID()}.tmp`;
         const contents = JSON.stringify({ format_version: 2, active_id: active, entries, setup_complete: setupComplete, client_directory: client, data_parent: data });
+        await withCatalogWriteLock(file, async () => {
         if (this.options.replaceCatalog) await this.options.replaceCatalog(file, contents);
         else {
             let created = false;
@@ -278,6 +309,7 @@ export class DeploymentSetup {
                 throw error;
             }
         }
+        });
         this.entries = entries; this.active = active; this.client = client; this.data = data; this.setupComplete = setupComplete;
     }
     async status(): Promise<DeploymentSetupStatus> {
@@ -383,7 +415,31 @@ export class DeploymentSetup {
     private async readMetadata(entry: Entry): Promise<void> {
         try {
             const config = await this.verifyEntry(entry, await (this.options.currentSid ?? tokenSid)());
-            const result = await this.helper('metadata', ['--runtime', entry.runtimePath, '--runtime-sha', entry.runtimeSha256], config);
+            const profileRaw = await readPlain(config.profilePath);
+            const profile = parse(profileRaw);
+            let result: Obj;
+            if (profile.format_version === 4) {
+                if (hash(profileRaw) !== config.profileSha256) fail('DEPLOYMENT_PROFILE_HASH');
+                if (!object(profile.launch_files) || typeof profile.launch_files['tools/deploy/save_storage.py'] !== 'string')
+                    fail('DEPLOYMENT_METADATA_INVALID');
+                const helper = path.join(config.repositoryRoot, 'tools', 'deploy', 'save_storage.py');
+                if (hash(await readPlain(helper, 1024 * 1024)) !== profile.launch_files['tools/deploy/save_storage.py'])
+                    fail('DEPLOYMENT_METADATA_INVALID');
+                const size = (await lstat(config.pythonPath)).size;
+                if (await hashPlainFile(config.pythonPath, size) !== config.pythonSha256) fail('DEPLOYMENT_METADATA_INVALID');
+                const args = ['-I', '-S', '-B', '-X', 'utf8', helper, '--profile', config.profilePath,
+                    '--profile-sha', config.profileSha256, '--display-metadata'];
+                if (this.options.run) result = await this.options.run(config.pythonPath, args);
+                else {
+                    const { stdout } = await execFileAsync(config.pythonPath, args,
+                        { windowsHide: true, timeout: 10000, maxBuffer: 16384, encoding: 'utf8' });
+                    result = parse(Buffer.from(stdout, 'utf8'));
+                }
+                if (!exact(result, ['verified', 'revision', 'transactionCount', 'updatedAt', 'valid', 'nickname', 'level', 'origin', 'updated_at_ms'])
+                    || result.verified !== true) fail('DEPLOYMENT_METADATA_INVALID');
+            } else {
+                result = await this.helper('metadata', ['--runtime', entry.runtimePath, '--runtime-sha', entry.runtimeSha256], config);
+            }
             if (result.valid !== true || typeof result.nickname !== 'string' || !Number.isSafeInteger(result.level)
                 || typeof result.updated_at_ms !== 'number' || !Number.isFinite(result.updated_at_ms)
                 || !(result.origin === null || result.origin === 'new' || result.origin === 'inherited')) fail('DEPLOYMENT_METADATA_INVALID');
@@ -454,6 +510,96 @@ export class DeploymentSetup {
         }
     }
     async prepare(input: DeploymentRequest): Promise<DeploymentSetupStatus> {
+        return this.prepareInternal(input, null);
+    }
+    private backupResult(): SaveBackupResult {
+        return { inspection: this.backupCandidate ? { ...this.backupCandidate.inspection } : null,
+            exportedFileLabel: null, restoredSaveId: null };
+    }
+    private async backupHelper(filename: 'save_archive.py' | 'save_inventory.py' = 'save_archive.py'): Promise<{ python: string; helper: string; work: string }> {
+        const trusted = await this.sqliteActivationInputs();
+        const raw = await readPlain(path.join(trusted.bundleRoot, 'bundle-manifest.json'), 16 * 1024 * 1024);
+        if (hash(raw) !== trusted.bundleSha256) fail('DEPLOYMENT_BUNDLE_HASH');
+        const manifest = parseJsonBytes(raw, 'DEPLOYMENT_MANIFEST_INVALID', 'bundle') as Obj;
+        const relative = `application/tools/deploy/${filename}`;
+        if (!(manifest.files as Obj[]).some(row => row.path === relative && row.role === 'deploy_helper'))
+            fail('DEPLOYMENT_BACKUP_HELPER_MISSING');
+        const work = path.join(path.dirname(this.options.catalogPath), 'save-backup-work');
+        await plain(path.dirname(this.options.catalogPath), true);
+        try { await mkdir(work); } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; }
+        await plain(work, true);
+        return { python: trusted.python, helper: path.join(trusted.bundleRoot, ...relative.split('/')), work };
+    }
+    async readInventory(): Promise<SaveInventory> {
+        await this.load(); this.assertIdle(); this.busy = true;
+        try {
+            const entry = this.entries.find(row => row.id === this.active);
+            if (!entry) fail('DEPLOYMENT_SAVE_UNKNOWN');
+            const config = await this.verifyEntry(entry, await (this.options.currentSid ?? tokenSid)());
+            const trusted = await this.backupHelper('save_inventory.py');
+            const result = await (this.options.run ?? runChild)(trusted.python,
+                ['-B', '-I', '-X', 'utf8', trusted.helper, '--profile', config.profilePath, '--profile-sha', config.profileSha256],
+                undefined, undefined, 4 * 1024 * 1024);
+            if (!isSaveInventory(result) || result.saveId !== entry.id) fail('DEPLOYMENT_INVENTORY_RESULT_INVALID');
+            return result;
+        } finally { this.busy = false; }
+    }
+    async exportBackup(): Promise<SaveBackupResult> {
+        await this.load(); this.assertIdle(); this.assertNoPreparedSave(); this.busy = true;
+        try {
+            await this.options.assertSwitchAllowed();
+            const entry = this.entries.find(row => row.id === this.active);
+            if (!entry) fail('DEPLOYMENT_SAVE_UNKNOWN');
+            const config = await this.verifyEntry(entry, await (this.options.currentSid ?? tokenSid)());
+            const destination = await this.options.chooseBackupDestination?.(entry.name);
+            if (!destination) return this.backupResult();
+            const trusted = await this.backupHelper();
+            const result = await (this.options.run ?? runChild)(trusted.python,
+                ['-B', '-I', '-X', 'utf8', trusted.helper, 'export', '--profile', config.profilePath,
+                    '--profile-sha', config.profileSha256, '--work-root', trusted.work, '--destination', destination, '--name', entry.name]);
+            if (result.verified !== true || result.path !== destination || typeof result.sha256 !== 'string'
+                || !SHA.test(result.sha256)) fail('DEPLOYMENT_BACKUP_RESULT_INVALID');
+            return { ...this.backupResult(), exportedFileLabel: path.basename(destination) };
+        } finally { this.busy = false; }
+    }
+    async chooseBackup(): Promise<SaveBackupResult> {
+        await this.load(); this.assertIdle(); this.assertNoPreparedSave(); this.busy = true;
+        // Clear the old candidate before any async work: failed validation must
+        // never leave an earlier file enabled for an accidental restore.
+        this.backupCandidate = null;
+        try {
+            const archive = await this.options.chooseBackupFile?.();
+            if (!archive) return this.backupResult();
+            const trusted = await this.backupHelper();
+            const value = await (this.options.run ?? runChild)(trusted.python,
+                ['-B', '-I', '-X', 'utf8', trusted.helper, 'inspect', '--archive', archive, '--work-root', trusted.work, '--check-runtime']);
+            if (value.verified !== true || typeof value.archive_sha256 !== 'string' || !SHA.test(value.archive_sha256)
+                || typeof value.name !== 'string' || !value.name || value.name.length > 120 || !object(value.metadata)
+                || typeof value.metadata.nickname !== 'string' || value.metadata.nickname.length > 512
+                || !Number.isSafeInteger(value.metadata.level) || (value.metadata.level as number) < 0
+                || typeof value.created_utc !== 'string' || !Number.isFinite(Date.parse(value.created_utc)))
+                fail('DEPLOYMENT_BACKUP_RESULT_INVALID');
+            const inspection: SaveBackupInspection = { name: value.name, nickname: value.metadata.nickname,
+                level: value.metadata.level as number, createdLabel: new Date(value.created_utc).toLocaleString('zh-CN'),
+                fileLabel: path.basename(archive), verified: value.runtime_compatible === true };
+            this.backupCandidate = { archive, sha: value.archive_sha256, active: this.active, inspection };
+            return this.backupResult();
+        } finally { this.busy = false; }
+    }
+    async clearBackup(): Promise<SaveBackupResult> {
+        await this.load(); this.assertIdle(); this.assertNoPreparedSave();
+        this.backupCandidate = null; return this.backupResult();
+    }
+    async restoreBackup(): Promise<SaveBackupResult> {
+        const candidate = this.backupCandidate;
+        if (!candidate || !candidate.inspection.verified || candidate.active !== this.active) fail('DEPLOYMENT_BACKUP_SELECTION_CHANGED');
+        const base = [...candidate.inspection.name].slice(0, 48).join('');
+        const name = validName(base) ? `${base}（恢复）` : '恢复的本地存档';
+        await this.prepareInternal({ mode: 'new', name, skipPrologue: false }, candidate);
+        this.backupCandidate = null;
+        return { ...this.backupResult(), restoredSaveId: this.active };
+    }
+    private async prepareInternal(input: DeploymentRequest, restore: { archive: string; sha: string } | null): Promise<DeploymentSetupStatus> {
         await this.load(); this.assertIdle(); const request = normalizeDeploymentRequest(input); this.busy = true;
         this.state = 'preparing'; this.errorText = null; this.startedAt = Date.now(); this.endedAt = null;
         this.progress = null; const generation = ++this.generation;
@@ -480,8 +626,12 @@ export class DeploymentSetup {
         const selectedClient = initialConfiguration ? this.pendingClient ?? this.client : this.client;
         try {
             await this.options.assertSwitchAllowed();
+            if (restore) {
+                const metadata = await lstat(await plain(restore.archive, false));
+                if (await hashPlainFile(restore.archive, metadata.size) !== restore.sha) fail('DEPLOYMENT_BACKUP_FILE_CHANGED');
+            }
             if (this.pending && (request.mode !== 'new' || request.name !== this.pending.entry.name
-                || request.skipPrologue !== this.pending.skipPrologue)) fail('DEPLOYMENT_PENDING_MISMATCH');
+                || request.skipPrologue !== this.pending.skipPrologue || this.pendingRestoreSha !== (restore?.sha ?? null))) fail('DEPLOYMENT_PENDING_MISMATCH');
             if ((request.mode === 'existing' && request.saveId === this.active) ||
                 (request.mode === 'new' && this.committedAttempt?.name === request.name &&
                  this.committedAttempt.skipPrologue === request.skipPrologue)) {
@@ -503,7 +653,8 @@ export class DeploymentSetup {
                 if (!this.pending) {
                     if (!selectedClient || (initialConfiguration && this.pendingClient && !this.pendingClientVersion)) fail('DEPLOYMENT_CLIENT_REQUIRED');
                     const args = ['-B', '-I', '-X', 'utf8', bundle.factory, '--bundle', bundle.root, '--bundle-sha256', bundle.sha,
-                        '--client', selectedClient, `--name=${request.name}`, ...(this.data ? ['--parent', this.data] : []), ...(request.skipPrologue ? ['--skip-prologue'] : []), '--progress'];
+                        '--client', selectedClient, `--name=${request.name}`, ...(this.data ? ['--parent', this.data] : []), ...(request.skipPrologue ? ['--skip-prologue'] : []),
+                        ...(restore ? ['--restore-archive', restore.archive, '--restore-sha256', restore.sha] : []), '--progress'];
                     let result: Obj;
                     try { result = await (this.options.run ?? runChild)(bundle.python, args, undefined, onProgress); }
                     finally { helperActive = false; }
@@ -521,6 +672,7 @@ export class DeploymentSetup {
                     if (actualConfig.profileSha256 !== result.profile_sha256) fail('DEPLOYMENT_FACTORY_RESULT_INVALID');
                     this.pending = { client: selectedClient, data: this.data, skipPrologue: request.skipPrologue, entry: { id: result.id, name: request.name, runtimePath: result.runtime_path, runtimeSha256: result.runtime_sha256 },
                         sid: result.sid, libraryId: result.library_id, libraryRoot: result.library_root, certificateDirectory: result.certificate_directory, certificates: result.certificates as Obj[] };
+                    this.pendingRestoreSha = restore?.sha ?? null;
                 } else if (this.pending.entry.name !== request.name || this.pending.skipPrologue !== request.skipPrologue
                     || this.pending.client !== selectedClient || this.pending.data !== this.data) fail('DEPLOYMENT_PENDING_MISMATCH');
                 const current = await (this.options.currentSid ?? tokenSid)();
@@ -546,6 +698,7 @@ export class DeploymentSetup {
                 this.pendingExisting = null;
                 committed = true;
                 this.pending = null;
+                this.pendingRestoreSha = null;
                 this.committedAttempt = request.mode === 'new'
                     ? { name: request.name, skipPrologue: request.skipPrologue } : null;
             }, stage => {

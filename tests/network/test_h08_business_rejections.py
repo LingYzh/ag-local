@@ -68,6 +68,8 @@ class BusinessRejectionTests(unittest.TestCase):
         self.assertEqual(self.connection.events[-1].code, 'business_operation_rejected')
 
     def test_error_catalog_only_accepts_complete_frozen_result_responses(self):
+        from v5_server.business import h07_account_snapshot as snapshot
+
         admitted = 0
         for name in self.codec.messages:
             if '.cs_' not in name:
@@ -80,7 +82,47 @@ class BusinessRejectionTests(unittest.TestCase):
             values = self.connection._business_error_values(command)
             raw = self.codec.encode(spec[1], values)
             self.assertEqual(self.codec.decode(spec[1], raw), values)
-        self.assertEqual(admitted, 843)
+
+        expected_required_fields = {
+            58058: {"is_have_gift": "bool"},
+            58160: {"prepare_info": "message", "attacker_skin_id": "uint32", "defender_skin_id": "uint32"},
+            58164: {"battle_result": "uint32"},
+            58166: {"fatigue": "uint32", "attribute_value": "uint32"},
+            58184: {"prepare_info": "message", "attacker_skin_id": "uint32", "defender_skin_id": "uint32",
+                    "stage_id": "uint32", "battle_result": "uint32", "attacker_data": "message",
+                    "defender_data": "message"},
+            58186: {"prepare_info": "message", "attacker_skin_id": "uint32", "defender_skin_id": "uint32"},
+        }
+        self.assertEqual(set(snapshot._BUSINESS_ERROR_REQUIRED_DEFAULTS), set(expected_required_fields))
+        for command, expected_fields in expected_required_fields.items():
+            reply_fields = self.codec.messages[f"p{command // 1000}_pb.sc_{command + 1}"]
+            required_fields = {
+                field.name: field.type
+                for field in reply_fields
+                if field.label == "required" and field.name != "result"
+            }
+            self.assertEqual(required_fields, expected_fields)
+
+        legacy_defaults = {
+            command: snapshot._BUSINESS_ERROR_REQUIRED_DEFAULTS[command]
+            for command in (58058, 58186)
+        }
+        with patch.dict(
+            snapshot._BUSINESS_ERROR_REQUIRED_DEFAULTS, legacy_defaults, clear=True
+        ):
+            legacy_admitted = sum(
+                self.connection._business_error_spec(int(name.rsplit('_', 1)[1])) is not None
+                for name in self.codec.messages
+                if '.cs_' in name
+            )
+        self.assertEqual(legacy_admitted, 843)
+        newly_defaulted_responses = (58160, 58164, 58166, 58184)
+        self.assertEqual(
+            set(newly_defaulted_responses),
+            set(snapshot._BUSINESS_ERROR_REQUIRED_DEFAULTS) - set(legacy_defaults),
+        )
+        self.assertEqual(admitted, legacy_admitted + len(newly_defaulted_responses))
+        self.assertEqual(admitted, 847)
         self.assertIsNone(self.connection._business_error_spec(10042))
         self.assertIsNone(self.connection._business_error_spec(999999))
 

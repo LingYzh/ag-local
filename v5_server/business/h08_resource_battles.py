@@ -241,7 +241,11 @@ class Projector:
         groups = [{'battle_times': i, 'gain_list': _draw(stage, rng)} for i in range(1, count + 1)]
         trial = copy(self) if shared else deepcopy(self)
         if shared:
-            trial._settled_battles = dict(self._settled_battles)
+            if type(self._settled_battles) is dict:
+                trial._settled_battles = dict(self._settled_battles)
+            else:
+                from v5_server.business.h09_runtime_state import copy_index
+                trial._settled_battles = copy_index(self._settled_battles)
         trial._provider = provider
         trial._provider_updates = {15009: fatigue}
         trial._settled_battles[battle] = deepcopy(tx)

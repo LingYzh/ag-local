@@ -118,7 +118,7 @@ class DormLayoutContractTests(unittest.TestCase):
         self.assertTrue(dorm.NO_TASK_EFFECT)
         self.assertFalse(dorm.NOTIFY_PROVIDER)
         self.assertTrue(dorm.RESULT_ONLY_RESPONSE)
-        self.assertEqual(dorm.allowed_targets(values)["dorm_layout_save"], set(_ROOM_POS))
+        self.assertTrue(set(_ROOM_POS) <= dorm.allowed_targets(values)["dorm_layout_save"])
         self.assertEqual(sum(
             len(group["furniture_pos"])
             for room in values[58003]["dorms"]

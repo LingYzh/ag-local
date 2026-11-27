@@ -300,6 +300,28 @@ class LoadoutPlanTests(unittest.TestCase):
         self.assertEqual(provider["unlock_secondary_chip"], _secondary_pair())
         self.assertEqual(provider["hero_chip_state"][0]["secondary"], [hero_chips[0]])
 
+    def test_common_equipment_proposal_saves_owned_slots_without_equipping_them(self):
+        values, own = _equipment_fixture()
+        row = values[13009]["equip_list"][0]
+        position = h07_equipment_rules.PREFABS[row["prefab_id"]]["pos"]
+        slot = {"pos": position, "equip_id": row["equip_id"]}
+        heroes = deepcopy(own["hero_info_list"])
+        inventory = deepcopy(values[13009])
+        other_position = position % 6 + 1
+        package = [dict(pos=other_position, equip_id=0), slot]
+        request = {"equip": package, "proposal_name": "通用"}
+        projector, _ = self._apply(h07_equipment_plans, 13042, request, own, values)
+        self.assertEqual(projector._response, {"result": 0, "proposal_id": own["proposal_list"][-1]["id"]})
+        self.assertEqual(own["proposal_list"][-1]["equip"], [slot])
+        with self.assertRaisesRegex(ValueError, "duplicate-proposal"):
+            self._apply(h07_equipment_plans, 13042, dict(request, equip=[slot]), own, values)
+        for invalid in (dict(slot, pos=other_position), dict(slot, equip_id=0xffffffff)):
+            with self.assertRaises(ValueError):
+                self._apply(h07_equipment_plans, 13042, dict(request, equip=[invalid]), own, values)
+        self.assertIsNone(h07_equipment_plans.make_transaction(13042, dict(request, equip=[]), _NOW))
+        self.assertEqual(own["hero_info_list"], heroes)
+        self.assertEqual(values[13009], inventory)
+
     def test_equipment_plan_crud_uses_owned_hero_and_deterministic_max_plus_one_id(self):
         values, own = _equipment_fixture()
         own["proposal_list"] = [
