@@ -1,5 +1,7 @@
 # ag-local
 
+**[Windows 单机部署指南](docs/deployment.md)**：从完整便携包配置客户端和 SQLite 存档，手动开服、登录与停服。已有存档的备份、换机恢复、版本更新，以及从源码构建首配包和 CLI 故障诊断，也在同一份指南中。
+
 从 Alpha-Persei-Cluster 分离的本地服务重构工程，当前桌面产品名为 **Masurca Regulus**。工程包含 Vue 3 / Electron / TypeScript 桌面应用、隔离 Python 本地服务、协议恢复工具和 TCP codec。5.3.1 / 307 / 321 隔离客户端已通过本地 SDK、网关和游戏认证，抵达 10200 初始化请求边界；见 [H06 真实验收](docs/refactor/validation/h04-h06/client-observation-21.json)。H07 已在真实客户端验证可见大厅、多个模型、赠礼和持久化；关系网剧情尚未恢复，相关范围见 [H07 最小大厅初始化](docs/refactor/h07-minimal-hall-initialization.md)。
 
 G1 已按当前大厅范围收口：两轮原生客户端及独立服务实例绑定已核验，用户确认已实现流程和重登／重启持久化可用。登录界面偶发 404 与未触达资源保留为范围限制。[G1 收口与证据](docs/refactor/g1-hall-acceptance.md)。桌面服务总览管理隔离 Python 服务，材料页的只读检查和 `Start-Local-Service.bat` 命令行入口继续保留。
@@ -24,7 +26,7 @@ npm run dev
 
 2026-11-07：本机已使用当前 Windows 用户复用官服安装目录，正式按钮暖/冷大厅、运行中按钮锁定及退出恢复通过，启动免旧账户凭据。进程内重定向随退出结束，官服登录状态和原存档保留。见[实施与验收](docs/refactor/official-directory-launch-20261107.md)及[当前交接](docs/refactor/handoff-20261107-official-directory.md)。新设备首次配置、SDK 网页与新策略下的真实战斗仍待验。
 
-双击仓库根目录的 `MasurcaRegulus.exe` 启动经过校验的最新 Windows 包，无需运行 BAT。默认只打开管理界面；“启动服务”只开服，“启动客户端”再单独打开本地游戏。游戏运行时先正常退出游戏，再关闭管理窗口。[EXE 入口与验证](docs/refactor/exe-launcher-20261107.md) · [操作步骤](docs/refactor/h08-desktop-operation.md)。首次从源码构建运行 `npm run package`，已有桌面包时可单独运行 `npm run launcher:build`；二进制不入 Git。旧 BAT 保留兼容，`Start-Local-Service.bat` 仍是独立 CLI 入口，与桌面共用独占锁。跨设备部署及取消隔离账户依赖见[迁移方案](docs/refactor/current-user-deployment-plan-20261107.md)。GM 后续范围见[能力与分期计划](docs/refactor/gm-capability-plan.md)。
+已有发布工作区可以双击根目录的 `MasurcaRegulus.exe`。在新电脑上使用完整便携目录里的同名 EXE。完成配置后，在指挥台依次点“启动服务”和“启动客户端”；游玩结束时先退出游戏，再停服。源码构建可跨机首配的包需要提供经校验的 first-run bundle，二进制不入 Git。正式 SQLite 实例的终端入口见[部署指南第五节](docs/deployment.md#5-用-cli-找到活动档并诊断开服)。[根启动器说明](docs/refactor/exe-launcher-20261107.md) · [GM 能力与分期计划](docs/refactor/gm-capability-plan.md)
 
 Python 静态工具使用固定的 CPython 3.14.6 Windows x64 运行时和带 wheel 哈希的依赖锁。先从仓库根目录建立新环境，再运行隔离的合成测试：
 

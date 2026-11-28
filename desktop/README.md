@@ -1,5 +1,7 @@
 # Masurca Regulus 桌面应用
 
+安装到新电脑、从已有便携包启动或从源码打包，请从 [Windows 单机部署指南](../docs/deployment.md) 开始。下文保留桌面实现与各阶段的验收记录。
+
 2026-11-08：星枢仪原型已获用户验收，生产 tokens、Ag/Ap 组件和真实 demo 先完成复核，再接入现有业务并通过 root 业务验收。指挥台、环境与存档、GM 工作台、观测与诊断统一使用四项水平导航；独立诊断与游戏服务保持分开。根 `MasurcaRegulus.exe` 已更新，真实游戏启动/正常退出和最终包服务启停已验。[组件与迁移说明](../docs/frontend-redesign/component-migration.md)、[验收记录](../docs/frontend-redesign/acceptance-and-migration.md)。
 
 2026-11-08：应用图标统一使用 Argon 原型的深底红环/天青菱形。SVG、512px PNG 和 16～256px 多尺寸 ICO 位于 `src/renderer/public/`；执行 `npm run icons:build` 重新生成，`npm run smoke:icons` 核对打包 EXE、根启动器与内嵌资源。`npm run smoke:redesign` 可复现设计组件及生产页面业务回归，布局检查使用 `node scripts/redesign-layout-smoke.mjs [预览服务URL]`。
