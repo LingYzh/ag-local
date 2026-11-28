@@ -464,7 +464,7 @@ def _validated_manifest_binding(context, contract: StageContract = DEFAULT_CONTR
             16010, 14016, 50006, 50016, 14512, 14514, 14516,
             58130, 58132, 58134, 58136, 58166, 44026,
             24030, 24032, 24034, 24036, 24038, 24062, 24064, 24066, 24068,
-            14110, 14122, 34110, 11081, 61048, 61050,
+            14110, 14122, 34110, 34114, 11081, 61048, 61050,
             45108, 45110, 45004, 45006, 44010, 44012, 59002, 59006,
             49002, 49004, 49006, 49008, 49016, 49024,
             18010, 18012, 18014, 18016, 18018, 18020, 18022, 18024, 18026, 18028, 18030, 18032,
@@ -476,8 +476,15 @@ def _validated_manifest_binding(context, contract: StageContract = DEFAULT_CONTR
                          89018, 89030, 89434, 89804, 89016, 89022, 89028, 89034,
                          89432, 89436, 89802, 89806, 89014, 89026)
         season_tip_core = (*original_core, 89036, 89038, 89438)
+        # These three published manifests predate admission of 34114. Keep
+        # their exact tuples in step with local_service_binding's upgrade path.
+        historical_core = tuple(command for command in original_core if command != 34114)
+        historical_season = (*historical_core, 89036, 89038, 89438)
         allowed_authentication_handlers = (
             expected_authentication_handlers,
+            historical_core,
+            historical_season,
+            (*historical_season, 88212, 23012),
             (*expected_authentication_handlers, *core_additions),
             (*expected_authentication_handlers, *core_additions, 75006, 75010, 75012),
             (*expected_authentication_handlers, *core_additions, 75006, 75010, 75012,

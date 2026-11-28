@@ -10,6 +10,24 @@ def tx(kind, target, request=None):
 
 
 class ChapterMapTests(unittest.TestCase):
+    def test_imported_detector_statuses_and_clues_survive_map_updates(self):
+        detectors = [{'chapter_id': 10119, 'day': 0, 'status': status} for status in (1, 0)]
+        provider = {'map_info': [{'map_id': 2, 'clue_list': [3190101, 3190102]}],
+                    'detector_info': detectors}
+        clears = [1031900, 1031928, 1031901, 1031929, 1031930, 1031902, 1031931]
+        values = {24029: provider, 24009: {'user_chapter_list': [
+            {'id': stage, 'clear_times': 1} for stage in clears]}}
+        pending = c19.Projector({24029: {'detector_info': [detectors[1]]}})
+        self.assertEqual(pending._state['days'], [])
+        p = c19.Projector(values)
+        p.apply(tx('chapter19_scan', 2), {}, values, {}, {})
+        p.apply(tx('chapter19_day', 2), {}, values, {}, {})
+        saved = p.payload()
+        self.assertEqual(saved['detector_info'], detectors + [{'chapter_id': 10119, 'day': 1, 'status': 1}])
+        self.assertEqual(next(r['clue_list'] for r in saved['map_info'] if r['map_id'] == 2), [3190101, 3190102])
+        self.assertEqual(c19.Projector({24029: saved}).payload(), saved)
+        self.assertEqual(provider['detector_info'], detectors)
+
     def test_detector_gates_and_persisted_selection(self):
         values = {24009: {'user_chapter_list': []}}
         p = c19.Projector(values)
@@ -102,9 +120,9 @@ class ChapterMapTests(unittest.TestCase):
                 frames = game.handle(ClientFrame(10200, 0, 0, b'', 8)); game.responses_sent(frames)
                 self.assertIn(24029, [f.command for f in frames])
                 self.assertIn(24061, [f.command for f in frames])
-                def request(command, index, payload):
+                def request(command, index, payload, marker=8):
                     body = plan._codec.encode(f'p24_pb.cs_{command}', payload)
-                    result = game.handle(ClientFrame(command, index, 0, body, 8)); game.responses_sent(result)
+                    result = game.handle(ClientFrame(command, index, 0, body, marker)); game.responses_sent(result)
                     return result
                 before = plan._settings_store.backend.revision
                 original_encode = plan._codec.encode
@@ -124,8 +142,17 @@ class ChapterMapTests(unittest.TestCase):
                 self.assertEqual(plan._settings_store.backend.revision, before)
                 scanned = request(24030, 2, {'map_id': 2})
                 self.assertIn(101, plan._codec.decode('p24_pb.sc_24031', scanned[-1].body)['location_id_list'])
-                collected = request(24032, 3, {'location_id': 101})
+                pushes_before = game._auxiliary_push_count
+                collected = request(24032, 0, {'location_id': 101}, marker=7)
+                self.assertEqual([(f.command, f.index) for f in collected], [(24033, 0)])
+                self.assertEqual(game._last_request_index, 2)
+                self.assertEqual(game._auxiliary_push_count, pushes_before + 1)
                 clue = plan._codec.decode('p24_pb.sc_24033', collected[-1].body)['clue_location']['clue_id']
+                revision = plan._settings_store.backend.revision
+                for idx, marker in ((0, 7), (3, 8)):
+                    duplicate = request(24032, idx, {'location_id': 101}, marker=marker)
+                    self.assertEqual(duplicate[-1].body, collected[-1].body)
+                    self.assertEqual(plan._settings_store.backend.revision, revision)
                 projector, own, map_values = c19._candidate(plan, plan._settings_store.snapshot(), v2, ns['NOW'])
                 projector.preview(tx('chapter_map_move', 4080110103), own, map_values)
                 moved = request(24064, 4, {'new_location': 4080110103})
@@ -260,6 +287,12 @@ class ChapterMapTests(unittest.TestCase):
                 game, _broker = ns['auth'].authenticate(plan, session)
                 frames = game.handle(ClientFrame(10200, 0, 0, b'', 8)); game.responses_sent(frames)
                 plan._battle_sessions = BattleSessions(lambda owner: owner is game)
+                def chapter_rows(frames):
+                    return {row['id']: row['clear_times'] for frame in frames if frame.command == 24009
+                            for row in plan._codec.decode('p24_pb.sc_24009', frame.body)['user_chapter_list']}
+                visible = chapter_rows(frames)
+                self.assertEqual(visible[1031900], 0)
+                self.assertNotIn(1031928, visible)
                 plan._battle_udp_port = 38004
                 index = 0
                 def request(command, payload):
@@ -305,6 +338,9 @@ class ChapterMapTests(unittest.TestCase):
                         plan._battle_sessions.accept_report(peer, PrologueReport(
                             battle_id, session.user_id, 1, 100000, (24, 34), (9997, 1), 0))
                     settled = request(54032, {'battle_id': battle_id})
+                    if stage in (1031900, 1031901):
+                        following = {1031900: 1031928, 1031901: 1031929}[stage]
+                        self.assertEqual(chapter_rows(settled)[following], 0)
                     battle_reply = plan._codec.decode('p54_pb.sc_54033', settled[-1].body)
                     self.assertEqual(battle_reply['result'], 0, stage)
                     self.assertEqual(battle_reply['battle_result']['all_drop_list'][0]['gain_list'],

@@ -50,6 +50,10 @@ OATH_RIGHTS = {
     1049: ((1049203, 2, 2939), (1049303, 3, 7202), (1049304, 3, 9017)),
     1095: ((1095203, 2, 2949), (1095206, 3, 7203), (1095207, 3, 9021)),
 }
+WEEKLY_WIN_KINDS = frozenset({
+    'weekly_normal_complete', 'weekly_black_zone_complete', 'weekly_black_zone_stage_complete',
+    'weekly_dream_normal_complete', 'weekly_boss_complete',
+})
 RENAME_COOLDOWN_SECONDS = 30 * 86400
 
 SOURCE_SHA256 = {

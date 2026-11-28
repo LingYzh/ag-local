@@ -1,4 +1,5 @@
 """Synthetic SQLite signup: real days only, shared hero acquisition and receipt."""
+from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -103,6 +104,62 @@ class NewbieSignSqlTests(TestCase):
             self.assertEqual(plan._settings_store.backend.revision,revision)
         finally:
             plan._settings_store.close()
+
+    def test_free_passport_track_does_not_count_as_the_first_paid_pass_purchase(self):
+        source = Path('qa/resume-20261110/policy10_sql_qa.py').read_text(encoding='utf-8').split('cases = []')[0]
+        source = source.replace('OUT.mkdir()', 'pass').replace(
+            'h09_state_parts.StateParts._check_aliases = debug_check','pass').replace('auth.NOW = NOW','pass')
+        ns = {'__name__':'newbie_free_passport_fixture'}
+        exec(compile(source,'newbie_free_passport_fixture','exec'),ns)
+        temp = TemporaryDirectory(); self.addCleanup(temp.cleanup); ns['OUT'] = Path(temp.name)
+        old = ns['auth'].NOW; self.addCleanup(setattr,ns['auth'],'NOW',old); ns['auth'].NOW = ns['NOW']
+        original = account._build_fresh_save
+        def fixture(*args, **kwargs):
+            built = original(*args, **kwargs)
+            values = {row['command']:row['values'] for row in built['seed']['records']}
+            recharge = account._fresh_minimum(plan_codec, 'p59_pb.newbie_recharge_reward_net_rec')
+            recharge['first_battlepass_reward']['first_battlepass_reward'] = 1
+            values[59001]['newbie_recharge_reward'] = recharge
+            values[34031].update(pay_level=0, is_start=1,
+                                 start_timestamp=ns['NOW'] - 10,
+                                 end_timestamp=ns['NOW'] + 86400,
+                                 next_refresh_timestamp=ns['NOW'] + 86401)
+            seed = account.fresh_digest(built['seed'])
+            built['navigation']['seed_sha256'] = seed
+            built['navigation']['backhome_details']['seed_sha256'] = seed
+            built['progression']['seed_sha256'] = seed
+            return built
+        from v5_server.network.codec import Codec
+        from v5_server.business.h06_session import SCHEMA_SHA256
+        schema = Path('v5_server/artifacts/app307-resource321-static/schema.json').read_bytes()
+        plan_codec = Codec(schema, SCHEMA_SHA256)
+        with patch.object(account, '_build_fresh_save', side_effect=fixture):
+            path, _, inputs, config = ns['prepare'](True)
+            plan, session = ns['auth'].make_plan(inputs, config, path / 'save.sqlite3')
+        try:
+            game, _ = ns['auth'].authenticate(plan, session)
+            init = game.handle(ClientFrame(10200, 0, 0, b'', 8)); game.responses_sent(init)
+            status_body = plan._codec.encode('p34_pb.cs_34030', {})
+            status = game.handle(ClientFrame(34030, 1, init[-1].server_index, status_body, 8))
+            game.responses_sent(status)
+            self.assertEqual(plan._codec.decode('p34_pb.sc_34031', status[-1].body)['pay_level'], 201)
+
+            revision = plan._settings_store.backend.revision
+            balances = deepcopy(plan._sqlite_runtime.role_state['balances'])
+            paid_body = plan._codec.encode('p59_pb.cs_59006', {'type':3,'reward_type':0})
+            paid = game.handle(ClientFrame(59006, 2, status[-1].server_index, paid_body, 8))
+            game.responses_sent(paid)
+            paid_response = plan._codec.decode('p59_pb.sc_59007', paid[-1].body)
+            self.assertEqual(paid_response['result'], 2)
+            self.assertEqual(paid_response.get('reward_list', []), [])
+            self.assertEqual(plan._settings_store.backend.revision, revision)
+            self.assertEqual(plan._sqlite_runtime.role_state['balances'], balances)
+            role_head = plan._settings_store.backend.heads['role']
+            rows = plan._settings_store.backend.read_history(role_head, 0, role_head.count)
+            self.assertFalse(any(row['kind'] == 'newbie_paid_claim' and row['target_id'] == 3
+                                 for row in rows))
+        finally:
+            game.close(); plan._settings_store.close()
 
     def test_first_hero_failure_atomic_retry_day_and_cold(self):
         source = Path('qa/resume-20261110/policy10_sql_qa.py').read_text(encoding='utf-8').split('cases = []')[0]

@@ -5,6 +5,7 @@ import type { ClientInventory } from './client-contracts';
 import type { LocalGameStatus } from './local-game-contracts';
 import type { LocalClientStatus } from './local-client-contracts';
 import type { GmReceipt, GmSendRequest, GmView } from './gm-contracts';
+import type { GmOrderCatalog, GmOrderReceipt, GmOrderRequest } from './gm-order-contracts';
 import type { RequestLogPage, RequestLogQuery } from './request-log-contracts';
 
 export const CONTROL_VERSION = 1 as const;
@@ -82,6 +83,7 @@ export interface DesktopBridge {
     getSaveInventory(): Promise<Result<SaveInventory>>;
     gmView(): Promise<Result<GmView>>;
     gmSend(request: GmSendRequest): Promise<Result<GmReceipt>>;
+    gmOrder(request: GmOrderRequest): Promise<Result<GmOrderCatalog | GmOrderReceipt>>;
 }
 
 export type WorkerCommand = 'status' | 'inspect' | 'inventory' | 'shutdown';
@@ -141,5 +143,6 @@ export const IPC_CHANNELS = {
     backupClear: 'ap:backup:clear',
     saveInventory: 'ap:save:inventory',
     gmView: 'ap:gm:view',
-    gmSend: 'ap:gm:send'
+    gmSend: 'ap:gm:send',
+    gmOrder: 'ap:gm:order'
 } as const;

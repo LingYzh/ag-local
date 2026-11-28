@@ -193,12 +193,15 @@ def _period_for_task(timestamp: int, task_id: int) -> tuple[str, str]:
         return "permanent", "forever"
     if task_type in (tasks.DAILY_TASK_TYPE, tasks.PASSPORT_DAILY_TASK_TYPE):
         return "daily", tasks._daily_epoch(timestamp).isoformat()
+    if task_id in tasks.PASSPORT_SEASON_TASK_IDS:
+        return "passport-season", tasks._weekly_epoch(timestamp).isoformat()
     if task_type in tasks.WEEKLY_TASK_TYPES:
         return "weekly", tasks._weekly_epoch(timestamp).isoformat()
     _fail("task-period-unsupported")
 
 
 _NO_RECEIPT_SPECIAL_CASES = {
+    "big_month_card_purchase": "native currency debit and 34101 entitlement activation without a reward receipt",
     "newbie_first_purchase_notice_clear": "first-purchase-notice-read-without-reward",
     "profile_expiry_notice_ack_v1": "per-kind-expired-profile-notice-ack-without-reward",
     'profile_timed_expire_v1': 'profile-selection-expiry-without-reward',
@@ -575,6 +578,14 @@ def _role_receipts(transaction: dict, source: tuple[str, int], *, origin: str,
         return _result_for(event_results, source, kind, family)
 
     try:
+        if kind == 'local_product_order':
+            from .h09_local_orders import receipt_from_transaction, validate_transaction
+            validate_transaction(transaction)
+            order_id = transaction['request']['order_id']
+            receipt = receipt_from_transaction(transaction)
+            put('local_product_order', ['local_product_order', order_id],
+                deepcopy(transaction['request']), receipt)
+            return
         if kind == 'profile_timed_expire_v1':
             from .h09_profile_expiry import validate_intent
             validate_intent(transaction)
@@ -1867,6 +1878,13 @@ def extract_validated_legacy(state: Any, *, seed: Any,
             except ValueError:
                 _unsupported(report, source=source, kind=kind, reason='mainline-instance-pair-invalid')
                 continue
+        if kind == 'pt_scroll_mainline_clear':
+            from . import h09_pt_scroll
+            try:
+                h09_pt_scroll.validate_mainline_chain(role, index)
+            except ValueError:
+                _unsupported(report, source=source, kind=kind, reason='pt-mainline-pair-invalid')
+                continue
         if kind == 'hero_proficiency':
             from v5_server.business.h07_role_transactions import validate_proficiency_pair
             try:
@@ -1991,12 +2009,28 @@ def extract_transaction_batch(appended: Any, *, role_results: Any = None,
             except ValueError:
                 _unsupported(report, source=source, kind='mainline_instance_reward', reason='mainline-instance-pair-invalid')
                 continue
+        if transaction.get('kind') == 'pt_scroll_mainline_clear':
+            from . import h09_pt_scroll
+            try:
+                h09_pt_scroll.validate_mainline_chain(role_rows, index)
+            except ValueError:
+                _unsupported(report, source=source, kind='pt_scroll_mainline_clear',
+                             reason='pt-mainline-pair-invalid')
+                continue
         if transaction.get('kind') == 'hero_proficiency':
             from v5_server.business.h07_role_transactions import validate_proficiency_pair
             try:
                 validate_proficiency_pair(role_rows[index - 2] if index > 1 else None, transaction)
             except ValueError:
                 _unsupported(report, source=source, kind='hero_proficiency', reason='hero-proficiency-battle-invalid')
+                continue
+        if transaction.get('kind') == 'local_product_order':
+            from .h09_local_orders import validate_pair
+            try:
+                validate_pair(role_rows[index - 2] if index > 1 else None, transaction)
+            except ValueError:
+                _unsupported(report, source=source, kind='local_product_order',
+                             reason='local-order-coupon-pair-invalid')
                 continue
         _role_receipts(transaction, source, origin="mutation",
                        event_results=results, event_proofs=proofs,
@@ -2067,6 +2101,7 @@ def extract_transaction_batch(appended: Any, *, role_results: Any = None,
 # Exact receipt families have narrow extractors. Other business kinds must be
 # listed in an explicit no-receipt policy or an explicit unsupported table.
 _RECEIPT_FAMILY_BY_KIND = {
+    'local_product_order': 'local_product_order',
     'idol_rank_claim': 'idol_rank_claim',
     'skin_limited_draw': 'skin_limited_draw',
     'oath_limited_draw': 'oath_limited_draw',
@@ -2183,7 +2218,8 @@ _NO_RECEIPT_GROUPS = {
         "weekly_mode_select", "weekly_boss_reset", "weekly_boss_select", "weekly_boss_team",
         "weekly_normal_select", "weekly_normal_read", "weekly_normal_begin", "weekly_normal_complete",
         "weekly_dream_normal_begin", "weekly_dream_normal_complete", "weekly_dream_normal_reset",
-        "passport_period_adopt", "passport_period_rollover",
+        "passport_period_adopt", "passport_period_rollover", "passport_period_free_track",
+        "passport_local_entitlement",
         "weekly_black_zone_select", "profile_background", "profile_bubble",
         "profile_nickname", "profile_birthday",
         "profile_frame", "profile_heroes", "profile_icon", "profile_sign",
@@ -2200,6 +2236,7 @@ _NO_RECEIPT_GROUPS = {
         "equip_plan_save", "equip_plan_save_common", "formation_battle", "formation_current_save", "formation_delete", "formation_multi_chess",
         "formation_save", "story_chat_break", "story_chat_choice", "story_chat_icon",
         "story_chat_read", "hall_interaction", "achievement_story_read", "polyhedron_redpoint",
+        "pt_scroll_mainline_clear",
         "draw_new_tag_read", "draw_up_select", "shop_read_mark", "transition_skill_save",
         "dorm_hero_lock", "dorm_hero_skin", "dance_diy_sequence_delete", "dance_diy_sequence_save",
         "rogue_collection_view", "letter_read_mark", "accumulate_sign_open",

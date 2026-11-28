@@ -24,6 +24,7 @@ from v5_server.business import h07_station_shop as shop_rules
 from v5_server.business import h07_mail_attachments as mail_rules
 from v5_server.business import h07_character_growth as growth_rules
 from v5_server.business import h07_passport as passport_rules
+from v5_server.business import h09_local_orders as local_order_rules
 from v5_server.business import h07_client_guides as guide_rules
 from v5_server.business import h07_gear_rpc as gear_rules
 from v5_server.business import h07_mimir_plans as mimir_plan_rules
@@ -138,6 +139,7 @@ RULES_SHA256 = sha256(json.dumps(
      "equip_unload_all": equipment_rules.EQUIP_UNLOAD_ALL_RULES_SHA256,
      "weak_guides": guide_rules.RULES_SHA256,
      "item_grants": item_grant_rules.RULES_SHA256,
+     "local_orders": local_order_rules.RULES_SHA256,
      "wallet_wire_maximum": {"15009": 0x7FFFFFFF, "17009": _UINT32_MAX},
      "gear": {module.__name__: module.RULES_SHA256 for module in gear_rules.modules()}},
     sort_keys=True, separators=(",", ":"), ensure_ascii=True,
@@ -177,7 +179,10 @@ def _rogue_achievement_rows(provider):
     return sorted(result, key=lambda row: row['id'])
 
 
-_PROFICIENCY_BATTLES = frozenset({'chapter_mainline_clear', 'resource_battle', 'equip_battle', 'joint_battle'})
+_PROFICIENCY_BATTLES = frozenset({
+    'chapter_mainline_clear', 'resource_battle', 'equip_battle', 'joint_battle',
+    core_normal.KIND, core_challenge.KIND,
+})
 
 
 def validate_proficiency_transaction(tx):
@@ -197,28 +202,74 @@ def validate_proficiency_transaction(tx):
         _fail('hero-proficiency-invalid')
 
 
-def validate_proficiency_pair(battle, tx):
+def validate_proficiency_pair(battle, tx, *, core_normal_state=None):
     validate_proficiency_transaction(tx)
     if type(battle) is not dict or battle.get('kind') not in _PROFICIENCY_BATTLES:
         _fail('hero-proficiency-battle-invalid')
     request = battle.get('request')
-    if (type(request) is not dict or battle['kind'] != tx['request']['battle_kind']
-            or battle.get('target_id') != tx['target_id'] or battle.get('timestamp') != tx['timestamp']
-            or request.get('battle_id') != tx['request']['battle_id']
-            or request.get('hero_ids') != tx['request']['hero_ids']
-            or (1 if battle['kind'] == 'chapter_mainline_clear' else request.get('battle_times')) != tx['request']['battle_times']
-            or (battle['kind'] == 'chapter_mainline_clear' and request.get('outcome') != 1)):
+    kind = battle['kind']
+    paired = tx['request']
+    if (type(request) is not dict or kind != paired['battle_kind']
+            or battle.get('target_id') != tx['target_id'] or battle.get('timestamp') != tx['timestamp']):
+        _fail('hero-proficiency-battle-invalid')
+    if kind in (core_normal.KIND, core_challenge.KIND):
+        body = request.get('body')
+        expected_action = 'result' if kind == core_normal.KIND else 'settle'
+        expected_outcome = 1 if kind == core_normal.KIND else 'clear'
+        if (request.get('action') != expected_action or type(body) is not dict
+                or body.get('battle_id') != paired['battle_id']
+                or body.get('outcome') != expected_outcome
+                or paired['battle_times'] != 1):
+            _fail('hero-proficiency-battle-invalid')
+        if kind == core_challenge.KIND:
+            if body.get('hero_ids') != paired['hero_ids']:
+                _fail('hero-proficiency-battle-invalid')
+        elif body.get('hero_ids') is not None and body.get('hero_ids') != paired['hero_ids']:
+            _fail('hero-proficiency-battle-invalid')
+        if kind == core_normal.KIND and core_normal_state is not None:
+            resolution = core_normal_state.get('last_resolution')
+            if (type(resolution) is not dict or resolution.get('battle_id') != paired['battle_id']
+                    or resolution.get('outcome') != expected_outcome
+                    or resolution.get('hero_ids') != paired['hero_ids']):
+                _fail('hero-proficiency-battle-invalid')
+        return
+    if (request.get('battle_id') != paired['battle_id']
+            or request.get('hero_ids') != paired['hero_ids']
+            or (1 if kind == 'chapter_mainline_clear' else request.get('battle_times')) != paired['battle_times']
+            or (kind == 'chapter_mainline_clear' and request.get('outcome') != 1)):
         _fail('hero-proficiency-battle-invalid')
 
 
-def proficiency_transaction(battle):
+def proficiency_transaction(battle, *, hero_ids=None):
     request = battle.get('request', {})
-    if battle.get('kind') not in _PROFICIENCY_BATTLES or not request.get('hero_ids'):
+    kind = battle.get('kind')
+    if kind in (core_normal.KIND, core_challenge.KIND):
+        body = request.get('body') if type(request) is dict else None
+        action = 'result' if kind == core_normal.KIND else 'settle'
+        outcome = 1 if kind == core_normal.KIND else 'clear'
+        if (request.get('action') != action or type(body) is not dict
+                or body.get('outcome') != outcome):
+            return None
+        if kind == core_challenge.KIND:
+            battle_heroes = body.get('hero_ids')
+            if hero_ids is not None and hero_ids != battle_heroes:
+                return None
+            hero_ids = battle_heroes
+        elif hero_ids is None:
+            hero_ids = body.get('hero_ids')
+        battle_id = body.get('battle_id')
+        battle_times = 1
+    elif kind in _PROFICIENCY_BATTLES:
+        hero_ids = request.get('hero_ids')
+        battle_id = request.get('battle_id')
+        battle_times = 1 if kind == 'chapter_mainline_clear' else request.get('battle_times')
+    else:
+        return None
+    if not hero_ids:
         return None
     tx = {'kind': 'hero_proficiency', 'target_id': battle['target_id'], 'items': [],
           'timestamp': battle['timestamp'], 'request': {'battle_kind': battle['kind'],
-          'battle_id': request['battle_id'], 'hero_ids': list(request['hero_ids']),
-          'battle_times': 1 if battle['kind'] == 'chapter_mainline_clear' else request['battle_times']}}
+          'battle_id': battle_id, 'hero_ids': list(hero_ids), 'battle_times': battle_times}}
     validate_proficiency_pair(battle, tx)
     return tx
 
@@ -332,7 +383,8 @@ def allowed_role_targets(own):
 
 def project_role_transactions(values, settings, now, balances, sources, *, navigation_catalog=None,
                               provider_overlays=None, checkpoint=None, provider_commands=None,
-                              private_projectors=None, transition_observer=None, checkpoint_only=False):
+                              private_projectors=None, transition_observer=None, checkpoint_only=False,
+                              mainline_store=None):
     """Return a fresh own-account value, inventory, and per-row derived rewards."""
     balances, sources = dict(balances), dict(sources)
     initial_balances, initial_sources = dict(balances), dict(sources)
@@ -434,6 +486,7 @@ def project_role_transactions(values, settings, now, balances, sources, *, navig
             else:
                 observation_trace = task_rules.TaskObservationTrace()
 
+    from v5_server.business.h08_oath_story_read_rules import WEEKLY_WIN_KINDS
     from v5_server.business import h09_warchess
     if any(type(tx) is dict and tx.get('kind') in h09_warchess.TRANSACTION_KINDS
            for tx in getattr(ledger, 'pending', ())):
@@ -477,6 +530,9 @@ def project_role_transactions(values, settings, now, balances, sources, *, navig
             from v5_server.business.h08_chapter_v2_map import validate_advance_chain
             validate_advance_chain(ledger[transaction_position - 3] if transaction_position > 2 else None,
                 ledger[transaction_position - 2] if transaction_position > 1 else None, transaction)
+        if transaction.get('kind') == 'pt_scroll_mainline_clear':
+            from . import h09_pt_scroll
+            h09_pt_scroll.validate_mainline_chain(ledger, transaction_position)
         if (transaction.get('kind') == 'chapter_mainline_clear'
                 and transaction.get('target_id') == 1030106
                 and transaction.get('request', {}).get('first_clear') is True):
@@ -502,7 +558,14 @@ def project_role_transactions(values, settings, now, balances, sources, *, navig
         if transaction.get('kind') == 'hero_proficiency':
             if transaction_position < 2:
                 _fail('hero-proficiency-battle-invalid')
-            validate_proficiency_pair(ledger[transaction_position - 2], transaction)
+            preceding = ledger[transaction_position - 2]
+            core_normal_state = None
+            if type(preceding) is dict and preceding.get('kind') == core_normal.KIND:
+                owner = gear_projectors.get(core_normal.REPLAY_KEY)
+                core_normal_state = getattr(owner, '_state', None)
+                if not isinstance(owner, core_normal.Projector) or type(core_normal_state) is not dict:
+                    _fail('hero-proficiency-battle-invalid')
+            validate_proficiency_pair(preceding, transaction, core_normal_state=core_normal_state)
             timestamp = transaction['timestamp']
             if timestamp > now or timestamp < prior_time:
                 _fail('role-transaction-time-invalid')
@@ -623,6 +686,13 @@ def project_role_transactions(values, settings, now, balances, sources, *, navig
                 gear_values = gear_rules.replay_provider_values(values, selected)
             else:
                 gear_values = gear_rules.replay_provider_values(values, gear_projectors)
+            if transaction['kind'] in {
+                    'pt_scroll_login', 'pt_scroll_battle', 'pt_scroll_ticket_claim',
+                    'pt_scroll_mainline_clear'}:
+                if mainline_store is not None:
+                    from . import h09_pt_scroll
+                    gear_values = h09_pt_scroll.with_mainline_clear_context(
+                        gear_values, mainline_store, timestamp, transaction_position)
             if transaction['kind'] == 'return_resource_retrieve' and 'credit_task' in transaction['request']:
                 task = task_projector.tasks.get(60401)
                 if (not task or not task['complete_flag'] or task['expired_timestamp'] != transaction['request']['window_end']):
@@ -639,7 +709,7 @@ def project_role_transactions(values, settings, now, balances, sources, *, navig
                 "relation_story_reward",
                 "newbie_level_reward",
                 "activity_point_reward",
-                "skin_story_reward", "draw_execute", "big_month_card_daily", "resident_music_claim", "weekly_normal_claim", "weekly_dream_normal_claim", "newbie_sign_claim", "newbie_paid_claim", "dorm_open", "dorm_deploy", "dorm_recall", "dorm_gift", "dorm_layout_save", "dorm_template_mutation", "dorm_room_positions",
+                "skin_story_reward", "draw_execute", "big_month_card_daily", "big_month_card_purchase", "resident_music_claim", "weekly_normal_claim", "weekly_dream_normal_claim", "newbie_sign_claim", "newbie_paid_claim", "dorm_open", "dorm_deploy", "dorm_recall", "dorm_gift", "dorm_layout_save", "dorm_template_mutation", "dorm_room_positions",
                 *h09_warchess.TRANSACTION_KINDS,
                 *polyhedron_rules.TRANSACTION_KINDS,
                 *rogue_card_rules.TRANSACTION_KINDS,
@@ -1063,6 +1133,8 @@ def project_role_transactions(values, settings, now, balances, sources, *, navig
                                         'resource_battle', 'equip_battle', 'joint_battle',
                                         'hero_fragment_unlock', 'dorm_deploy', 'dorm_gift'}:
                 observe_oath(transaction)
+            elif transaction['kind'] in WEEKLY_WIN_KINDS and 'oath_hero_ids' in transaction['request']:
+                observe_oath(transaction)
             if transaction['kind'] == 'chip_unlock':
                 from v5_server.business import h08_achievement
                 achievement_key = h08_achievement.PROVIDER_COMMAND
@@ -1205,7 +1277,8 @@ def project_role_transactions(values, settings, now, balances, sources, *, navig
         elif transaction.get("kind") == "weapon_one_key":
             fields |= {"level", "breakthrough_times"}
         elif transaction.get("kind") in ("task_instance_reward", "task_provider_reward",
-                                          *passport_rules.PERIOD_TRANSACTION_KINDS):
+                                          *passport_rules.PERIOD_TRANSACTION_KINDS,
+                                          "local_product_order"):
             fields |= {"request"}
         elif (transaction.get("kind") == "task_reward"
               and type(transaction.get("target_id")) is int
@@ -1220,6 +1293,36 @@ def project_role_transactions(values, settings, now, balances, sources, *, navig
             _fail("role-transaction-time-invalid")
         prior_time = timestamp
         target_id, kind, items = transaction["target_id"], transaction["kind"], transaction["items"]
+        if kind == "local_product_order":
+            local_order_rules.validate_pair(
+                ledger[transaction_position - 2] if transaction_position > 1 else None,
+                transaction,
+            )
+            coupon_item = transaction["request"]["coupon_item_id"]
+            if coupon_item == 41720:
+                current = balances.get(41720, 0)
+                if current < 1 or sources.get(41720) not in (None, 17009):
+                    _fail("local-order-coupon-insufficient")
+                balances[41720] = current - 1
+                sources[41720] = 17009
+            from v5_server.business import h08_item_grants
+            gear_values = gear_rules.replay_provider_values(values, gear_projectors)
+            gear_values = gear_rules.preview_values_with_balances(gear_values, balances, sources)
+            granted = h08_item_grants.grant_rewards(own, gear_values, items, timestamp)
+            own = granted.own
+            for command, provider in granted.provider_updates.items():
+                gear_projectors[command] = gear_rules._GrantedProvider(command, provider)
+            for item_id, amount in granted.wallet_rewards.items():
+                source = granted.wallet_sources[item_id]
+                if item_id in sources and sources[item_id] != source:
+                    _fail("local-order-wallet-namespace-conflict")
+                current = balances.get(item_id, 0)
+                if current > _UINT32_MAX - amount:
+                    _fail("local-order-wallet-overflow")
+                balances[item_id] = current + amount
+                sources[item_id] = source
+            row_rewards.append(deepcopy(items))
+            continue
         if kind == 'newbie_task_observation':
             if task_projector is None:
                 task_projector = task_rules.TaskProjector(values)
@@ -1262,6 +1365,14 @@ def project_role_transactions(values, settings, now, balances, sources, *, navig
             passport_proof_values = ({'balances': deepcopy(balances), 'sources': deepcopy(sources)}
                                      if passport_before is not None else None)
             row_rewards.append(passport_projector.apply(transaction, balances, sources))
+            if kind == 'passport_period_adopt':
+                if task_projector is None:
+                    task_projector = task_rules.TaskProjector(values)
+                task_projector._ensure_passport_season_tasks()
+            elif kind == 'passport_period_rollover':
+                if task_projector is None:
+                    task_projector = task_rules.TaskProjector(values)
+                task_projector._reset_passport_season_tasks()
             if passport_before is not None:
                 transition_observer(transaction_position, transaction, passport_before,
                                     deepcopy(passport_projector), passport_proof_values)
@@ -1306,7 +1417,6 @@ def project_role_transactions(values, settings, now, balances, sources, *, navig
                 h08_item_grants.validate_task_provider_transaction(transaction)
             elif provider_rows:
                 _fail('task-provider-transaction-required')
-            task_rules.validate_claim_period(values, timestamp, task_id=target_id)
             if task_projector is None:
                 task_projector = task_rules.TaskProjector(values)
             if target_id in task_rules._draw_regression_tasks.TASK_IDS:
@@ -1322,6 +1432,7 @@ def project_role_transactions(values, settings, now, balances, sources, *, navig
                     _fail("draw-regression-reward-window-invalid")
             rewards, _progress = task_projector.claim_task(
                 {"id": target_id, "timestamp": timestamp}, balances, sources,
+                passport_owner=passport_projector,
             )
             if instance_rows:
                 gear_values = gear_rules.replay_provider_values(values, gear_projectors)

@@ -7,6 +7,7 @@ from cloned providers.
 """
 from __future__ import annotations
 
+from v5_server.network.framing import server_window_end
 from v5_server.business.h07_gear_rpc import clone_provider_value as deepcopy
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -947,14 +948,14 @@ def _shop_rpc_frames(
     event_code: str,
 ) -> tuple:
     """Prepare the complete push/reply batch before atomically saving intents."""
-    from v5_server.business.h07_account_snapshot import InitializationError, MAX_SERVER_INDEX
+    from v5_server.business.h07_account_snapshot import InitializationError
     from v5_server.business.h07_settings_store import SettingsStoreError
     from v5_server.network.codec import CodecError
 
     ordered = [(*entry, 0) for entry in (before or [])]
     ordered.append((20013, "p20_pb.sc_20013", response_values, frame.index))
     server_index = connection._next_server_index
-    if server_index + len(ordered) - 1 > MAX_SERVER_INDEX:
+    if server_index + len(ordered) - 1 > server_window_end(connection._last_ack):
         connection._reject(frame.command, "server-index-exhausted")
     try:
         prepared = []

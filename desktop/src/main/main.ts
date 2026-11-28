@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { IPC_CHANNELS } from '../shared/contracts';
 import type { Result } from '../shared/contracts';
 import { normalizeGmSendRequest } from '../shared/gm-contracts';
+import { normalizeGmOrderRequest } from '../shared/gm-order-contracts';
 import { normalizeRequestLogQuery } from '../shared/request-log-contracts';
 import { fault } from '../shared/validation';
 import { isBundleResource, isTrustedRenderer } from './security';
@@ -227,6 +228,20 @@ function registerBridge(): void {
             closeGuard.assertOpen();
             const request = normalizeGmSendRequest(args[0]);
             return { ok: true, value: await gameService().gmSend(request) };
+        } catch (error) {
+            return { ok: false, error: fault(error) };
+        }
+    });
+    ipcMain.handle(IPC_CHANNELS.gmOrder, async (event, ...args): Promise<Result<unknown>> => {
+        if (!window || event.sender !== window.webContents || args.length !== 1
+            || !isTrustedRenderer(event.senderFrame?.url ?? '', expectedUrl,
+                event.senderFrame === window.webContents.mainFrame)) {
+            return { ok: false, error: { code: 'IPC_FORBIDDEN', detail: 'Only the local main frame may use the desktop bridge' } };
+        }
+        try {
+            closeGuard.assertOpen();
+            const request = normalizeGmOrderRequest(args[0]);
+            return { ok: true, value: await gameService().gmOrder(request) };
         } catch (error) {
             return { ok: false, error: fault(error) };
         }

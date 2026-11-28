@@ -78,7 +78,7 @@ for task_id, row in TASK_ROWS.items():
 CONFIG_SHA256 = PT_SCROLL_CATALOG_SHA256
 DROP_SHA256 = PT_SCROLL_DROPS_SHA256
 ASSIGNMENT_SHA256 = PT_SCROLL_ASSIGNMENTS_SHA256
-RULES_DOCUMENT = {
+LEGACY_RULES_DOCUMENT = {
     "upstream": "v5.0.6@3957bec5",
     "local_period": [LOCAL_ACTIVITY_ID, "calendar month at 05:00 UTC+8 when no captured period is open"],
     "config_sha256": CONFIG_SHA256,
@@ -102,8 +102,17 @@ RULES_DOCUMENT = {
     "ticket_clears_per_claim": 2,
     "equipment": "final-stage selected suit resolves to six-slot native prefab item IDs and shared item grant owner",
 }
+RULES_DOCUMENT = {
+    **LEGACY_RULES_DOCUMENT,
+    "task_events": {
+        **LEGACY_RULES_DOCUMENT["task_events"],
+        "401": "one successful clear of the exact configured mainline stage during the open PT activity window",
+    },
+}
+# Existing projector snapshots use the historical fingerprint. Keep that
+# replay key stable while exposing the corrected condition-401 meaning above.
 RULES_SHA256 = sha256(json.dumps(
-    RULES_DOCUMENT, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+    LEGACY_RULES_DOCUMENT, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
 ).encode("ascii")).hexdigest()
 
 
@@ -153,7 +162,6 @@ def task_events(transaction: object, _refunds: object = None) -> dict[int, int]:
             for row in group:
                 if type(row) is dict and type(row.get("id")) is int and type(row.get("num")) is int:
                     reward_totals[row["id"]] = reward_totals.get(row["id"], 0) + row["num"]
-    heroes = set(request.get("hero_ids", []))
     result = {}
     for task_id, task in TASKS_BY_ACTIVITY.get(assignment_id, {}).items():
         condition, params = task["condition"], task.get("additional_parameter", [])
@@ -161,8 +169,9 @@ def task_events(transaction: object, _refunds: object = None) -> dict[int, int]:
             amount = reward_totals.get(params[0], 0)
         elif condition == 350 and type(params) is list and params and params[0] == stage_row["cost"][0]:
             amount = stage_row["cost"][1] * times
-        elif condition == 401 and type(params) is list and params and params[0] in heroes:
-            amount = times
+        # Condition 401 in this AssignmentCfg set names a mainline stage id,
+        # not a PT battle hero. Its accepted event is projected from the
+        # matching chapter_mainline_clear by h09_pt_scroll.Projector.
         elif condition == 410 and type(params) is list and params and params[0] == stage_row["stage_id"]:
             amount = times
         else:
@@ -205,7 +214,7 @@ def timed_material_rows(groups: object, activities: object, now: int,
             for (item_id, activity_id, expires), amount in sorted(totals.items())]
 
 
-__all__ = ["ASSIGNMENTS", "CATALOG", "DROP_CFG", "RULES_DOCUMENT", "RULES_SHA256",
+__all__ = ["ASSIGNMENTS", "CATALOG", "DROP_CFG", "LEGACY_RULES_DOCUMENT", "RULES_DOCUMENT", "RULES_SHA256",
            "TIMED_ITEM_ACTIVITY", "TIMED_ITEM_RULES",
            "STAGE_DESTS", "STAGE_IDS", "TASK_ACTIVITY_IDS", "TASK_ROWS",
            "TASKS_BY_ACTIVITY", "task_events", "timed_material_rows", "rotation", "is_open"]

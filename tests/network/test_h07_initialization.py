@@ -4,6 +4,7 @@ import hashlib
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 import sys
 import unittest
 from unittest.mock import patch
@@ -23,7 +24,7 @@ from v5_server.business.h06_session import (
 from v5_server.business.h07_initialization import (
     CURRENT_BUNDLE_SHA256,
     CURRENT_TUPLE,
-    MAX_GATEWAY_RELOGIN_REQUESTS,
+    RECENT_SESSION_EVENTS,
     HERO_ID,
     HERO_SKILL_IDS,
     ORIGIN,
@@ -1150,18 +1151,17 @@ class H07InitializationTests(unittest.TestCase):
             game.handle(self.stay_time_frame(ack=0))
         self.assertEqual(caught.exception.code, "unsupported-client-command")
 
-    def test_v3_stay_time_push_shares_the_per_connection_auxiliary_limit(self):
+    def test_v3_mixed_pushes_continue_past_the_old_limit(self):
         game = self.initialized_v3_game()
-        for _ in range(255):
-            self.assertEqual(game.handle(self.telemetry_frame(ack=0)), ())
-        self.assertEqual(game.handle(self.stay_time_frame(ack=0)), ())
-        self.assertEqual(game._auxiliary_push_count, 256)
+        telemetry = self.telemetry_frame(ack=0)
+        stay = self.stay_time_frame(ack=0)
+        for _ in range(1200):
+            self.assertEqual(game.handle(telemetry), ())
+            self.assertEqual(game.handle(stay), ())
+        self.assertEqual(game._auxiliary_push_count, 2400)
         self.assertEqual(game.events[-1].code, "local_stay_time_discarded")
-        with self.assertRaises(InitializationError) as caught:
-            game.handle(self.stay_time_frame(ack=0))
-        self.assertEqual(caught.exception.code, "auxiliary-push-limit-exceeded")
-        self.assertEqual(game._auxiliary_push_count, 256)
         self.assertNotIn("hallvisible", repr(game.events))
+        self.assertEqual(game.handle(self.skin_selection_frame(ack=11))[0].command, 14035)
 
     def test_v3_skin_rpc_rejects_out_of_scope_requests_and_does_not_commit_on_failure(self):
         cases = (
@@ -1255,18 +1255,16 @@ class H07InitializationTests(unittest.TestCase):
                 self.assertNotIn("PRIVATE_EVENT_SENTINEL", repr(game.events))
                 self.assertNotIn("PRIVATE_VALUE_SENTINEL", repr(game.events))
 
-    def test_v3_auxiliary_push_limit_is_256_per_connection(self):
+    def test_event_cursor_delivers_each_request_across_history_trimming(self):
         game = self.initialized_v3_game()
         frame = self.telemetry_frame(ack=0)
-        for _ in range(256):
+        cursor = game.event_cursor
+        for _ in range(1024):
             self.assertEqual(game.handle(frame), ())
-        self.assertEqual(game._auxiliary_push_count, 256)
-        self.assertEqual(sum(event.code == "local_telemetry_discarded" for event in game.events), 256)
-        with self.assertRaises(InitializationError) as caught:
-            game.handle(frame)
-        self.assertEqual(caught.exception.code, "auxiliary-push-limit-exceeded")
-        self.assertEqual(game.events[-1].code, "auxiliary-push-limit-exceeded")
-        self.assertEqual(game._auxiliary_push_count, 256)
+            self.assertEqual([e.code for e in game.events_since(cursor)], ["local_telemetry_discarded"])
+            cursor += 1
+        self.assertEqual(game.event_cursor, cursor)
+        self.assertLessEqual(len(game.events), 2 * RECENT_SESSION_EVENTS)
         self.assertEqual((game._last_ack, game._last_request_index,
                           game._highest_server_index, game._next_server_index), (0, 0, 11, 12))
 
@@ -1764,19 +1762,75 @@ class H07InitializationTests(unittest.TestCase):
         self.assertEqual(self.token_counter[0], token_count)
         self.assertEqual(gateway._gateway_relogin_count, 0)
 
-    def test_gateway_relogin_is_bounded_per_socket(self):
+    def test_gateway_relogin_can_renew_tickets_over_a_long_lived_socket(self):
         gateway = self.plan.new_connection(self.broker, "gateway")
-        gateway.handle(self.gateway_frame())
-        for expected_server_index in range(1, MAX_GATEWAY_RELOGIN_REQUESTS + 1):
-            responses = gateway.handle(self.gateway_frame(ack=0))
-            response = responses[0]
+        gateway.responses_sent(gateway.handle(self.gateway_frame()))
+        for expected in range(1, 151):
+            responses = gateway.handle(self.gateway_frame(ack=expected - 1))
             gateway.responses_sent(responses)
-            self.assertEqual(response.server_index, expected_server_index)
-        self.assertEqual(gateway._gateway_relogin_count, MAX_GATEWAY_RELOGIN_REQUESTS)
-        with self.assertRaises(InitializationError) as caught:
-            gateway.handle(self.gateway_frame(ack=0))
-        self.assertEqual(caught.exception.code, "gateway-relogin-limit-exceeded")
-        self.assertEqual(gateway._next_server_index, MAX_GATEWAY_RELOGIN_REQUESTS + 1)
+            self.assertEqual(responses[0].server_index, expected)
+        self.assertEqual(gateway._gateway_relogin_count, 150)
+        self.assertEqual(gateway._next_server_index, 151)
+
+    def test_first_ack_after_a_full_send_window_frees_space_for_its_reply(self):
+        game = self.initialized_v3_game()
+        game.responses_sent(game._pending_response_batch)
+        game._last_ack = 0
+        game._highest_server_index = 65535
+        game._next_server_index = 65536
+        response, = game.handle(self.heartbeat_frame(ack=65535))
+        self.assertEqual(response.server_index, 1)
+        self.assertEqual(game._last_ack, 65535)
+
+    def test_heartbeat_wrap_keeps_ack_order_and_allows_new_rpc(self):
+        game = self.initialized_v3_game()
+        game._last_ack = game._highest_server_index = 65534
+        game._next_server_index = 65535
+        for ack, expected in [(65534, 65535), (65535, 1), (1, 2)]:
+            batch = game.handle(self.heartbeat_frame(ack=ack))
+            self.assertEqual(batch[0].server_index, expected)
+            game.responses_sent(batch)
+        batch = game.handle(self.skin_selection_frame(ack=2))
+        self.assertEqual((batch[0].command, batch[0].index, batch[0].server_index), (14035, 1, 3))
+        game.responses_sent(batch)
+        with self.assertRaisesRegex(InitializationError, 'invalid-server-acknowledgement'):
+            game.handle(self.heartbeat_frame(ack=65535))
+
+    def test_sqlite_heartbeats_reuse_projection_only_for_the_same_second_and_commit(self):
+        game = self.initialized_v3_game()
+        runtime = SimpleNamespace(store=SimpleNamespace(commit_id='first'))
+        with patch.object(game._plan, '_sqlite_runtime', runtime, create=True), patch(
+                'v5_server.business.h08_canteen_business.heartbeat_snapshot', return_value=None) as snapshot:
+            def heartbeat():
+                game.responses_sent(game.handle(self.heartbeat_frame(ack=game._highest_server_index)))
+            heartbeat()
+            heartbeat()
+            self.assertEqual(snapshot.call_count, 1)
+            runtime.store.commit_id = 'next'
+            heartbeat()
+            self.now[0] += 1
+            heartbeat()
+            self.assertEqual(snapshot.call_count, 3)
+
+    def test_unsolicited_batch_wraps_and_only_drained_frames_publish_the_resume_cursor(self):
+        game = self.initialized_v3_game()
+        # The fixture leaves the login batch pending until its write is acknowledged.
+        game.responses_sent(game._pending_response_batch)
+        game._last_ack = game._highest_server_index = 65534
+        game._next_server_index = 65535
+        state = game._plan._resume_state(game._base._broker)
+        state.latest_server_index = 65534
+        notification = (10051, 'p10_pb.sc_10051', {'state': 0, 'timestamp': self.now[0],
+                                                    'verify_timestamp': SERVER_TIME_VERIFY_ANCHOR})
+        batch = game.prepare_notifications([notification, notification])
+        game.publish_notifications(batch)
+        self.assertEqual([f.server_index for f in batch], [65535, 1])
+        self.assertEqual(state.latest_server_index, 65534)
+        game.response_sent(batch[0], batch)
+        self.assertEqual(state.latest_server_index, 65535)
+        game.response_sent(batch[1], batch)
+        self.assertEqual(state.latest_server_index, 65536)
+        self.assertEqual(game.handle(self.heartbeat_frame(ack=1))[0].server_index, 2)
 
     def test_rejects_bad_heartbeat_fields_markers_and_acknowledgements(self):
         game, _token = self.authenticate()

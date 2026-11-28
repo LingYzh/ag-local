@@ -338,7 +338,7 @@ def execute(args, state):
     if args.mode == "preview":
         return {"mode": "Preview", "plan_valid": True, "static_bindings_verified": True, "listeners_available": True, "service_health_verified": True,
                 "client_started": False, "helper_started": False, "credentials_requested": False, "current_user": True}
-    runtime.ensure_state_source_disjoint(data["layout"]["state_root"])
+    source = runtime.ensure_state_source_disjoint(data["layout"]["state_root"])
     with runtime.Lease(data["layout"]["state_root"]):
         fresh = runtime.verified_inputs(args.deployment, args.deployment_sha)
         runtime.require(fresh["profileSha256"] == data["profileSha256"] and fresh["layout"] == data["layout"] and
@@ -353,6 +353,7 @@ def execute(args, state):
         runtime.plain(run, directory=True)
         if fresh["profile"].get("format_version") != 4 or args.backup_store:
             backup_store(fresh, run)
+        runtime.sync_game_config(fresh["layout"]["state_root"], source)
         manager_event(args, "progress", stage="launching")
         with runtime.ClientImageLocks(fresh):
             return run_broker(args, fresh, binding, run, run_id, state)

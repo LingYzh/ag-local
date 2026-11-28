@@ -217,6 +217,19 @@ class RogueTeamPresentationTests(unittest.TestCase):
         self.assertFalse(presentation.record_presented(connection, invalid))
         self.assertEqual(connection._rogueteam_presented, binding)
 
+    def test_drained_scene_after_wire_wrap_requires_the_new_logical_ack(self):
+        state = _shop_state()
+        connection, _projector = self._connection(state)
+        connection._highest_server_index = 65536
+        self.assertTrue(presentation.record_presented(
+            connection, _server_frame(state, self.codec, 88027, 65535)))
+        self.assertTrue(presentation.record_presented(
+            connection, _server_frame(state, self.codec, 88027, 1)))
+        self.assertEqual(connection._rogueteam_presented[1], 65536)
+        with self.assertRaisesRegex(ValueError, 'rogueteam-presentation-required'):
+            presentation.require_presented(connection, ClientFrame(88200, 1, 65535, b'', 8), state, 'shop_buy')
+        presentation.require_presented(connection, ClientFrame(88200, 1, 65536, b'', 8), state, 'shop_buy')
+
     def test_new_key_with_same_body_requires_a_strictly_later_frame(self):
         original = _shop_state()
         changed = deepcopy(original)

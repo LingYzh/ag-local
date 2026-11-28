@@ -93,6 +93,65 @@ ARCHIVE_HERO_IDS = MappingProxyType({
 })
 
 
+def archive_text_slots(exp: int) -> set[int]:
+    """Return the current favor-gated slots for a validated archive EXP."""
+    if type(exp) is not int or not 0 <= exp <= 0xFFFFFFFF:
+        raise ValueError("archive-text-seed-invalid")
+    return {slot for slot, minimum in enumerate(MINIMUM_EXP, 1) if exp >= minimum}
+
+
+def readable_archive_text_slots(archive: dict, previous_reads=()) -> set[int]:
+    """Return currently unlocked slots plus read markers already on the account."""
+    if type(archive) is not dict:
+        raise ValueError("archive-text-seed-invalid")
+    slots = archive_text_slots(archive.get("exp"))
+    text_list = archive.get("text_list", [])
+    if type(text_list) is not list:
+        raise ValueError("archive-text-seed-invalid")
+    for saved in (text_list, previous_reads):
+        if type(saved) not in (list, tuple, set):
+            raise ValueError("archive-text-seed-invalid")
+        slots.update(slot for slot in saved if type(slot) is int and 1 <= slot <= 5)
+    return slots
+
+
+def _empty_archive(archive_id: int) -> dict:
+    return {
+        "archive_id": archive_id,
+        "exp": 0,
+        "gift_list": [],
+        "text_list": [],
+        "video_list": [],
+        "selected_picture": {"type": 0, "id": 0},
+        "hero_story_list": [],
+        "super_heart_link_list": [],
+    }
+
+
+def owned_archive(own: dict, archive_id: int) -> dict | None:
+    """Return one owned canonical archive row without changing the account."""
+    forms = ARCHIVE_HERO_IDS.get(archive_id) if type(archive_id) is int else None
+    if forms is None or type(own) is not dict:
+        return None
+    hero_rows = own.get("hero_info_list")
+    if type(hero_rows) is not list:
+        return None
+    if not any(
+        type(row) is dict and type(row.get("unlock")) is int and row["unlock"] == 1
+        and type(row.get("hero_base_info")) is dict
+        and row["hero_base_info"].get("id") in forms
+        for row in hero_rows
+    ):
+        return None
+    archives = own.get("archives", [])
+    if type(archives) is not list:
+        raise ValueError("archive-text-seed-invalid")
+    for archive in archives:
+        if type(archive) is dict and archive.get("archive_id") == archive_id:
+            return archive
+    return _empty_archive(archive_id)
+
+
 def eligible_archive_texts(own: dict) -> dict[int, set[int]]:
     """Derive readable slots from owned forms and shared archive favor EXP.
 
@@ -123,5 +182,5 @@ def eligible_archive_texts(own: dict) -> dict[int, set[int]]:
         exp = archive.get("exp")
         if type(exp) is not int or not 0 <= exp <= 0xFFFFFFFF:
             raise ValueError("archive-text-seed-invalid")
-        result[archive_id] = {slot for slot, minimum in enumerate(MINIMUM_EXP, 1) if exp >= minimum}
+        result[archive_id] = archive_text_slots(exp)
     return result

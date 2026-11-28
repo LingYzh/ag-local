@@ -123,6 +123,80 @@ class GearAtomicRpcTests(unittest.TestCase):
         result = self.codec.decode(f'p{command // 1000}_pb.sc_{command + 1}', replies[-1].body)
         return result, replies
 
+    def test_multi_chess_push_is_diagnostic_only_and_ordered_rpc_cold_restores(self):
+        from v5_server.business.h09_warchess_rules import MULTI_BATTLES
+
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        path = Path(temporary.name) / 'formation-push.json'
+        from test_h07_formations import _fixture as formation_fixture
+        initial_provider = formation_fixture()[0][63005]
+        plan = self._plan(path, {63005: initial_provider})
+        connection = self._connection(plan)
+        point, stages = next(iter(MULTI_BATTLES.items()))
+        _chapter, x, z = point
+        request = {
+            'team_type': 105,
+            'cont_team': {'cont_id': 0, 'teams': [{
+                'team_index': index,
+                'hero_list': [{'hero_id': 1095, 'hero_type': 1}],
+                'cooperate_unique_skill_id': 0,
+                'mimir_info': {'mimir_id': 0, 'chip_list': [], 'hero_id': 0,
+                               'hero_chip_list': []},
+            } for index, _stage in enumerate(stages, 1)]},
+            'data': {'chess_data_info_1': [{'cont_id': 0, 'x': x, 'z': z}],
+                     'chess_data_info_2': []},
+        }
+        standard_body = self.codec.encode('p63_pb.cs_63006', request)
+        initial_settings = plan._settings_store.snapshot()
+        initial_bytes = plan._settings_store._path.read_bytes()
+        initial_provider = deepcopy(plan._values[63005])
+        initial_sequence = (connection._last_request_index, connection._last_ack,
+                            connection._highest_server_index, connection._next_server_index)
+
+        malformed = ClientFrame(63006, 0, connection._highest_server_index, b'\xff', 8)
+        self.assertEqual(connection._handle_extension_rpc(malformed), ())
+        self.assertEqual(connection.events[-1].code, 'formation_push_payload_unrecognized')
+        for _ in range(2):
+            pushed = ClientFrame(63006, 0, connection._highest_server_index, standard_body, 8)
+            self.assertEqual(connection._handle_extension_rpc(pushed), ())
+            self.assertEqual(connection.events[-1].code,
+                             'formation_push_standard_shape_unsupported')
+        self.assertEqual(connection._state, 'initialized')
+        self.assertEqual((connection._last_request_index, connection._highest_server_index,
+                          connection._next_server_index),
+                         (initial_sequence[0], initial_sequence[2], initial_sequence[3]))
+        self.assertEqual(connection._auxiliary_push_count, 3)
+        self.assertEqual(plan._settings_store.snapshot(), initial_settings)
+        self.assertEqual(plan._settings_store._path.read_bytes(), initial_bytes)
+        self.assertEqual(plan._values[63005], initial_provider)
+
+        result, replies = self._send(connection, 63006, request)
+        self.assertEqual(result, {'result': 0})
+        self.assertEqual([frame.command for frame in replies], [63007])
+        self.assertEqual(replies[0].index, 1)
+        committed = plan._settings_store._path.read_bytes()
+        transaction = plan._settings_store.snapshot()['role_transactions'][-1]
+        self.assertEqual(transaction['kind'], 'formation_multi_chess')
+        self.assertEqual(transaction['request'], request)
+        self.assertEqual(self._send(connection, 63006, request)[0], {'result': 0})
+        self.assertEqual(plan._settings_store._path.read_bytes(), committed)
+
+        plan._settings_store.close()
+        reopened = self._plan(path, {63005: initial_provider})
+        settings = reopened._settings_store.snapshot()
+        self.assertEqual(settings['role_transactions'][-1], transaction)
+        overlays = {}
+        reopened._role_projection(
+            reopened._now(), settings, reopened._base_balances, reopened._base_sources,
+            provider_overlays=overlays, provider_commands={63005},
+        )
+        chess = next(row for row in overlays[63005]['chess_teams_info_list']
+                     if row['team_type'] == 105)
+        self.assertEqual(chess['cont_teams'], [request['cont_team']])
+        self.assertEqual(chess['data']['chess_data_info_1'],
+                         request['data']['chess_data_info_1'])
+
     def test_normal_guide_finish_is_result_only_cas_with_warm_cold_idempotence(self):
         from v5_server.business import h08_normal_guides as normal_guides
 

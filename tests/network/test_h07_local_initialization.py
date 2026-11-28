@@ -1114,5 +1114,147 @@ class H07LocalInitializationTransportTests(unittest.TestCase):
         events = self._serve_with_io((b"",))
         self.assertFalse(any(event["event"] == "connection_rejected" for event in events))
 
+    def test_established_game_and_ticketed_gateway_can_wait_at_frame_boundary(self):
+        for kind, state in (("game", "authenticated"), ("game", "initialized"),
+                            ("gateway", "gateway_issued")):
+            with self.subTest(kind=kind, state=state):
+                events = []
+
+                class Handler:
+                    def __init__(self):
+                        self.state = state
+                        self.events = ()
+
+                handler = Handler()
+
+                class Plan:
+                    def new_connection(self, _broker, _kind):
+                        return handler
+
+                class Reader:
+                    async def read(self, _limit):
+                        return b""
+
+                class Writer:
+                    def close(self):
+                        pass
+
+                    async def wait_closed(self):
+                        pass
+
+                async def run_connection():
+                    await initialization._serve_tcp_connection(
+                        Reader(), Writer(), object(), Plan(), kind,
+                        "authentication" if kind == "game" else "gateway", 41,
+                        lambda name, **values: events.append({"event": name, **values}),
+                    )
+
+                with patch.object(initialization.asyncio, "wait_for",
+                                  side_effect=AssertionError("idle read got a deadline")):
+                    asyncio.run(run_connection())
+                self.assertFalse(any(item["event"] == "connection_rejected" for item in events))
+
+    def test_unauthenticated_idle_and_established_partial_frames_keep_read_timeout(self):
+        packet = encode_client_frame(
+            ClientFrame(command=10050, marker=8, index=0, server_index=0, body=b"")
+        )
+
+        def serve(kind, state, steps):
+            events = []
+
+            class Handler:
+                def __init__(self):
+                    self.state = state
+                    self.events = ()
+
+            handler = Handler()
+
+            class Plan:
+                def new_connection(self, _broker, _kind):
+                    return handler
+
+            class Reader:
+                def __init__(self):
+                    self.steps = iter(steps)
+
+                async def read(self, _limit):
+                    step = next(self.steps)
+                    if isinstance(step, BaseException):
+                        raise step
+                    return step
+
+            class Writer:
+                pass
+
+            asyncio.run(initialization._serve_tcp_connection(
+                Reader(), Writer(), object(), Plan(), kind,
+                "authentication" if kind == "game" else "gateway", 42,
+                lambda name, **values: events.append({"event": name, **values}),
+            ))
+            return events
+
+        unauthenticated = serve("game", "open", (asyncio.TimeoutError(),))
+        rejected = next(item for item in unauthenticated if item["event"] == "connection_rejected")
+        self.assertEqual((rejected["code"], rejected["state"], rejected["buffered_bytes"]),
+                         ("tcp-read-timeout", "open", 0))
+
+        partial = serve("game", "initialized", (packet[:2], asyncio.TimeoutError()))
+        rejected = next(item for item in partial if item["event"] == "connection_rejected")
+        self.assertEqual((rejected["code"], rejected["state"], rejected["buffered_bytes"]),
+                         ("tcp-read-timeout", "initialized", 2))
+
+    def test_shutdown_cancellation_wakes_an_established_idle_reader(self):
+        class Handler:
+            state = "initialized"
+            events = ()
+            closed = False
+
+            def close(self):
+                self.closed = True
+
+        handler = Handler()
+
+        class Plan:
+            def new_connection(self, _broker, _kind):
+                return handler
+
+        class Reader:
+            async def read(self, _limit):
+                await asyncio.Future()
+
+        class Writer:
+            pass
+
+        events = []
+
+        async def exercise():
+            class BrokerConfig:
+                user_id = 1
+
+            class Broker:
+                _config = BrokerConfig()
+
+            class GmControl:
+                def __init__(self):
+                    self.lock = asyncio.Lock()
+                    self.connections = {}
+
+            control = GmControl()
+            task = asyncio.create_task(initialization._serve_tcp_connection(
+                Reader(), Writer(), Broker(), Plan(), "game", "authentication", 43,
+                lambda name, **values: events.append({"event": name, **values}),
+                control,
+            ))
+            await asyncio.sleep(0)
+            self.assertIn(handler, control.connections)
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await task
+            self.assertEqual(control.connections, {})
+
+        asyncio.run(exercise())
+        self.assertTrue(handler.closed)
+        self.assertFalse(any(item["event"] == "connection_rejected" for item in events))
+
 if __name__ == "__main__":
     unittest.main()

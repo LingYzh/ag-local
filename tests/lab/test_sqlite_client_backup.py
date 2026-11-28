@@ -53,7 +53,9 @@ def check_launch_backup_policy(tmp_path, version, opt_in, expected):
     binding = {"instanceId": "instance", "manifestSha256": "manifest", "profileSha256": "profile"}
     data = {"profile": {"format_version": version}, "profileSha256": "profile",
             "layout": {"state_root": tmp_path, "client_logs_root": tmp_path}, "adapter": {}}
-    runtime = SimpleNamespace(verified_inputs=lambda *a: data, ensure_state_source_disjoint=lambda *a: None,
+    source = tmp_path / "standard"
+    runtime = SimpleNamespace(verified_inputs=lambda *a: data, ensure_state_source_disjoint=lambda *a: source,
+                              sync_game_config=Mock(),
                               check_state=lambda *a: None, service_binding=lambda *a: binding,
                               verify_network=lambda *a: None, verify_trust=lambda *a: None,
                               Lease=lambda *a: nullcontext(), require=lambda condition, code: None if condition else (_ for _ in ()).throw(AssertionError(code)),
@@ -67,6 +69,7 @@ def check_launch_backup_policy(tmp_path, version, opt_in, expected):
                            expected_instance="instance", expected_manifest="manifest",
                            expected_profile_sha="profile", backup_store=opt_in)
     assert namespace["execute"](args, {}) == {"started": True}
+    runtime.sync_game_config.assert_called_once_with(tmp_path, source)
     assert backup.called is expected
     if expected:
         backup.assert_called_once_with(data, tmp_path / "run")

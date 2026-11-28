@@ -111,11 +111,15 @@ _PASSPORT_KIND_TARGETS = {
     "passport_reward": frozenset(LEVEL_REWARDS),
     "passport_level_buy_v2": frozenset({1}),
     "passport_reward_v2": frozenset(LEVEL_REWARDS),
+    "passport_local_entitlement": frozenset({1, 2, 3}),
     "passport_period_adopt": frozenset({1}),
     "passport_period_rollover": frozenset({1}),
+    "passport_period_free_track": frozenset({1}),
 }
 TRANSACTION_KINDS = frozenset(_PASSPORT_KIND_TARGETS)
-PERIOD_TRANSACTION_KINDS = frozenset({"passport_period_adopt", "passport_period_rollover"})
+PERIOD_TRANSACTION_KINDS = frozenset({
+    "passport_period_adopt", "passport_period_rollover", "passport_period_free_track",
+})
 
 # ItemCfg currency and material rewards all use existing normal inventory
 # providers. Item 14 is the passport XP currency and is stored beside ID 1.
@@ -148,6 +152,7 @@ def _rules_metadata() -> dict[str, Any]:
         "buy_cost_per_level": BUY_COST_PER_LEVEL,
         "weekly_exp_limit": WEEKLY_EXP_LIMIT,
         "paid_entitlement_level": PAID_ENTITLEMENT_LEVEL,
+        "period_default_advanced_track": "explicit-free-track-after-legacy-adopt-or-rollover;preserve-valid-202-until-legacy-premium-expiry;old-transactions-keep-original-semantics",
         "passport_xp_task_types": [7, 8],
         "bulk_claim_policy": {
             "command": 34034,
@@ -255,7 +260,7 @@ def weekly_period_intent(projector: Any, timestamp: int) -> dict | None:
     state = getattr(projector, "_weekly_state", None)
     if state is None:
         premium_until = 0
-        if (status["is_start"] == 1 and status["pay_level"] == PAID_ENTITLEMENT_LEVEL
+        if (status["is_start"] == 1 and status["pay_level"] in (PAID_ENTITLEMENT_LEVEL, 202)
                 and status["start_timestamp"] <= timestamp <= status["end_timestamp"]):
             premium_until = status["end_timestamp"]
         return {"kind": "passport_period_adopt", "target_id": 1, "items": [],
@@ -269,6 +274,43 @@ def weekly_period_intent(projector: Any, timestamp: int) -> dict | None:
         return None
     return {"kind": "passport_period_rollover", "target_id": 1, "items": [],
             "timestamp": timestamp, "request": {"period_start": period}}
+
+
+def free_track_period_intent(projector: Any, timestamp: int) -> dict | None:
+    """Open the default 201 track once for an already-adopted local period.
+
+    This separate event deliberately follows legacy period facts, so old
+    adoption, rollover, purchase, and reward rows keep their recorded rules.
+    """
+    timestamp = _uint(timestamp, "timestamp", positive=True)
+    if not isinstance(projector, PassportProjector) or not projector.enabled:
+        return None
+    status = projector.status
+    state = getattr(projector, "_weekly_state", None)
+    if (type(status) is not dict or type(state) is not dict
+            or type(state.get("period_start")) is not int
+            or state["period_start"] != weekly_period_start(timestamp)
+            or state.get("free_track_open") is True
+            or status["is_start"] != 1
+            or not status["start_timestamp"] <= timestamp <= status["end_timestamp"]
+            or status["pay_level"] not in (0, PAID_ENTITLEMENT_LEVEL, 202)):
+        return None
+    return {"kind": "passport_period_free_track", "target_id": 1, "items": [],
+            "timestamp": timestamp, "request": {"period_start": state["period_start"]}}
+
+
+def period_maintenance_intents(projector: Any, timestamp: int) -> list[dict]:
+    """Return the pending period fact and its explicit default-track upgrade."""
+    period = weekly_period_intent(projector, timestamp)
+    if period is None:
+        free_track = free_track_period_intent(projector, timestamp)
+        return [] if free_track is None else [free_track]
+    shadow = deepcopy(projector)
+    shadow._apply_shadow_transaction(period)
+    free_track = free_track_period_intent(shadow, timestamp)
+    if free_track is not None:
+        return [period, free_track]
+    return [period]
 
 
 def _transaction(value: Any) -> tuple[str, int, list, int]:
@@ -369,7 +411,7 @@ class PassportProjector:
             _fail("currency-duplicate")
         return found[0] if found else 0
 
-    def _require_current(self, timestamp: int) -> None:
+    def _current_pay_level(self, timestamp: int) -> int:
         if not self.enabled or self.status is None:
             _fail("season-unsupported")
         if self.status["is_start"] != 1:
@@ -378,9 +420,60 @@ class PassportProjector:
             _fail("before-season")
         if timestamp > self.status["end_timestamp"]:
             _fail("season-expired")
+        pay_level = self.status["pay_level"]
         weekly_state = getattr(self, "_weekly_state", None)
         if weekly_state is not None and timestamp > weekly_state["premium_until"]:
-            self.status["pay_level"] = 0
+            if weekly_state.get("free_track_open") is True:
+                if pay_level in (0, 202):
+                    pay_level = PAID_ENTITLEMENT_LEVEL
+            else:
+                pay_level = 0
+        return pay_level
+
+    def validate_current(self, timestamp: int) -> None:
+        """Check the effective period without changing the materialized owner."""
+        timestamp = _uint(timestamp, "timestamp", positive=True)
+        self._current_pay_level(timestamp)
+
+    def validate_current_period(self, timestamp: int) -> None:
+        """Check that an adopted owner still belongs to this Monday cycle."""
+        timestamp = _uint(timestamp, "timestamp", positive=True)
+        self._current_pay_level(timestamp)
+        weekly_state = getattr(self, "_weekly_state", None)
+        if (type(weekly_state) is not dict
+                or weekly_period_start(timestamp) != weekly_state.get("period_start")):
+            _fail("season-expired")
+
+    def _require_current(self, timestamp: int) -> None:
+        self.status["pay_level"] = self._current_pay_level(timestamp)
+
+    def require_local_tier(self, target, timestamp, *, period=None):
+        if period:
+            advanced = deepcopy(self)
+            intents = period if type(period) is list else [period]
+            for intent in intents:
+                advanced._apply_shadow_transaction(intent)
+            return advanced.require_local_tier(target, timestamp)
+        self._require_current(timestamp)
+        current = self.status["pay_level"]
+        default_track_open = (getattr(self, "_weekly_state", None) or {}).get("free_track_open") is True
+        if default_track_open:
+            if target == 1:
+                _fail("order-pass-already-entitled")
+            eligible = current == PAID_ENTITLEMENT_LEVEL
+        else:
+            eligible = current == (PAID_ENTITLEMENT_LEVEL if target == 3 else 0)
+        if not eligible:
+            _fail("order-pass-tier-ineligible")
+        if getattr(self, '_weekly_state', None) is None:
+            _fail("order-pass-period-uninitialized")
+
+    def _activate_local_tier(self, target, timestamp):
+        self.require_local_tier(target, timestamp)
+        self.status["pay_level"] = 201 if target == 1 else 202
+        self._weekly_state["premium_until"] = self.status["end_timestamp"]
+        return (0 if target == 1 else
+                min(10 * XP_PER_LEVEL, max(0, MAX_LEVEL * XP_PER_LEVEL - self.xp_balance)))
 
     def _source(self, item_id: int, sources: dict[int, int]) -> int:
         expected = ITEM_SOURCES.get(item_id)
@@ -416,7 +509,7 @@ class PassportProjector:
         level_id = target - 33000
         if level_id > level:
             _fail("level-required")
-        if is_pay and self.status["pay_level"] != PAID_ENTITLEMENT_LEVEL:
+        if is_pay and self.status["pay_level"] not in (PAID_ENTITLEMENT_LEVEL, 202):
             _fail("paid-track-locked")
         existing = {(row["id"], row["is_pay"]) for row in self.receive_info}
         claimed_tracks = []
@@ -456,11 +549,33 @@ class PassportProjector:
                         sources: dict[int, int]) -> list[dict[str, int]]:
         if type(transaction) is dict and transaction.get("kind") in PERIOD_TRANSACTION_KINDS:
             from v5_server.business.h09_sqlite_store import canonical
+            if transaction["kind"] == "passport_period_free_track":
+                expected = free_track_period_intent(self, transaction.get("timestamp"))
+                if canonical(expected) != canonical(transaction):
+                    state = getattr(self, "_weekly_state", None)
+                    request = transaction.get("request")
+                    if (type(state) is dict and state.get("free_track_open") is True
+                            and type(request) is dict
+                            and request == {"period_start": state.get("period_start")}
+                            and type(transaction.get("timestamp")) is int
+                            and weekly_period_start(transaction["timestamp"]) == state.get("period_start")):
+                        return []
+                    _fail("weekly-free-track-intent")
+                state = self._weekly_state
+                if (self.status["pay_level"] == PAID_ENTITLEMENT_LEVEL
+                        and state.get("adopted_pay_level") == 202
+                        and transaction["timestamp"] <= state["premium_until"]):
+                    self.status["pay_level"] = 202
+                elif self.status["pay_level"] == 0:
+                    self.status["pay_level"] = PAID_ENTITLEMENT_LEVEL
+                state["free_track_open"] = True
+                return []
             expected = weekly_period_intent(self, transaction.get("timestamp"))
             if canonical(expected) != canonical(transaction):
                 _fail("weekly-intent")
             request = transaction["request"]
             start = request["period_start"]
+            adopted_pay_level = self.status["pay_level"]
             if transaction["kind"] == "passport_period_rollover":
                 self._source(XP_ITEM_ID, sources)
                 balances[XP_ITEM_ID] = 0
@@ -469,6 +584,9 @@ class PassportProjector:
                 self.receive_info = []
             self._weekly_state = {"period_start": start,
                                   "premium_until": request.get("premium_until", 0)}
+            if (transaction["kind"] == "passport_period_adopt"
+                    and adopted_pay_level == 202):
+                self._weekly_state["adopted_pay_level"] = 202
             self.status.update(start_timestamp=start, end_timestamp=start + 604799,
                                next_refresh_timestamp=start + 604800, is_start=1,
                                pay_level=(PAID_ENTITLEMENT_LEVEL
@@ -476,6 +594,12 @@ class PassportProjector:
                                           else 0))
             return []
         kind, target, items, timestamp = _transaction(transaction)
+        if kind == "passport_local_entitlement":
+            gain = self._activate_local_tier(target, timestamp)
+            if gain:
+                self._apply_deltas(balances, sources, {XP_ITEM_ID: gain})
+                self._record_gain(gain)
+            return [{"id": XP_ITEM_ID, "num": gain}] if gain else []
         if (kind.endswith('_v2')) != (getattr(self, '_weekly_state', None) is not None):
             _fail('weekly-intent-version')
         self._require_current(timestamp)
@@ -556,7 +680,10 @@ class PassportProjector:
         rule = task_rules.TASK_RULES.get(task_id)
         expected = (sum(amount for item_id, amount in rule[2] if item_id == XP_ITEM_ID)
                     if rule is not None else 0)
-        if rule is None or rule[0] not in (7, 8) or expected != gained:
+        supported_type = (rule is not None and (rule[0] in (7, 8)
+                           or (task_id in task_rules.PASSPORT_SEASON_TASK_IDS
+                               and rule[0] == task_rules.PASSPORT_SEASON_TASK_TYPE)))
+        if not supported_type or expected != gained:
             _fail("task-xp-derived-reward")
         self._record_gain(gained)
 
@@ -577,6 +704,11 @@ class PassportProjector:
             self._apply_in_place(transaction, {XP_ITEM_ID: self.xp_balance}, {XP_ITEM_ID: 15009})
             return
         kind, target, items, timestamp = _transaction(transaction)
+        if kind == "passport_local_entitlement":
+            gain = self._activate_local_tier(target, timestamp)
+            if gain:
+                self._record_gain(gain)
+            return
         if (kind.endswith('_v2')) != (getattr(self, '_weekly_state', None) is not None):
             _fail('weekly-intent-version')
         self._require_current(timestamp)
@@ -741,7 +873,7 @@ def handle_passport_rpc(connection: Any, frame: Any):
             _replay_passport_history(shadow, settings, now)
             shadow._require_current(now)
             requested_track = (
-                1 if shadow.status["pay_level"] == PAID_ENTITLEMENT_LEVEL else 0
+                1 if shadow.status["pay_level"] in (PAID_ENTITLEMENT_LEVEL, 202) else 0
             )
             claimed = {(row["id"], row["is_pay"]) for row in shadow.receive_info}
             wanted_tracks = ((0, 1) if requested_track else (0,))

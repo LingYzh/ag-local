@@ -36,7 +36,10 @@ HANDLERS = (
     'GET https://open.ys4fun.com/aglocal-media/v1/*',
 )
 PREFIX = 'aglocal-media/v1/'
-_OBJECT = re.compile(r'/aglocal-media/v1/[0-9a-f]{32}/[0-9a-f]{32}/room_edit/picture_[A-Za-z0-9_-]{1,100}\.jpg\Z')
+_OBJECT = re.compile(
+    r'/aglocal-media/v1/[0-9a-f]{32}/[0-9a-f]{32}/'
+    r'(?:room_edit/picture_[A-Za-z0-9_-]{1,100}|oath/picture_[0-9]{1,20}_[0-9]{1,10})\.jpg\Z'
+)
 _TOKEN = re.compile(rb"[!#$%&'*+.^_`|~0-9A-Za-z-]+\Z")
 
 
@@ -256,12 +259,14 @@ class LocalImageStore:
             raise ImageError('object-corrupt')
         return data
 
-    def validate_picture_link(self, url):
+    def validate_picture_link(self, url, *, category='room_edit'):
         try:
             if type(url) is not str or '?' in url or '#' in url:
                 return False
             u = urlsplit(url)
             if u.scheme != 'https' or u.netloc not in (HOST, HOST + ':443') or u.query or u.fragment or not _OBJECT.fullmatch(u.path):
+                return False
+            if u.path.rsplit('/', 2)[-2] != category:
                 return False
             self.read(u.path)
             return True

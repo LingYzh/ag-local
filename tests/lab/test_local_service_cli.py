@@ -74,6 +74,20 @@ class ServiceCliTests(unittest.TestCase):
         send.assert_called_once_with("command-rejected", code="cli-service-status-unverified")
         runtime.Lease.assert_called_once()
 
+    def test_purchase_submits_once_and_accepts_the_same_order_id_on_retry(self):
+        phase, cli = Mock(), Mock()
+        phase.gm.return_value = {"ok": True, "value": {"chargedFen": 0}}
+        order_id = "f23c8083-0711-4d74-a0da-d705718f5910"
+        for _ in range(2):
+            service._cli_order(cli, phase, "buy 4171001 " + order_id)
+        for call in phase.gm.call_args_list:
+            self.assertEqual(call.args[1], {"action": "order", "operation": "purchase",
+                                            "orderId": order_id, "productId": 4171001})
+        cli.send.assert_any_call("order-receipt", ok=True, value={"chargedFen": 0})
+        service._cli_order(cli, phase, "buy 4171001 malformed")
+        self.assertEqual(phase.gm.call_count, 2)
+        cli.send.assert_called_with("command-rejected", code="cli-order-id-invalid")
+
     def test_preview_reports_structured_inner_error(self):
         result = SimpleNamespace(returncode=1, stdout='{"error":"certificate-untrusted"}\n')
         with patch.object(service.subprocess, "run", return_value=result):

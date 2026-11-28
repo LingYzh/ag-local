@@ -5,9 +5,13 @@ from copy import deepcopy
 from hashlib import sha256
 import json
 
+from v5_server.network.framing import server_window_end
+
 
 PROVIDER_COMMAND = 34101
-TRANSACTION_KINDS = frozenset({"month_card_expiry_tip_clear", "big_month_card_daily"})
+TRANSACTION_KINDS = frozenset({
+    "month_card_expiry_tip_clear", "big_month_card_daily", "big_month_card_purchase",
+})
 DEPENDENCY_PROVIDER_COMMANDS = ()
 EXTRA_PROVIDER_COMMANDS = ()
 NO_TASK_EFFECT = True
@@ -35,6 +39,14 @@ RULES_DOCUMENT = {
     "provider_command": PROVIDER_COMMAND,
     "big_daily_local_policy": "APC503 six equal-choice entries, each at most five per 30-day card; one real eligible claim per UTC+8 05:00 day; fixed 100 item1 and reached configured milestones, no missed-day grants",
     "provider_field": "is_expire_tip",
+    "34114_purchase": {
+        "request": "empty p34_pb.cs_34114; result-only p34_pb.sc_34115",
+        "price": {"item_id": 32, "amount": 900},
+        "pc_wallet_priority": [32, 31],
+        "cycle": "one purchase per active 31-day logical-card window; a later purchase resets daily progress",
+        "commit": "wallet debit and 34101 entitlement update share one role_transaction commit",
+        "receipt": "local role_transaction is the durable purchase record; no reward receipt is emitted",
+    },
     "qualification": "No client-proven expiry or card-ownership predicate; require only a valid initialized provider and empty request.",
     "effects": {
         "34116": "empty request; successful 34117 result=0; set is_expire_tip=0; already zero is a success no-op",
@@ -69,6 +81,34 @@ def _provider(value: object) -> dict:
     return provider
 
 
+def _card_cycle_end(buy_timestamp: int) -> int:
+    from datetime import datetime, timedelta, timezone
+    zone = timezone(timedelta(hours=8))
+    local = datetime.fromtimestamp(buy_timestamp, zone)
+    boundary = local.replace(hour=5, minute=0, second=0, microsecond=0)
+    if boundary > local:
+        boundary -= timedelta(days=1)
+    return int(boundary.timestamp()) + 31 * 86400
+
+
+def _card_active(provider: dict, now: int) -> bool:
+    buy_timestamp = provider.get("buy_timestamp", 0)
+    if not _uint(buy_timestamp):
+        raise ValueError("month-card-buy-timestamp-invalid")
+    return buy_timestamp > 0 and now < _card_cycle_end(buy_timestamp)
+
+
+def _purchase_costs(values: dict) -> dict[int, int]:
+    from v5_server.business.h08_configured_shop import _currency_held
+    item_id, amount = 32, 900
+    free = min(_currency_held(values, item_id), amount)
+    remaining = amount - free
+    paid = min(_currency_held(values, 31), remaining)
+    if paid != remaining:
+        raise ValueError("month-card-wallet-cost-unavailable")
+    return {ident: count for ident, count in ((32, free), (31, paid)) if count}
+
+
 def make_transaction(command: object, request: object, now: object) -> dict | None:
     # This action has no wire target. The seed-aware factory below binds the
     # intent to the initialized provider without inventing an expiry predicate.
@@ -77,6 +117,27 @@ def make_transaction(command: object, request: object, now: object) -> dict | No
 
 def make_transaction_from_seed(command: object, request: object, now: object,
                                values: object) -> dict | None:
+    if (type(command) is int and command == 34114 and type(request) is dict
+            and not request and _uint(now, positive=True) and type(values) is dict):
+        try:
+            provider = _provider(values.get(PROVIDER_COMMAND))
+            if _card_active(provider, now):
+                return None
+            _purchase_costs(values)
+        except (ValueError, KeyError, TypeError, OverflowError):
+            return None
+        transaction = {
+            "kind": "big_month_card_purchase",
+            "target_id": _TARGET,
+            "items": [],
+            "timestamp": now,
+            "request": {},
+        }
+        try:
+            validate_intent(transaction)
+        except ValueError:
+            return None
+        return transaction
     if (type(command) is not int or command != 34116 or type(request) is not dict
             or request or not _uint(now, positive=True) or type(values) is not dict):
         return None
@@ -112,6 +173,9 @@ def validate_intent(transaction: object) -> None:
     if transaction['kind'] == 'month_card_expiry_tip_clear':
         if request:
             raise ValueError('month-card-tip-intent-invalid')
+    elif transaction['kind'] == 'big_month_card_purchase':
+        if request:
+            raise ValueError('month-card-purchase-intent-invalid')
     elif (set(request) != {'day', 'pool_index'} or request.get('day') != logical_day(transaction['timestamp'])
           or type(request.get('pool_index')) is not int or request['pool_index'] not in BIG_POOL):
         raise ValueError('month-card-daily-intent-invalid')
@@ -144,17 +208,11 @@ def _legacy_claim_day(provider, values):
 
 
 def eligible_pool(provider, now, last_day):
-    from datetime import datetime, timedelta, timezone
     p = _provider(provider)
     buy = p.get('buy_timestamp')
     if not _uint(buy, positive=True) or not _uint(now, positive=True) or now < buy:
         raise ValueError('month-card-inactive')
-    zone = timezone(timedelta(hours=8))
-    local = datetime.fromtimestamp(buy, zone)
-    boundary = local.replace(hour=5, minute=0, second=0, microsecond=0)
-    if boundary > local:
-        boundary -= timedelta(days=1)
-    if now >= int(boundary.timestamp()) + 31 * 86400:
+    if now >= _card_cycle_end(buy):
         raise ValueError('month-card-expired')
     day = logical_day(now)
     if last_day is not None and (type(last_day) is not str or day <= last_day):
@@ -207,6 +265,28 @@ class Projector:
             raise ValueError("month-card-tip-context-invalid")
         source = self._provider if self._provider is not None else values.get(PROVIDER_COMMAND)
         candidate = _provider(source)
+        if transaction['kind'] == 'big_month_card_purchase':
+            if _card_active(candidate, transaction['timestamp']):
+                raise ValueError('month-card-already-purchased')
+            costs = _purchase_costs(values)
+            template = candidate.get('template_id')
+            if template not in BIG_MILESTONES:
+                template = 2
+            candidate.update(
+                buy_timestamp=transaction['timestamp'],
+                is_expire_tip=0,
+                is_sign=0,
+                total_sign_times=0,
+                total_sign_receive_list=[],
+                daily_record=[],
+                template_id=template,
+            )
+            trial = deepcopy(self)
+            trial._provider = candidate
+            trial._last_claim_day = None
+            trial._grant_sources = {}
+            trial._response = {'result': 0}
+            return trial, own if shared else deepcopy(own), costs, {}
         if transaction['kind'] == 'big_month_card_daily':
             from collections import Counter
             from v5_server.business.h08_item_grants import grant_rewards
@@ -250,17 +330,20 @@ class Projector:
         if (type(balances) is not dict or type(sources) is not dict
                 or balances is sources or set(balances) != set(sources)):
             raise ValueError("month-card-tip-wallet-invalid")
-        trial, _own, _costs, _refunds = self.preview(
+        trial, _own, costs, wallet_rewards = self.preview(
             transaction, own, values, shared=True,
         )
-        if transaction['kind'] == 'big_month_card_daily':
+        if transaction['kind'] in {'big_month_card_daily', 'big_month_card_purchase'}:
             from v5_server.business.h08_configured_shop import _apply_wallet_delta
             updated, updated_sources = _apply_wallet_delta(
-                balances, sources, {}, _refunds, trial._grant_sources, values)
+                balances, sources, costs, wallet_rewards, trial._grant_sources, values)
             balances.clear(); balances.update(updated)
             sources.clear(); sources.update(updated_sources)
-            self._last_claim_day = trial._last_claim_day
-            self._grant_sources = trial._grant_sources
+            if transaction['kind'] == 'big_month_card_daily':
+                self._last_claim_day = trial._last_claim_day
+                self._grant_sources = trial._grant_sources
+            else:
+                self._last_claim_day = None
         self._provider = trial._provider
         self._response = trial._response
         return deepcopy(trial._response.get('rewards', []))
@@ -277,12 +360,13 @@ class Projector:
 
 
 def handle_daily_rpc(connection, frame):
+    if frame.command == 34114:
+        return _handle_purchase_rpc(connection, frame)
     if frame.command != 34110:
         return None
     import sys
     from secrets import SystemRandom
     from v5_server.business.h07_account_snapshot import InitializationError
-    from v5_server.business.h07_initialization import MAX_SERVER_INDEX
     from v5_server.business.h06_session import SessionEvent
     from v5_server.business.h07_gear_rpc import _seed_values, projector_key
     from v5_server.business.h07_role_transactions import inventory_notification
@@ -319,7 +403,7 @@ def handle_daily_rpc(connection, frame):
         rows = [*notes, (34111, 'p34_pb.sc_34111', dto['response']),
                 (34101, 'p34_pb.sc_34101', dto['provider'])]
         start = connection._next_server_index
-        if start + len(rows) - 1 > MAX_SERVER_INDEX:
+        if start + len(rows) - 1 > server_window_end(connection._last_ack):
             connection._reject(frame.command, 'server-index-exhausted')
         frames = tuple(connection._server_frame(command, plan._codec.encode(message, payload), start + index,
                        index=frame.index if command == 34111 else 0)
@@ -340,6 +424,81 @@ def _daily_failure(connection, frame):
     return connection._encode_owned_rpc_reply(frame, 34111, 'p34_pb.sc_34111', 'big_month_card_daily_rejected',
         response_values={'result': 2, 'is_sign': 0, 'total_sign_times': 0,
                          'daily_record': [], 'total_sign_receive_list': [], 'rewards': []})
+
+
+def _handle_purchase_rpc(connection, frame):
+    import sys
+    from v5_server.business.h07_account_snapshot import InitializationError
+    from v5_server.business.h06_session import SessionEvent
+    from v5_server.business.h07_gear_rpc import _seed_values, projector_key
+    from v5_server.business.h07_role_transactions import inventory_notification
+    from v5_server.network.codec import CodecError
+    connection._decode_owned_rpc(frame, 'p34_pb.cs_34114', 'big-month-card-purchase-payload-invalid', set())
+    plan = connection._plan
+    if getattr(plan, '_sqlite_runtime', None) is None or getattr(plan, '_settings_store', None) is None:
+        return _purchase_failure(connection, frame)
+    try:
+        now = plan._now()
+        settings = plan._settings_store.snapshot()
+        _, _, initial, initial_sources = plan._daily_sign_snapshot(
+            now, settings, include_role_transactions=False,
+        )
+        key = projector_key(sys.modules[__name__])
+        overlays, private = {}, {key: None}
+        _, before, _sources, _ = plan._role_projection(
+            now, settings, initial, initial_sources,
+            provider_overlays=overlays, private_projectors=private,
+        )
+        values = dict(_seed_values(plan))
+        values.update(overlays)
+        transaction = make_transaction_from_seed(34114, {}, now, values)
+        if transaction is None:
+            return _purchase_failure(connection, frame)
+        candidate = deepcopy(settings)
+        candidate['role_transactions'].append(transaction)
+        overlays, private = {}, {key: None}
+        _, after, sources, _ = plan._role_projection(
+            now, candidate, initial, initial_sources,
+            provider_overlays=overlays, private_projectors=private,
+        )
+        dto = private[key]
+        if (type(dto) is not dict or type(dto.get('provider')) is not dict
+                or dto.get('response') != {'result': 0}):
+            return _purchase_failure(connection, frame)
+        changed = sorted(ident for ident in set(before) | set(after)
+                         if before.get(ident, 0) != after.get(ident, 0))
+        inventory = inventory_notification(changed, after, sources, values)
+        rows = ([] if inventory is None else [inventory])
+        rows.extend([
+            (34101, 'p34_pb.sc_34101', dto['provider']),
+            (34115, 'p34_pb.sc_34115', {'result': 0}),
+        ])
+        start = connection._next_server_index
+        if start + len(rows) - 1 > server_window_end(connection._last_ack):
+            connection._reject(frame.command, 'server-index-exhausted')
+        frames = tuple(connection._server_frame(
+            command, plan._codec.encode(message, payload), start + index,
+            index=frame.index if command == 34115 else 0,
+        ) for index, (command, message, payload) in enumerate(rows))
+        plan._save_setting('role_transaction', transaction, settings['revision'])
+        connection._last_request_index = frame.index
+        connection._last_ack = frame.server_index
+        connection._highest_server_index = start + len(frames) - 1
+        connection._next_server_index = start + len(frames)
+        connection._events.append(SessionEvent('initialization', frame.command,
+                                               'big_month_card_purchased'))
+        return frames
+    except InitializationError:
+        raise
+    except (ValueError, KeyError, TypeError, CodecError, OverflowError):
+        return _purchase_failure(connection, frame)
+
+
+def _purchase_failure(connection, frame):
+    return connection._encode_owned_rpc_reply(
+        frame, 34115, 'p34_pb.sc_34115', 'big_month_card_purchase_rejected',
+        response_values={'result': 2},
+    )
 
 
 __all__ = [

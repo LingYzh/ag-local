@@ -11,6 +11,8 @@ from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
 
+from v5_server.network.framing import server_window_end
+
 
 _UINT32_MAX = 0xFFFFFFFF
 _LOCAL_ZONE = timezone(timedelta(hours=8))
@@ -635,9 +637,7 @@ def _resource_rpc_frames(
 ) -> tuple:
     """Encode an ordered response/push batch before committing its ledger row."""
     from v5_server.business.h06_session import SessionEvent
-    from v5_server.business.h07_account_snapshot import (
-        InitializationError, MAX_SERVER_INDEX,
-    )
+    from v5_server.business.h07_account_snapshot import InitializationError
     from v5_server.network.codec import CodecError
 
     plan = connection._plan
@@ -645,7 +645,7 @@ def _resource_rpc_frames(
     ordered.append((response_command, response_message, response_values, frame.index))
     ordered.extend((*entry, 0) for entry in (after or []))
     server_index = connection._next_server_index
-    if server_index + len(ordered) - 1 > MAX_SERVER_INDEX:
+    if server_index + len(ordered) - 1 > server_window_end(connection._last_ack):
         connection._reject(frame.command, "server-index-exhausted")
     try:
         prepared = []

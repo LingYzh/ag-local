@@ -109,25 +109,25 @@ class LobbySettingsSQLiteTests(TestCase):
         def select(scene, view):
             return self.request(32134, {'poster_background_id': scene, 'sub_poster_background': view})
         rows = scene_rows()
-        self.assertEqual(rows[6049]['sub_background_list'], [604901, 604902])
-        self.assertEqual(rows[6022]['sub_background_list'], [602201])
+        self.assertEqual(rows[6049]['sub_background_list'], [0, 2])
+        self.assertEqual(rows[6022]['sub_background_list'], [0])
         self.assertNotIn(6057, rows)
         revision = self.plan._sqlite_runtime.store.revision
-        self.assertNotEqual(select(6022, 602202), 0)
-        self.assertNotEqual(select(6057, 605701), 0)
+        self.assertNotEqual(select(6022, 2), 0)
+        self.assertNotEqual(select(6057, 0), 0)
         self.assertNotEqual(select(6049, 602201), 0)
         self.assertEqual(self.plan._sqlite_runtime.store.revision, revision)
-        self.assertEqual(select(6049, 604902), 0)
+        self.assertEqual(select(6049, 2), 0)
         self.assertEqual(self.plan._sqlite_runtime.store.revision, revision + 1)
-        self.assertEqual(select(6049, 604902), 0)
+        self.assertEqual(select(6049, 2), 0)
         self.assertEqual(self.plan._sqlite_runtime.store.revision, revision + 1)
         self.cold_open()
-        self.assertEqual(scene_rows()[6049]['current_sub_background'], 604902)
+        self.assertEqual(scene_rows()[6049]['current_sub_background'], 2)
         with patch.object(self.plan._sqlite_runtime.store, 'commit', side_effect=StoreError('fault')):
             with self.assertRaises(InitializationError):
-                select(6049, 604901)
+                select(6049, 0)
         self.cold_open()
-        self.assertEqual(scene_rows()[6049]['current_sub_background'], 604902)
+        self.assertEqual(scene_rows()[6049]['current_sub_background'], 2)
 
     def test_options_layout_retry_reset_and_cold_login(self):
         request, initial, plan = self.request, self.initial, self.plan

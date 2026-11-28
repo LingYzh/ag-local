@@ -63,6 +63,30 @@ class ServerFrame:
 Frame = Union[ClientFrame, ServerFrame]
 
 
+def wire_server_index(cursor: int) -> int:
+    """The client retains the last positive server index and ignores zero."""
+    return (cursor - 1) % 0xffff + 1 if cursor > 0xffff else cursor
+
+
+def logical_server_index(index: int, highest: int) -> int:
+    """Most recent occurrence of a wire ACK at or before the send cursor."""
+    if index == 0 or highest <= 0xffff:
+        return index
+    return highest - (highest - index) % 0xffff
+
+
+def server_window_end(last_ack: int) -> int:
+    # Two outstanding frames must never share the same positive wire index.
+    return max(0, last_ack - 1) + 0xffff
+
+
+def wire_server_frame(frame: ServerFrame) -> ServerFrame:
+    if frame.server_index <= 0xffff:
+        return frame
+    return ServerFrame(frame.command, frame.index, wire_server_index(frame.server_index),
+                       frame.body, frame.compress)
+
+
 def _uint(value: object, name: str, minimum: int, maximum: int) -> int:
     if type(value) is not int:
         raise FramingError("%s must be an integer" % name)

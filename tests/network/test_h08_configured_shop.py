@@ -436,6 +436,105 @@ class ConfiguredShopTests(unittest.TestCase):
         self.assertEqual(candidate["role_transactions"][-1], transaction)
         self.assertEqual(reads, [])
 
+        timed_transaction = {"kind": "timed_material_grant", "timestamp": 123}
+        candidate = shop._candidate_settings_with_transaction(
+            settings, history, [transaction, timed_transaction],
+        )
+        self.assertEqual(candidate["role_transactions"][-2:], [transaction, timed_transaction])
+        self.assertEqual(reads, [])
+
+    def test_thoth_coupon_skin_buy_and_same_order_dlc_commit_atomically(self):
+        from tests.network.test_h09_rogueteam_run_sql import _borrow_policy10_fixture
+        from v5_server.business import h08_item_use
+
+        for with_dlc in (False, True):
+            with self.subTest(with_dlc=with_dlc):
+                fixture = _borrow_policy10_fixture(self)
+                plan = fixture.plan
+                runtime = plan._sqlite_runtime
+                runtime.role_state["balances"][24] = 1_000
+                runtime.role_state["sources"][24] = 15009
+                runtime.role_checkpoint.clear()
+                now = fixture.auth.NOW
+                goods = [{
+                    "buy_id": 15000052, "buy_num": 1,
+                    "cost_items": [{"id": 24, "num": 168}], "buy_type": 0,
+                }]
+                if with_dlc:
+                    goods.append({
+                        "buy_id": 15010039, "buy_num": 1,
+                        "cost_items": [{"id": 24, "num": 49}], "buy_type": 0,
+                    })
+                revision_before = plan._settings_store.snapshot()["revision"]
+
+                response, frames, _request = fixture.call(20012, {
+                    "shop_id": 15, "buy_source": 0, "buy_goods_list": goods,
+                })
+
+                self.assertEqual(response["result"], 0)
+                rewards = {row["id"] for row in response["give_items"]}
+                self.assertIn(109503, rewards)
+                self.assertEqual(6057 in rewards, with_dlc)
+                self.assertEqual(response["cost_items"], [{
+                    "id": 24, "num": 168 + (49 if with_dlc else 0),
+                }])
+                self.assertEqual(
+                    plan._settings_store.snapshot()["revision"], revision_before + 1,
+                )
+                transactions = plan._settings_store.snapshot()["role_transactions"][-2:]
+                purchase, timed_grant = transactions
+                self.assertEqual(purchase["kind"], "configured_shop_purchase")
+                self.assertEqual(purchase["items"], [
+                    {"id": 15000052, "num": 1},
+                    *([{"id": 15010039, "num": 1}] if with_dlc else []),
+                ])
+                expiry = h08_item_use.thoth_discount_coupon_expiry(now)
+                self.assertEqual(timed_grant, {
+                    "kind": "timed_material_grant", "target_id": 1, "items": [],
+                    "timestamp": now, "request": {"rows": [
+                        {"id": 41721, "num": 1, "time_valid": expiry},
+                    ]},
+                })
+                coupon_notifications = [
+                    item
+                    for frame in frames if frame.command == 17023
+                    for item in plan._codec.decode("p17_pb.sc_17023", frame.body).get("normal_items", [])
+                    if item.get("id") == 41721
+                ]
+                self.assertEqual(coupon_notifications, [
+                    {"id": 41721, "num": 1, "time_valid": expiry},
+                ])
+
+                projector = runtime.role_state["gear_projectors"][
+                    h08_item_use.REPLAY_KEY
+                ]
+                self.assertEqual(h08_item_use.active_material_rows(projector, now), [
+                    {"id": 41721, "num": 1, "time_valid": expiry},
+                ])
+                self.assertNotIn(41721, plan._sqlite_runtime.role_state["sources"])
+
+    def test_permanent_scene_lookup_defaults_only_missing_obtain_time_to_zero(self):
+        timestamp = _ts(2026, 11, 27, 12)
+        self.assertFalse(shop._permanent_asset_owned((21, 6057), {}, {
+            32009: {"poster_background_list": [{"id": 6000, "lasted_time": 0}]},
+        }, timestamp))
+        self.assertFalse(shop._permanent_asset_owned((21, 6057), {}, {
+            32009: {"poster_background_list": [{
+                "id": 6000, "lasted_time": 0, "obtain_time": 0,
+            }]},
+        }, timestamp))
+        for row in (
+            {"id": 6000, "lasted_time": 0, "obtain_time": timestamp + 1},
+            {"id": 6000, "lasted_time": 0, "obtain_time": "unknown"},
+            {"id": 6000, "obtain_time": 0},
+        ):
+            with self.subTest(row=row), self.assertRaisesRegex(
+                ValueError, "profile-row-invalid",
+            ):
+                shop._permanent_asset_owned((21, 6057), {}, {
+                    32009: {"poster_background_list": [row]},
+                }, timestamp)
+
     def test_static_engraving_shelf_uses_native_templates_and_has_no_live_stock(self):
         from v5_server.business.h07_equipment_rules import PREFABS
         from v5_server.business.h08_item_grants import equipment_reward_count
@@ -632,6 +731,35 @@ class ConfiguredShopTests(unittest.TestCase):
         self.assertEqual(shop.transaction_rewards(transaction), [
             {"id": 24, "num": 10}, {"id": 104701, "num": 1},
         ])
+
+    def test_only_two_reviewed_shop15_skus_route_item_41721_to_timed_grants(self):
+        from v5_server.business import h08_item_use
+
+        timestamp = _ts(2026, 11, 27, 12)
+        expiry = h08_item_use.thoth_discount_coupon_expiry(timestamp)
+        for goods_id in (15000047, 15000052):
+            transaction = {
+                "kind": "configured_shop_purchase", "target_id": 15,
+                "items": [{"id": goods_id, "num": 1}],
+                "timestamp": timestamp, "request": {"servant_uids": []},
+            }
+            rewards = shop.transaction_rewards(transaction)
+            timed = shop._timed_coupon_grant_transaction(transaction, rewards)
+            self.assertEqual(shop._thoth_discount_coupon_count(transaction, rewards), 1)
+            self.assertEqual(timed["request"]["rows"], [{
+                "id": 41721, "num": 1, "time_valid": expiry,
+            }])
+
+        transaction["items"] = [
+            {"id": 15000047, "num": 1}, {"id": 15000052, "num": 1},
+        ]
+        rewards = shop.transaction_rewards(transaction)
+        self.assertEqual(shop._thoth_discount_coupon_count(transaction, rewards), 2)
+        self.assertEqual(shop._timed_coupon_grant_transaction(
+            transaction, rewards,
+        )["request"]["rows"], [{
+            "id": 41721, "num": 2, "time_valid": expiry,
+        }])
 
     def test_level_limit_type6_is_skipped_but_type4_requires_unlocked_hero(self):
         self.assertTrue(shop._level_available({}, {"level_limit": [[6, 99]]}))

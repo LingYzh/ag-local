@@ -84,7 +84,7 @@ STAGE_CONTRACT = _login.StageContract(
         16010, 14016, 50006, 50016, 14512, 14514, 14516,
         58130, 58132, 58134, 58136, 58166, 44026,
         24030, 24032, 24034, 24036, 24038, 24062, 24064, 24066, 24068,
-        14110, 14122, 34110, 11081, 61048, 61050,
+        14110, 14122, 34110, 34114, 11081, 61048, 61050,
         45108, 45110, 45004, 45006, 44010, 44012, 59002, 59006,
         49002, 49004, 49006, 49008, 49016, 49024,
         18010, 18012, 18014, 18016, 18018, 18020, 18022, 18024, 18026, 18028, 18030, 18032,
@@ -817,12 +817,18 @@ def _request_result(plan, frame, responses):
     return None
 
 
+def _events_since(handler, cursor):
+    if hasattr(handler, "events_since"):
+        return handler.events_since(cursor)
+    return handler.events[cursor:]
+
+
 def _request_name(handler, command, previous_event_count):
     """SessionEvent codes are code-defined metadata, never request payloads."""
     try:
         if previous_event_count is None:
             return "game-command"
-        for record in reversed(handler.events[previous_event_count:]):
+        for record in reversed(_events_since(handler, previous_event_count)):
             if (record.command == command and type(record.code) is str
                     and re.fullmatch(r"[A-Za-z][A-Za-z0-9._-]{0,79}", record.code)):
                 return record.code
@@ -888,11 +894,21 @@ async def _serve_tcp_connection(
     try:
         while True:
             operation = "read"
-            try:
-                chunk = await asyncio.wait_for(reader.read(4096), timeout=30)
-            except asyncio.TimeoutError:
-                reject("tcp-read-timeout", "read")
-                return
+            allow_idle = decoder.buffered_bytes == 0 and (
+                kind == "game" and handler.state in {"authenticated", "initialized"}
+                or kind == "gateway" and handler.state == "gateway_issued"
+            )
+            if allow_idle:
+                # Established client sessions can remain healthy at a frame
+                # boundary without sending a heartbeat within an assumed TTL.
+                # A partial frame takes the bounded path on the next iteration.
+                chunk = await reader.read(4096)
+            else:
+                try:
+                    chunk = await asyncio.wait_for(reader.read(4096), timeout=30)
+                except asyncio.TimeoutError:
+                    reject("tcp-read-timeout", "read")
+                    return
             if not chunk:
                 operation = "finish"
                 pending_bytes = decoder.buffered_bytes
@@ -925,10 +941,11 @@ async def _serve_tcp_connection(
                     status, result_code, error = "error", None, "game-handler-failed"
                     previous_event_count = None
                     try:
-                        previous_event_count = len(handler.events)
+                        previous_event_count = (handler.event_cursor if hasattr(handler, "event_cursor")
+                                                else len(handler.events))
                         responses = handler.handle(frame)
                         result_code = _request_result(initialization_plan, frame, responses)
-                        for record in handler.events[previous_event_count:]:
+                        for record in _events_since(handler, previous_event_count):
                             event(
                                 "phase_request",
                                 capability=capability,
@@ -963,7 +980,7 @@ async def _serve_tcp_connection(
                         error = None if status == "ok" else "game-result-rejected"
                     except SessionError:
                         status, error = "rejected", "game-session-rejected"
-                        for record in handler.events[previous_event_count or 0:]:
+                        for record in _events_since(handler, previous_event_count or 0):
                             if _is_shop_diagnostic_event(record):
                                 event(
                                     "phase_request",
@@ -1022,6 +1039,62 @@ class _OwnedGmControl:
         self.lock = asyncio.Lock()
         self.connections = {}
 
+    async def _execute_order(self, request, orders):
+        if request == {"action": "order", "operation": "catalog"}:
+            return {"ok": True, "value": orders.catalog(self.plan)}
+        if (request.get("operation") != "purchase"
+                or set(request) not in ({"action", "operation", "orderId", "productId"},
+                                        {"action", "operation", "orderId", "productId", "expectedRevision"})):
+            raise orders.LocalOrderError("order-invalid-request")
+        order_request = {key: request[key] for key in ("orderId", "productId", "expectedRevision")
+                         if key in request}
+        prepared = orders.prepare_purchase(self.plan, order_request)
+        pushes = prepared["notifications"]
+        # Validate every local delivery frame before the durable
+        # order/inventory/coupon transaction is committed.
+        for command, message, values in pushes:
+            try:
+                body = self.plan._codec.encode(message, values)
+                from v5_server.network.framing import ServerFrame
+                encode_server_frame(ServerFrame(command=command, index=0, server_index=1,
+                                                body=body, compress=0))
+            except (CodecError, FramingError):
+                raise orders.LocalOrderError("order-projection-invalid") from None
+        live = None
+        frames = ()
+        for connection, writer in tuple(self.connections.items()):
+            if connection.kind != "game" or connection.state != "initialized" or writer.is_closing():
+                continue
+            if not pushes:
+                break
+            try:
+                candidate = connection.prepare_notifications(pushes)
+            except SessionError:
+                continue
+            frames = candidate
+            live = connection, writer
+            break
+        receipt = orders.commit_purchase(self.plan, prepared)
+        receipt = dict(receipt, delivery="next-login")
+        if live is not None and frames and not receipt["duplicate"]:
+            connection, writer = live
+            try:
+                connection.publish_notifications(frames)
+                for response in frames:
+                    writer.write(encode_server_frame(response))
+                    await asyncio.wait_for(writer.drain(), timeout=5)
+                    connection.response_sent(response, frames)
+                receipt["delivery"] = "online"
+            except (OSError, asyncio.TimeoutError, SessionError):
+                # The durable order remains fulfilled; a broken socket can
+                # only defer its visible refresh.
+                self.connections.pop(connection, None)
+                connection.close()
+                writer.close()
+        self.event("local_order_committed", product_id=receipt["productId"],
+                   duplicate=receipt["duplicate"], delivery=receipt["delivery"])
+        return {"ok": True, "value": receipt}
+
     async def execute(self, request):
         from v5_server.business import h08_gm as gm
         async with self.lock:
@@ -1030,6 +1103,12 @@ class _OwnedGmControl:
                     raise gm.GmError("gm-request-invalid")
                 if request == {"action": "view"}:
                     return {"ok": True, "value": gm.view(self.plan)}
+                if request.get("action") == "order":
+                    from v5_server.business import h09_local_orders as orders
+                    try:
+                        return await self._execute_order(request, orders)
+                    except orders.LocalOrderError as error:
+                        return {"ok": False, "error": {"code": error.code}}
                 if set(request) != {"action", "expectedRevision", "operationId", "payload"} or request["action"] != "send":
                     raise gm.GmError("gm-request-invalid")
                 prepared = gm.prepare_send(self.plan, {key: value for key, value in request.items() if key != "action"})

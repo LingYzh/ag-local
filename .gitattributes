@@ -194,3 +194,14 @@ v5_server/business/h09_summer_board_props.py -text whitespace=cr-at-eol
 v5_server/business/h09_summer_board_session.py -text whitespace=cr-at-eol
 v5_server/business/h09_summer_board_support.py -text whitespace=cr-at-eol
 v5_server/network/battle_endpoint.py -text whitespace=cr-at-eol
+
+# Preserve the exact module bytes deployed with the r830 archive checkpoint.
+v5_server/business/h07_initialization.py -text whitespace=cr-at-eol
+v5_server/business/h07_role_transactions.py -text whitespace=cr-at-eol
+v5_server/business/h08_oath_story_read_rules.py -text whitespace=cr-at-eol
+v5_server/business/h08_oath_story_reads.py -text whitespace=cr-at-eol
+v5_server/business/h08_recharge_rewards.py -text whitespace=cr-at-eol
+v5_server/business/h08_recharge_rewards_rules.py -text whitespace=cr-at-eol
+v5_server/business/h08_weekly_modes.py -text whitespace=cr-at-eol
+v5_server/business/h09_receipts.py -text whitespace=cr-at-eol
+v5_server/business/h09_runtime_state.py -text whitespace=cr-at-eol

@@ -518,7 +518,7 @@ class H07PassportRpcTests(unittest.TestCase):
                           connection._highest_server_index,
                           connection._next_server_index), (0, 0, 0, 1))
 
-    def test_passport_task_xp_accepts_types_seven_and_eight_but_not_nine(self):
+    def test_passport_task_xp_accepts_types_seven_eight_and_explicit_season_nine(self):
         from v5_server.business import h07_task_rewards as task_rules
 
         projector = passport_rules.PassportProjector(_passport_values())
@@ -534,12 +534,21 @@ class H07PassportRpcTests(unittest.TestCase):
                 current = passport_rules.PassportProjector(_passport_values())
                 current.observe_rewards(transaction, [{"id": 14, "num": 500}])
                 self.assertEqual(current.xp_balance, 500)
-        with patch.dict(
-            task_rules.TASK_RULES,
-            {81006: (9, "fixture", ((14, 500),))},
-        ):
+        for task_id in (91001, 91002):
+            with self.subTest(task_id=task_id):
+                current = passport_rules.PassportProjector(_passport_values())
+                current.observe_rewards(
+                    {**transaction, "target_id": task_id},
+                    [{"id": 14, "num": 5000}],
+                )
+                self.assertEqual(current.xp_balance, 5000)
+        with patch.dict(task_rules.TASK_RULES,
+                        {999999: (9, 1, ((14, 5000),), 0)}):
             with self.assertRaisesRegex(ValueError, "task-xp-derived-reward"):
-                projector.observe_rewards(transaction, [{"id": 14, "num": 500}])
+                projector.observe_rewards(
+                    {**transaction, "target_id": 999999},
+                    [{"id": 14, "num": 5000}],
+                )
 
     def test_business_rejections_return_result_two_without_committing_or_dropping_session(self):
         cases = (

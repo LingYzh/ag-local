@@ -5,6 +5,7 @@ from copy import deepcopy
 from hashlib import sha256
 import json
 
+from v5_server.network.framing import server_window_end
 from v5_server.business.h08_mail_catalog import (
     CATALOG_SHA256, ITEM_CONFIG_SHA256, PROVIDER_BY_ITEM,
 )
@@ -367,14 +368,13 @@ def _handle_batch_mail(connection, frame, now: int, catalog, settings, transacti
 
 def _reply(connection, frame, values, *, notifications=None, setting=None, event="mail_attachment_rejected"):
     from v5_server.business.h06_session import SessionEvent
-    from v5_server.business.h07_account_snapshot import MAX_SERVER_INDEX
     from v5_server.network.codec import CodecError
 
     pushes = [] if notifications is None else notifications
     if type(pushes) is not list or len(pushes) > 8:
         connection._reject(frame.command, "mail-attachment-notifications-invalid")
     server_index = connection._next_server_index
-    if server_index + len(pushes) > MAX_SERVER_INDEX:
+    if server_index + len(pushes) > server_window_end(connection._last_ack):
         connection._reject(frame.command, "server-index-exhausted")
     try:
         prepared = []

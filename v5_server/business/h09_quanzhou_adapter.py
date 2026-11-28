@@ -217,6 +217,8 @@ def rewards_from_dto(dto):
 
 def _silent_commit(connection, frame, transaction, revision):
     connection._plan._save_setting('role_transaction', transaction, revision)
+    if frame.index == 0:
+        return connection._accept_auxiliary_push(frame, 'quanzhou_function_unlocked_without_reply')
     connection._last_request_index = frame.index
     connection._last_ack = frame.server_index
     connection._events.append(__import__('v5_server.business.h06_session',
@@ -230,11 +232,14 @@ def handle_rpc(connection, frame):
     if spec is None:
         return None
     fields, repeated = spec
+    native_unlock = frame.command == 28834 and frame.index == 0
     request = connection._decode_owned_rpc(frame, f'p{frame.command // 1000}_pb.cs_{frame.command}',
-        'quanzhou-payload-invalid', fields, repeated_fields=repeated)
+        'quanzhou-payload-invalid', fields, repeated_fields=repeated, allow_push=frame.command == 28834)
     plan = connection._plan
 
     def reply(result, *, transaction=None, revision=None, notes=(), reward_list=None):
+        if native_unlock:
+            return connection._accept_auxiliary_push(frame, 'quanzhou_function_unlock_skipped')
         command = frame.command + 1
         response = {'result': result}
         if frame.command in (28820, 28822):
@@ -269,19 +274,25 @@ def handle_rpc(connection, frame):
             body = {'param': request['param'], 'value': request['value']}
         else:
             body = {'sys_id': request['sys_id']}
-        transaction, _dto, notes, rewards = preview(plan, settings, now, action, body)
+        observed = None
+        if native_unlock:
+            observed = _observation(plan, settings, now)
+            if request['sys_id'] in observed['state']['functions']:
+                return connection._accept_auxiliary_push(frame, 'quanzhou_function_already_unlocked')
+        transaction, _dto, notes, rewards = preview(
+            plan, settings, now, action, body, observation=observed)
         if frame.command == 28834:
             return _silent_commit(connection, frame, transaction, settings['revision'])
         response_rewards = rewards if frame.command in (28820, 28822) else None
         return reply(0, transaction=transaction, revision=settings['revision'],
             notes=notes, reward_list=response_rewards)
     except engine.QuanzhouError:
-        if frame.command == 28834:
+        if frame.command == 28834 and frame.index != 0:
             return ()
         return reply(2)
     except ValueError as error:
         if str(error).startswith('quanzhou-'):
-            if frame.command == 28834:
+            if frame.command == 28834 and frame.index != 0:
                 return ()
             return reply(2)
         raise

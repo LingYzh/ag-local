@@ -219,6 +219,24 @@ class H08ItemUseTests(unittest.TestCase):
     def setUpClass(cls):
         cls.codec = Codec(_SCHEMA_PATH.read_bytes(), SCHEMA_SHA256)
 
+    def test_wish_box_records_a_server_roll_and_replays_without_rerolling(self):
+        req = {"use_item_list": [{"item_info": {"id": 30041, "num": 2}}]}
+        with patch("random.SystemRandom.choices", return_value=[0, 3]):
+            tx = item_use.make_transaction(17012, req, _NOW)
+        with patch("random.SystemRandom.choices", side_effect=AssertionError("reroll")):
+            self.assertEqual(item_use._effects(deepcopy(tx)), ({30041: 2}, {2530000: 1, 1: 4000}))
+        req["use_item_list"][0]["use_list"] = [1]
+        self.assertIsNone(item_use.make_transaction(17012, req, _NOW))
+
+    def test_hodur_voucher_uses_the_skin_from_itemcfg2(self):
+        from v5_server.business.h08_item_grants import ITEM_RULES
+        rule = ITEM_RULES[1037011]
+        self.assertEqual((rule["source_table"], rule["param"]["1"]), ("ItemCfg2", 103701))
+        request = {"use_item_list": [{"item_info": {"id": 1037011, "num": 1}}]}
+        transaction = item_use.make_transaction(17012, request, _NOW)
+        self.assertEqual(transaction["kind"], "asset_item_use")
+        self.assertEqual(item_use.FIXED_SKIN_VOUCHERS[1037011], ((rule["param"]["1"], 1),))
+
     def test_frozen_config_matches_all_enabled_fixed_and_choice_packages(self):
         raw = _ITEM_CFG_PATH.read_bytes()
         self.assertEqual(hashlib.sha256(raw).hexdigest(), _ITEM_CFG_SHA256)
@@ -229,7 +247,7 @@ class H08ItemUseTests(unittest.TestCase):
                 set(item_use.FIXED_PACKAGES) | set(item_use.CHOICE_PACKAGES)
             )
         }
-        expected_ids = set(item_use.FIXED_PACKAGES) | set(item_use.CHOICE_PACKAGES)
+        expected_ids = (set(item_use.FIXED_PACKAGES) - set(item_use.FIXED_SKIN_VOUCHERS)) | set(item_use.CHOICE_PACKAGES)
         self.assertEqual(set(configured), expected_ids)
         self.assertEqual(len(expected_ids), 57)
 

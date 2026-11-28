@@ -393,12 +393,26 @@ def settle(connection, frame, session, sessions):
                 or resolution.get("elapsed_ms") != body["elapsed_ms"]):
             _fail("result-preview-invalid")
         result = _battle_result(session, session.report, now)
-        rows = [
-            *notes,
-            (54033, "p54_pb.sc_54033", {"result": 0, "battle_result": result}),
-        ]
+        from .h07_role_transactions import proficiency_transaction
+        proficiency = proficiency_transaction(tx, hero_ids=list(identity['hero_ids']))
+        transactions = [tx] + ([proficiency] if proficiency else [])
+        rows = list(notes)
+        if proficiency is not None:
+            from .h08_seizure_battle import _account_state, _hero_progress_notifications
+            before_values, _balances, _sources = _account_state(
+                plan, settings, now, provider_commands={14503},
+            )
+            candidate = deepcopy(settings)
+            candidate['role_transactions'].extend(transactions)
+            after_values, _balances, _sources = _account_state(
+                plan, candidate, now, provider_commands={14503},
+            )
+            rows.extend(_hero_progress_notifications(before_values, after_values))
+        rows.append((54033, "p54_pb.sc_54033", {"result": 0, "battle_result": result}))
         frames = _batch(
-            connection, frame, rows, transaction=tx, revision=settings["revision"],
+            connection, frame, rows,
+            transaction=transactions if len(transactions) > 1 else tx,
+            revision=settings["revision"],
         )
         sessions.mark_settled(session, tuple(deepcopy(rows)))
         return frames

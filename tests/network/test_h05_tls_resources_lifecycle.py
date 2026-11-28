@@ -231,6 +231,74 @@ class BattleListenerLifecycleTests(unittest.IsolatedAsyncioTestCase):
             socket_type = socket.SOCK_DGRAM if row["capability"] == "battle_udp" else socket.SOCK_STREAM
             self._assert_port_free(row["port"], socket_type)
 
+    async def test_additional_listener_limit_releases_on_each_client_disconnect(self):
+        context, prepared = self._fixture()
+        rows = context["manifest"]["listeners"]
+        udp_row = rows[3]
+        control_input = _QueuedInput()
+        output = StringIO()
+        accepted = 0
+        clients = []
+
+        async def echo_one(reader, writer):
+            nonlocal accepted
+            await reader.readexactly(1)
+            accepted += 1
+            writer.write(b"y")
+            await writer.drain()
+
+        async def one_connection(_reader, _writer):
+            return None
+
+        def factory():
+            return BattleEndpoint(_Sessions())
+
+        listeners = (
+            probe.AdditionalListener("gateway", rows[1], echo_one, max_connections=1),
+            probe.AdditionalListener("authentication", rows[2], one_connection),
+        )
+        with (
+            patch.object(probe.sys, "stdin", control_input),
+            contextlib.redirect_stdout(output),
+        ):
+            task = asyncio.create_task(probe.serve(
+                context,
+                prepared,
+                additional_listeners=listeners,
+                datagram_listener=probe.DatagramListener(udp_row, factory),
+            ))
+            try:
+                await self._wait_for_event(output, task, "ready")
+                for _ in range(12):
+                    reader, writer = await asyncio.open_connection("127.0.0.1", rows[1]["port"])
+                    clients.append(writer)
+                    writer.write(b"x")
+                    await writer.drain()
+                    self.assertEqual(
+                        await asyncio.wait_for(reader.readexactly(1), timeout=2), b"y"
+                    )
+                    writer.close()
+                    await writer.wait_closed()
+                    await asyncio.sleep(0.005)
+                control_input.shutdown()
+                self.assertEqual(await asyncio.wait_for(task, timeout=3), 0)
+            finally:
+                if not task.done():
+                    control_input.shutdown()
+                    task.cancel()
+                    await asyncio.gather(task, return_exceptions=True)
+                for writer in clients:
+                    if not writer.is_closing():
+                        writer.close()
+                        await writer.wait_closed()
+
+        events = self._events(output)
+        self.assertEqual(accepted, 12)
+        self.assertFalse(any(item.get("event") == "listener_connection_rejected" for item in events))
+        for row in context["manifest"]["listeners"]:
+            socket_type = socket.SOCK_DGRAM if row["capability"] == "battle_udp" else socket.SOCK_STREAM
+            self._assert_port_free(row["port"], socket_type)
+
 
 if __name__ == "__main__":
     unittest.main()

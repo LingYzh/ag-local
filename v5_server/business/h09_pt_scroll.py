@@ -14,9 +14,11 @@ from . import h09_pt_scroll_rules as rules
 PROVIDER_COMMAND = 76151
 SEED_KEY = -76151
 REPLAY_KEY = (76151, "pt-scroll-v1")
-TRANSACTION_KINDS = frozenset({"pt_scroll_select", "pt_scroll_battle", "pt_scroll_ticket_claim",
-                               "pt_scroll_login"})
-TASK_TRANSACTION_KINDS = frozenset({"pt_scroll_battle", "pt_scroll_login"})
+MAINLINE_CLEAR_KIND = "pt_scroll_mainline_clear"
+_LEGACY_TRANSACTION_KINDS = frozenset({"pt_scroll_select", "pt_scroll_battle", "pt_scroll_ticket_claim",
+                                       "pt_scroll_login"})
+TRANSACTION_KINDS = _LEGACY_TRANSACTION_KINDS | {MAINLINE_CLEAR_KIND}
+TASK_TRANSACTION_KINDS = frozenset({"pt_scroll_battle", "pt_scroll_login", MAINLINE_CLEAR_KIND})
 RPC_SPECS = {
     76152: ("pt_scroll_select", "p76_pb.cs_76152", "p76_pb.sc_76153", {"activity_id", "up_select"}, set()),
     76154: ("pt_scroll_ticket_claim", "p76_pb.cs_76154", "p76_pb.sc_76155",
@@ -32,9 +34,60 @@ _MAX64 = 0xFFFFFFFFFFFFFFFF
 _STATE_FIELDS = {"activity_id", "pool_id", "up_select", "clear_times", "clear_stage_list", "window_end", "day", "claimed_clears",
                  "task_progress", "claimed_task_ids"}
 
+_MAINLINE_TASKS_BY_STAGE: dict[int, dict[int, tuple[int, ...]]] = {}
+for _pt_activity_id, _catalog in rules.CATALOG.items():
+    _task_activity_id = _catalog["task_activity_id"]
+    for _task_id, _task in rules.TASKS_BY_ACTIVITY.get(_task_activity_id, {}).items():
+        _params = _task.get("additional_parameter")
+        if _task.get("condition") != 401 or type(_params) is not list or len(_params) != 1:
+            continue
+        _stage_tasks = _MAINLINE_TASKS_BY_STAGE.setdefault(_params[0], {})
+        _activity_tasks = list(_stage_tasks.get(_pt_activity_id, ()))
+        _activity_tasks.append(_task_id)
+        _stage_tasks[_pt_activity_id] = tuple(sorted(_activity_tasks))
+MAINLINE_TASK_STAGE_IDS = frozenset(_MAINLINE_TASKS_BY_STAGE)
+
+
+def mainline_task_stages(activity_id: int) -> tuple[int, ...]:
+    return tuple(sorted(stage_id for stage_id, activities in _MAINLINE_TASKS_BY_STAGE.items()
+                        if activity_id in activities))
+
+
+def mainline_recovery_needed(activity_id, stage_ids, window_end, provider_state, task_rows):
+    """Check whether a current PT row is missing a historical clear fact."""
+    if (type(activity_id) is not int or type(window_end) is not int
+            or type(stage_ids) not in (list, tuple, set, frozenset)):
+        return False
+    saved = (provider_state.get('activities', {}).get(str(activity_id), {})
+             if type(provider_state) is dict else {})
+    progress = {}
+    if type(saved) is dict and saved.get('window_end') == window_end:
+        progress.update(saved.get('task_progress', {}))
+        claimed = set(saved.get('claimed_task_ids', ()))
+    else:
+        claimed = set()
+    task_catalog = rules.TASKS_BY_ACTIVITY.get(
+        rules.CATALOG[activity_id]['task_activity_id'], {}) if activity_id in rules.CATALOG else {}
+    for row in task_rows:
+        if (type(row) is dict and row.get('id') in task_catalog
+                and row.get('expired_timestamp') == window_end):
+            task = task_catalog[row['id']]
+            value = min(row.get('progress', 0), task['need'])
+            if row.get('complete_flag'):
+                value = task['need']
+            progress[row['id']] = max(progress.get(row['id'], 0), value)
+    for stage_id in stage_ids:
+        for task_id in _MAINLINE_TASKS_BY_STAGE.get(stage_id, {}).get(activity_id, ()):
+            if (task_id not in claimed
+                    and progress.get(task_id, 0) < rules.TASK_ROWS[task_id]['need']):
+                return True
+    return False
+
 RULES_DOCUMENT = {
     "fixed_source_sha256": rules.RULES_SHA256,
-    "transaction_kinds": sorted(TRANSACTION_KINDS),
+    # Keep the existing replay fingerprint stable. The mainline clear event is
+    # an additive, state-compatible ledger fact and does not change old rules.
+    "transaction_kinds": sorted(_LEGACY_TRANSACTION_KINDS),
     "wire": {str(command): {"request": request, "response": response,
                            "fields": sorted(fields), "repeated": sorted(repeated)}
              for command, (_kind, request, response, fields, repeated) in RPC_SPECS.items()},
@@ -102,6 +155,15 @@ def _row(state: dict, activity_id: int) -> dict:
             "clear_times": 0, "clear_stage_list": [], "task_progress": {},
             "claimed_task_ids": [], "window_end": 0, "day": 0, "claimed_clears": 0}
     return state["activities"][key]
+
+
+def _window_row(state: dict, activity_id: int, window_end: int) -> dict:
+    result = _row(state, activity_id)
+    if result["window_end"] != window_end:
+        state["activities"].pop(str(activity_id))
+        result = _row(state, activity_id)
+        result["window_end"] = window_end
+    return result
 
 
 def _drop_roll(activity_id: int, dest: int, times: int, seed: str,
@@ -266,6 +328,17 @@ def validate_intent(transaction: object) -> None:
                 or not _uint(req.get("day"), positive=True)
                 or req.get("activity_verified") is not True or transaction["items"]):
             _fail("login-invalid")
+    elif kind == MAINLINE_CLEAR_KIND:
+        expected = {"activity_id", "battle_id", "window_start", "window_end"}
+        activity_id = req.get("activity_id")
+        window_start, window_end = req.get("window_start"), req.get("window_end")
+        if (set(req) != expected or transaction["items"]
+                or not _uint(activity_id, positive=True) or activity_id not in rules.CATALOG
+                or activity_id not in _MAINLINE_TASKS_BY_STAGE.get(transaction["target_id"], {})
+                or not _uint(req.get("battle_id"), positive=True, maximum=_MAX64)
+                or not _uint(window_start) or not _uint(window_end, positive=True)
+                or not window_start <= transaction["timestamp"] < window_end):
+            _fail("mainline-clear-invalid")
     else:
         _fail("kind-unsupported")
 
@@ -290,6 +363,92 @@ def make_login_transaction(activity_id: int, day: int, now: int, end: int) -> di
           "activity_verified": True, "window_end":end}}
     validate_intent(tx)
     return tx
+
+
+def validate_mainline_pair(battle: object, transaction: object) -> None:
+    """Bind a PT condition-401 event to its accepted mainline clear."""
+    validate_intent(transaction)
+    from . import h08_story_replay as chapters
+    chapters.validate_intent(battle)
+    request = transaction["request"]
+    battle_request = battle["request"]
+    if (battle.get("kind") != "chapter_mainline_clear"
+            or battle.get("target_id") != transaction["target_id"]
+            or battle.get("timestamp") != transaction["timestamp"]
+            or battle_request.get("outcome") != 1
+            or battle_request.get("battle_id") != request["battle_id"]):
+        _fail("mainline-clear-pair-invalid")
+
+
+def validate_mainline_chain(ledger: object, position: int) -> None:
+    """Validate the PT fact against its clear, allowing the chapter map fact between them."""
+    if type(position) is not int or position < 2:
+        _fail("mainline-clear-pair-invalid")
+    try:
+        transaction = ledger[position - 1]
+        battle = ledger[position - 2]
+    except (IndexError, KeyError, TypeError):
+        _fail("mainline-clear-pair-invalid")
+    before_battle = None
+    if type(battle) is dict and battle.get("kind") == "chapter_map_advance":
+        if position < 3:
+            _fail("mainline-clear-pair-invalid")
+        try:
+            before_battle = ledger[position - 3]
+        except (IndexError, KeyError, TypeError):
+            _fail("mainline-clear-pair-invalid")
+    validate_mainline_predecessors(battle, before_battle, transaction)
+
+
+def validate_mainline_predecessors(previous: object, before_previous: object,
+                                   transaction: object) -> None:
+    """Validate a PT fact from the bounded role-ledger tail."""
+    battle = previous
+    if type(previous) is dict and previous.get("kind") == "chapter_map_advance":
+        if (previous.get("target_id") != transaction.get("target_id")
+                or previous.get("timestamp") != transaction.get("timestamp")):
+            _fail("mainline-clear-pair-invalid")
+        battle = before_previous
+    validate_mainline_pair(battle, transaction)
+
+
+def make_mainline_transactions(battle: object, values: object) -> list[dict]:
+    """Create window-bound PT task facts from one accepted mainline win."""
+    from . import h08_story_replay as chapters
+    if (type(battle) is not dict or battle.get("kind") != "chapter_mainline_clear"
+            or battle.get("target_id") not in MAINLINE_TASK_STAGE_IDS):
+        return []
+    chapters.validate_intent(battle)
+    stage_id, now = battle["target_id"], battle["timestamp"]
+    raw_activities = values.get(11001, {}) if type(values) is dict else {}
+    activities = rules.activity_overlay(raw_activities, now)
+    result = []
+    for activity_id in sorted(_MAINLINE_TASKS_BY_STAGE[stage_id]):
+        if not rules.is_open({11001: activities}, activity_id, now):
+            continue
+        rows = [row for row in activities.get("activity_list", [])
+                if type(row) is dict and row.get("activity_id") == activity_id]
+        if len(rows) != 1:
+            continue
+        window_start, window_end = rows[0].get("start_time"), rows[0].get("stop_time")
+        if (not _uint(window_start) or not _uint(window_end, positive=True)
+                or not window_start <= now < window_end):
+            continue
+        transaction = {
+            "kind": MAINLINE_CLEAR_KIND,
+            "target_id": stage_id,
+            "items": [],
+            "timestamp": now,
+            "request": {
+                "activity_id": activity_id,
+                "battle_id": battle["request"]["battle_id"],
+                "window_start": window_start,
+                "window_end": window_end,
+            },
+        }
+        validate_mainline_pair(battle, transaction)
+        result.append(transaction)
+    return result
 
 
 def _task_rewards(task_ids: list[int]) -> list[dict]:
@@ -400,17 +559,69 @@ def allowed_targets(values: object) -> dict[str, set[int]]:
         "pt_scroll_battle": set(rules.STAGE_IDS),
         "pt_scroll_ticket_claim": set(rules.CATALOG),
         "pt_scroll_login": set(rules.CATALOG),
+        MAINLINE_CLEAR_KIND: set(MAINLINE_TASK_STAGE_IDS),
     }
 
 
-def seed_context(records, activities):
+def seed_context(records, activities, mainline_clears=()):
     """Keep source activity dates and all native per-activity frames during replay."""
     return {
         "activities": activities,
+        "mainline_clears": list(mainline_clears),
         "states": [r["values"] for r in records if r["command"] == PROVIDER_COMMAND],
         "tasks": [task for r in records if r["command"] == 28001
                   for task in r["values"].get("assignment_list", ()) if task["id"] in rules.TASK_ROWS],
     }
+
+
+def with_mainline_clear_context(values, store, now, before_seq):
+    """Attach active-window legacy clears only for PT role projections."""
+    if type(values) is not dict or type(now) is not int:
+        return values
+    context = values.get(SEED_KEY)
+    if type(context) is not dict:
+        return values
+    activities = values.get(11001)
+    if type(activities) is not dict or type(activities.get('activity_list')) is not list:
+        return values
+    recovered = []
+    for activity in activities['activity_list']:
+        aid = activity.get('activity_id') if type(activity) is dict else None
+        if (type(aid) is not int or aid not in rules.CATALOG
+                or not rules.is_open({11001: {'activity_list': [activity]}}, aid, now)):
+            continue
+        stages = mainline_task_stages(aid)
+        start, end = activity.get('start_time'), activity.get('stop_time')
+        if not stages or not _uint(start) or not _uint(end, positive=True) or start >= end:
+            continue
+        cleared = store.query_mainline_clear_stages(
+            stages, start, end, observed_at=now, before_seq=before_seq)
+        if cleared:
+            recovered.append({'activity_id': aid, 'window_start': start,
+                              'window_end': end, 'stage_ids': cleared})
+    result = dict(values)
+    result[SEED_KEY] = dict(context, mainline_clears=recovered)
+    return result
+
+
+def _recover_mainline_progress(state, activity_id, window, context):
+    if type(window) is not dict:
+        return
+    start, end = window.get('start_time'), window.get('stop_time')
+    if not _uint(start) or not _uint(end, positive=True) or start >= end:
+        return
+    matching = next((row for row in context.get('mainline_clears', ())
+                     if type(row) is dict and row.get('activity_id') == activity_id
+                     and row.get('window_start') == start and row.get('window_end') == end), None)
+    if matching is None or type(matching.get('stage_ids')) is not list:
+        return
+    row = _window_row(state, activity_id, end)
+    for stage_id in matching['stage_ids']:
+        task_ids = _MAINLINE_TASKS_BY_STAGE.get(stage_id, {}).get(activity_id, ())
+        for task_id in task_ids:
+            task = rules.TASK_ROWS[task_id]
+            row['task_progress'][task_id] = max(
+                row['task_progress'].get(task_id, 0), task['need'])
 
 
 class Projector:
@@ -433,7 +644,7 @@ class Projector:
                 row['window_end'] = observed['stop_time']
             tasks = rules.TASKS_BY_ACTIVITY.get(rules.CATALOG[aid]['task_activity_id'],{})
             for data in context.get('tasks', values.get(28001,{}).get('assignment_list',[])):
-                if data['id'] in tasks:
+                if data['id'] in tasks and data.get('expired_timestamp') == row['window_end']:
                     row['task_progress'][data['id']] = min(data['progress'], tasks[data['id']]['need'])
                     if data['complete_flag'] and data['id'] not in row['claimed_task_ids']:
                         row['claimed_task_ids'].append(data['id'])
@@ -453,13 +664,19 @@ class Projector:
             _fail("projection-invalid")
         request = transaction["request"]
         now, aid = transaction["timestamp"], request.get("activity_id")
+        kind = transaction["kind"]
         captured = values.get(SEED_KEY, {}).get('activities', values.get(11001, {}))
         activities = rules.activity_overlay(captured, now)
-        if not rules.is_open({11001:activities}, aid, now):
+        if kind != MAINLINE_CLEAR_KIND and not rules.is_open({11001:activities}, aid, now):
             _fail("activity-closed")
         state = deepcopy(self._provider)
+        context = values.get(SEED_KEY, {})
+        active_window = next((row for row in activities.get('activity_list', [])
+                              if type(row) is dict and row.get('activity_id') == aid
+                              and row.get('start_time', 0) <= now < row.get('stop_time', 0)), None)
+        if kind != MAINLINE_CLEAR_KIND:
+            _recover_mainline_progress(state, aid, active_window, context)
         result = _row(state, aid)
-        kind = transaction["kind"]
         costs, refunds, candidate = {}, {}, own if shared else deepcopy(own)
         updates, response = {}, {"result": 0}
         if kind == "pt_scroll_select":
@@ -468,21 +685,23 @@ class Projector:
             end = request['window_end']
             if not any(r['activity_id'] == aid and r['stop_time'] == end for r in activities['activity_list']):
                 _fail('login-window-invalid')
-            if result['window_end'] != end:
-                state['activities'].pop(str(aid))
-                result = _row(state, aid)
-                result['window_end'] = end
-            if result['day'] == request['day']:
-                _fail('login-duplicate')
-            daily = {i for i in rules.TASKS_BY_ACTIVITY.get(rules.CATALOG[aid]['task_activity_id'],{})
-                     if result['day'] and rules.TASK_ROWS[i]['type'] == 3001}
-            result['claimed_task_ids'] = [i for i in result['claimed_task_ids'] if i not in daily]
-            result['task_progress'] = {i:p for i,p in result['task_progress'].items() if i not in daily}
-            result['day'] = request['day']
-            for task_id, amount in rules.task_events(transaction).items():
-                task_row = rules.TASK_ROWS[task_id]
+            result = _window_row(state, aid, end)
+            if result['day'] != request['day']:
+                daily = {i for i in rules.TASKS_BY_ACTIVITY.get(rules.CATALOG[aid]['task_activity_id'],{})
+                         if result['day'] and rules.TASK_ROWS[i]['type'] == 3001}
+                result['claimed_task_ids'] = [i for i in result['claimed_task_ids'] if i not in daily]
+                result['task_progress'] = {i:p for i,p in result['task_progress'].items() if i not in daily}
+                result['day'] = request['day']
+                for task_id, amount in rules.task_events(transaction).items():
+                    task_row = rules.TASK_ROWS[task_id]
+                    current = result["task_progress"].get(task_id, 0)
+                    result["task_progress"][task_id] = min(task_row["need"], current + amount)
+        elif kind == MAINLINE_CLEAR_KIND:
+            result = _window_row(state, aid, request["window_end"])
+            for task_id in _MAINLINE_TASKS_BY_STAGE[transaction["target_id"]][aid]:
+                task = rules.TASK_ROWS[task_id]
                 current = result["task_progress"].get(task_id, 0)
-                result["task_progress"][task_id] = min(task_row["need"], current + amount)
+                result["task_progress"][task_id] = min(task["need"], current + 1)
         elif kind == "pt_scroll_battle":
             if request["mode"] == 1:
                 if result["clear_times"] > _MAX - request["battle_times"]:
@@ -519,6 +738,11 @@ class Projector:
         elif kind == "pt_scroll_ticket_claim":
             if request['window_end'] != result['window_end'] or request['claimed_clears'] != result['claimed_clears']:
                 _fail('claim-version-invalid')
+            matching_windows = [row for row in activities.get('activity_list', [])
+                                if type(row) is dict and row.get('activity_id') == aid]
+            if (len(matching_windows) != 1
+                    or matching_windows[0].get('stop_time') != result['window_end']):
+                _fail('claim-window-invalid')
             spend = request["times"] * 2
             if spend > result["clear_times"]:
                 _fail("ticket-count-invalid")
@@ -639,9 +863,11 @@ def material_notifications(plan, transactions, own, values):
 
 
 __all__ = ["PROVIDER_COMMAND", "REPLAY_KEY", "RPC_SPECS", "RULES_DOCUMENT", "RULES_SHA256",
-           "TASK_TRANSACTION_KINDS", "TRANSACTION_KINDS", "Projector", "allowed_targets",
+           "MAINLINE_CLEAR_KIND", "MAINLINE_TASK_STAGE_IDS", "TASK_TRANSACTION_KINDS",
+           "TRANSACTION_KINDS", "Projector", "allowed_targets", "mainline_task_stages",
            "login_frames", "make_battle_transaction", "make_select_transaction", "make_transaction",
-           "make_login_transaction", "task_progress", "validate_response",
+           "make_login_transaction", "make_mainline_transactions", "task_progress", "validate_mainline_pair",
+           "validate_mainline_chain", "validate_mainline_predecessors", "validate_response",
            "validate_intent"]
 
 task_progress = rules.task_events

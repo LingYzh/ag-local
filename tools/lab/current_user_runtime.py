@@ -170,6 +170,28 @@ def ensure_state_source_disjoint(state_root):
     return source
 
 
+def sync_game_config(state_root, source):
+    """Mirror the standard client's settings before launching the private client."""
+    name = "sys_config.ini"
+    try:
+        content = plain(source / name, directory=False).read_bytes()
+    except FileNotFoundError:
+        return
+    directory = plain(Path(state_root) / "LocalLow" / "yongshi" / "AetherGazer", directory=True)
+    target = directory / name
+    try:
+        if plain(target, directory=False).read_bytes() == content:
+            return
+    except FileNotFoundError:
+        pass
+    temporary = directory / f".{name}.{uuid.uuid4().hex}.tmp"
+    try:
+        write_new(temporary, content)
+        os.replace(temporary, target)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def verified_inputs(deployment_path, deployment_sha):
     deployment_path = pinned(deployment_path, deployment_sha)
     initial = read_json(deployment_path)

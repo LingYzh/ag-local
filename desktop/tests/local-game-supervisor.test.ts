@@ -9,6 +9,7 @@ import os from 'node:os';
 import { LocalGameSupervisor } from '../src/main/local-game-supervisor';
 import { readLocalClientConfiguration, readLocalGameConfiguration } from '../src/main/local-game-config';
 import type { GmControlPayload, GmSendRequest, GmView } from '../src/shared/gm-contracts';
+import type { GmOrderCatalog, GmOrderReceipt } from '../src/shared/gm-order-contracts';
 import type { RequestLogEntry, RequestLogQuery } from '../src/shared/request-log-contracts';
 
 const createdDirectories = new Set<string>();
@@ -553,7 +554,8 @@ type FakeMode = 'normal' | 'hold-initial-status' | 'no-first-exit' | 'invalid-ow
     | 'cleanup-a' | 'cleanup-b' | 'cleanup-owner' | 'cleanup-profile' | 'cleanup-listener'
     | 'cleanup-extra' | 'cleanup-kind' | 'cleanup-code' | 'cleanup-no-close' | 'cleanup-stderr'
     | 'cleanup-controller-exit0' | 'cleanup-trailing'
-    | 'gm-business-error' | 'gm-malformed-response' | 'gm-large-catalog' | 'hold-gm' | 'hold-requests' | 'requests-malformed-response';
+    | 'gm-business-error' | 'gm-malformed-response' | 'gm-large-catalog' | 'order-business-error'
+    | 'order-malformed-response' | 'hold-gm' | 'hold-requests' | 'requests-malformed-response';
 
 function fakePython(fixtureData: Fixture, mode: FakeMode = 'normal') {
     const children: FakeChild[] = [];
@@ -612,6 +614,22 @@ function fakePython(fixtureData: Fixture, mode: FakeMode = 'normal') {
             characters: [{ id: 90001, name: '薇儿丹蒂' }],
             history: gmHistory.slice(0, 20),
         });
+        const makeGmOrderCatalog = (): GmOrderCatalog => ({
+            revision: gmRevision,
+            products: [{
+                productId: 4171002,
+                name: '誓约之戒折扣价',
+                listedPriceFen: 2900,
+                currency: 'CNY',
+                kind: 'ring',
+                grants: [{ id: 41710, num: 1 }],
+                couponDiscountFen: 2000,
+                limit: 0,
+                purchased: 0,
+                remaining: null,
+            }],
+            coupon: { available: true, itemId: 41721, expiresAt: 1_796_331_600, count: 1 },
+        });
         const send = (value: unknown) => child.stdout.write(`${JSON.stringify(value)}\n`);
         const sendProgress = (stage: string) => send({ kind: 'progress', version: 1, ownerId, stage, at: new Date().toISOString() });
         const close = (code: number | null) => {
@@ -668,6 +686,51 @@ function fakePython(fixtureData: Fixture, mode: FakeMode = 'normal') {
             if (request.command === 'gm') {
                 const payload = request.payload;
                 if (!payload) throw new Error('GM control payload is missing.');
+                if (payload.action === 'order') {
+                    if (mode === 'order-business-error') {
+                        send({ kind: 'gm-response', version: 1, ownerId, requestId: request.requestId,
+                            result: { ok: false, error: { code: 'order-limit-reached' } } });
+                        return;
+                    }
+                    if (mode === 'order-malformed-response') {
+                        send({ kind: 'gm-response', version: 1, ownerId, requestId: request.requestId,
+                            result: { ok: true, value: { ...makeGmOrderCatalog(), unexpected: true } } });
+                        return;
+                    }
+                    if (payload.operation === 'catalog') {
+                        send({ kind: 'gm-response', version: 1, ownerId, requestId: request.requestId,
+                            result: { ok: true, value: makeGmOrderCatalog() } });
+                        return;
+                    }
+                    if (payload.expectedRevision !== undefined && payload.expectedRevision !== gmRevision) {
+                        send({ kind: 'gm-response', version: 1, ownerId, requestId: request.requestId,
+                            result: { ok: false, error: { code: 'order-revision-conflict' } } });
+                        return;
+                    }
+                    gmRevision += 1;
+                    if (readySnapshot?.save && typeof readySnapshot.save === 'object') {
+                        Object.assign(readySnapshot.save, { revision: gmRevision, updatedAt: new Date().toISOString() });
+                    }
+                    const receipt: GmOrderReceipt = {
+                        orderId: payload.orderId,
+                        status: 'fulfilled',
+                        duplicate: false,
+                        productId: payload.productId,
+                        listedPriceFen: 2900,
+                        currency: 'CNY',
+                        discountFen: 2000,
+                        finalPriceFen: 2900,
+                        chargedFen: 0,
+                        actualRecharge: false,
+                        couponItemId: 41721,
+                        grants: [{ id: 41710, num: 1 }],
+                        revision: gmRevision,
+                        delivery: 'online',
+                    };
+                    send({ kind: 'gm-response', version: 1, ownerId, requestId: request.requestId,
+                        result: { ok: true, value: receipt } });
+                    return;
+                }
                 if (mode === 'gm-business-error' && payload.action === 'send') {
                     send({ kind: 'gm-response', version: 1, ownerId, requestId: request.requestId,
                         result: { ok: false, error: { code: 'gm-revision-conflict' } } });
@@ -1038,6 +1101,72 @@ describe('private local game supervisor', () => {
             throw new Error('Synthetic GM send request was not captured.');
         }
         expect(mailRequest.payload.payload).toEqual(gmMailRequest().payload);
+    });
+
+    it('routes offline order catalog and purchase as separate actions through the owned GM pipe', async () => {
+        const data = await fixture();
+        const fake = fakePython(data);
+        const service = supervisor(data, fake);
+        await service.start();
+
+        const catalog = await service.gmOrder({ operation: 'catalog' });
+        expect(catalog).toMatchObject({
+            revision: 92,
+            products: [{ productId: 4171002, listedPriceFen: 2900, couponDiscountFen: 2000 }],
+            coupon: { available: true, itemId: 41721, count: 1 },
+        });
+        const orderId = 'f3a3b775-6878-44be-b4a9-1324a0bcb752';
+        const receipt = await service.gmOrder({
+            operation: 'purchase', orderId, productId: 4171002, expectedRevision: 92,
+        });
+        expect(receipt).toMatchObject({
+            orderId, status: 'fulfilled', duplicate: false, listedPriceFen: 2900,
+            discountFen: 2000, finalPriceFen: 2900, chargedFen: 0, actualRecharge: false,
+            revision: 93, delivery: 'online',
+        });
+        expect(service.getStatus()).toMatchObject({ state: 'READY', save: { revision: 93 } });
+
+        const requests = fake.children[0]?.requests.filter(
+            (request): request is Extract<FakeRequest, { command: 'gm' }> => request.command === 'gm',
+        ) ?? [];
+        expect(requests.map(request => request.payload.action)).toEqual(['order', 'order']);
+        expect(requests[0]?.payload).toEqual({ action: 'order', operation: 'catalog' });
+        expect(requests[1]?.payload).toEqual({
+            action: 'order', operation: 'purchase', orderId, productId: 4171002, expectedRevision: 92,
+        });
+        expect(fake.children[0]?.closed).toBe(false);
+    });
+
+    it('surfaces order business failures without losing the verified local service', async () => {
+        const data = await fixture();
+        const fake = fakePython(data, 'order-business-error');
+        const service = supervisor(data, fake);
+        await service.start();
+
+        await expect(service.gmOrder({
+            operation: 'purchase',
+            orderId: 'f3a3b775-6878-44be-b4a9-1324a0bcb752',
+            productId: 4171002,
+        })).rejects.toMatchObject({
+            code: 'order-limit-reached',
+            detail: '该商品已达到当前存档的累计购买上限。',
+        });
+        expect(service.getStatus()).toMatchObject({ state: 'READY', serviceReady: true, canStop: true });
+        expect(fake.children[0]?.closed).toBe(false);
+    });
+
+    it('fails closed when the order catalog response does not match its contract', async () => {
+        const data = await fixture();
+        const fake = fakePython(data, 'order-malformed-response');
+        const service = supervisor(data, fake);
+        await service.start();
+
+        await expect(service.gmOrder({ operation: 'catalog' })).rejects.toMatchObject({
+            code: 'LOCAL_GAME_CONTROL_INVALID',
+        });
+        expect(service.getStatus()).toMatchObject({
+            state: 'FAILED', serviceReady: false, lastError: { code: 'LOCAL_GAME_CONTROL_INVALID' },
+        });
     });
 
     it('rejects a GM business error without dropping healthy service ownership', async () => {

@@ -27,6 +27,8 @@ RULES_SHA256 = rules.RULES_SHA256
 
 _UINT32_MAX = 0xFFFFFFFF
 _UINT64_MAX = 0xFFFFFFFFFFFFFFFF
+_THOTH_DISCOUNT_COUPON_ID = 41721
+_THOTH_DISCOUNT_COUPON_SKUS = frozenset({15000047, 15000052})
 _LOCAL_ZONE = timezone(timedelta(hours=8))
 _MAX_BATCH_SIZE = 128
 _MAX_BUY_NUM = 999
@@ -145,6 +147,55 @@ def transaction_rewards(transaction: object) -> list[dict]:
     return _aggregate(rows)
 
 
+def _thoth_discount_coupon_count(transaction: object, rewards: list[dict] | None = None) -> int:
+    """Validate the configured shop rows that grant timed item 41721."""
+    if type(transaction) is not dict or transaction.get("target_id") != 15:
+        return 0
+    shop_id, items = _validated_items(transaction)
+    expected = sum(quantity for goods_id, quantity in items
+                   if goods_id in _THOTH_DISCOUNT_COUPON_SKUS)
+    if not expected:
+        return 0
+    rewards = transaction_rewards(transaction) if rewards is None else rewards
+    count = sum(row["num"] for row in rewards
+                if row["id"] == _THOTH_DISCOUNT_COUPON_ID)
+    if count != expected:
+        _fail("timed-shop-reward-rule-mismatch")
+    return count
+
+
+def _timed_coupon_grant_transaction(transaction: dict, rewards: list[dict]) -> dict | None:
+    count = _thoth_discount_coupon_count(transaction, rewards)
+    if not count:
+        return None
+    from v5_server.business import h08_item_use
+    now = transaction["timestamp"]
+    grant = h08_item_use.make_timed_material_transaction([{
+        "id": _THOTH_DISCOUNT_COUPON_ID,
+        "num": count,
+        "time_valid": h08_item_use.thoth_discount_coupon_expiry(now),
+    }], now)
+    if grant is None:
+        _fail("timed-shop-reward-invalid")
+    return grant
+
+
+def _timed_coupon_notification(before_values: dict, transaction: dict):
+    row = transaction["request"]["rows"][0]
+    provider = before_values.get(17009)
+    materials = provider.get("material_list", []) if type(provider) is dict else []
+    current = sum(item["num"] for item in materials
+                  if type(item) is dict and item.get("id") == row["id"]
+                  and item.get("time_valid") == row["time_valid"]
+                  and _uint(item.get("num")))
+    total = current + row["num"]
+    if not _uint(total, minimum=1):
+        _fail("timed-shop-reward-overflow")
+    return (17023, "p17_pb.sc_17023", {"normal_items": [{
+        "id": row["id"], "num": total, "time_valid": row["time_valid"],
+    }]})
+
+
 def _permanent_asset_key(item_id: int) -> tuple | None:
     from v5_server.business.h08_item_grants import ITEM_RULES
     rule = ITEM_RULES.get(item_id)
@@ -211,8 +262,8 @@ def _permanent_asset_owned(key: tuple, own: dict, values: dict,
             if (type(row) is not dict
                     or not _uint(row.get("id"), minimum=1)
                     or not _uint(row.get("lasted_time"))
-                    or not _uint(row.get("obtain_time"))
-                    or row["obtain_time"] > timestamp
+                    or not _uint(row.get("obtain_time", 0))
+                    or row.get("obtain_time", 0) > timestamp
                     or row["id"] in seen):
                 _fail("profile-row-invalid")
             seen.add(row["id"])
@@ -707,17 +758,21 @@ def _wallet_rows(values: dict, provider_id: int, item_id: int) -> bool:
     )
 
 
-def _candidate_settings_with_transaction(settings: dict, ledger, transaction: dict) -> dict:
+def _candidate_settings_with_transaction(
+    settings: dict, ledger, transaction: dict | list[dict],
+) -> dict:
+    transactions = transaction if type(transaction) is list else [transaction]
     candidate_settings = dict(settings)
     if type(ledger) is list:
         # Task projection only reads history. Reuse immutable rows and copy the
         # list shell instead of cloning every historical purchase.
-        candidate_ledger = [*ledger, transaction]
+        candidate_ledger = [*ledger, *transactions]
     else:
         # HistoryView keeps committed rows behind a reader; deepcopy only
-        # forks its small pending tail, then append the candidate row.
+        # forks its small pending tail, then append the candidate rows.
         candidate_ledger = deepcopy(ledger)
-        candidate_ledger.append(transaction)
+        for row in transactions:
+            candidate_ledger.append(row)
     candidate_settings["role_transactions"] = candidate_ledger
     return candidate_settings
 
@@ -765,6 +820,9 @@ def _grant(own: dict, values: dict, transaction: dict, *, share_unchanged_own: b
            ) -> tuple[tuple[dict, dict, dict, list], dict]:
     from v5_server.business.h08_item_grants import _grant_rewards_impl
     rewards = transaction_rewards(transaction)
+    coupon_count = _thoth_discount_coupon_count(transaction, rewards)
+    if coupon_count:
+        rewards = [row for row in rewards if row["id"] != _THOTH_DISCOUNT_COUPON_ID]
     result = _grant_rewards_impl(
         own, values, rewards, transaction["timestamp"],
         servant_uids=transaction["request"]["servant_uids"],
@@ -1313,6 +1371,10 @@ def handle_configured_shop_rpc(connection, frame):
             shop_id, [(goods_id, items[goods_id]) for goods_id in sorted(items)],
         )
         rewards = transaction_rewards(transaction)
+        transactions = [transaction]
+        timed_coupon_transaction = _timed_coupon_grant_transaction(transaction, rewards)
+        if timed_coupon_transaction is not None:
+            transactions.append(timed_coupon_transaction)
         from v5_server.business.h08_item_grants import servant_reward_count
         servant_count = servant_reward_count(rewards)
         if not _uint(servant_count, maximum=4096):
@@ -1383,7 +1445,7 @@ def handle_configured_shop_rpc(connection, frame):
         costs = _purchase_costs(shop_id, sorted(items.items()), now, live_values)
 
         candidate_settings = _candidate_settings_with_transaction(
-            settings, ledger, transaction,
+            settings, ledger, transactions,
         )
 
         if shop_id == rules.STATIC_ENGRAVING_SHOP_ID and runtime is not None:
@@ -1409,13 +1471,16 @@ def handle_configured_shop_rpc(connection, frame):
             if (type(candidate_role) is not dict
                     or type(candidate_rows) not in (list, RewardRows)
                     or len(candidate_rows) != len(candidate_settings["role_transactions"])
-                    or candidate_rows[-1] != main_rewards
+                    or candidate_rows[-len(transactions)] != main_rewards
                     or type(grant_trial) is not Projector
                     or grant_trial._main_rewards != main_rewards
                     or type(grant_trial._notifications) is not list
                     or type(grant_trial._grant_sources) is not dict
                     or type(grant_trial._grant_wallet_rewards) is not dict):
                 raise ValueError("configured-shop-candidate-grant-invalid")
+            if (timed_coupon_transaction is not None
+                    and candidate_rows[-1] != timed_coupon_transaction["request"]["rows"]):
+                raise ValueError("configured-shop-candidate-timed-reward-invalid")
             projected_refunds = grant_trial._grant_wallet_rewards
         else:
             grant_trial, _own_candidate, projected_costs, projected_refunds = Projector(
@@ -1455,6 +1520,10 @@ def handle_configured_shop_rpc(connection, frame):
         changed = sorted(item_id for item_id in set(before_balances) | set(after_balances)
                          if before_balances.get(item_id, 0) != after_balances.get(item_id, 0))
         notifications = list(grant_notifications)
+        if timed_coupon_transaction is not None:
+            notifications.append(_timed_coupon_notification(
+                before_values, timed_coupon_transaction,
+            ))
         if changed:
             from v5_server.business.h07_role_transactions import inventory_notification
             notifications.append(inventory_notification(
@@ -1479,7 +1548,7 @@ def handle_configured_shop_rpc(connection, frame):
              "cost_items": [{"id": item_id, "num": costs[item_id]}
                             for item_id in sorted(costs)]},
             before=notifications,
-            transactions=[transaction], revision=settings["revision"],
+            transactions=transactions, revision=settings["revision"],
             summary=summary, reason="updated",
             event_code="configured_shop_updated",
         )

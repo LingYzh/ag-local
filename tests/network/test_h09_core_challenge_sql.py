@@ -99,6 +99,17 @@ class CoreChallengeSqlTests(TestCase):
         self._report(session)
         response, frames, _ = self.fx.call(54032, {'battle_id': session.battle_id})
         self.assertEqual(response['result'], 0)
+        role_transactions = list(self.fx.plan._settings_store.snapshot()['role_transactions'])
+        self.assertEqual([row['kind'] for row in role_transactions[-2:]],
+                         [mode.KIND, 'hero_proficiency'])
+        proficiency = role_transactions[-1]
+        self.assertEqual(proficiency['request']['battle_id'], session.battle_id)
+        self.assertEqual(proficiency['request']['hero_ids'], list(session.hero_ids))
+        self.assertIn(14007, [row.command for row in frames])
+        hero_push = next(row for row in frames if row.command == 14007)
+        pushed_hero = self.fx.plan._codec.decode('p14_pb.sc_14007', hero_push.body)['hero']
+        self.assertEqual(pushed_hero['hero_base_info']['id'], session.hero_ids[0])
+        self.assertGreaterEqual(pushed_hero['clear_times'], 1)
         return frames
 
     def _push(self, number, frames):
@@ -195,6 +206,12 @@ class CoreChallengeSqlTests(TestCase):
         self._report(session, outcome=3)
         response, frames, _ = self.fx.call(54032, {'battle_id': session.battle_id})
         self.assertEqual(response['result'], 0)
+        self.assertNotIn(14007, [row.command for row in frames])
+        role_transactions = list(self.fx.plan._settings_store.snapshot()['role_transactions'])
+        self.assertFalse(any(row['kind'] == 'hero_proficiency'
+                             and row['request']['battle_kind'] == mode.KIND
+                             and row['request']['battle_id'] == session.battle_id
+                             for row in role_transactions))
         self.assertEqual(self._push(4, frames).get('finish_assignment_list', []), [])
         after_loss = self._summary()
         self.assertEqual(self.fx.call(CLAIMS[4], request)[0]['result'], 2)

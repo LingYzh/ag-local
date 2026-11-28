@@ -158,7 +158,7 @@ def _well_formed_binding(value):
     return (
         type(value) is tuple and len(value) == 2
         and type(value[0]) is tuple
-        and type(value[1]) is int and 1 <= value[1] <= _MAX_SERVER_INDEX
+        and type(value[1]) is int and value[1] >= 1
     )
 
 
@@ -184,12 +184,14 @@ def record_presented(connection, response):
         if body is None or body != response.body:
             return False
 
+        from v5_server.network.framing import logical_server_index
+        cursor = logical_server_index(response.server_index, getattr(connection, '_highest_server_index', 0))
         previous = getattr(connection, '_rogueteam_presented', _MISSING)
         if previous is not _MISSING:
-            if not _well_formed_binding(previous) or response.server_index <= previous[1]:
+            if not _well_formed_binding(previous) or cursor <= previous[1]:
                 return False
 
-        connection._rogueteam_presented = (key, response.server_index)
+        connection._rogueteam_presented = (key, cursor)
         return True
     except Exception:
         # The response has already gone out; presentation bookkeeping must not
@@ -226,7 +228,7 @@ def require_presented(connection, frame, state, action):
 
     if (type(frame) is not ClientFrame
             or type(frame.server_index) is not int
-            or not 0 <= frame.server_index <= _MAX_SERVER_INDEX):
+            or not 0 <= frame.server_index <= max(_MAX_SERVER_INDEX, getattr(connection, '_highest_server_index', 0))):
         raise ValueError('rogueteam-presentation-frame-invalid')
     binding = getattr(connection, '_rogueteam_presented', _MISSING)
     if (not _well_formed_binding(binding) or binding[0] != key

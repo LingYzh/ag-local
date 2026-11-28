@@ -343,7 +343,7 @@ function Assert-TaskMixManifest {
         -not (Test-TaskIntegerValue $Manifest.handlers.battle_udp[3]) -or $Manifest.handlers.battle_udp[3] -ne 132 -or
         -not (Test-TaskIntegerValue $Manifest.handlers.gateway[0]) -or $Manifest.handlers.gateway[0] -ne 10038 -or
         -not (Test-TaskIntegerValue $Manifest.handlers.gateway[1]) -or $Manifest.handlers.gateway[1] -ne 10050 -or
-          $Manifest.handlers.authentication -isnot [array] -or $Manifest.handlers.authentication.Count -notin @(205,417,423) -or
+          $Manifest.handlers.authentication -isnot [array] -or $Manifest.handlers.authentication.Count -notin @(205,417,418,423,424) -or
         -not (Test-TaskIntegerValue $Manifest.handlers.authentication[0]) -or $Manifest.handlers.authentication[0] -ne 10042 -or
         -not (Test-TaskIntegerValue $Manifest.handlers.authentication[1]) -or $Manifest.handlers.authentication[1] -ne 10200 -or
         -not (Test-TaskIntegerValue $Manifest.handlers.authentication[2]) -or $Manifest.handlers.authentication[2] -ne 10050 -or
@@ -551,10 +551,10 @@ function Assert-TaskMixManifest {
         -not (Test-TaskIntegerValue $Manifest.handlers.authentication[204]) -or $Manifest.handlers.authentication[204] -ne 58138) {
         throw 'SDK initialization-login manifest handler set mismatch.'
     }
-    if ($Manifest.handlers.authentication.Count -in @(417,423)) {
+    if ($Manifest.handlers.authentication.Count -in @(417,418,423,424)) {
         $taskExpectedCoreBusinessHandlers = @(
             16010, 14016, 50006, 50016, 14512, 14514, 14516, 58130, 58132, 58134, 58136, 58166, 44026, 24030,
-            24032, 24034, 24036, 24038, 24062, 24064, 24066, 24068, 14110, 14122, 34110, 11081, 61048, 61050,
+            24032, 24034, 24036, 24038, 24062, 24064, 24066, 24068, 14110, 14122, 34110, 34114, 11081, 61048, 61050,
             45108, 45110, 45004, 45006, 44010, 44012, 59002, 59006, 49002, 49004, 49006, 49008, 49016, 49024,
             18010, 18012, 18014, 18016, 18018, 18020, 18022, 18024, 18026, 18028, 18030, 18032, 66000, 66002,
             66004, 66034, 66036, 66038, 12120, 89402, 89404, 88030, 88100, 88306, 88300, 88316, 88008, 88200,
@@ -570,7 +570,10 @@ function Assert-TaskMixManifest {
             59024, 58040, 58142, 58144, 58146, 58174, 58024, 62012, 62016, 62020, 76152, 76154, 58154, 58192,
             68152, 68186
         )
-        if ($Manifest.handlers.authentication.Count -eq 423) {
+        if ($Manifest.handlers.authentication.Count -in @(417,423)) {
+            $taskExpectedCoreBusinessHandlers = @($taskExpectedCoreBusinessHandlers | Where-Object { $_ -ne 34114 })
+        }
+        if ($Manifest.handlers.authentication.Count -in @(423,424)) {
             $taskExpectedCoreBusinessHandlers += @(64078, 64084, 58116, 58108, 58120, 63006)
         }
         if ($Manifest.handlers.authentication.Count -ne 205 + $taskExpectedCoreBusinessHandlers.Count) {
@@ -1000,6 +1003,7 @@ function Assert-TaskMixManifest {
         'v5_server.business.h09_cultivate_adapter',
         'v5_server.business.h09_canteen_manual_receipts',
         'v5_server.business.h09_draw_regression_tasks'
+        'v5_server.business.h09_local_orders'
     )
     $taskModulePaths = @(
         (Join-Path $taskRepo 'v5_server\__init__.py'),
@@ -1412,13 +1416,18 @@ function Assert-TaskMixManifest {
         (Join-Path $taskRepo 'v5_server\business\h09_cultivate_adapter.py'),
         (Join-Path $taskRepo 'v5_server\business\h09_canteen_manual_receipts.py'),
         (Join-Path $taskRepo 'v5_server\business\h09_draw_regression_tasks.py')
+        (Join-Path $taskRepo 'v5_server\business\h09_local_orders.py')
     )
     if ($Manifest.modules -isnot [Management.Automation.PSCustomObject]) {
         throw 'SDK initialization-login module or runtime manifest entry is invalid.'
     }
     $taskModuleCount = @($Manifest.modules.PSObject.Properties).Count
-    if ($taskModuleCount -notin @(151,161,162,316,317,318,325,333,334,339,356,372,404,405,409,410)) {
+    if ($taskModuleCount -notin @(151,161,162,316,317,318,325,333,334,339,356,372,404,405,409,410,411)) {
         throw 'SDK initialization-login module or runtime manifest entry is invalid.'
+    }
+    if ($taskModuleCount -eq 410) {
+        $taskModuleNames = $taskModuleNames[0..409]
+        $taskModulePaths = $taskModulePaths[0..409]
     }
     if ($taskModuleCount -le 409) {
         $taskModuleNames = $taskModuleNames[0..408]

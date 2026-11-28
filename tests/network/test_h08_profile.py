@@ -163,6 +163,24 @@ class _ProfileHarness:
 
 
 class H08ProfileTests(unittest.TestCase):
+    def test_scene_directions_convert_legacy_storage_and_validate_wire_requests(self):
+        profile_data = {"poster_background_list": [{"id": 6057}]}
+        oath = {"hero_oath": [{"hero_id": 1095, "oath": True}]}
+        for old, expected in ((605701, 0), (605702, 2), (0, 0), (2, 2), (604902, 0)):
+            saved = {"sub_poster_background_list": [{"poster_background_id": 6057,
+                                                     "current_sub_background": old}]}
+            row, = profile.special_views(profile_data, oath, saved, 123)["sub_poster_background_list"]
+            self.assertEqual(row["current_sub_background"], expected)
+            self.assertEqual(row["sub_background_list"], [0, 2])
+        for view, row_id in ((0, 605701), (2, 605702)):
+            transaction = profile.make_transaction(32134, {"poster_background_id": 6057,
+                                                   "sub_poster_background": view}, 123)
+            self.assertEqual(transaction["request"]["sub_poster_background"], row_id)
+            profile.validate_intent(transaction)
+        for value in (1, 605701, 605702, True):
+            self.assertIsNone(profile.make_transaction(32134, {"poster_background_id": 6057,
+                                                        "sub_poster_background": value}, 123))
+
     @classmethod
     def setUpClass(cls):
         cls.codec = Codec(_SCHEMA_PATH.read_bytes(), SCHEMA_SHA256)

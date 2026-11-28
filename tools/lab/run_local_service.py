@@ -79,6 +79,10 @@ _DIAGNOSTIC_CODE = re.compile(r"[a-zA-Z][a-zA-Z0-9_-]{0,127}\Z", re.ASCII)
 MAX_CONTROL_BYTES = 64 * 1024
 # Catalog replies are larger than commands. Keep the input boundary unchanged.
 MAX_CONTROL_RESPONSE_BYTES = 1024 * 1024
+MAX_SERVICE_EVENT_LOG_BYTES = 16 * 1024 * 1024
+SERVICE_EVENT_LOG_BACKUPS = 3
+SERVICE_EVENT_LOG_RETRY_INITIAL_SECONDS = 1.0
+SERVICE_EVENT_LOG_RETRY_MAX_SECONDS = 30.0
 STARTUP_TIMING_STAGES = ("load_profile", "prepare", "phase_start", "health", "binding", "preview", "total")
 
 
@@ -727,11 +731,19 @@ class OwnedPhase:
         self.stopped = False
         self.requests = RequestJournal()
         self.journal_write_failed = False
+        self.journal_degraded = False
+        self.journal_retry_at = 0.0
+        self.journal_retry_delay = SERVICE_EVENT_LOG_RETRY_INITIAL_SECONDS
+        self.journal_recoveries = 0
         self.stdout_line_count = 0
+        self.journal_bytes = 0
+        self.journal_rotations = 0
 
     def start(self):
         self.stderr = (self.output / "service-stderr.txt").open("xb")
-        self.journal = (self.output / "service-events.jsonl").open("x", encoding="utf-8")
+        self.journal = (self.output / "service-events.jsonl").open(
+            "x", encoding="utf-8", newline=""
+        )
         command = [self.manifest["runtime"]["executable"]["path"], "-I", "-S", "-B",
                    self.manifest["bootstrap"]["path"], "--manifest", self.binding["path"],
                    "--manifest-sha256", self.binding["sha256"], "--instance-id", self.instance]
@@ -749,17 +761,22 @@ class OwnedPhase:
         try:
             for line in self.process.stdout:
                 self.stdout_line_count += 1
-                if len(line.encode("utf-8")) > MAX_CONTROL_RESPONSE_BYTES:
+                line_bytes = line.encode("utf-8")
+                if len(line_bytes) > MAX_CONTROL_RESPONSE_BYTES:
                     self.events.put({"event": "invalid-record"})
                     return
-                if not self.journal_write_failed:
+                if self._recover_journal_if_due():
                     try:
+                        self._rotate_journal_if_needed(len(line_bytes))
                         self.journal.write(line)
                         self.journal.flush()
+                        self.journal_bytes += len(line_bytes)
+                        if self.journal_degraded:
+                            self._confirm_journal_recovered()
                     except OSError:
                         # Keep draining the owned pipe and verifying lifecycle
                         # identity even if the optional disk journal fills up.
-                        self.journal_write_failed = True
+                        self._degrade_journal()
                 value = _json(line.encode("utf-8"))
                 if type(value) is not dict or value.get("instance") != self.instance:
                     self.events.put({"event": "invalid-record"})
@@ -770,6 +787,70 @@ class OwnedPhase:
                     self.events.put(value)
         except Exception:
             self.events.put({"event": "invalid-record"})
+
+    def _rotate_journal_if_needed(self, incoming_bytes):
+        if self.journal_bytes == 0 or self.journal_bytes + incoming_bytes <= MAX_SERVICE_EVENT_LOG_BYTES:
+            return
+        self.journal.close()
+        self.journal = None
+        path = self.output / "service-events.jsonl"
+        backup_index = self.journal_rotations % SERVICE_EVENT_LOG_BACKUPS + 1
+        backup = path.with_name(path.name + f".{backup_index}")
+        # Rename the active log directly to its retention slot first. If a
+        # Windows reader holds it open, no existing archive is touched.
+        path.replace(backup)
+        self.journal_rotations += 1
+        self.journal_bytes = 0
+        self.journal = path.open("x", encoding="utf-8", newline="")
+
+    def _degrade_journal(self):
+        self.journal_write_failed = True
+        self.journal_degraded = True
+        now = time.monotonic()
+        self.journal_retry_at = now + self.journal_retry_delay
+        self.journal_retry_delay = min(
+            self.journal_retry_delay * 2, SERVICE_EVENT_LOG_RETRY_MAX_SECONDS
+        )
+        journal, self.journal = self.journal, None
+        close = getattr(journal, "close", None)
+        if callable(close):
+            try:
+                close()
+            except OSError:
+                pass
+
+    def _recover_journal_if_due(self):
+        if not self.journal_degraded:
+            return True
+        now = time.monotonic()
+        if now < self.journal_retry_at:
+            return False
+        path = self.output / "service-events.jsonl"
+        journal = None
+        try:
+            journal = path.open("a", encoding="utf-8", newline="")
+            size = path.stat().st_size
+        except OSError:
+            if journal is not None:
+                try:
+                    journal.close()
+                except OSError:
+                    pass
+            self.journal_retry_at = now + self.journal_retry_delay
+            self.journal_retry_delay = min(
+                self.journal_retry_delay * 2, SERVICE_EVENT_LOG_RETRY_MAX_SECONDS
+            )
+            return False
+        self.journal = journal
+        self.journal_bytes = size
+        return True
+
+    def _confirm_journal_recovered(self):
+        if not self.journal_degraded:
+            return
+        self.journal_degraded = False
+        self.journal_retry_delay = SERVICE_EVENT_LOG_RETRY_INITIAL_SECONDS
+        self.journal_recoveries += 1
 
     def send(self, command):
         if self.process is None or self.process.poll() is not None:
@@ -824,7 +905,7 @@ class OwnedPhase:
             error = result["error"]
             if (type(error) is not dict or set(error) != {"code"}
                     or type(error["code"]) is not str
-                    or re.fullmatch(r"gm-[a-z0-9-]{1,64}", error["code"]) is None):
+                    or re.fullmatch(r"(?:gm|order)-[a-z0-9-]{1,64}", error["code"]) is None):
                 _fail("private-gm-contract-invalid")
         return result
 
@@ -989,6 +1070,30 @@ class CliConsole:
             commands.put(None)
 
 
+def _cli_order(cli, phase, command):
+    parts = command.split()
+    request = {"action": "order", "operation": "catalog"}
+    if parts != ["orders"]:
+        if len(parts) not in (2, 3) or not re.fullmatch(r"[1-9][0-9]{0,9}", parts[1]):
+            cli.send("command-rejected", code="cli-order-command-invalid")
+            return
+        order_id = parts[2] if len(parts) == 3 else str(uuid.uuid4())
+        try:
+            parsed = uuid.UUID(order_id)
+        except ValueError:
+            parsed = None
+        if parsed is None or parsed.version != 4 or str(parsed) != order_id:
+            cli.send("command-rejected", code="cli-order-id-invalid")
+            return
+        request.update(operation="purchase", productId=int(parts[1]), orderId=order_id)
+        cli.send("order-submitted", productId=request["productId"], orderId=order_id)
+    result = phase.gm(str(uuid.uuid4()), request)
+    if result["ok"]:
+        cli.send("order-catalog" if command == "orders" else "order-receipt", **result)
+    else:
+        cli.send("order-rejected", **result)
+
+
 def _cli_loop(cli, phase, client_runtime, state_root, seed_id, snapshot, shutdown_guards):
     commands = queue.Queue(maxsize=8)
     threading.Thread(target=cli.read_commands, args=(commands,), daemon=True).start()
@@ -1029,6 +1134,8 @@ def _cli_loop(cli, phase, client_runtime, state_root, seed_id, snapshot, shutdow
                 cli.send("status", snapshot=snapshot())
             except (ServiceError, OSError, http.client.HTTPException):
                 cli.send("command-rejected", code="cli-service-status-unverified")
+        elif command == "orders" or command.startswith("buy "):
+            _cli_order(cli, phase, command)
         elif command == "diagnostics":
             try:
                 cli.send("diagnostics", **_cli_timings(phase.output))
@@ -1343,7 +1450,10 @@ def run(profile_path, check=False, desktop=None, cli=None):
                                                     if cleanup_kind == "admission-rejected-no-listener" else 0),
                               listener_closed_by_exclusive_bind=True, private_identity_verified=phase.verified,
                               shutdown_requested=phase.stopped,
-                              journal_write_failed=getattr(phase, "journal_write_failed", False))
+                              journal_write_failed=getattr(phase, "journal_write_failed", False),
+                              journal_degraded=getattr(phase, "journal_degraded", False),
+                              journal_rotations=getattr(phase, "journal_rotations", 0),
+                              journal_recoveries=getattr(phase, "journal_recoveries", 0))
             except Exception as error:
                 report.update(passed=False, cleanup_failure_class=type(error).__name__)
                 raise

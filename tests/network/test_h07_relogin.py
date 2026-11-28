@@ -244,16 +244,23 @@ class H07ReloginTests(unittest.TestCase):
             game.handle(self.boundary_frame(ack=1))
         self.assertEqual(caught.exception.code, "invalid-resume-server-index")
 
-    def test_relogin_refuses_cursor_that_cannot_fit_a_bounded_initialization_batch(self):
+    def test_relogin_and_initialization_cross_the_wire_cursor_boundary(self):
         gateway, _token = self.issue_ticket()
         state = self.plan._resume_state(self.broker)
-        state.latest_server_index = MAX_SERVER_INDEX - len(self.plan._items) + 1
-        ticket_count = len(self.broker._tickets)
-        with self.assertRaises(InitializationError) as caught:
-            gateway.handle(self.gateway_frame(ack=0))
-        self.assertEqual(caught.exception.code, "server-index-exhausted")
-        self.assertEqual(len(self.broker._tickets), ticket_count)
-        self.assertEqual(state.latest_server_index + len(self.plan._items), MAX_SERVER_INDEX + 1)
+        start = MAX_SERVER_INDEX - 2
+        state.latest_server_index = start
+        ticket = self._send(gateway, gateway.handle(self.gateway_frame()))[0]
+        token = self.codec.decode("p10_pb.sc_10039", ticket.body)["gstoken"]
+        game, _auth = self.authenticate(token, ack=start)
+        batch = self._send(game, game.handle(self.boundary_frame(ack=start)))
+        self.assertEqual([f.server_index for f in batch[:4]], [65534, 65535, 1, 2])
+        self.assertEqual(state.latest_server_index, start + len(batch))
+        game.close()
+        ticket = self._send(gateway, gateway.handle(self.gateway_frame(ack=ticket.server_index)))[0]
+        token = self.codec.decode("p10_pb.sc_10039", ticket.body)["gstoken"]
+        resumed, _auth = self.authenticate(token, ack=batch[-1].server_index)
+        self._send(resumed, resumed.handle(self.boundary_frame(ack=batch[-1].server_index)))
+        self.assertEqual(resumed.state, "initialized")
 
     def test_new_gateway_after_closed_game_starts_at_zero_and_initialization_at_one(self):
         gateway_a, token_a = self.issue_ticket()

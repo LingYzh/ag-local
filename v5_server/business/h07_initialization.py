@@ -27,7 +27,8 @@ from v5_server.business.h06_session import (
     SessionEvent,
 )
 from v5_server.network.codec import Codec, CodecError
-from v5_server.network.framing import ClientFrame, ServerFrame, FramingError, encode_server_frame
+from v5_server.network.framing import (ClientFrame, ServerFrame, FramingError, encode_server_frame,
+    logical_server_index, server_window_end, wire_server_frame, wire_server_index)
 
 
 CURRENT_TUPLE = {"app": 307, "resource": 321, "version": "5.3.1"}
@@ -50,8 +51,7 @@ MAX_ARTIFACT_BYTES = 1024 * 1024
 MAX_SCHEMA_BYTES = 32 * 1024 * 1024  # Codec's existing bound; current H06 IR is larger than 1 MiB.
 MAX_TEXT_BYTES = 4096
 MAX_SERVER_INDEX = 0xFFFF
-MAX_GATEWAY_RELOGIN_REQUESTS = 64
-MAX_AUXILIARY_PUSHES = 256
+RECENT_SESSION_EVENTS = 128
 MAX_TELEMETRY_FRAME_BYTES = 16 * 1024
 MAX_STAY_TIME_RECORDS = 64
 MAX_STAY_TIME_ID_BYTES = 128
@@ -797,6 +797,7 @@ class InitializationConnection:
         self.kind = kind
         self._state = "open"
         self._events: list[SessionEvent] = []
+        self._discarded_events = 0
         self._base_event_offset = 0
         self._next_server_index = 1
         self._highest_server_index = 0
@@ -813,6 +814,7 @@ class InitializationConnection:
         self._selected_bgm_id = 0
         self._using_skin = plan._content["starter"]["skin_id"]
         self._auxiliary_push_count = 0
+        self._heartbeat_projection = None
         # Per-connection count only; this is not persisted as a daily or lifetime total.
         self._poster_touch_count = 0
         self._lock = threading.Lock()
@@ -826,6 +828,13 @@ class InitializationConnection:
     @property
     def events(self) -> tuple[SessionEvent, ...]:
         return tuple(self._events)
+
+    @property
+    def event_cursor(self) -> int:
+        return self._discarded_events + len(self._events)
+
+    def events_since(self, cursor: int) -> tuple[SessionEvent, ...]:
+        return tuple(self._events[max(0, cursor - self._discarded_events):])
 
     def close(self) -> None:
         """Release only this H07 connection's current-generation game lease."""
@@ -868,11 +877,11 @@ class InitializationConnection:
                 raise InitializationError("notification-session-unavailable")
             if type(notifications) is not list or not 1 <= len(notifications) <= 64:
                 raise InitializationError("notification-batch-invalid")
-            if self._next_server_index + len(notifications) - 1 > MAX_SERVER_INDEX:
+            if self._next_server_index + len(notifications) - 1 > server_window_end(self._last_ack):
                 raise InitializationError("server-index-exhausted")
             try:
-                return tuple(self._server_frame(command, self._plan._codec.encode(message, values),
-                            self._next_server_index + offset)
+                return tuple(wire_server_frame(self._server_frame(command, self._plan._codec.encode(message, values),
+                            self._next_server_index + offset))
                     for offset, (command, message, values) in enumerate(notifications))
             except CodecError:
                 raise InitializationError("notification-body-invalid") from None
@@ -886,11 +895,11 @@ class InitializationConnection:
                     or state.generation != self._resume_generation
                     or state.active_generation != self._resume_generation
                     or self._pending_response_batch is not None
-                    or any(response.index != 0 or response.server_index != self._next_server_index + offset
+                    or any(response.index != 0 or response.server_index != wire_server_index(self._next_server_index + offset)
                            for offset, response in enumerate(responses))):
                 raise InitializationError("notification-session-unavailable")
-            self._highest_server_index = responses[-1].server_index
-            self._next_server_index = responses[-1].server_index + 1
+            self._next_server_index += len(responses)
+            self._highest_server_index = self._next_server_index - 1
             self._pending_response_batch = responses
             self._pending_response_offset = 0
             state.pending_game_response_connection = self
@@ -945,9 +954,9 @@ class InitializationConnection:
                 if (state.pending_gateway_connection is not self or
                         state.pending_resume_ticket != self._pending_resume_ticket):
                     self._reject(None, "gateway-relogin-transition-stale")
-                cursor = state.latest_server_index
-                if cursor + len(self._plan._items) > MAX_SERVER_INDEX:
-                    self._reject(10038, "server-index-exhausted")
+                # A new game socket uses the last drained wire cursor from the
+                # previous lease. Its own logical sequence starts from there.
+                cursor = wire_server_index(state.latest_server_index)
                 try:
                     generation = self._base._broker._bind_ticket_resume_server_index(
                         self._pending_resume_ticket, cursor
@@ -955,6 +964,7 @@ class InitializationConnection:
                 except SessionError as error:
                     self._reject(10038, error.code)
                 state.generation = generation
+                state.latest_server_index = cursor
                 self._resume_generation = generation
                 state.pending_gateway_connection = None
                 state.pending_resume_ticket = None
@@ -970,9 +980,10 @@ class InitializationConnection:
                 if (state.active_connection is self and
                         state.active_generation == self._resume_generation and
                         state.generation == self._resume_generation):
-                    if response.server_index < state.latest_server_index:
+                    cursor = logical_server_index(response.server_index, self._highest_server_index)
+                    if cursor < state.latest_server_index:
                         self._reject(response.command, "response-server-index-stale")
-                    state.latest_server_index = response.server_index
+                    state.latest_server_index = cursor
                     if self._state == "authenticated":
                         self._resume_server_index = response.server_index
                         self._base._resume_server_index = response.server_index
@@ -1102,6 +1113,9 @@ class InitializationConnection:
             self._reject(command, "invalid-postauthentication-header")
         if frame.server_index < self._last_ack or frame.server_index > self._highest_server_index:
             self._reject(command, "invalid-server-acknowledgement")
+        # This request's ACK frees space for its own replies, even if every
+        # slot was outstanding immediately before the request arrived.
+        self._last_ack = frame.server_index
 
     def _server_frame(
         self, command: int, body: bytes, server_index: int, *, index: int = 0
@@ -1127,7 +1141,7 @@ class InitializationConnection:
         normalized_skin_id = 0 if skin_id == HERO_ID else skin_id
 
         server_index = self._next_server_index
-        if server_index > MAX_SERVER_INDEX:
+        if server_index > server_window_end(self._last_ack):
             self._reject(frame.command, "server-index-exhausted")
         try:
             body = self._plan._codec.encode("p14_pb.sc_14035", {"result": 0})
@@ -1165,7 +1179,7 @@ class InitializationConnection:
             self._reject(frame.command, "hero-info-not-owned")
 
         server_index = self._next_server_index
-        if server_index > MAX_SERVER_INDEX:
+        if server_index > server_window_end(self._last_ack):
             self._reject(frame.command, "server-index-exhausted")
         try:
             body = self._plan._codec.encode("p14_pb.sc_14043", {"result": 0})
@@ -1198,7 +1212,7 @@ class InitializationConnection:
             self._reject(frame.command, "poster-touch-limit-exceeded")
 
         server_index = self._next_server_index
-        if server_index > MAX_SERVER_INDEX:
+        if server_index > server_window_end(self._last_ack):
             self._reject(frame.command, "server-index-exhausted")
         try:
             body = self._plan._codec.encode("p32_pb.sc_32055", {"result": 0})
@@ -1219,9 +1233,6 @@ class InitializationConnection:
         self._validate_postauth_header(frame, heartbeat=False)
         if frame.marker != 8 or frame.index != 0:
             self._reject(frame.command, "invalid-gateway-relogin-header")
-        if self._gateway_relogin_count >= MAX_GATEWAY_RELOGIN_REQUESTS:
-            self._reject(frame.command, "gateway-relogin-limit-exceeded")
-
         resume_state = self._plan._resume_state(self._base._broker)
         if self._resume_generation != resume_state.generation:
             self._reject(frame.command, "stale-gateway-connection")
@@ -1229,11 +1240,8 @@ class InitializationConnection:
             self._reject(frame.command, "gateway-relogin-transition-pending")
         if resume_state.pending_game_response_connection is not None:
             self._reject(frame.command, "game-response-send-pending")
-        if resume_state.latest_server_index + len(self._plan._items) > MAX_SERVER_INDEX:
-            self._reject(frame.command, "server-index-exhausted")
-
         server_index = self._next_server_index
-        if server_index > MAX_SERVER_INDEX:
+        if server_index > server_window_end(self._last_ack):
             self._reject(frame.command, "server-index-exhausted")
 
         # H06 handlers are one-shot. Revalidate the complete original request on a fresh base.
@@ -1271,8 +1279,6 @@ class InitializationConnection:
         self._validate_postauth_header(frame, heartbeat=False)
         if frame.index != 0:
             self._reject(frame.command, "invalid-auxiliary-push-index")
-        if self._auxiliary_push_count >= MAX_AUXILIARY_PUSHES:
-            self._reject(frame.command, "auxiliary-push-limit-exceeded")
 
     def _accept_auxiliary_push(self, frame: ClientFrame, event_code: str) -> tuple[ServerFrame, ...]:
         self._last_ack = frame.server_index
@@ -1390,7 +1396,7 @@ class InitializationConnection:
             self._reject(frame.command, code)
 
         server_index = self._next_server_index
-        if server_index > MAX_SERVER_INDEX:
+        if server_index > server_window_end(self._last_ack):
             self._reject(frame.command, "server-index-exhausted")
         try:
             body = self._plan._codec.encode("p32_pb.sc_32109", {"result": 0})
@@ -1422,7 +1428,7 @@ class InitializationConnection:
             self._reject(frame.command, "home-bgm-not-supported")
 
         server_index = self._next_server_index
-        if server_index > MAX_SERVER_INDEX:
+        if server_index > server_window_end(self._last_ack):
             self._reject(frame.command, "server-index-exhausted")
         try:
             body = self._plan._codec.encode("p12_pb.sc_12027", {"result": 0})
@@ -1450,7 +1456,7 @@ class InitializationConnection:
             self._reject(frame.command, "heartbeat-request-invalid")
         now = self._plan._now()
         server_index = self._next_server_index
-        if server_index > MAX_SERVER_INDEX:
+        if server_index > server_window_end(self._last_ack):
             self._reject(frame.command, "server-index-exhausted")
         try:
             body = self._plan._codec.encode(
@@ -1465,8 +1471,16 @@ class InitializationConnection:
         from v5_server.business.h07_settings_store import SettingsStoreError
         try:
             from v5_server.business.h08_canteen_business import heartbeat_snapshot
-            snapshot = (heartbeat_snapshot(self._plan, now)
-                        if self.kind == "game" and self._state == "initialized" else None)
+            snapshot = None
+            if self.kind == "game" and self._state == "initialized":
+                runtime = getattr(self._plan, "_sqlite_runtime", None)
+                key = (now, runtime.store.commit_id) if runtime is not None else None
+                if key is not None and self._heartbeat_projection and self._heartbeat_projection[0] == key:
+                    snapshot = self._heartbeat_projection[1]
+                else:
+                    snapshot = heartbeat_snapshot(self._plan, now)
+                    if key is not None:
+                        self._heartbeat_projection = (key, snapshot)
         except (ValueError, InitializationError, SettingsStoreError):
             # A business projection error must not invalidate the heartbeat.
             # No account data or exception text is written to diagnostics.
@@ -1483,7 +1497,7 @@ class InitializationConnection:
                 if changed:
                     values.append((17023, "p17_pb.sc_17023", {"back_home_list": changed}))
                 values.append((58023, "p58_pb.sc_58023", business))
-                if server_index + len(values) <= MAX_SERVER_INDEX:
+                if server_index + len(values) <= server_window_end(self._last_ack):
                     for offset, (command, message, payload) in enumerate(values, 1):
                         push_body = self._plan._codec.encode(message, payload)
                         notifications.append(self._server_frame(command, push_body, server_index + offset, index=0))
@@ -1517,14 +1531,14 @@ class InitializationConnection:
                 # Count an actual login only after every required frame fits.
                 try:
                     for outbound in frames:
-                        encode_server_frame(outbound)
+                        encode_server_frame(wire_server_frame(outbound))
                 except FramingError:
                     self._reject(10200, 'initialization-frame-encoding-failed')
                 token['request_token']['preflight'] = True
                 self._plan._commit_actual_login(token)
+        self._last_ack = logical_server_index(frame.server_index, self._highest_server_index)
         self._highest_server_index = last_index
         self._next_server_index = last_index + 1
-        self._last_ack = frame.server_index
         self._state = "initialized"
         self._events.append(SessionEvent("initialization", 10200, "initialization_batch_ready"))
         return frames
@@ -1533,6 +1547,14 @@ class InitializationConnection:
         cultivate_notification = getattr(self._plan, '_cultivate_hero_initialization_notification', None)
         if callable(cultivate_notification):
             projected = self._plan._provider_values(now, include_birthday=True)
+            if getattr(self._plan, '_role_transactions_enabled', False):
+                from .h08_story_replay import chapter19_open_rows
+                chunks = [value for item, value in zip(self._plan._items, projected) if item[0] == 24009]
+                level = next((value.get('user_level', 0) for item, value in zip(self._plan._items, projected)
+                              if item[0] == 12009), 0)
+                if chunks:
+                    opened = chapter19_open_rows((row for chunk in chunks for row in chunk['user_chapter_list']), level)
+                    chunks[-1]['user_chapter_list'].extend(opened)
             bodies = self._plan._encode_provider_bodies(now, projected=projected)
         else:
             bodies = self._plan._encode_provider_bodies(now)
@@ -2055,20 +2077,20 @@ class InitializationConnection:
                 self._reject(10200, "profile-expiry-notice-initialization-invalid")
             from v5_server.business import h08_oath_story_reads
             try:
-                for command, message, values in h08_oath_story_reads.initialization_notifications(
-                        self._plan, store.snapshot(), view_now):
-                    if command == 32011:
+                settings = store.snapshot()
+                notes = h08_oath_story_reads.initialization_notifications(self._plan, settings, view_now)
+                notes.extend(store.runtime.preview_oath_login(settings, view_now))
+                for command, message, values in notes:
+                    encoded = self._plan._codec.encode(message, values)
+                    # Both the saved facts and the new business day may supply a
+                    # complete assignment snapshot before the client enters the hall.
+                    if command == 32011 or (command == 14503 and values.get('send_type') == 0):
                         existing = next((i for i, record in enumerate(records) if record[0][0] == command), None)
                         if existing is not None:
-                            records[existing] = (records[existing][0], self._plan._codec.encode(message, values))
+                            records[existing] = (records[existing][0], encoded)
                             continue
-                    position = next((index for index, record in enumerate(records)
-                                     if record[0][0] == 10201), len(records))
-                    records.insert(position, ((command, None, message), self._plan._codec.encode(message, values)))
-                for command, message, values in store.runtime.preview_oath_login(store.snapshot(), view_now):
-                    position = next((index for index, record in enumerate(records)
-                                     if record[0][0] == 10201), len(records))
-                    records.insert(position, ((command, None, message), self._plan._codec.encode(message, values)))
+                    position = next((i for i, record in enumerate(records) if record[0][0] == 10201), len(records))
+                    records.insert(position, ((command, None, message), encoded))
             except (CodecError, ValueError):
                 self._reject(10200, 'oath-initialization-invalid')
         if getattr(self._plan, "_role_transactions_enabled", False):
@@ -2145,7 +2167,7 @@ class InitializationConnection:
             except (CodecError, ValueError):
                 self._reject(10200, "core-challenge-initialization-invalid")
         last_index = self._next_server_index + len(records) - 1
-        if last_index > MAX_SERVER_INDEX:
+        if last_index > server_window_end(self._last_ack):
             self._reject(10200, "server-index-exhausted")
         # Every body is encoded before the response batch or connection state is exposed.
         frames = []
@@ -2159,11 +2181,27 @@ class InitializationConnection:
 
     def handle(self, frame: ClientFrame) -> tuple[ServerFrame, ...]:
         with self._lock, self._plan._resume_lock:
+            # Trim between requests so transaction rollback and per-frame diagnostics
+            # can still address every event produced by the current request.
+            if len(self._events) >= 2 * RECENT_SESSION_EVENTS:
+                drop = len(self._events) - RECENT_SESSION_EVENTS
+                del self._events[:drop]
+                self._discarded_events += drop
             command = frame.command if isinstance(frame, ClientFrame) and type(frame.command) is int else None
             if self.state in {"failed", "closed"}:
                 self._reject(command, "connection-closed")
+            previous_ack = self._last_ack
             try:
+                if (self._highest_server_index > MAX_SERVER_INDEX and isinstance(frame, ClientFrame)
+                        and (self._state in ("initialized", "gateway_issued")
+                             or self._state == "authenticated" and command != 10200)):
+                    if type(frame.server_index) is not int or not 0 <= frame.server_index <= MAX_SERVER_INDEX:
+                        self._reject(command, "invalid-server-acknowledgement")
+                    frame = replace(frame, server_index=logical_server_index(
+                        frame.server_index, self._highest_server_index))
                 responses = self._dispatch_frame(frame, command)
+                if self._highest_server_index > MAX_SERVER_INDEX and responses:
+                    responses = tuple(wire_server_frame(response) for response in responses)
                 self._pending_response_batch = responses if responses else None
                 if responses and self.kind == "game":
                     state = self._plan._resume_state(self._base._broker)
@@ -2177,6 +2215,7 @@ class InitializationConnection:
                         state.pending_game_response_generation = self._resume_generation
                 return responses
             except InitializationError as error:
+                self._last_ack = previous_ack
                 if self._state != "failed":
                     phase = self._phase_for_failure()
                     self._events.append(SessionEvent(phase, command, error.code))
@@ -2185,6 +2224,7 @@ class InitializationConnection:
                 self._release_active_lease()
                 raise
             except SessionError:
+                self._last_ack = previous_ack
                 self._state = "failed"
                 self._discard_pending_output()
                 self._release_active_lease()

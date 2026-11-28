@@ -201,9 +201,11 @@ def _read_provider(provider):
                 _fail()
             state['events'].append(eid)
     for row in provider.get('detector_info', []):
-        if type(row) is not dict or row.get('chapter_id') != 10119 or row.get('day') not in DAYS or row.get('status') != 1:
+        if (type(row) is not dict or row.get('chapter_id') != 10119 or row.get('day') not in DAYS
+                or row.get('status') not in (0, 1)):
             _fail()
-        state['days'].append(row['day'])
+        if row['status'] == 1:
+            state['days'].append(row['day'])
     for field in ('scans', 'events', 'days'):
         if len(state[field]) != len(set(state[field])):
             _fail()
@@ -271,15 +273,22 @@ class Projector:
     def payload(self):
         state = self._state
         _validate_state(state)
+        provider = self._provider or {}
+        saved_clues = {row['map_id']: row.get('clue_list', []) for row in provider.get('map_info', [])}
         rows = []
         for mid, row in sorted(MAPS.items()):
             ids = set(row['location_list'])
             rows.append({'map_id': mid, 'scan_location_list': sorted(ids.intersection(state['scans'])),
                 'clue_location_list': [{'location_id': int(lid), 'clue_id': cid}
                     for lid, cid in sorted(state['clues'].items(), key=lambda p: int(p[0])) if int(lid) in ids],
-                'event_list': sorted(eid for eid in state['events'] if EVENT_LOCATION[eid] in ids), 'clue_list': []})
-        return {'map_info': rows, 'detector_info': [{'chapter_id': 10119, 'day': day, 'status': 1}
-                for day in sorted(state['days'])]}
+                'event_list': sorted(eid for eid in state['events'] if EVENT_LOCATION[eid] in ids),
+                'clue_list': list(saved_clues.get(mid, []))})
+        # Imported saves may carry both status records for the same day.
+        detectors = deepcopy(provider.get('detector_info', []))
+        recorded = {row['day'] for row in detectors if row['status'] == 1}
+        detectors.extend({'chapter_id': 10119, 'day': day, 'status': 1}
+                         for day in state['days'] if day not in recorded)
+        return {'map_info': rows, 'detector_info': detectors}
 
     def apply(self, tx, own, values, balances, sources):
         trial, _own, _cost, _refund = self.preview(tx, own, values, shared=True)
@@ -351,7 +360,8 @@ def handle_rpc(connection, frame):
     from v5_server.network.codec import CodecError
     kind, field = commands[frame.command]
     oneway = frame.command in (24034, 24036, 24038)
-    if oneway:
+    # The PC client sends GetClueLocation as a Push and listens for 24033.
+    if oneway or (frame.command == 24032 and frame.index == 0):
         connection._validate_auxiliary_push_header(frame)
         try:
             request = connection._plan._codec.decode(f'p24_pb.cs_{frame.command}', frame.body)

@@ -14,6 +14,16 @@ import {
     type GmSendRequest,
     type GmView
 } from '../shared/gm-contracts';
+import {
+    gmOrderErrorDetail,
+    isGmOrderCatalog,
+    isGmOrderErrorCode,
+    isGmOrderReceipt,
+    normalizeGmOrderRequest,
+    type GmOrderCatalog,
+    type GmOrderReceipt,
+    type GmOrderRequest,
+} from '../shared/gm-order-contracts';
 import type {
     LocalGameEvent,
     LocalGameEventCode,
@@ -290,6 +300,17 @@ export class LocalGameSupervisor {
             return Promise.reject(error);
         }
         return this.ownOperation(this.waitForRequestRead().then(() => this.sendGmInternal(normalized)));
+    }
+
+    gmOrder(request: GmOrderRequest): Promise<GmOrderCatalog | GmOrderReceipt> {
+        if (this.operation) return Promise.reject(problem('SERVICE_BUSY', '正在执行本地服务操作。'));
+        let normalized: GmOrderRequest;
+        try {
+            normalized = normalizeGmOrderRequest(request);
+        } catch (error) {
+            return Promise.reject(error);
+        }
+        return this.ownOperation(this.waitForRequestRead().then(() => this.runGmOrderInternal(normalized)));
     }
 
     getRequests(query: RequestLogQuery): Promise<RequestLogPage> {
@@ -630,6 +651,19 @@ export class LocalGameSupervisor {
         return receipt;
     }
 
+    private async runGmOrderInternal(request: GmOrderRequest): Promise<GmOrderCatalog | GmOrderReceipt> {
+        const child = this.child;
+        if (this.state !== 'READY' || !child?.readyVerified || child.failed || child.exited) {
+            throw problem('order-not-ready', gmOrderErrorDetail('order-not-ready'));
+        }
+        const result = await this.request(child, 'gm', { action: 'order', ...request });
+        if (request.operation === 'purchase') {
+            await this.verifyStatus();
+            return result as GmOrderReceipt;
+        }
+        return result as GmOrderCatalog;
+    }
+
     private async verifyStatus(): Promise<LocalGameStatus> {
         const child = this.child;
         if (!child?.readyVerified || child.failed || child.exited) {
@@ -696,7 +730,7 @@ export class LocalGameSupervisor {
     }
 
     private request(child: OwnedChild, command: 'status' | 'shutdown'): Promise<LocalGameSnapshot>;
-    private request(child: OwnedChild, command: 'gm', payload: GmControlPayload): Promise<GmView | GmReceipt>;
+    private request(child: OwnedChild, command: 'gm', payload: GmControlPayload): Promise<GmView | GmReceipt | GmOrderCatalog | GmOrderReceipt>;
     private request(child: OwnedChild, command: 'requests', payload: RequestLogQuery, timeoutMs?: number): Promise<RequestLogPage>;
     private request(
         child: OwnedChild,
@@ -978,12 +1012,21 @@ export class LocalGameSupervisor {
             const result = value.result;
             if (result.ok === false) {
                 if (!exact(result, ['ok', 'error']) || !isRecord(result.error)
-                    || !exact(result.error, ['code']) || !isGmErrorCode(result.error.code)) {
+                    || !exact(result.error, ['code']) || !pending.gmPayload) {
                     throw controlInvalid();
                 }
+                const code = result.error.code;
+                if (typeof code !== 'string') throw controlInvalid();
+                const errorCodeIsValid = pending.gmPayload.action === 'order'
+                    ? isGmOrderErrorCode(code)
+                    : isGmErrorCode(code);
+                if (!errorCodeIsValid) throw controlInvalid();
                 child.pending.delete(value.requestId);
                 clearTimeout(pending.timer);
-                pending.reject(problem(result.error.code, gmErrorDetail(result.error.code)));
+                const detail = pending.gmPayload.action === 'order'
+                    ? gmOrderErrorDetail(code)
+                    : gmErrorDetail(code);
+                pending.reject(problem(code, detail));
                 return;
             }
             if (!exact(result, ['ok', 'value']) || result.ok !== true || !pending.gmPayload) {
@@ -996,10 +1039,24 @@ export class LocalGameSupervisor {
                 pending.resolve(cloneGmView(result.value));
                 return;
             }
-            const sendPayload = pending.gmPayload.payload;
-            if (!isGmReceipt(result.value, pending.gmPayload.operationId, sendPayload.kind)) {
-                throw controlInvalid();
+            if (pending.gmPayload.action === 'order') {
+                if (pending.gmPayload.operation === 'catalog') {
+                    if (!isGmOrderCatalog(result.value)) throw controlInvalid();
+                    child.pending.delete(value.requestId);
+                    clearTimeout(pending.timer);
+                    pending.resolve(result.value);
+                    return;
+                }
+                if (!isGmOrderReceipt(result.value, pending.gmPayload.orderId, pending.gmPayload.productId)) {
+                    throw controlInvalid();
+                }
+                child.pending.delete(value.requestId);
+                clearTimeout(pending.timer);
+                pending.resolve(result.value);
+                return;
             }
+            const sendPayload = pending.gmPayload.payload;
+            if (!isGmReceipt(result.value, pending.gmPayload.operationId, sendPayload.kind)) throw controlInvalid();
             child.pending.delete(value.requestId);
             clearTimeout(pending.timer);
             pending.resolve({ ...result.value });

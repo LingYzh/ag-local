@@ -551,3 +551,81 @@ __all__ = [
     "make_transaction_for_plan",
     "validate_response", "validate_transaction",
 ]
+
+
+def local_month_card(plan):
+    seed = getattr(plan, '_month_card_seed', None) or {}
+    runtime = getattr(plan, '_sqlite_runtime', None)
+    if runtime is None:
+        return seed
+    local = runtime.store.index_map('local-order-rights').get('monthly')
+    if local is None:
+        return seed
+    return {**seed, 'monthly_card_num': 1, 'monthly_card_timestamp': local['until']}
+
+
+def _renew_month(plan, timestamp, old_end):
+    today = plan._logical_daily_sign_day(timestamp)
+    start = plan._claim_day_start(today)
+    # Inclusive expiry: purchase day plus the following 29 business days.
+    end = max(old_end, start - 1) + 30 * 86400
+    if end > 2**32 - 1:
+        raise ValueError('order-month-expiry-overflow')
+    return end
+
+
+def month_card_after_purchase(plan, timestamp):
+    card = local_month_card(plan)
+    end = card['monthly_card_timestamp'] if card['monthly_card_num'] else 0
+    day = plan._logical_daily_sign_day(timestamp)
+    settings = plan._settings_store.snapshot()
+    is_signed = plan._continuous_reward_state(day, settings)[2]
+    return {'monthly_card_num': 1, 'monthly_card_timestamp': _renew_month(plan, timestamp, end),
+            'is_sign': is_signed}
+
+
+def extend_order_indexes(store, indexes, transactions, plan):
+    for tx in transactions:
+        if tx['kind'] != 'local_product_order':
+            continue
+        ident = tx['request']['product_id']
+        if ident not in rules.MONTH_PRODUCTS:
+            continue
+        view = indexes.get('local-order-rights')
+        if view is None:
+            view = store.index_map('local-order-rights')
+        previous = view.get('monthly')
+        now = tx['timestamp']
+        seed = plan._month_card_seed
+        end = (previous['until'] if previous else
+               seed['monthly_card_timestamp'] if seed['monthly_card_num'] else 0)
+        view['monthly'] = {'until': _renew_month(plan, now, end)}
+        indexes[view.namespace] = view
+
+
+def build_fulfillment(plan, product, order_id, timestamp, settings):
+    from . import h07_passport as passport
+    txs = []
+    if product['kind'] == 'costume_voucher':
+        from .h08_configured_shop import _permanent_asset_owned
+        _, _, base, sources = plan._daily_sign_snapshot(timestamp, settings, include_role_transactions=False)
+        own, wallet, _, _ = plan._role_projection(timestamp, settings, base, sources)
+        if wallet.get(1037011, 0) or _permanent_asset_owned((8, 1037, 103701), own, {}, timestamp):
+            raise ValueError('order-costume-already-owned')
+    if product['kind'] == 'passport':
+        projector = plan._sqlite_runtime.role_state.get('passport_projector')
+        if projector is None:
+            values = {r['command']: r['values'] for r in plan._seed['records']}
+            projector = passport.PassportProjector(values)
+        if not projector.enabled:
+            raise ValueError('order-pass-season-unavailable')
+        period = passport.period_maintenance_intents(projector, timestamp)
+        txs.extend(period)
+        ident = product['product_id']
+        tier = (3 if ident in rules.UPGRADE_PASS_PRODUCTS else
+                2 if ident in rules.DEEP_PASS_PRODUCTS else 1)
+        projector.require_local_tier(tier, timestamp, period=period)
+        txs.append({'kind': 'passport_local_entitlement', 'target_id': tier,
+                    'items': [], 'timestamp': timestamp})
+    return {'items': [{'id': ident, 'num': count} for ident, count in product['items']],
+            'transactions': txs}

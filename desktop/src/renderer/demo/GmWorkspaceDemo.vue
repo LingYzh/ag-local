@@ -2,8 +2,9 @@
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { UApp } from '@lingyzh/ui'
 import { useArgonTheme } from '../design-system/theme'
-import { AgBadge, AgButton, AgSelect, ApGmWorkspace } from '../ui'
+import { AgBadge, AgButton, AgSelect, AgTabs, ApGmOrderShop, ApGmWorkspace } from '../ui'
 import type { GmHistoryEntry, GmSubmitPayload } from '../ui'
+import type { GmOrderCatalog, GmOrderReceipt } from '../../shared/gm-order-contracts'
 
 const emit = defineEmits<{
     back: []
@@ -20,6 +21,58 @@ const sendResult = ref('success')
 const activeSaveId = ref<'archive-osiris' | 'archive-weekend'>('archive-osiris')
 const busy = ref(false)
 const disposed = ref(false)
+const previewSection = ref<'workbench' | 'orders'>('workbench')
+const previewSections = [
+    { id: 'workbench', label: 'GM 工作台', code: 'GM' },
+    { id: 'orders', label: '离线商城', code: 'ORDER' },
+]
+const orderBusy = ref(false)
+const orderClickCount = ref(0)
+const orderError = ref<string | null>(null)
+const orderSuccess = ref<string | null>(null)
+const orderLastReceipt = ref<GmOrderReceipt | null>(null)
+const orderCatalog = ref<GmOrderCatalog>({
+    revision: 184,
+    products: [
+        {
+            productId: 101,
+            name: '恒定观测',
+            listedPriceFen: 3000,
+            currency: 'CNY',
+            kind: 'month',
+            grants: [{ id: 32, num: 300 }],
+            couponDiscountFen: 0,
+            limit: 0,
+            purchased: 2,
+            remaining: null,
+        },
+        {
+            productId: 201,
+            name: '进阶合约',
+            listedPriceFen: 6800,
+            currency: 'CNY',
+            kind: 'passport',
+            grants: [],
+            couponDiscountFen: 0,
+            limit: 0,
+            purchased: 0,
+            remaining: null,
+        },
+        {
+            productId: 4171002,
+            name: '誓约之戒折扣价',
+            listedPriceFen: 2900,
+            currency: 'CNY',
+            kind: 'ring',
+            grants: [{ id: 41710, num: 1 }],
+            couponDiscountFen: 2000,
+            limit: 0,
+            purchased: 0,
+            remaining: null,
+        },
+    ],
+    coupon: { available: true, itemId: 41721, expiresAt: 1_796_331_600, count: 1 },
+})
 
 watch(
     dark,
@@ -175,6 +228,48 @@ function refreshPreview(): void {
     noticeState.value = 'success'
 }
 
+function purchaseOrderPreview(productId: number): void {
+    if (orderBusy.value || previewState.value !== 'ready') return
+    const product = orderCatalog.value.products.find((entry) => entry.productId === productId)
+    if (!product) return
+
+    orderBusy.value = true
+    orderError.value = null
+    orderSuccess.value = null
+    orderClickCount.value += 1
+    const previewOrderSuffix = String(orderClickCount.value).padStart(12, '0')
+    const receipt: GmOrderReceipt = {
+        orderId: `00000000-0000-4000-8000-${previewOrderSuffix}`,
+        status: 'fulfilled',
+        duplicate: false,
+        productId: product.productId,
+        listedPriceFen: product.listedPriceFen,
+        currency: product.currency,
+        discountFen: product.couponDiscountFen ?? 0,
+        finalPriceFen: product.listedPriceFen,
+        chargedFen: 0,
+        actualRecharge: false,
+        couponItemId: product.couponDiscountFen ? orderCatalog.value.coupon.itemId : null,
+        grants: product.grants.map((grant) => ({ ...grant })),
+        revision: orderCatalog.value.revision + 1,
+        delivery: 'next-login',
+    }
+    orderLastReceipt.value = receipt
+    orderSuccess.value = `预览订单 ${receipt.orderId} 已完成；此次按钮点击触发 ${orderClickCount.value} 次，无真实扣款。`
+    orderCatalog.value = {
+        ...orderCatalog.value,
+        revision: receipt.revision,
+        products: orderCatalog.value.products.map((entry) => entry.productId === productId
+            ? { ...entry, purchased: (entry.purchased ?? 0) + 1 }
+            : entry),
+        coupon: receipt.couponItemId === null
+            ? orderCatalog.value.coupon
+            : { ...orderCatalog.value.coupon, count: Math.max(0, orderCatalog.value.coupon.count - 1),
+                available: orderCatalog.value.coupon.count > 1 },
+    }
+    orderBusy.value = false
+}
+
 onUnmounted(() => {
     disposed.value = true
 })
@@ -273,20 +368,43 @@ onUnmounted(() => {
             </div>
         </header>
 
-        <ApGmWorkspace
-            :ready="ready"
-            :busy="busy || previewState === 'busy'"
-            :revision="revision"
-            :items="items"
-            :characters="characters"
-            :history="currentHistory"
-            :save-key="activeSaveId"
-            :target-save-name="targetSaveName"
-            :error="error"
-            :success="success"
-            @submit="submitPreview"
-            @refresh="refreshPreview"
-        />
+        <AgTabs v-model="previewSection" class="gm-workspace-demo__preview-tabs" :items="previewSections" label="组件预览内容">
+            <template #workbench>
+                <ApGmWorkspace
+                    :ready="ready"
+                    :busy="busy || previewState === 'busy'"
+                    :revision="revision"
+                    :items="items"
+                    :characters="characters"
+                    :history="currentHistory"
+                    :save-key="activeSaveId"
+                    :target-save-name="targetSaveName"
+                    :error="error"
+                    :success="success"
+                    @submit="submitPreview"
+                    @refresh="refreshPreview"
+                />
+            </template>
+            <template #orders>
+                <div class="gm-workspace-demo__order-preview">
+                    <p class="gm-workspace-demo__order-count" role="status">预览购买请求：{{ orderClickCount }}</p>
+                    <ApGmOrderShop
+                        :ready="ready"
+                        :can-purchase="ready"
+                        :busy="orderBusy || previewState === 'busy'"
+                        :can-refresh="ready"
+                        :active-save-name="targetSaveName"
+                        :catalog="orderCatalog"
+                        :pending-operations="[]"
+                        :last-receipt="orderLastReceipt"
+                        :error="orderError"
+                        :success="orderSuccess"
+                        @refresh="orderError = null"
+                        @purchase="purchaseOrderPreview"
+                    />
+                </div>
+            </template>
+        </AgTabs>
     </UApp>
 </template>
 
@@ -354,6 +472,25 @@ onUnmounted(() => {
 
 .gm-workspace-demo :deep(.ap-gm-workspace) {
     flex: 1 1 auto;
+}
+
+.gm-workspace-demo__preview-tabs {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.gm-workspace-demo__order-preview {
+    display: grid;
+    gap: var(--ag-space-3);
+    min-width: 0;
+    padding: var(--ag-space-4);
+}
+
+.gm-workspace-demo__order-count {
+    margin: 0;
+    color: var(--ag-ink-muted);
+    font-family: var(--ag-font-mono);
+    font-size: var(--ag-text-xs);
 }
 
 @media (max-width: 960px) {

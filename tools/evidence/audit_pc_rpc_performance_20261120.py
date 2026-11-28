@@ -486,8 +486,8 @@ def scan_evidence(root: Path, lab_root: Path | None, timing_paths=()) -> dict[st
         jsonl_paths.update(iter_files(directory, {".jsonl"}))
     qa = root / "qa"
     service_event_paths = {
-        path for path in iter_files(qa, {".jsonl"})
-        if path.name.lower() == "service-events.jsonl"
+        path for path in iter_files(qa, {".jsonl", ".1", ".2", ".3"})
+        if re.fullmatch(r"service-events\.jsonl(?:\.\d+)?", path.name.lower())
     }
     jsonl_paths.update(service_event_paths)
     jsonl_paths.update(timing_paths)

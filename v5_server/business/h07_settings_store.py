@@ -31,8 +31,10 @@ _ROLE_TRANSACTION_KINDS = frozenset(
      "mail_attachment_claim", "mail_delete",
      "hero_break", "weapon_break", "hero_skill", "hero_attribute", "hero_exp", "weapon_exp", "hero_one_key", "weapon_one_key", "hero_star",
      "passport_level_buy", "passport_reward", "passport_level_buy_v2", "passport_reward_v2",
-     "passport_period_adopt", "passport_period_rollover", "weak_guide_finish",
-     "gm_mail", "gm_message", "gm_chat_read", "timed_material_grant","timed_material_spend"}
+     "passport_period_adopt", "passport_period_rollover", "passport_period_free_track",
+     "passport_local_entitlement", "weak_guide_finish",
+     "gm_mail", "gm_message", "gm_chat_read", "timed_material_grant","timed_material_spend",
+     "local_product_order"}
 )
 _BINDING_KEYS = frozenset(
     {"session_config_sha256", "seed_sha256", "content_config_sha256"}
@@ -918,7 +920,14 @@ def _normalize_role_transaction(
 ) -> dict:
     if type(transaction) is not dict:
         raise SettingsStoreError(invalid_code)
-    if transaction.get('kind') in {'passport_period_adopt', 'passport_period_rollover'}:
+    if transaction.get('kind') == 'local_product_order':
+        from v5_server.business.h09_local_orders import validate_transaction
+        try:
+            return validate_transaction(transaction)
+        except (TypeError, ValueError):
+            raise SettingsStoreError(invalid_code) from None
+    if transaction.get('kind') in {'passport_period_adopt', 'passport_period_rollover',
+                                   'passport_period_free_track'}:
         from v5_server.business.h07_passport import weekly_period_start
         kind = transaction['kind']
         request = transaction.get('request')
@@ -1403,6 +1412,12 @@ def _validate_role_transactions(
             from v5_server.business.h07_role_transactions import validate_proficiency_pair
             try:
                 validate_proficiency_pair(normalized[-1] if normalized else None, item)
+            except ValueError:
+                raise SettingsStoreError('settings-store-state-invalid') from None
+        if item['kind'] == 'local_product_order':
+            from v5_server.business.h09_local_orders import validate_pair
+            try:
+                validate_pair(normalized[-1] if normalized else None, item)
             except ValueError:
                 raise SettingsStoreError('settings-store-state-invalid') from None
         normalized.append(item)
@@ -2395,6 +2410,17 @@ class SettingsStore:
                         from v5_server.business.h08_item_grants import validate_mainline_instance_pair
                         try:
                             validate_mainline_instance_pair(normalized[-1] if normalized else None, item)
+                        except ValueError:
+                            raise SettingsStoreError('settings-store-role-transaction-invalid') from None
+                    if item['kind'] == 'pt_scroll_mainline_clear':
+                        from v5_server.business import h09_pt_scroll
+                        history = state['role_transactions']
+                        previous = normalized[-1] if normalized else (history[-1] if history else None)
+                        before_previous = (normalized[-2] if len(normalized) > 1 else
+                            history[-1] if normalized and history else
+                            history[-2] if len(history) > 1 else None)
+                        try:
+                            h09_pt_scroll.validate_mainline_predecessors(previous, before_previous, item)
                         except ValueError:
                             raise SettingsStoreError('settings-store-role-transaction-invalid') from None
                     if item['kind'] == 'hero_proficiency':

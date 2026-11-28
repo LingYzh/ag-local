@@ -14,6 +14,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const checks = [];
 const errors = [];
 const measurements = {};
+let browserDialogCount = 0;
 try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     await page.route('**/*', async route => {
@@ -29,6 +30,10 @@ try {
         }
     });
     page.on('pageerror', error => errors.push(error.message));
+    page.on('dialog', async dialog => {
+        browserDialogCount += 1;
+        await dialog.dismiss();
+    });
     await page.goto('http://ap-preview.local/#gm-preview', { waitUntil: 'networkidle' });
     const catalog = page.getByRole('region', { name: '附件物品目录' });
     const search = page.getByRole('textbox', { name: '搜索物品', exact: true });
@@ -99,6 +104,42 @@ try {
     await page.getByRole('tab', { name: '发送记录', exact: true }).click();
     assert.equal(await page.locator('.ap-gm-workspace__history-table tbody tr').count(), 4);
     checks.push('Repeated submit creates exactly one synthetic history entry with the selected attachments');
+
+    await page.getByRole('tab', { name: '离线商城', exact: true }).click();
+    const orderShop = page.locator('.ap-gm-orders');
+    await orderShop.getByText('恒定观测', { exact: true }).waitFor();
+    await orderShop.getByText('进阶合约', { exact: true }).waitFor();
+    const ring = orderShop.locator('.ap-gm-orders__product').filter({ hasText: '誓约之戒折扣价' });
+    const ringText = await ring.innerText();
+    assert.match(ringText, /49(?:\.00)?/);
+    assert.match(ringText, /29(?:\.00)?/);
+    assert.match(ringText, /20(?:\.00)?/);
+    assert.match(ringText, /已计入目录价/);
+    checks.push('Offline catalog preview includes a monthly card, contract and discounted ring with the reference and catalog prices');
+
+    await orderShop.getByRole('textbox', { name: '搜索商品', exact: true }).fill('4171002');
+    assert.equal(await orderShop.locator('.ap-gm-orders__product').count(), 1);
+    assert.equal(await ring.getByRole('button', { name: '立即购买', exact: true }).isDisabled(), false);
+    assert.equal(await page.getByRole('dialog').count(), 0);
+    await ring.getByRole('button', { name: '立即购买', exact: true }).click();
+    await page.getByText('预览购买请求：1', { exact: true }).waitFor();
+    await orderShop.locator('.ap-gm-orders__receipt').waitFor();
+    await orderShop.getByText('此次按钮点击触发 1 次，无真实扣款。', { exact: false }).waitFor();
+    const receipt = orderShop.locator('.ap-gm-orders__receipt');
+    const receiptText = await receipt.innerText();
+    assert.match(receiptText, /实际扣款\s*¥0\.00/);
+    assert.match(receiptText, /已入账，下次登录可见/);
+    assert.equal(await page.getByRole('dialog').count(), 0);
+    assert.equal(browserDialogCount, 0);
+    checks.push('One purchase click produces one synthetic order receipt without a second confirmation or browser dialog');
+
+    for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 1000 });
+        await orderShop.scrollIntoViewIfNeeded();
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+        await page.screenshot({ path: resolve(output, `orders-${width}.png`), animations: 'disabled' });
+    }
+    checks.push('Offline shop preview fits desktop and narrow mobile widths');
     assert.deepEqual(errors, []);
     await writeFile(resolve(output, 'results.json'), JSON.stringify({ checks, measurements, errors }, null, 4));
     console.log(JSON.stringify({ output, checks }, null, 4));

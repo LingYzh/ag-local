@@ -132,7 +132,7 @@ RPC_SPECS[32134] = ("profile_special_view", "p32_pb.cs_32134", "p32_pb.sc_32135"
 
 RULES_DOCUMENT = {
     "special_views": {"scenes": _SCENE_VIEWS, "provider": 32011, "oath_provider": 14501,
-                      "condition_type": 330000},
+                      "condition_type": 330000, "wire_directions": [0, 2]},
     "format": 1,
     "random_display": {"snapshot": 32122, "fields": _RANDOM_FIELDS, "types": ["skin", "scene"],
                        "mode": "10 * frequency + enabled", "merge": "by random_type",
@@ -249,10 +249,13 @@ def special_views(profile, oath, saved, now):
     for scene, (default, alternate, hero) in _SCENE_VIEWS.items():
         if scene not in owned:
             continue
-        choices = [default, alternate] if hero in partners else [default]
-        current = prior.get(scene, {}).get("current_sub_background", default)
+        # The client indexes cameras by direction. Older projections stored the
+        # HomeSceneViewCfg row ID here; retain the selected camera when reopening.
+        choices = [0, 2] if hero in partners else [0]
+        current = prior.get(scene, {}).get("current_sub_background", 0)
+        current = {default: 0, alternate: 2}.get(current, current)
         rows.append({"poster_background_id": scene, "sub_background_list": choices,
-                     "current_sub_background": current if current in choices else default})
+                     "current_sub_background": current if current in choices else 0})
     rows.extend(deepcopy(row) for scene, row in prior.items() if scene not in _SCENE_VIEWS)
     return {"sub_poster_background_list": rows}
 
@@ -444,7 +447,15 @@ def _normalized_request(command: object, request: object) -> tuple[str, int, dic
     if set(request) != fields:
         return None
     if kind == "profile_special_view":
-        return kind, _TARGET_ID, dict(request)
+        scene, direction = request["poster_background_id"], request["sub_poster_background"]
+        if not _uint(scene, positive=True) or scene not in _SCENE_VIEWS:
+            return None
+        if not _uint(direction) or direction not in (0, 2):
+            return None
+        # Keep the durable intent in its original row-ID format across versions.
+        center, side, _hero = _SCENE_VIEWS[scene]
+        return kind, _TARGET_ID, {"poster_background_id": scene,
+                                  "sub_poster_background": center if direction == 0 else side}
     if kind == "profile_random_display":
         if command == 32122:
             rows = request["random_info_list"]
@@ -896,7 +907,8 @@ class Projector:
             profile = self.render_into({PROVIDER_COMMAND: _profile_provider(values)})[PROVIDER_COMMAND]
             saved = special_views(profile, values.get(14501, {}), values.get(32011, {}),
                                   transaction["timestamp"])
-            scene, view = request["poster_background_id"], request["sub_poster_background"]
+            scene = request["poster_background_id"]
+            view = 0 if request["sub_poster_background"] == _SCENE_VIEWS[scene][0] else 2
             row = next((row for row in saved["sub_poster_background_list"]
                         if row["poster_background_id"] == scene), None)
             if row is None or view not in row["sub_background_list"]:

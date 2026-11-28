@@ -698,6 +698,60 @@ class H07OwnAccountSnapshotTests(unittest.TestCase):
             self.assertEqual(self.plan._settings_store.snapshot()["archive_text_reads"], {"880001": [2]})
             self.plan.close()
 
+    def test_14102_shared_archive_form_read_uses_current_favor_and_survives_reopen(self):
+        self.plan.close()
+        own_values = next(row["values"] for row in self.seed["records"] if row["command"] == 14009)
+        alternate = own_values["hero_info_list"][2]
+        alternate["hero_base_info"]["id"] = 1211
+        alternate["unlock"] = 1
+        alternate["unlocked_skin"] = [{"skin_id": 1211, "time": 0}]
+        own_values["archives"] = [dict(own_values["archives"][0], archive_id=1011,
+                                       exp=599, text_list=[])]
+        self.content["allowed_hero_skins"].pop("3000")
+        self.content["allowed_hero_skins"]["1211"] = [1211]
+        self.plan = self.make_plan()
+
+        with tempfile.TemporaryDirectory() as directory:
+            config = _json_bytes({"format_version": 1,
+                                  "path": str(Path(directory) / "settings.json"),
+                                  "binding": self.plan._settings_binding})
+            self.plan.configure_settings(config)
+            self.addCleanup(self.plan.close)
+            game = self._authenticated_game()
+            init_frames = game.handle(ClientFrame(10200, 0, 0, b"", 8))
+            ack = len(init_frames)
+            request = self.codec.encode("p14_pb.cs_14102", {
+                "archive_id": 1011, "text_list": [3],
+            })
+
+            for index in (1, 2):
+                reply = game.handle(ClientFrame(14102, index, ack, request, 8))[0]
+                self.assertEqual((reply.command, reply.index, reply.server_index),
+                                 (14103, index, ack + 1))
+                self.assertEqual(self.codec.decode("p14_pb.sc_14103", reply.body), {"result": 0})
+                ack = reply.server_index
+
+            saved = self.plan._settings_store.snapshot()
+            self.assertEqual(saved["archive_text_reads"], {"1011": [3]})
+            self.assertEqual(saved["revision"], 1)
+
+            self.plan.close()
+            self.plan = self.make_plan()
+            self.plan.configure_settings(config)
+            reopened = self._authenticated_game().handle(ClientFrame(10200, 0, 0, b"", 8))
+            own_frame = next(frame for frame in reopened if frame.command == 14009)
+            projected = self.codec.decode("p14_pb.sc_14009", own_frame.body)
+            self.assertEqual(projected["archives"][0]["text_list"], [3])
+
+            with self.assertRaises(InitializationError):
+                self._authenticated_game().handle(ClientFrame(
+                    14102, 1, len(reopened), self.codec.encode("p14_pb.cs_14102", {
+                        "archive_id": 1011, "text_list": [4],
+                    }), 8,
+                ))
+            self.assertEqual(self.plan._settings_store.snapshot(), saved)
+            self.plan.close()
+
     def test_current_multi_hero_archive_reads_persist_without_capture_allowlist(self):
         self.plan.close()
         own_values = next(row["values"] for row in self.seed["records"] if row["command"] == 14009)

@@ -105,24 +105,26 @@ class H07TaskRewardsTests(unittest.TestCase):
             tuple(task_id for task_id, rule in sorted(TASK_RULES.items()) if rule[0] == 8),
             tuple(range(81001, 81010)),
         )
-        self.assertEqual(PERMANENT_TASK_TYPES, frozenset({3, 4, 10, 603, 604, 605, 606, 801}))
+        draw_return_ids = {60101, 60102, 60103, 60104}
+        self.assertEqual(PERMANENT_TASK_TYPES, frozenset({3, 4, 10, 207, 603, 604, 605, 606, 801}))
         self.assertEqual(Counter(rule[0] for rule in TASK_RULES.values()),
                          {3: 614, 4: 81, 5: 14, 6: 14, 7: 3, 8: 9,
                           801: 12, 902: 10, 903: 9, 1006: 20, 1007: 57, 3002: 330, 1004: 15, 1005: 1, 203: 1,
-                          9: 7, 10: 15, 402: 20, 603: 91, 604: 67, 605: 76, 606: 81,
-                          211: 28})
+                          9: 9, 10: 15, 402: 20, 603: 91, 604: 67, 605: 76, 606: 81,
+                          207: 4, 211: 28})
         from v5_server.business.h07_task_rewards import (
             AUTOCHESS_TASKS, BOARD_TASKS,
             FRESH_INITIALIZATION_TASK_RULES, SUMMER_TASK_IDS, KADAS_TASK_IDS, PINBALL_TASK_IDS, VEHICLE_BALL_TASK_IDS, ROGUE_TASK_IDS, ROGUE_CARD_TASK_IDS, SPHERO_TASK_IDS,
             ASH_TASK_IDS, SKULD_TASK_IDS, OSIRIS_TASK_IDS, HODUR_TASK_IDS, MODERN_NEWBIE_TASK_IDS,
         )
         self.assertEqual(Counter(rule[0] for rule in FRESH_INITIALIZATION_TASK_RULES.values()),
-                         {3: 614, 4: 81, 5: 14, 6: 14, 7: 3, 8: 9, 801: 12, 903: 9, 3002: 13})
+                         {3: 614, 4: 81, 5: 14, 6: 14, 7: 3, 8: 9,
+                          801: 12, 903: 9, 3002: 13})
         idol_weekly_ids = set(range(10003, 10013))
         self.assertEqual({i for i, row in TASK_RULES.items() if row[0] == 902}, idol_weekly_ids)
         self.assertEqual(set(TASK_RULES) - set(FRESH_INITIALIZATION_TASK_RULES),
-                         SUMMER_TASK_IDS | KADAS_TASK_IDS | PINBALL_TASK_IDS | VEHICLE_BALL_TASK_IDS | ROGUE_TASK_IDS | ROGUE_CARD_TASK_IDS | SPHERO_TASK_IDS | ASH_TASK_IDS |
-                         SKULD_TASK_IDS | OSIRIS_TASK_IDS | HODUR_TASK_IDS | MODERN_NEWBIE_TASK_IDS | set(AUTOCHESS_TASKS) | set(BOARD_TASKS) | idol_weekly_ids)
+                         {91001, 91002} | SUMMER_TASK_IDS | KADAS_TASK_IDS | PINBALL_TASK_IDS | VEHICLE_BALL_TASK_IDS | ROGUE_TASK_IDS | ROGUE_CARD_TASK_IDS | SPHERO_TASK_IDS | ASH_TASK_IDS |
+                         SKULD_TASK_IDS | OSIRIS_TASK_IDS | HODUR_TASK_IDS | MODERN_NEWBIE_TASK_IDS | set(AUTOCHESS_TASKS) | set(BOARD_TASKS) | idol_weekly_ids | draw_return_ids)
         self.assertEqual(len(AUTOCHESS_TASKS), 21)
         self.assertEqual(len(BOARD_TASKS), 56)
         self.assertEqual(HODUR_TASK_IDS, frozenset((60529, 60530, 60531, 60532)))
@@ -139,7 +141,9 @@ class H07TaskRewardsTests(unittest.TestCase):
         from v5_server.business.h09_rogue_card_task_rules import TASKS as card_tasks
         from v5_server.business.h09_sphero_data import TASKS as sphero_tasks
         self.assertTrue(all((rule[0] in {3, 4, 5, 6, 7, 8, 801, 903} and rule[3] == 0)
-                            or (ident in idol_weekly_ids and rule[0] == 902 and rule[3] == 0)
+                            or (ident in {91001, 91002} and rule[0] == 9 and rule[3] == 0)
+                            or (ident in draw_return_ids and rule[0] == 207 and rule[3] == 0)
+                        or (ident in idol_weekly_ids and rule[0] == 902 and rule[3] == 0)
                             or (ident in sphero_tasks and (rule[0], rule[3]) ==
                                 (sphero_tasks[ident]["type"], sphero_tasks[ident]["activity_id"]))
                             or (ident in card_tasks and (rule[0], rule[3]) ==

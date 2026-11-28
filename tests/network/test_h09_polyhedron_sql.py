@@ -171,6 +171,59 @@ class PolyhedronSqlTests(TestCase):
         self.assertTrue({18001, 54031, 54003, 54007} <= {frame.command for frame in frames})
         return self.plan._battle_sessions.current()
 
+    def test_selected_fight_team_is_owned_by_polyhedron_and_cold_restored_for_battle(self):
+        self.start()
+        reply, frames = self.call(18028, {'fight_id_list': [1084]})
+        self.assertEqual(reply['result'], 0)
+        self.assertIn(18001, [frame.command for frame in frames])
+        selected = self.current().private_state_dto()
+        self.assertEqual(selected['run']['fight'], [1084])
+        self.assertEqual(engine.battle_heroes(selected['run']), [1084])
+
+        self.cold()
+        restored = self.current().private_state_dto()
+        self.assertEqual(restored, selected)
+        self.assertEqual(self.common()['hero_list'], [
+            {'hero_id': mode.rules.HEROES[1084]['standard_id'],
+             'hero_type': 2, 'owner_id': 0},
+        ])
+        session = self.enter()
+        self.assertEqual(session.hero_ids, (1084,))
+        self.assertEqual(self.current()._state['run']['latest']['heroes'], [1084])
+
+    def test_undecodable_63006_push_is_diagnosed_without_closing_or_writing(self):
+        before_settings = self.plan._settings_store.snapshot()
+        before_bytes = Path(self.plan._settings_store._path).read_bytes()
+        before_projectors = deepcopy(
+            self.plan._sqlite_runtime.role_state['gear_projectors'],
+        )
+        before_sequence = (self.game._last_request_index, self.game._last_ack,
+                           self.game._highest_server_index, self.game._next_server_index)
+
+        replies = self.handle(ClientFrame(
+            63006, 0, self.game._highest_server_index, b'\xff', 8,
+        ))
+
+        self.assertEqual(replies, ())
+        self.assertEqual(self.game._state, 'initialized')
+        self.assertEqual(self.game._auxiliary_push_count, 1)
+        self.assertEqual(self.game.events[-1].code, 'formation_push_payload_unrecognized')
+        self.assertEqual((self.game._last_request_index, self.game._last_ack,
+                          self.game._highest_server_index, self.game._next_server_index),
+                         (before_sequence[0], before_sequence[2],
+                          before_sequence[2], before_sequence[3]))
+        self.assertEqual(self.plan._settings_store.snapshot(), before_settings)
+        self.assertEqual(Path(self.plan._settings_store._path).read_bytes(), before_bytes)
+        self.assertNotIn(mode.REPLAY_KEY, before_projectors)
+        self.assertNotIn(mode.REPLAY_KEY,
+                         self.plan._sqlite_runtime.role_state['gear_projectors'])
+
+        response, _frames = self.call(
+            18010, {'hero_id_list': [1084], 'beacon_id_list': [], 'difficulty': 1},
+        )
+        self.assertEqual(response['result'], 0)
+        self.assertEqual(self.game._state, 'initialized')
+
     def report(self, *, outcome=1, hp=None, kills=None):
         session = self.plan._battle_sessions.current()
         peer = ('fixture', 1)

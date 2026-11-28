@@ -24,8 +24,11 @@ class PortableBundleTests(unittest.TestCase):
         self.assertEqual(tuple(new['authentication']),binding.CORE_AUTHENTICATION_HANDLERS)
         self.assertEqual(tuple(source['authentication']),binding.CURRENT_AUTHENTICATION_HANDLERS)
         bundle.core_handlers_for_modules(binding.CORE_SQLITE_MODULE_NAMES,new)
-        previous = {**source, 'authentication': list(binding.PRE_CORE_SEASON_TIP_AUTHENTICATION_HANDLERS)}
-        self.assertEqual(bundle.core_handlers_for_modules(binding.CORE_SQLITE_MODULE_NAMES, previous, upgrade=True), new)
+        for historical in (binding.PRE_CORE_SEASON_TIP_AUTHENTICATION_HANDLERS,
+                           binding.PRE_BUSINESS_INTEGRATION_AUTHENTICATION_HANDLERS,
+                           binding.PRE_BIG_MONTH_CARD_AUTHENTICATION_HANDLERS):
+            previous = {**source, 'authentication': list(historical)}
+            self.assertEqual(bundle.core_handlers_for_modules(binding.CORE_SQLITE_MODULE_NAMES, previous, upgrade=True), new)
         with self.assertRaisesRegex(ValueError,'core-handler-closure'):
             bundle.core_handlers_for_modules(binding.CORE_SQLITE_MODULE_NAMES,source)
         with self.assertRaisesRegex(ValueError,'core-module-closure'):

@@ -470,6 +470,7 @@ MODULE_PATHS = {
     "v5_server.business.h09_cultivate_adapter": "v5_server/business/h09_cultivate_adapter.py",
     "v5_server.business.h09_canteen_manual_receipts": "v5_server/business/h09_canteen_manual_receipts.py",
     "v5_server.business.h09_draw_regression_tasks": "v5_server/business/h09_draw_regression_tasks.py",
+    "v5_server.business.h09_local_orders": "v5_server/business/h09_local_orders.py",
 }
 SEIZURE_REWARD_HANDLERS = (35014,)
 BATTLE_AUTHENTICATION_HANDLERS = (54030, 54032, 54300)
@@ -809,9 +810,9 @@ def _validate_module_contract() -> None:
         or len(source_admission.CURRENT_CONTRACT_EXHAUSTION_AUTHENTICATION_HANDLERS) != 14
         or AUTHENTICATION_HANDLERS != source_admission.CORE_AUTHENTICATION_HANDLERS
         or AUTHENTICATION_HANDLERS[205:] != source_admission.CORE_BUSINESS_AUTHENTICATION_HANDLERS
-        or AUTHENTICATION_HANDLERS[205:417] != source_admission.PRE_BUSINESS_INTEGRATION_BUSINESS_HANDLERS
-        or AUTHENTICATION_HANDLERS[417:] != source_admission.BUSINESS_INTEGRATION_AUTHENTICATION_HANDLERS
-        or len(AUTHENTICATION_HANDLERS) != 423
+        or AUTHENTICATION_HANDLERS[205:418] != source_admission.CURRENT_PRE_BUSINESS_INTEGRATION_BUSINESS_HANDLERS
+        or AUTHENTICATION_HANDLERS[418:] != source_admission.BUSINESS_INTEGRATION_AUTHENTICATION_HANDLERS
+        or len(AUTHENTICATION_HANDLERS) != 424
         or AUTHENTICATION_HANDLERS[:145] != source_admission.PRE_DRAW_SELECTION_AUTHENTICATION_HANDLERS
         or AUTHENTICATION_HANDLERS[:145][-47:-29]
         != (*SEIZURE_REWARD_HANDLERS, *BATTLE_AUTHENTICATION_HANDLERS,
@@ -912,7 +913,7 @@ def _validate_module_contract() -> None:
             16010, 14016, 50006, 50016, 14512, 14514, 14516,
             58130, 58132, 58134, 58136, 58166, 44026,
             24030, 24032, 24034, 24036, 24038, 24062, 24064, 24066, 24068,
-            14110, 14122, 34110, 11081, 61048, 61050,
+            14110, 14122, 34110, 34114, 11081, 61048, 61050,
             45108, 45110, 45004, 45006, 44010, 44012, 59002, 59006,
             49002, 49004, 49006, 49008, 49016, 49024,
             18010, 18012, 18014, 18016, 18018, 18020, 18022, 18024, 18026, 18028, 18030, 18032,

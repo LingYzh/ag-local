@@ -94,9 +94,10 @@ CORE_H09_RUNTIME_MODULES = H09_RUNTIME_MODULES | frozenset('v5_server.business.'
     'h09_sphero_leisure_data', 'h09_sphero_projector', 'h09_sphero_receipts',
     'h09_pt_scroll', 'h09_pt_scroll_battle', 'h09_pt_scroll_data', 'h09_pt_scroll_rules', 'h09_rhythm_game', 'h09_limited_draw', 'h09_limited_draw_data',
     'h09_cultivate_data', 'h09_cultivate_hero', 'h09_cultivate_adapter',
-    'h09_canteen_manual_receipts', 'h09_draw_regression_tasks'))
+    'h09_canteen_manual_receipts', 'h09_draw_regression_tasks', 'h09_local_orders'))
 PRE_ACTUAL_LOGIN_H09_MODULES = H09_RUNTIME_MODULES - {'v5_server.business.h09_actual_login'}
-PRE_DRAW_TASK_H09_MODULES = CORE_H09_RUNTIME_MODULES - {'v5_server.business.h09_draw_regression_tasks'}
+PRE_ORDER_H09_MODULES = CORE_H09_RUNTIME_MODULES - {'v5_server.business.h09_local_orders'}
+PRE_DRAW_TASK_H09_MODULES = PRE_ORDER_H09_MODULES - {'v5_server.business.h09_draw_regression_tasks'}
 PRE_CULTIVATE_H09_MODULES = PRE_DRAW_TASK_H09_MODULES - {
     'v5_server.business.h09_cultivate_data',
     'v5_server.business.h09_cultivate_hero',
@@ -135,7 +136,7 @@ def _validate_initialization_config(config):
     h09_modules = {name for name in modules if name.startswith("v5_server.business.h09_")}
     if h09_modules and h09_modules not in (PRE_ACTUAL_LOGIN_H09_MODULES, H09_RUNTIME_MODULES,
                                            PRE_BIRTHDAY_H09_MODULES, PRE_BIRTHDAY_MAIL_H09_MODULES, PRE_VEHICLE_H09_MODULES, PRE_SUMMER_H09_MODULES, PRE_KADAS_H09_MODULES, PRE_AUTOCHESS_H09_MODULES, PRE_BOARD_H09_MODULES, PRE_QUANZHOU_H09_MODULES,
-                                           PRE_ROGUE_CARD_H09_MODULES, PRE_EXPIRY_NOTICE_H09_MODULES, PRE_SPHERO_H09_MODULES, PRE_PT_H09_MODULES, PRE_RHYTHM_H09_MODULES, PRE_CULTIVATE_H09_MODULES, PRE_DRAW_TASK_H09_MODULES, CORE_H09_RUNTIME_MODULES):
+                                           PRE_ROGUE_CARD_H09_MODULES, PRE_EXPIRY_NOTICE_H09_MODULES, PRE_SPHERO_H09_MODULES, PRE_PT_H09_MODULES, PRE_RHYTHM_H09_MODULES, PRE_CULTIVATE_H09_MODULES, PRE_DRAW_TASK_H09_MODULES, PRE_ORDER_H09_MODULES, CORE_H09_RUNTIME_MODULES):
         raise ValueError("initialization h09 module set invalid")
     listeners = config["listeners"]
     if not isinstance(listeners, list) or len(listeners) not in (3, 4):

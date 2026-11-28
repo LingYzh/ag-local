@@ -19,6 +19,7 @@
         "preview:ui": "vite preview --host 127.0.0.1",
         "smoke:ui": "node scripts/ui-smoke.mjs",
         "smoke:console": "node scripts/service-ui-smoke.mjs",
+        "smoke:gm-catalog": "node scripts/gm-catalog-ui-smoke.mjs",
         "smoke:interactions": "node scripts/interaction-ui-smoke.mjs && node scripts/interaction-runtime-smoke.mjs",
         "smoke:redesign": "node scripts/argon-migration-ui-smoke.mjs && node scripts/redesign-business-smoke.mjs",
         "runtime:install": "node node_modules/electron/install.js",

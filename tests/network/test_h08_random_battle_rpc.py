@@ -1,5 +1,6 @@
 """Encoded, durable boundaries for equipment grants and joint rotation."""
 from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 import sys
 import tempfile
@@ -114,6 +115,20 @@ class RandomBattleRpcTests(unittest.TestCase):
             self.assertEqual([slot['id'] for slot in row['enchant_slot_list']], [1, 2])
         for command in (17023, 43001):
             self.assertLess([f.command for f in frames].index(command), [f.command for f in frames].index(54039))
+
+    def test_joint_native_push_returns_state_without_advancing_rpc_or_save(self):
+        h = self.harness()
+        indexed = h.request(42002, {})
+        before = h.plan._settings_store.snapshot()
+        last = h.connection._last_request_index
+        push = replace(h.frame(42002, {}), index=0)
+        for _ in range(2):
+            frames = h.connection._handle_extension_rpc(push)
+            self.assertEqual([(f.command, f.index) for f in frames], [(42001, 0)])
+            self.assertEqual(self.decode(frames, 42001), self.decode(indexed, 42001))
+        self.assertEqual(h.connection._last_request_index, last)
+        self.assertEqual(h.plan._settings_store.snapshot(), before)
+        self.assertEqual(self.decode(h.request(42004, {'refresh_type': 1}), 42005)['result'], 0)
 
     def test_joint_refresh_and_completion_change_only_the_appropriate_slots(self):
         h = self.harness()

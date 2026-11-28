@@ -15,6 +15,59 @@ from v5_server.business.h09_sqlite_store import StoreError
 class ReturnDrawTaskSqlTests(TestCase):
     TASKS = (60101, 60102, 60103, 60104)
 
+    def test_draw_acquired_hero_unlocks_archive_text_read_and_cold_projects_it(self):
+        temp = tempfile.TemporaryDirectory(dir=_QA_DIR, prefix="archive-draw-")
+        self.addCleanup(temp.cleanup)
+        ns = _modern_factory_namespace(Path(temp.name), _NOW)
+        self.addCleanup(setattr, ns["auth"], "NOW", ns["previous_auth_now"])
+        fx = _ModernSqlFixture(ns, skip=True)
+        self.addCleanup(fx.close)
+        fx.open()
+
+        initial_own = fx.state_summary()["own"]
+        initial_ids = {row["hero_base_info"]["id"] for row in initial_own["hero_info_list"]
+                       if row.get("unlock") == 1}
+        self.assertNotIn(1066, initial_ids)
+
+        self.assertEqual(fx.call(59012, {})[0]["result"], 0)
+        for _day in (2, 3):
+            fx.auth.NOW += 86400
+            fx.reconnect()
+            self.assertEqual(fx.call(59012, {})[0]["result"], 0)
+
+        class FirstSupportedHero:
+            def random(self):
+                return 0.0
+
+            def choice(self, values):
+                return 1066 if 1066 in values else values[0]
+
+        with patch("secrets.SystemRandom", return_value=FirstSupportedHero()):
+            result, _frames, _ = fx.call(16010, {
+                "type": 1, "pool": 3000801, "cost": {"id": 5, "num": 1},
+            })
+        self.assertEqual(result["result"], 0)
+        self.assertIn(1066, {row["hero_base_info"]["id"]
+                             for row in fx.state_summary()["own"]["hero_info_list"]
+                             if row.get("unlock") == 1})
+
+        request = {"archive_id": 1066, "text_list": [1]}
+        self.assertEqual(fx.call(14102, request)[0], {"result": 0})
+        after_first = fx.state_summary()
+        self.assertEqual(next(row for row in after_first["own"]["archives"]
+                              if row["archive_id"] == 1066)["text_list"], [1])
+        self.assertEqual(fx.call(14102, request)[0], {"result": 0})
+        after_repeat = fx.state_summary()
+        self.assertEqual(after_repeat["settings_revision"], after_first["settings_revision"])
+
+        fx.cold()
+        cold_own = fx.plan._codec.decode(
+            "p14_pb.sc_14009", next(row for row in fx.init_frames if row.command == 14009).body,
+        )
+        self.assertIn(1066, {row["hero_base_info"]["id"] for row in cold_own["hero_info_list"]})
+        self.assertEqual(next(row for row in cold_own["archives"]
+                              if row["archive_id"] == 1066)["text_list"], [1])
+
     def test_native_draw_count_claim_and_cold_login(self):
         temp = tempfile.TemporaryDirectory(dir=_QA_DIR, prefix="return-draw-")
         self.addCleanup(temp.cleanup)

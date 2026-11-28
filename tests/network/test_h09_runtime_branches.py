@@ -98,7 +98,27 @@ class RuntimeBranchesTests(unittest.TestCase):
         previous = '440c10aca7a7795e0592d671aa883704c6db7e730029e238bbb519949e7dd6a4'
         authenticated_copy = '763d55397d6a060861cc7d12e3787586a8440c751925aa89b8b6ef70e16746ae'
         reviewed = RULES_SHA256
-        self.assertEqual(reviewed, '879b690bbd6abd2d26c46ba67386db870c4c0a94ee2c8696b10eda03203c02ae')
+        self.assertEqual(reviewed, rules._ROLE_GIFT_TASKS_RULESET)
+        self.assertTrue(compatible_ruleset(rules._PASSPORT_FREE_TRACK_RULESET, reviewed))
+        self.assertFalse(compatible_ruleset(reviewed, rules._PASSPORT_FREE_TRACK_RULESET))
+        self.assertTrue(compatible_ruleset(
+            '440c10aca7a7795e0592d671aa883704c6db7e730029e238bbb519949e7dd6a4', reviewed))
+        self.assertTrue(compatible_ruleset(
+            '51629b762bf222555e5b64ed1e70a5d13c0ab9b04a62ed93efc697e724680be4', reviewed))
+        self.assertFalse(compatible_ruleset(reviewed,
+            '440c10aca7a7795e0592d671aa883704c6db7e730029e238bbb519949e7dd6a4'))
+        self.assertFalse(compatible_ruleset(reviewed,
+            '51629b762bf222555e5b64ed1e70a5d13c0ab9b04a62ed93efc697e724680be4'))
+        self.assertFalse(compatible_ruleset('0' * 64, reviewed))
+        self.assertTrue(compatible_ruleset(rules._OATH_TASKLINE_RULESET, reviewed))
+        self.assertFalse(compatible_ruleset(reviewed, rules._OATH_TASKLINE_RULESET))
+        self.assertTrue(compatible_ruleset(previous, reviewed))
+        self.assertFalse(compatible_ruleset(reviewed, previous))
+        self.assertTrue(compatible_ruleset(rules._OATH_LOBBY_RULESET, reviewed))
+        self.assertFalse(compatible_ruleset(reviewed, rules._OATH_LOBBY_RULESET))
+        self.assertTrue(compatible_ruleset(rules._LOCAL_PURCHASE_RULESET, reviewed))
+        self.assertTrue(compatible_ruleset(rules._DRAW_REGRESSION_TASK_RULESET, reviewed))
+        self.assertFalse(compatible_ruleset(reviewed, rules._DRAW_REGRESSION_TASK_RULESET))
         self.assertTrue(compatible_ruleset(rules._RETURN_RECOMMENDATION_RULESET, reviewed))
         self.assertFalse(compatible_ruleset(reviewed, rules._RETURN_RECOMMENDATION_RULESET))
         self.assertTrue(compatible_ruleset(rules._AREA_CHESS_RULESET, reviewed))

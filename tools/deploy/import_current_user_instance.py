@@ -141,7 +141,7 @@ CORE_BUSINESS_MODULE_PATHS = {
                  'h09_sphero_leisure_data', 'h09_sphero_projector', 'h09_sphero_receipts',
                  'h08_return_rewards', 'h08_return_rewards_rules',
     'h09_pt_scroll', 'h09_pt_scroll_battle', 'h09_pt_scroll_data', 'h09_pt_scroll_rules', 'h08_idol_rank', 'h08_idol_weekly', 'h09_rhythm_game', 'h09_limited_draw', 'h09_limited_draw_data',
-    'h09_cultivate_data', 'h09_cultivate_hero', 'h09_cultivate_adapter', 'h09_canteen_manual_receipts', 'h09_draw_regression_tasks')
+    'h09_cultivate_data', 'h09_cultivate_hero', 'h09_cultivate_adapter', 'h09_canteen_manual_receipts', 'h09_draw_regression_tasks', 'h09_local_orders')
 }
 PROVENANCE_TOOLS = (
     "tools/lab/initialize-client-sdk-cache.ps1", "tools/lab/client-certificate-trust.ps1",
@@ -573,7 +573,9 @@ def select_source_modules(expected_modules, source_modules, updates, *, allow_up
     legacy_core = expected - set(CORE_BUSINESS_MODULE_PATHS)
     candidates = [legacy_core, legacy_core - {'v5_server.business.h09_actual_login'},
                   legacy_core - set(SQLITE_MODULE_PATHS)]
-    previous = expected - {'v5_server.business.h09_draw_regression_tasks'}
+    previous = expected - {'v5_server.business.h09_local_orders'}
+    candidates.append(previous)
+    previous = previous - {'v5_server.business.h09_draw_regression_tasks'}
     candidates.append(previous)
     previous = previous - {
         'v5_server.business.h09_cultivate_data', 'v5_server.business.h09_cultivate_hero',

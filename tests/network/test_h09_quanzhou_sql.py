@@ -192,6 +192,30 @@ class QuanzhouSqlTests(TestCase):
         self.assertEqual(self.provider(28837), {"sys_id_list": [sys_id]})
         self.assertEqual(len(self.quanzhou_transactions()), 2)
 
+    def test_native_unlock_push_is_silent_and_idempotent_across_cold_open(self):
+        self.game.close()
+        self.plan.close()
+        self.seed_legacy_completed_main()
+        self.plan, self.session = self.make_plan("save.sqlite3")
+        self.open()
+        sys_id = next(iter(data.FUNCTIONS))
+        def push(ident):
+            payload = self.plan._codec.encode('p28_pb.cs_28834', {'sys_id': ident})
+            return self.handle(ClientFrame(28834, 0, self.game._highest_server_index, payload, 8))
+        self.call(28822, {'quest_task_id': []})
+        last = self.game._last_request_index
+        self.assertEqual(push(sys_id), ())
+        revision = self.plan._settings_store.snapshot()['revision']
+        self.assertEqual(push(sys_id), ())
+        self.assertEqual(push(999999), ())
+        self.assertEqual(self.game._last_request_index, last)
+        self.assertEqual(self.plan._settings_store.snapshot()['revision'], revision)
+        self.call(28822, {'quest_task_id': []})
+        self.cold()
+        self.assertEqual(self.provider(28837), {'sys_id_list': [sys_id]})
+        self.assertEqual(push(sys_id), ())
+        self.assertEqual(len(self.quanzhou_transactions()), 1)
+
     def test_shared_login_preserves_other_activities_across_unlock_and_cold_open(self):
         self.game.close()
         self.plan.close()

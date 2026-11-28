@@ -44,6 +44,16 @@ def _transaction(stage_id=_FIRST_STAGE, battle_id=1, timestamp=100):
 
 
 class StoryReplayTests(unittest.TestCase):
+    def test_chapter17_and_v2_accept_the_next_stage_without_a_progress_row(self):
+        for target, prior, required in ((1031717, (), 1031716), (1032302, (1032228,), 1032301)):
+            with self.subTest(stage=target):
+                rows = [{"id": stage, "clear_times": 1, "star_list": []} for stage in prior]
+                values = {12009: {"user_level": 80}, 24009: {"user_chapter_list": rows}}
+                self.assertFalse(story.can_enter_battle(values, target))
+                rows.append({"id": required, "clear_times": 1, "star_list": []})
+                self.assertTrue(story.can_enter_battle(values, target))
+                self.assertNotIn(target, [row["id"] for row in rows])
+
     def test_chapter_eleven_story_and_battle_routes_use_native_stage_ids(self):
         from v5_server.business.h08_chapter_eleven_rules import CHAPTER_ELEVEN_DATA
         from v5_server.business.h08_prologue_rules import (

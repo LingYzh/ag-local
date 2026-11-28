@@ -40,6 +40,17 @@ class H07ArchiveTextRulesTests(unittest.TestCase):
         self.assertEqual(eligible_archive_texts(own(300, hero_id=1184)), {1084: {1, 2, 3}})
         self.assertEqual(eligible_archive_texts(own(300, hero_id=1211, archive_id=1011)), {1011: {1, 2, 3}})
 
+    def test_shared_archive_eligibility_uses_owned_unlocked_form_and_its_favor_exp(self):
+        value = own(599, hero_id=1211, archive_id=1011)
+        self.assertEqual(eligible_archive_texts(value), {1011: {1, 2, 3}})
+
+        value["hero_info_list"][0]["unlock"] = 0
+        self.assertEqual(eligible_archive_texts(value), {})
+
+        value["hero_info_list"][0]["unlock"] = 1
+        value["archives"][0]["exp"] = 299
+        self.assertEqual(eligible_archive_texts(value), {1011: {1, 2}})
+
     def test_unknown_archive_unowned_or_locked_hero_grants_nothing(self):
         for value in [own(1000, archive_id=900001), own(1000, hero_id=1076),
                       own(1000, unlock=0), own(1000, unlock=True)]:

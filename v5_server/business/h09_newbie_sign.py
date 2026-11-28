@@ -156,7 +156,7 @@ class Projector:
             passport = state.get('first_battlepass_reward'); status = values.get(34031)
             if (type(passport) is not dict or type(passport.get('first_battlepass_reward')) is not int
                     or passport['first_battlepass_reward'] != 1 or type(status) is not dict
-                    or type(status.get('pay_level')) is not int or status['pay_level'] != PAID_ENTITLEMENT_LEVEL
+                    or type(status.get('pay_level')) is not int or status['pay_level'] not in (PAID_ENTITLEMENT_LEVEL, 202)
                     or type(status.get('is_start')) is not int or status['is_start'] != 1
                     or not uint(status.get('start_timestamp'),True) or status['start_timestamp'] > tx['timestamp']
                     or not uint(status.get('end_timestamp'),True) or status['end_timestamp'] < tx['timestamp']):

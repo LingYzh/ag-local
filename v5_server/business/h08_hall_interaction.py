@@ -48,7 +48,8 @@ RULES_DOCUMENT = {
     "local_compatibility": {
         "event": "one accepted 32054 hall touch advances existing daily task 6013 by one",
         "official_event_reconstruction": False,
-        "oath_total_touch_count_supported": False,
+        "actor_capture": "pin the effective poster hero as request.hero_id when accepting the touch; legacy events without an actor retain profile-based replay",
+        "oath_total_touch_count_supported": True,
         "eligibility": "existing TaskProjector checks task presence, completion, period, and expiry",
     },
     "effects": {
@@ -92,6 +93,34 @@ def make_transaction(command: object, request: object, now: object) -> dict | No
     return transaction
 
 
+def make_transaction_for_plan(command: object, request: object, now: object,
+                              plan: object, settings: object) -> dict | None:
+    """Pin the poster shown when the client accepted this empty hall RPC."""
+    transaction = make_transaction(command, request, now)
+    if transaction is None or type(settings) is not dict:
+        return transaction
+
+    poster = settings.get("poster")
+    if poster is None:
+        records = getattr(plan, "_provider_records", None)
+        if records is None:
+            seed = getattr(plan, "_seed", None)
+            records = seed.get("records", []) if type(seed) is dict else []
+        profile = next((row.get("values") for row in records
+                        if type(row) is dict and row.get("command") == PROVIDER_COMMAND), None)
+        poster = profile.get("poster_girl") if type(profile) is dict else None
+
+    if poster is not None:
+        if not _uint(poster, positive=True):
+            return None
+        transaction["request"] = {"hero_id": poster}
+        try:
+            validate_intent(transaction)
+        except ValueError:
+            return None
+    return transaction
+
+
 def validate_intent(transaction: object) -> None:
     required = {"kind", "target_id", "items", "timestamp", "request"}
     if (type(transaction) is not dict or set(transaction) != required
@@ -103,7 +132,9 @@ def validate_intent(transaction: object) -> None:
             or type(transaction.get("items")) is not list
             or transaction["items"] != []
             or type(transaction.get("request")) is not dict
-            or transaction["request"]):
+            or set(transaction["request"]) not in (set(), {"hero_id"})
+            or ("hero_id" in transaction["request"]
+                and not _uint(transaction["request"]["hero_id"], positive=True))):
         _fail("intent-invalid")
 
 

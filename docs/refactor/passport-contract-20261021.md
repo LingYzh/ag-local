@@ -16,6 +16,16 @@ The captured `cs_34032 {id:33001,is_pay:1}` succeeded while the pre-action `sc_3
 
 The fixed upstream `PassportClaimBonusOp` selects one track based on `is_pay` and appends one receive row. That differs from this successful 321 capture and must not override the captured behavior without a new design decision.
 
+### 陪伴服高级轨复核（2026-11-28）
+
+运营团队在 V5.3 公告第 7 项确认，对策合作协议每期免费解锁。固定 PC 客户端 5.3.1-307-321 的实测回包给出列表 20033、高级资格 201；列表对应活动 4410001 和 70 档奖励 33001–33070。在这份客户端的配置中，通行证列表编号止于 20033。[官方更新公告](https://www.taptap.cn/moment/848971240491190431)
+
+r742 修复前的隔离副本在登录和主动查询（34030 → 34031）均返回列表 20033、资格 0。经验为 11,500，前 11 级双轨共 22 条已领奖记录完整。这个档的 passport_period_adopt 已将 premium_until 记为 0：采用本地周期时，旧规则只保留原截止日尚未到期的付费资格，后续换期也默认清为 0。这会让客户端显示高级轨未解锁。
+
+还有一项单独的排期差异。官服样本覆盖北京时间 9 月 17 日 05:00:01 至 11 月 12 日 05:00:00，共 56 天。SQLite 使用本地周一 05:00 换期规则。该样本能确定当期列表、奖励和权益，尚不足以还原 11 月 12 日以后的官服排期。
+
+修正后的服务用原配置冷启动 r742 的临时副本，登录和 34030 查询都返回 201，仍有 11,500 经验和 22 条已领记录。测试在该副本通过 34036 升到 12 级，再经 34032 领取第 12 级双轨奖励，实际得到 53014 × 80 和 40604 × 1。再次冷启动后保留 24 条已领记录，重复领取无新增奖励或提交。另一个副本跨过本地换期边界后直接返回 201，第二次登录没有重复提交免费资格。
+
 ## Task and reset evidence
 
 The initial `sc_28001` reported 71001 progress 1/flag 0, 71002 progress 20/flag 0, and 71003 progress 0/flag 0. Client `AssignmentCfg` defines:

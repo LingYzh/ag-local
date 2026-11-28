@@ -356,6 +356,17 @@ class CoreNormalSqlTests(TestCase):
         battle_result = settle_response["battle_result"]
         self.assertEqual(battle_result["dest"], high_info["id"])
         self.assertEqual(battle_result["result"], 1)
+        role_transactions = list(self.fx.plan._settings_store.snapshot()["role_transactions"])
+        self.assertEqual([row["kind"] for row in role_transactions[-2:]],
+                         ["core_normal_v1", "hero_proficiency"])
+        proficiency = role_transactions[-1]
+        self.assertEqual(proficiency["request"]["battle_id"], session.battle_id)
+        self.assertEqual(proficiency["request"]["hero_ids"], [_HERO_ID])
+        self.assertIn(14007, [row.command for row in settle_frames])
+        hero_push = next(row for row in settle_frames if row.command == 14007)
+        pushed_hero = self.fx.plan._codec.decode("p14_pb.sc_14007", hero_push.body)["hero"]
+        self.assertEqual(pushed_hero["hero_base_info"]["id"], _HERO_ID)
+        self.assertGreaterEqual(pushed_hero["clear_times"], 1)
         settled_provider = self._push75009(settle_frames)
         self.assertNotEqual(settled_provider, init_provider)
         self.assertEqual(init_provider.get("stage_info", []), [])

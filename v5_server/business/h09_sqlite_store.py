@@ -7,6 +7,7 @@ to the current header and state. Full integrity/history scans are opt-in.
 from __future__ import annotations
 
 from contextlib import contextmanager
+from collections import OrderedDict
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -293,6 +294,7 @@ class SQLiteStateStore:
         self.readonly = readonly
         self._mutex = threading.RLock()
         self._index_reader = None
+        self._mainline_clear_cache = OrderedDict()
         self._conn = None
         self._lock_fd = None
         self._closed = False
@@ -760,6 +762,56 @@ class SQLiteStateStore:
                     (stream,kind,limit)))
             sequences.sort(reverse=True)
             return [(seq,next(self.read_history(self.heads[stream],seq-1,1))) for seq in sequences[:limit]]
+
+    def query_mainline_clear_stages(self, stage_ids, start, end, *, observed_at, before_seq):
+        """Find clears for a fixed stage set inside one PT activity window.
+
+        This deliberately reads only indexed mainline-clear facts whose
+        source timestamps fall inside the requested activity window. It does
+        not replay the role ledger, and the first clear for each requested
+        stage is enough for condition 401.
+        """
+        if (type(stage_ids) not in (list, tuple, set, frozenset)
+                or not 1 <= len(stage_ids) <= 128
+                or any(type(stage) is not int or stage <= 0 for stage in stage_ids)
+                or type(start) is not int or type(end) is not int or not 0 <= start < end
+                or type(observed_at) is not int or not start <= observed_at < end
+                or type(before_seq) is not int or before_seq < 1):
+            _fail('query-invalid')
+        wanted = set(stage_ids)
+        with self._mutex:
+            self._ensure()
+            version = self._conn.execute(
+                "SELECT COALESCE(MAX(stream_seq),0) FROM journal_records "
+                "WHERE stream='role' AND kind='chapter_mainline_clear'").fetchone()[0]
+            cache_key = (version, start, end, observed_at, before_seq, tuple(sorted(wanted)))
+            cached = self._mainline_clear_cache.get(cache_key)
+            if cached is not None:
+                self._mainline_clear_cache.move_to_end(cache_key)
+                return list(cached)
+            head = self.heads['role']
+            matches = self._conn.execute(
+                "SELECT stream_seq FROM journal_records WHERE stream='role' "
+                "AND kind='chapter_mainline_clear' AND source_timestamp>=? AND source_timestamp<? "
+                "AND source_timestamp<=? AND stream_seq<? ORDER BY stream_seq",
+                (start, end, observed_at, before_seq))
+            found = set()
+            for (seq,) in matches:
+                transaction = next(self.read_history(head, seq - 1, 1))
+                if (type(transaction) is dict
+                        and transaction.get('kind') == 'chapter_mainline_clear'
+                        and transaction.get('timestamp') is not None
+                        and start <= transaction['timestamp'] < end
+                        and transaction.get('target_id') in wanted):
+                    found.add(transaction['target_id'])
+                    if found == wanted:
+                        break
+            result = sorted(found)
+            self._mainline_clear_cache[cache_key] = tuple(result)
+            self._mainline_clear_cache.move_to_end(cache_key)
+            while len(self._mainline_clear_cache) > 64:
+                self._mainline_clear_cache.popitem(last=False)
+            return result
 
     @contextmanager
     def _transaction(self):

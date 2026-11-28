@@ -1,14 +1,18 @@
 """GM extends the existing owned pipe without weakening lifecycle identity."""
 import io
+import asyncio
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+from types import ModuleType
+from unittest.mock import Mock, patch
 import unittest
 
 from tools.lab import run_local_service as service
+from v5_server.business import h07_local_initialization as initialization
 from tests.lab.test_run_local_service import FakeProcess, INSTANCE, MANIFEST_HASH
 
 
@@ -246,6 +250,147 @@ class GmOwnedControlTests(unittest.TestCase):
                                   "requestId": response_id, "result": result})
                 with self.assertRaises(service.ServiceError):
                     phase.gm(REQUEST_ID, {"action": "view"})
+
+    def test_order_error_codes_are_accepted_by_private_gm_response(self):
+        phase = self._phase()
+        result = {"ok": False, "error": {"code": "order-coupon-unavailable"}}
+        phase.events.put({"event": "gm_response", "instance": INSTANCE,
+                          "requestId": REQUEST_ID, "result": result})
+        self.assertEqual(phase.gm(REQUEST_ID, {
+            "action": "order", "operation": "purchase",
+            "orderId": "124e4567-e89b-42d3-a456-426614174002", "productId": 4171002,
+        }), result)
+
+    def _orders_module(self, catalog, prepared, receipt):
+        module = ModuleType("v5_server.business.h09_local_orders")
+
+        class LocalOrderError(RuntimeError):
+            def __init__(self, code):
+                self.code = code
+
+        module.LocalOrderError = LocalOrderError
+        module.catalog = Mock(return_value=catalog)
+        module.prepare_purchase = Mock(return_value=prepared)
+        module.commit_purchase = Mock(return_value=receipt)
+        return module
+
+    def test_order_catalog_and_purchase_use_service_contract_and_preserve_local_receipt(self):
+        catalog = {"revision": 17, "products": [{"productId": 4171001,
+            "name": "戒指", "listedPriceFen": 4900, "currency": "CNY",
+            "kind": "payment", "grants": [{"id": 41710, "num": 1}]}],
+            "coupon": {"available": True, "itemId": 41721, "expiresAt": 1900000000, "count": 1}}
+        prepared = {"receipt": {}, "notifications": [], "expected_revision": 17,
+                    "transactions": [], "duplicate": False}
+        receipt = {"orderId": "124e4567-e89b-42d3-a456-426614174002", "status": "fulfilled",
+                   "duplicate": False, "productId": 4171001, "listedPriceFen": 4900,
+                   "currency": "CNY", "discountFen": 0, "finalPriceFen": 4900,
+                   "chargedFen": 0, "actualRecharge": False, "couponItemId": None,
+                   "grants": [{"id": 41710, "num": 1}], "revision": 18}
+        orders = self._orders_module(catalog, prepared, receipt)
+        events = []
+        control = initialization._OwnedGmControl(object(), lambda name, **values: events.append((name, values)))
+        order_id = "124e4567-e89b-42d3-a456-426614174002"
+        with patch("v5_server.business.h09_local_orders", orders, create=True):
+            catalog_response = asyncio.run(control.execute({"action": "order", "operation": "catalog"}))
+            purchase_response = asyncio.run(control.execute({"action": "order", "operation": "purchase",
+                "orderId": order_id, "productId": 4171001}))
+
+        self.assertEqual(catalog_response, {"ok": True, "value": catalog})
+        orders.catalog.assert_called_once_with(control.plan)
+        orders.prepare_purchase.assert_called_once_with(control.plan, {"orderId": order_id, "productId": 4171001})
+        orders.commit_purchase.assert_called_once_with(control.plan, prepared)
+        self.assertEqual(purchase_response["value"]["delivery"], "next-login")
+        self.assertEqual(purchase_response["value"]["chargedFen"], 0)
+        self.assertIs(purchase_response["value"]["actualRecharge"], False)
+        self.assertEqual(purchase_response["value"]["grants"], [{"id": 41710, "num": 1}])
+        self.assertEqual(events[-1][0], "local_order_committed")
+
+    def test_order_online_delivery_commits_before_push_and_marks_delivery(self):
+        from v5_server.network.framing import ServerFrame
+
+        timeline = []
+
+        class Codec:
+            def encode(self, _message, _values):
+                return b"local-order-push"
+
+        class Connection:
+            kind = "game"
+            state = "initialized"
+
+            def prepare_notifications(self, pushes):
+                self.pushes = pushes
+                return [ServerFrame(command=30001, index=1, server_index=1,
+                                    body=b"local-order-push", compress=0)]
+
+            def publish_notifications(self, _frames):
+                timeline.append("publish")
+
+            def response_sent(self, _response, _frames):
+                timeline.append("sent")
+
+            def close(self):
+                timeline.append("close")
+
+        class Writer:
+            def is_closing(self):
+                return False
+
+            def write(self, _frame):
+                timeline.append("write")
+
+            async def drain(self):
+                timeline.append("drain")
+
+            def close(self):
+                timeline.append("writer-close")
+
+        pushes = [(30001, "p30_pb.sc_30001", {"result": 0})]
+        prepared = {"receipt": {}, "notifications": pushes, "expected_revision": 17,
+                    "transactions": [], "duplicate": False}
+        receipt = {"orderId": "124e4567-e89b-42d3-a456-426614174002", "status": "fulfilled",
+                   "duplicate": False, "productId": 4171001, "listedPriceFen": 4900,
+                   "currency": "CNY", "discountFen": 0, "finalPriceFen": 4900,
+                   "chargedFen": 0, "actualRecharge": False, "couponItemId": None,
+                   "grants": [{"id": 41710, "num": 1}], "revision": 18}
+        orders = self._orders_module({}, prepared, receipt)
+        orders.commit_purchase.side_effect = lambda *_args: timeline.append("commit") or receipt
+        connection, writer = Connection(), Writer()
+        events = []
+        control = initialization._OwnedGmControl(
+            type("Plan", (), {"_codec": Codec()})(),
+            lambda name, **values: events.append((name, values)))
+        control.connections[connection] = writer
+
+        with patch("v5_server.business.h09_local_orders", orders, create=True):
+            result = asyncio.run(control.execute({"action": "order", "operation": "purchase",
+                "orderId": receipt["orderId"], "productId": 4171001}))
+
+        self.assertEqual(timeline, ["commit", "publish", "write", "drain", "sent"])
+        self.assertEqual(result["value"]["delivery"], "online")
+        self.assertEqual(connection.pushes, pushes)
+        self.assertEqual(events[-1][1]["delivery"], "online")
+
+    def test_order_retry_does_not_replay_notifications_and_malformed_order_is_rejected(self):
+        prepared = {"receipt": {}, "notifications": [], "expected_revision": 18,
+                    "transactions": [], "duplicate": True}
+        receipt = {"orderId": "124e4567-e89b-42d3-a456-426614174002", "status": "fulfilled",
+                   "duplicate": True, "productId": 4171001, "listedPriceFen": 4900,
+                   "currency": "CNY", "discountFen": 0, "finalPriceFen": 4900,
+                   "chargedFen": 0, "actualRecharge": False, "couponItemId": None,
+                   "grants": [{"id": 41710, "num": 1}], "revision": 18}
+        orders = self._orders_module({}, prepared, receipt)
+        control = initialization._OwnedGmControl(object(), lambda *_args, **_values: None)
+        with patch("v5_server.business.h09_local_orders", orders, create=True):
+            duplicate = asyncio.run(control.execute({"action": "order", "operation": "purchase",
+                "orderId": receipt["orderId"], "productId": 4171001}))
+            invalid = asyncio.run(control.execute({"action": "order", "operation": "purchase",
+                "orderId": receipt["orderId"], "productId": 4171001, "priceFen": 1}))
+
+        self.assertIs(duplicate["value"]["duplicate"], True)
+        self.assertEqual(duplicate["value"]["delivery"], "next-login")
+        self.assertEqual(invalid, {"ok": False, "error": {"code": "order-invalid-request"}})
+        orders.commit_purchase.assert_called_once_with(control.plan, prepared)
 
     def test_unverified_child_cannot_receive_gm_or_bypass_shutdown_contract(self):
         phase = self._phase()

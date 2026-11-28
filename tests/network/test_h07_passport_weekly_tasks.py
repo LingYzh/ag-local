@@ -12,6 +12,7 @@ if str(ROOT) not in sys.path:
 from tools.research.current_config_tables import plain, read_constant_return
 from v5_server.business.h07_task_rewards import (
     PASSPORT_WEEKLY_TASK_IDS,
+    PASSPORT_SEASON_TASK_IDS,
     PERMANENT_TASK_TYPES,
     SOURCE_SHA256,
     TASK_RULES,
@@ -35,13 +36,17 @@ _EXPECTED = {
     81008: (350, 1500, [4], 1800),
     81009: (1012, 15000, [15000], 800),
 }
+_SEASON_CHALLENGES = {
+    91001: (350, 500000, [2], 5000),
+    91002: (204, 20, {}, 5000),
+}
 
 
 class PassportWeeklyTaskConfigTests(unittest.TestCase):
     def test_weekly_task_rules_match_independent_expected_whitelist(self):
         self.assertEqual(PASSPORT_WEEKLY_TASK_IDS, frozenset(_EXPECTED))
         self.assertEqual(WEEKLY_TASK_TYPES, frozenset({5, 8, 902}))
-        self.assertEqual(PERMANENT_TASK_TYPES, frozenset({3, 4, 10, 603, 604, 605, 606, 801}))
+        self.assertEqual(PERMANENT_TASK_TYPES, frozenset({3, 4, 10, 207, 603, 604, 605, 606, 801}))
         for task_id, (_condition, need, _additional, xp) in _EXPECTED.items():
             with self.subTest(task_id=task_id):
                 self.assertEqual(TASK_RULES[task_id], (8, need, ((14, xp),), 0))
@@ -80,7 +85,17 @@ class PassportWeeklyTaskConfigTests(unittest.TestCase):
             if key.isdigit() and row.get("type") == 9 and row.get("activity_id") == 0
         }
         self.assertTrue(type9_ids)
-        self.assertTrue(type9_ids.isdisjoint(TASK_RULES))
+        self.assertEqual(PASSPORT_SEASON_TASK_IDS, frozenset(_SEASON_CHALLENGES))
+        self.assertEqual(type9_ids & TASK_RULES.keys(), set(_SEASON_CHALLENGES))
+        for task_id, (condition, need, additional, xp) in _SEASON_CHALLENGES.items():
+            with self.subTest(task_id=task_id):
+                row = assignments[str(task_id)]
+                self.assertEqual(
+                    (row["id"], row["type"], row["condition"], row["need"],
+                     row["activity_id"], row["additional_parameter"], row["reward"]),
+                    (task_id, 9, condition, need, 0, additional, [[14, xp]]),
+                )
+                self.assertEqual(TASK_RULES[task_id], (9, need, ((14, xp),), 0))
 
 
 if __name__ == "__main__":

@@ -23,6 +23,7 @@ _SCHEMA_PATH = ROOT / "v5_server" / "artifacts" / "app307-resource321-static" / 
 _UINT32_MAX = 0xFFFF_FFFF
 _EXPECTED_EXPIRED_RULES = {
     20006: None,
+    41721: None,
     20013: (2, 10_000), 20014: (2, 20_000), 20015: (2, 40_000),
     20016: (2, 10_000), 20017: (2, 20_000), 20018: (2, 40_000),
     20019: (2, 10_000), 20020: (2, 20_000), 20021: (2, 40_000),
@@ -89,7 +90,7 @@ class ExpiredMaterialTests(unittest.TestCase):
         self.assertEqual(expired.SOURCE_ITEMCFG_SHA256,
                          "dcf532198f7eea7f33a5f0d6d5663e1fca9c6efcdfe6350feb9cea3f547f1c09")
         self.assertEqual(expired.EXPIRED_ITEM_EXCHANGE_RULES, _EXPECTED_EXPIRED_RULES)
-        self.assertEqual(len(expired.EXPIRED_ITEM_EXCHANGE_RULES), 57)
+        self.assertEqual(len(expired.EXPIRED_ITEM_EXCHANGE_RULES), 58)
         self.assertEqual(len(expired.RULES_SHA256), 64)
         self.assertEqual(expired.RPC_SPECS[17018], (
             "expired_material_claim", "p17_pb.cs_17018", "p17_pb.sc_17019",
@@ -129,6 +130,21 @@ class ExpiredMaterialTests(unittest.TestCase):
         self.assertEqual(sources[2], 15009)
         self.assertEqual(projector.render_into({})[17007]["invalid_item_list"], [])
         self.assertEqual(values[17009]["material_list"], original_materials)
+
+    def test_expired_thoth_discount_coupon_clears_without_refund(self):
+        time_valid = 1_796_500_000
+        values = _values([{"id": 41721, "num": 2, "time_valid": time_valid}])
+        original_values = deepcopy(values)
+        balances, sources = _inventory(values)
+        projector = expired.Projector(values)
+
+        rewards = projector.apply(_transaction(), {}, values, balances, sources)
+
+        self.assertEqual(rewards, [])
+        self.assertEqual(balances, {2: 1_000, 53153: 17})
+        self.assertEqual(sources, {2: 15009, 53153: 17009})
+        self.assertEqual(projector.render_into({})[17007]["invalid_item_list"], [])
+        self.assertEqual(values[17009], original_values[17009])
 
     def test_preview_aggregates_only_pinned_conversions_and_apply_clears_authoritative_queue(self):
         values = _values()

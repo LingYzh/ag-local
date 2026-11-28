@@ -13,6 +13,7 @@ import re
 import unicodedata
 import uuid
 
+from v5_server.network.framing import server_window_end
 from v5_server.business.h06_session import SCHEMA_SHA256
 from v5_server.business.h08_mail_catalog import (
     CATALOG_SHA256, DISPLAY_ITEMS, ITEM_NAMES as _ITEM_NAMES,
@@ -985,8 +986,7 @@ def initialization_notifications(plan) -> list[tuple[int, str, dict]]:
 def _business_reply(connection, frame, result: int, *, notification=None):
     server_index = connection._next_server_index
     count = 1 + (notification is not None)
-    from v5_server.business.h07_account_snapshot import MAX_SERVER_INDEX
-    if server_index + count - 1 > MAX_SERVER_INDEX:
+    if server_index + count - 1 > server_window_end(connection._last_ack):
         connection._reject(frame.command, "server-index-exhausted")
     try:
         response_body = connection._plan._codec.encode("p19_pb.sc_19035", {"result": result})
@@ -1077,8 +1077,7 @@ def handle_chat_rpc(connection, frame):
             prepared_notification = (19039, "p19_pb.sc_19039", notification_values)
             # Both frames are encoded before the one CAS ledger commit.
             server_index = connection._next_server_index
-            from v5_server.business.h07_account_snapshot import MAX_SERVER_INDEX
-            if server_index + 1 > MAX_SERVER_INDEX:
+            if server_index + 1 > server_window_end(connection._last_ack):
                 connection._reject(frame.command, "server-index-exhausted")
             response_body = plan._codec.encode("p19_pb.sc_19035", {"result": 0})
             push_body = plan._codec.encode(prepared_notification[1], prepared_notification[2])

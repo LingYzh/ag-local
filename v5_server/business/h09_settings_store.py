@@ -100,6 +100,36 @@ class SQLiteSettingsStore(legacy.SettingsStore):
         except StoreError as error:
             raise legacy.SettingsStoreError(error.code) from None
 
+    def commit_archive_texts(self,archive_id,slots):
+        self._ensure_open()
+        from v5_server.business.h07_archive_texts import (
+            ARCHIVE_HERO_IDS, owned_archive, readable_archive_text_slots,
+        )
+        if type(archive_id) is not int or archive_id not in ARCHIVE_HERO_IDS:
+            return super().commit_archive_texts(archive_id,slots)
+        if self.runtime is None:
+            raise legacy.SettingsStoreError('settings-store-runtime-unavailable')
+        try:
+            archive = owned_archive(self.runtime.role_state.get('own',{}),archive_id)
+        except ValueError:
+            raise legacy.SettingsStoreError('archive-text-seed-invalid') from None
+        if archive is None:
+            raise legacy.SettingsStoreError('settings-store-value-not-owned')
+        settings = self.snapshot()
+        saved_reads = settings.get('archive_text_reads',{})
+        if type(saved_reads) is not dict:
+            raise legacy.SettingsStoreError('settings-store-state-invalid')
+        saved = saved_reads.get(str(archive_id),[])
+        try:
+            readable = readable_archive_text_slots(archive,saved)
+        except ValueError:
+            raise legacy.SettingsStoreError('archive-text-seed-invalid') from None
+        if (type(slots) is not list or not slots
+                or any(type(slot) is not int or not 1 <= slot <= 5 for slot in slots)
+                or len(set(slots)) != len(slots) or not set(slots).issubset(readable)):
+            raise legacy.SettingsStoreError('settings-store-value-not-owned')
+        return super().commit_archive_texts(archive_id,slots)
+
     def _maintenance_candidate(self, token, now, command=None):
         """Append bounded expiry facts to a private candidate, without committing."""
         from v5_server.business import h08_item_use
@@ -222,10 +252,14 @@ class SQLiteSettingsStore(legacy.SettingsStore):
             if type(values.get(34031)) is not dict:
                 return
             projector = passport.PassportProjector(values)
-        transaction = passport.weekly_period_intent(projector, now)
-        if transaction is not None:
-            token['candidate']['role_transactions'].append(transaction)
-            token['passport_period'] = transaction['kind']
+        transactions = passport.period_maintenance_intents(projector, now)
+        if transactions:
+            token['candidate']['role_transactions'].extend(transactions)
+            token['passport_period'] = next(
+                (transaction['kind'] for transaction in transactions
+                 if transaction['kind'] in {'passport_period_adopt', 'passport_period_rollover'}),
+                transactions[-1]['kind'],
+            )
 
     def _polyhedron_maintenance_candidate(self, token, now):
         from v5_server.business import h09_polyhedron_projector as mode
@@ -483,6 +517,8 @@ class SQLiteSettingsStore(legacy.SettingsStore):
                 if captured is not None and any(r['command']==28001 for r in self.plan._seed['records']):
                     activities = pt.rules.activity_overlay(captured,now)
                     saved = self.runtime.role_state['gear_projectors'].get(pt.REPLAY_KEY)
+                    seed_records = getattr(self.plan, '_provider_records', self.plan._seed['records'])
+                    seed_tasks = pt.seed_context(seed_records, captured).get('tasks', [])
                     day = (now + 3 * 3600) // 86400
                     for activity in activities['activity_list']:
                         aid = activity['activity_id']
@@ -493,6 +529,21 @@ class SQLiteSettingsStore(legacy.SettingsStore):
                             observed = pt.make_login_transaction(aid,day,now,activity['stop_time'])
                             request_token['candidate']['role_transactions'].append(observed)
                             request_token['maintenance'].append(observed)
+                        else:
+                            stages = pt.mainline_task_stages(aid)
+                            start, end = activity.get('start_time'), activity.get('stop_time')
+                            if (not stages or type(start) is not int or type(end) is not int
+                                    or not 0 <= start <= now < end):
+                                continue
+                            cleared = self.runtime.store.query_mainline_clear_stages(
+                                stages, start, end, observed_at=now,
+                                before_seq=len(request_token['candidate']['role_transactions']) + 1)
+                            provider = saved._provider if saved is not None else {}
+                            if cleared and pt.mainline_recovery_needed(
+                                    aid, cleared, activity['stop_time'], provider, seed_tasks):
+                                observed = pt.make_login_transaction(aid,day,now,activity['stop_time'])
+                                request_token['candidate']['role_transactions'].append(observed)
+                                request_token['maintenance'].append(observed)
                 from . import h08_return_rewards as comeback
                 from . import h09_draw_regression_tasks as comeback_draw_tasks
                 role = self.runtime.role_state
@@ -661,6 +712,25 @@ class SQLiteSettingsStore(legacy.SettingsStore):
         result['accumulate_sign_reward'] = set(_REWARDS_BY_VERSION[version])
         return result
 
+    def _extend_current_owned_favor_gifts(self,transactions,targets):
+        requested = set()
+        for transaction in transactions:
+            if type(transaction) is not dict:
+                continue
+            kind, target = transaction.get('kind'), transaction.get('target_id')
+            if kind == 'favor_gift' and type(target) is int:
+                requested.add(target)
+        if not requested:
+            return
+        from v5_server.business.h07_archive_texts import owned_archive
+        from v5_server.business.h07_favor_gifts import supported_archive_ids
+        own = self.runtime.role_state['own']
+        gifts = targets['favor_gift']
+        eligible = {target for target in requested.intersection(supported_archive_ids())
+                    if owned_archive(own, target) is not None}
+        # This TargetSet belongs to the batch. Keep its persistent index lazy.
+        gifts.base = gifts.base | eligible
+
     def next_instance_ids(self,namespace,count):
         kind = namespace + '_lock'
         ids = self._allowed_role_targets.get(kind)
@@ -685,6 +755,7 @@ class SQLiteSettingsStore(legacy.SettingsStore):
                 raise legacy.SettingsStoreError('settings-store-role-revision-conflict')
             self.runtime.check_equipment_transaction_targets(transactions)
             targets = self._target_sets()
+            self._extend_current_owned_favor_gifts(transactions,targets)
             history = state['role_transactions']
             previous = (history.pending[-1]['timestamp'] if history.pending
                         else self.runtime.role_state['prior_time'])
@@ -709,10 +780,23 @@ class SQLiteSettingsStore(legacy.SettingsStore):
                         validate_mainline_instance_pair(batch_previous, item)
                     except ValueError:
                         raise legacy.SettingsStoreError('settings-store-role-transaction-invalid') from None
+                if item['kind'] == 'pt_scroll_mainline_clear':
+                    from . import h09_pt_scroll
+                    try:
+                        h09_pt_scroll.validate_mainline_predecessors(
+                            batch_previous, batch_before_previous, item)
+                    except ValueError:
+                        raise legacy.SettingsStoreError('settings-store-role-transaction-invalid') from None
                 if item['kind'] == 'chapter_map_advance':
                     from v5_server.business.h08_chapter_v2_map import validate_advance_chain
                     try:
                         validate_advance_chain(batch_before_previous, batch_previous, item)
+                    except ValueError:
+                        raise legacy.SettingsStoreError('settings-store-role-transaction-invalid') from None
+                if item['kind'] == 'local_product_order':
+                    from .h09_local_orders import validate_pair
+                    try:
+                        validate_pair(batch_previous, item)
                     except ValueError:
                         raise legacy.SettingsStoreError('settings-store-role-transaction-invalid') from None
                 if item['kind'] == 'mail_delete':

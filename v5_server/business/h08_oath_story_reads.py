@@ -44,14 +44,15 @@ RULES_DOCUMENT = {
     "idempotence": "already-read IDs qualify normally, then yield an equal projection and zero durable writes",
     "business_policy": {
         "kinds": ["oath_create", "oath_photo", "oath_rename", "oath_task_claim"],
-        "initialization": "SQL-only missing providers derive owned forms and current qualifying tasks",
+        "initialization": "restore current-phase tasks for sworn owned heroes; reconcile proficiency, archive story, dorm and cleared stage from saved facts",
         "create": "owned form plus pinned trust/favor gate and one configured owned ring",
         "task": "whole batch prechecked, only current phase, phase advances after all four claims",
         "rights": "eligible missing configured cosmetics on accepted claim, one receipt per right",
         "rename": "nonempty printable at most 16 codepoints/64 utf8 bytes, 30 day cooldown",
         "photo": "authenticated client supplies bounded http(s) reference; server never fetches or fabricates it",
-        "observations": "accepted hall touch, validated mainline/resource/equipment/joint manual settlement, and current owned facts; no sweep events",
-        "proficiency": "hero_service.py sha256 db7e760d5a6d2bba6bd47801388d2fed17572a7aa38735fa4a5e98e790a1aed8; explicit paired confirmed manual win increments owned hero clear_times by battle_times up to 100; no historical backfill or sweeps",
+        "observations": "accepted hall touch, validated mainline/resource/equipment/joint and core normal/challenge victories, and current owned facts; recheck saved task facts on creation, cold initialization, claim, and login; no sweep events",
+        "weekly_victories": {"kinds": sorted(rules.WEEKLY_WIN_KINDS), "team_at_settlement": "oath_hero_ids"},
+        "proficiency": "hero_service.py sha256 db7e760d5a6d2bba6bd47801388d2fed17572a7aa38735fa4a5e98e790a1aed8; explicit paired confirmed mainline, resource, equipment, joint or core win increments owned hero clear_times by battle_times up to 100; no historical backfill or sweeps",
     },
 }
 RULES_SHA256 = sha256(json.dumps(
@@ -228,7 +229,7 @@ def _blank_hero(hero):
 
 
 def oath_initialization(values):
-    """Provide missing SQL initialization frames from actual owned forms only."""
+    """Reconcile oath assignments with saved owned facts for initialization."""
     if type(values) is not dict:
         _fail('initialization-values')
     owned = _owned(values.get(14009))
@@ -240,16 +241,25 @@ def oath_initialization(values):
         provider = deepcopy(existing)
     assignments = values.get(14503)
     if assignments is None:
-        heroes, _reads = _read_provider(provider)
-        state = {'heroes': deepcopy(heroes), 'tasks': {}, 'rights': {}, 'assistant_days': {},
-                 'send_type': 0, 'hero_order': list(heroes), 'task_order': []}
-        for hero in owned:
-            _sync_tasks(state, hero, values[14009], values)
-        assignments = {'assignment_list': [deepcopy(row) for _id, row in sorted(state['tasks'].items())],
-                       'send_type': 0}
+        assignments = {'assignment_list': [], 'send_type': 0}
+        new_assignment_list = True
     elif type(assignments) is not dict or type(assignments.get('assignment_list', [])) is not list:
         _fail('assignment-provider-invalid')
-    return provider, deepcopy(assignments)
+    else:
+        assignments = deepcopy(assignments)
+        new_assignment_list = False
+    assignments.setdefault('send_type', 0)
+    heroes, _reads = _read_provider(provider)
+    tasks, task_order = _read_assignment_tasks(assignments)
+    send_type = assignments['send_type']
+    if not _uint(send_type):
+        _fail('assignment-send-type-invalid')
+    state = {'heroes': deepcopy(heroes), 'tasks': tasks, 'rights': {}, 'assistant_days': {},
+             'send_type': send_type, 'hero_order': list(heroes), 'task_order': task_order}
+    _sync_saved_tasks(state, values[14009], values)
+    task_order = sorted(state['tasks']) if new_assignment_list else state['task_order']
+    assignments['assignment_list'] = [deepcopy(state['tasks'][ident]) for ident in task_order]
+    return provider, assignments
 
 
 def initialization_notifications(plan, settings, now):
@@ -259,14 +269,16 @@ def initialization_notifications(plan, settings, now):
     _day, _days, balances, sources = plan._daily_sign_snapshot(now, settings, include_role_transactions=False)
     overlays = {}
     own, _balances, _sources, _rewards = plan._role_projection(
-        now, settings, balances, sources, provider_overlays=overlays, provider_commands={14501, 14503, 32009, 32011})
+        now, settings, balances, sources, provider_overlays=overlays, provider_commands={14501, 14503, 24009, 32009, 32011, 58001})
     values.update(overlays)
     values[14009] = own
     oath, assignments = oath_initialization(values)
     present = {item[0] for item in plan._items}
-    notifications = [(command, message, value) for command, message, value in (
-        (14501, 'p14_pb.sc_14501', oath), (14503, 'p14_pb.sc_14503', assignments))
-        if command not in present]
+    notifications = []
+    if 14501 not in present:
+        notifications.append((14501, 'p14_pb.sc_14501', oath))
+    if 14503 not in present or values.get(14503) != assignments:
+        notifications.append((14503, 'p14_pb.sc_14503', assignments))
     from .h08_profile import special_views
     views = special_views(values.get(32009, {}), oath, values.get(32011, {}), now)
     if views["sub_poster_background_list"] or 32011 in present:
@@ -277,14 +289,7 @@ def initialization_notifications(plan, settings, now):
 def _initial_state(values):
     provider, assignments = oath_initialization(values)
     heroes, _reads = _read_provider(provider)
-    tasks = {}
-    for row in assignments.get('assignment_list', []):
-        if (type(row) is not dict or set(row) != {'id', 'progress', 'complete_flag', 'expired_timestamp'}
-                or not _positive_uint(row.get('id')) or row['id'] in tasks
-                or any(not _uint(row.get(k)) for k in ('progress', 'complete_flag', 'expired_timestamp'))
-                or row['complete_flag'] not in (0, 1)):
-            _fail('assignment-row-invalid')
-        tasks[row['id']] = deepcopy(row)
+    tasks, task_order = _read_assignment_tasks(assignments)
     # Treat only actually owned profile items as existing rights. An accepted
     # task transition can reconcile any missing but eligible fixed right.
     profile = values.get(32009)
@@ -299,7 +304,19 @@ def _initial_state(values):
     if not _uint(send_type):
         _fail('assignment-send-type-invalid')
     return {'heroes': deepcopy(heroes), 'tasks': tasks, 'rights': rights, 'assistant_days': {},
-            'send_type': send_type, 'hero_order': list(heroes), 'task_order': list(tasks)}
+            'send_type': send_type, 'hero_order': list(heroes), 'task_order': task_order}
+
+
+def _read_assignment_tasks(assignments):
+    tasks = {}
+    for row in assignments.get('assignment_list', []):
+        if (type(row) is not dict or set(row) != {'id', 'progress', 'complete_flag', 'expired_timestamp'}
+                or not _positive_uint(row.get('id')) or row['id'] in tasks
+                or any(not _uint(row.get(k)) for k in ('progress', 'complete_flag', 'expired_timestamp'))
+                or row['complete_flag'] not in (0, 1)):
+            _fail('assignment-row-invalid')
+        tasks[row['id']] = deepcopy(row)
+    return tasks, list(tasks)
 
 
 def _archive_for_hero(hero):
@@ -309,20 +326,20 @@ def _archive_for_hero(hero):
 
 def _sync_tasks(state, hero, own, values):
     """Use current owned state; event-only conditions never derive from views."""
-    owned = _owned(own)
-    row = owned.get(hero)
     oath = state['heroes'].get(hero)
-    if row is None or oath is None or not oath['oath']:
+    if oath is None or not oath['oath'] or oath['oath_level'] not in (1, 2):
+        return
+    row = _owned(own).get(hero)
+    if row is None:
         return
     level = oath['oath_level']
     archive = _archive_for_hero(hero)
     chapter = values.get(24009)
     chapter_rows = chapter.get('user_chapter_list', []) if type(chapter) is dict else []
-    stages = {item.get('id') for item in chapter_rows
-              if type(item) is dict and type(item.get('id')) is int
-              and type(item.get('clear_times')) is int and item['clear_times'] > 0}
     home_provider = values.get(58001)
     homes = home_provider.get('dorm', []) if type(home_provider) is dict else []
+    from .h08_dorm_preferences import PRIVATE_ROOM_IDS
+    archives = own.get('archives', [])
     for ident, rule in rules.OATH_TASKS.items():
         if rule['hero_id'] != hero or rule['level'] != level:
             continue
@@ -330,16 +347,36 @@ def _sync_tasks(state, hero, own, values):
             state['tasks'][ident] = {'id': ident, 'progress': 0, 'complete_flag': 0, 'expired_timestamp': 0}
             state['task_order'].append(ident)
         task = state['tasks'][ident]
-        if task['complete_flag']:
+        if task['complete_flag'] or task['progress'] >= rule['need']:
             continue
-        achieved = ((rule['condition'] == 110 and type(row.get('clear_times')) is int and row['clear_times'] >= 30)
-                    or (rule['condition'] == 401 and rule['parameter'] in stages)
-                    or (rule['condition'] == 2022 and archive is not None and type(homes) is list
-                        and any(type(home) is dict and type(home.get('id')) is int and home['id'] >= 6
-                                and type(home.get('archives_id')) is list and archive in home['archives_id']
-                                for home in homes)))
+        condition = rule['condition']
+        if condition == 110:
+            achieved = type(row.get('clear_times')) is int and row['clear_times'] >= 30
+        elif condition == 800:
+            achieved = type(archives) is list and any(
+                type(entry) is dict and entry.get('archive_id') == archive
+                and type(entry.get('video_list')) is list
+                and any(type(story) is int and story == rule['parameter'] for story in entry['video_list'])
+                for entry in archives)
+        elif condition == 401:
+            achieved = any(type(entry) is dict and type(entry.get('id')) is int and entry['id'] == rule['parameter']
+                           and type(entry.get('clear_times')) is int and entry['clear_times'] > 0
+                           for entry in chapter_rows)
+        elif condition == 2022:
+            achieved = archive is not None and type(homes) is list and any(
+                type(home) is dict and type(home.get('id')) is int and home['id'] in PRIVATE_ROOM_IDS
+                and type(home.get('archives_id')) is list and archive in home['archives_id']
+                for home in homes)
+        else:
+            continue
         if achieved:
             task['progress'] = rule['need']
+
+
+def _sync_saved_tasks(state, own, values):
+    """Restore the active phase and credit facts already present in the save."""
+    for hero in rules.OATH_HEROES:
+        _sync_tasks(state, hero, own, values)
 
 
 def _qualify_oath(hero, own):
@@ -397,8 +434,11 @@ def observe_accepted_event(projector, transaction, own, values):
     before = deepcopy(state)
     kind = transaction.get('kind')
     if kind == 'hall_interaction':
-        profile = values.get(32009)
-        hero = profile.get('poster_girl') if type(profile) is dict else None
+        request = transaction.get('request')
+        hero = request.get('hero_id') if type(request) is dict else None
+        if hero is None:
+            profile = values.get(32009)
+            hero = profile.get('poster_girl') if type(profile) is dict else None
         if type(hero) is int and hero in _owned(own):
             _advance_condition(state, hero, 410000)
     elif kind == 'chapter_mainline_clear':
@@ -417,6 +457,25 @@ def observe_accepted_event(projector, transaction, own, values):
         for hero in request.get('hero_ids', []):
             if type(hero) is int and hero in _owned(own):
                 _advance_condition(state, hero, 410003, times)
+    elif kind in rules.WEEKLY_WIN_KINDS:
+        request = transaction['request']
+        if request.get('outcome') == 1:
+            owned = _owned(own)
+            for hero in request.get('oath_hero_ids', []):
+                if hero in owned:
+                    _advance_condition(state, hero, 410003)
+    elif kind == 'hero_proficiency':
+        request = transaction.get('request', {})
+        if request.get('battle_kind') in ('core_normal_v1', 'core_challenge_v1'):
+            heroes = request.get('hero_ids')
+            if (request.get('battle_times') != 1 or type(heroes) is not list or not heroes
+                    or any(type(hero) is not int or hero <= 0 for hero in heroes)
+                    or len(set(heroes)) != len(heroes)):
+                _fail('battle-observation-invalid')
+            owned = _owned(own)
+            for hero in heroes:
+                if hero in owned:
+                    _advance_condition(state, hero, 410003)
     elif kind == 'dorm_gift':
         request = transaction.get('request', {})
         archive = _archive_for_hero(request.get('hero_id'))
@@ -424,8 +483,7 @@ def observe_accepted_event(projector, transaction, own, values):
         for hero in rules.OATH_HEROES:
             if hero in _owned(own) and _archive_for_hero(hero) == archive:
                 _advance_condition(state, hero, 410001, total)
-    for hero in rules.OATH_HEROES:
-        _sync_tasks(state, hero, own, values)
+    _sync_saved_tasks(state, own, values)
     return _accept_observed_state(projector, state, before)
 
 
@@ -434,6 +492,7 @@ def observe_story_completion(projector, story_id, own, values):
         _fail('story-observation-invalid')
     state = deepcopy(getattr(projector, '_oath_state', {}) or _initial_state(values))
     before = deepcopy(state)
+    _sync_saved_tasks(state, own, values)
     for hero in rules.OATH_HEROES:
         if hero in _owned(own):
             _advance_condition(state, hero, 800, parameter=story_id)
@@ -445,6 +504,7 @@ def observe_assistant_day(projector, hero, day, own, values):
         _fail('assistant-observation-invalid')
     state = deepcopy(getattr(projector, '_oath_state', {}) or _initial_state(values))
     before = deepcopy(state)
+    _sync_saved_tasks(state, own, values)
     if hero in _owned(own) and state['assistant_days'].get(hero) != day:
         if _advance_condition(state, hero, 410002):
             state['assistant_days'][hero] = day
@@ -501,13 +561,21 @@ def handle_oath_rpc(connection, frame):
     tx = make_business_transaction(command, request, now)
     if tx is None:
         return reject()
+    if command == 14514 and 'picture_url' in request:
+        from urllib.parse import urlsplit
+        photo_url = request['picture_url']
+        photo_path = urlsplit(photo_url).path
+        if photo_path.startswith('/aglocal-media/v1/'):
+            image_store = getattr(plan, '_sdk_images', None)
+            hero_suffix = f"_{request['hero_id']}.jpg"
+            if (not photo_path.endswith(hero_suffix) or image_store is None
+                    or not image_store.validate_picture_link(photo_url, category='oath')):
+                return reject()
     try:
         _day, _days, initial, sources = plan._daily_sign_snapshot(now, settings, include_role_transactions=False)
         before_overlays, after_overlays = {}, {}
         before_private = {REPLAY_KEY: None}
-        commands = {14501, 14503, 32009, 17009}
-        if command == 14512:
-            commands.add(32011)
+        commands = {14501, 14503, 17009, 24009, 32009, 32011, 58001}
         before_own, before_balances, before_sources, _ = plan._role_projection(
             now, settings, initial, sources, provider_overlays=before_overlays, provider_commands=commands,
             private_projectors=before_private)
@@ -532,17 +600,21 @@ def handle_oath_rpc(connection, frame):
         notifications = []
         if before_tasks != after_tasks:
             notifications.append((14503, 'p14_pb.sc_14503', after_tasks))
-        before_profile = before_overlays.get(32009, before_values.get(32009))
+        before_profile = before_overlays.get(32009, before_values.get(32009, {}))
+        before_profile = before_profile if type(before_profile) is dict else {}
         after_profile = after_overlays.get(32009, before_profile)
+        after_profile = after_profile if type(after_profile) is dict else {}
         if before_profile != after_profile:
             notifications.append((32009, 'p32_pb.sc_32009', after_profile))
-        if command == 14512:
-            from .h08_profile import special_views
-            saved = before_values.get(32011, {})
-            old_views = special_views(before_profile, before_oath, saved, now)
-            new_views = special_views(after_profile, after_oath, saved, now)
-            if old_views != new_views:
-                notifications.append((32011, "p32_pb.sc_32011", new_views))
+        if before_oath != after_oath:
+            notifications.append((14501, 'p14_pb.sc_14501', after_oath))
+        from .h08_profile import special_views
+        saved = before_overlays.get(32011, before_values.get(32011, {}))
+        saved = saved if type(saved) is dict else {}
+        old_views = special_views(before_profile, before_oath, saved, now)
+        new_views = special_views(after_profile, after_oath, saved, now)
+        if old_views != new_views:
+            notifications.append((32011, "p32_pb.sc_32011", new_views))
         changed = {item for item in set(before_balances) | set(after_balances)
                    if before_balances.get(item, 0) != after_balances.get(item, 0)}
         inventory = inventory_notification(changed, after_balances, after_sources, before_values) if changed else None
@@ -654,6 +726,7 @@ class Projector:
     def _preview_business(self, transaction, own, values, *, shared):
         trial = deepcopy(self)
         state = deepcopy(getattr(trial, '_oath_state', {}) or _initial_state(values))
+        _sync_saved_tasks(state, own, values)
         trial._provider_updates = {}
         state['last_rewards'] = []
         state['last_response'] = {'result': 0}

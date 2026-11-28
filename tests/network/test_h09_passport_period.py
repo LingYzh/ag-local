@@ -41,6 +41,130 @@ class PassportPeriodTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             passport.weekly_period_intent(projector, now)
 
+    def test_default_free_track_and_deep_pass_purchase(self):
+        now = 1_792_203_896
+        values = {15009: {"currency_list": []}, 17009: {"material_list": []},
+                  34031: {"battlepass_list_id": 20033, "is_start": 1, "pay_level": 0,
+                          "start_timestamp": now - 1, "end_timestamp": now + 100,
+                          "next_refresh_timestamp": now + 101, "weekly_gain_exp": 0}}
+        projector = passport.PassportProjector(values)
+        balances, sources = {}, {}
+        for transaction in passport.period_maintenance_intents(projector, now):
+            self.assertEqual(projector.apply(transaction, balances, sources), [])
+        self.assertEqual(projector.status["pay_level"], 201)
+        self.assertEqual((balances, sources), ({}, {}))
+        self.assertEqual(passport.period_maintenance_intents(projector, now), [])
+
+        def buy(tier):
+            return projector.apply({"kind": "passport_local_entitlement", "target_id": tier,
+                                    "items": [], "timestamp": now}, balances, sources)
+
+        with self.assertRaisesRegex(ValueError, "order-pass-already-entitled"):
+            buy(1)
+        self.assertEqual(buy(3), [{"id": 14, "num": 10000}])
+        self.assertEqual((balances[14], projector.xp_balance, projector.status["pay_level"]),
+                         (10000, 10000, 202))
+        with self.assertRaises(ValueError):
+            buy(2)
+        reward = {"kind": "passport_reward_v2", "target_id": 33001,
+                  "items": [{"id": 1, "num": 1}], "timestamp": now}
+        self.assertTrue(projector.apply(reward, balances, sources))
+        with self.assertRaises(ValueError):
+            projector.apply(reward, balances, sources)
+        later = passport.weekly_period_start(now) + 604800
+        for transaction in passport.period_maintenance_intents(projector, later):
+            self.assertEqual(projector.apply(transaction, balances, sources), [])
+        self.assertEqual((projector.status["pay_level"], balances[14]), (201, 0))
+
+    def test_current_period_upgrade_preserves_claims_xp_and_legacy_202_expiry(self):
+        now = 1_792_203_896
+        receive_info = [{"id": target, "is_pay": is_pay}
+                        for target in range(33001, 33012) for is_pay in (0, 1)]
+        values = {15009: {"currency_list": [{"id": 14, "num": 11500}]},
+                  17009: {"material_list": []},
+                  34031: {"battlepass_list_id": 20033, "is_start": 1, "pay_level": 202,
+                          "start_timestamp": now - 100, "end_timestamp": now + 100,
+                          "next_refresh_timestamp": now + 101, "weekly_gain_exp": 5000,
+                          "receive_info": receive_info}}
+        projector = passport.PassportProjector(values)
+        balances, sources = {14: 11500}, {14: 15009}
+        before_claims = deepcopy(projector.receive_info)
+        intents = passport.period_maintenance_intents(projector, now)
+        self.assertEqual([row["kind"] for row in intents], [
+            "passport_period_adopt", "passport_period_free_track",
+        ])
+        for transaction in intents:
+            self.assertEqual(projector.apply(transaction, balances, sources), [])
+        self.assertEqual((projector.status["pay_level"], projector.xp_balance,
+                          balances, projector.receive_info), (202, 11500, {14: 11500}, before_claims))
+        self.assertEqual(passport.period_maintenance_intents(projector, now), [])
+
+        projector._require_current(now + 101)
+        self.assertEqual(projector.status["pay_level"], 201)
+        self.assertEqual((projector.xp_balance, balances, projector.receive_info),
+                         (11500, {14: 11500}, before_claims))
+        already_claimed = {"kind": "passport_reward_v2", "target_id": 33011,
+                           "items": [{"id": 1, "num": 1}], "timestamp": now + 101}
+        with self.assertRaisesRegex(ValueError, "already-claimed"):
+            projector.apply(already_claimed, balances, sources)
+
+    def test_legacy_standard_order_keeps_old_replay_semantics_before_upgrade_fact(self):
+        now = 1_792_203_896
+        values = {15009: {"currency_list": []}, 17009: {"material_list": []},
+                  34031: {"battlepass_list_id": 20033, "is_start": 1, "pay_level": 0,
+                          "start_timestamp": now - 1, "end_timestamp": now + 100,
+                          "next_refresh_timestamp": now + 101, "weekly_gain_exp": 0}}
+        projector = passport.PassportProjector(values)
+        balances, sources = {}, {}
+        adoption = passport.weekly_period_intent(projector, now)
+        projector.apply(adoption, balances, sources)
+        standard_order = {"kind": "passport_local_entitlement", "target_id": 1,
+                          "items": [], "timestamp": now}
+        self.assertEqual(projector.apply(standard_order, balances, sources), [])
+        self.assertEqual(projector.status["pay_level"], 201)
+        self.assertEqual([row["kind"] for row in passport.period_maintenance_intents(projector, now)],
+                         ["passport_period_free_track"])
+
+    def test_gm_order_catalog_hides_default_tier_and_keeps_upgrade_products(self):
+        from types import SimpleNamespace
+        from v5_server.business import h08_recharge_rewards, h08_recharge_rewards_rules as products
+        from v5_server.business import h09_local_orders
+
+        now = 1_792_203_896
+        values = {15009: {"currency_list": []}, 17009: {"material_list": []},
+                  34031: {"battlepass_list_id": 20033, "is_start": 1, "pay_level": 0,
+                          "start_timestamp": now - 1, "end_timestamp": now + 100,
+                          "next_refresh_timestamp": now + 101, "weekly_gain_exp": 0}}
+        projector = passport.PassportProjector(values)
+        for transaction in passport.period_maintenance_intents(projector, now):
+            projector.apply(transaction, {}, {})
+        runtime = SimpleNamespace(role_state={"passport_projector": projector,
+                                              "gear_projectors": {}, "balances": {}})
+        class Backend:
+            @staticmethod
+            def index_map(_namespace):
+                return {}
+        store = SimpleNamespace(runtime=runtime, backend=Backend(), snapshot=lambda: {"revision": 1})
+        plan = SimpleNamespace(_settings_store=store, _sqlite_runtime=runtime,
+                               _role_transactions_enabled=True, _now=lambda: now,
+                               _seed={"records": []})
+
+        catalog = h09_local_orders.catalog(plan)
+        product_ids = {row["productId"] for row in catalog["products"]}
+        self.assertNotIn(201, product_ids)
+        self.assertNotIn(211, product_ids)
+        self.assertIn(202, product_ids)
+        self.assertIn(203, product_ids)
+
+        with self.assertRaisesRegex(ValueError, "order-pass-already-entitled"):
+            h08_recharge_rewards.build_fulfillment(
+                plan, products.resolve_product(201), "order", now, {},
+            )
+        fulfilled = h08_recharge_rewards.build_fulfillment(
+            plan, products.resolve_product(202), "order", now, {},
+        )
+        self.assertEqual([row["target_id"] for row in fulfilled["transactions"]], [2])
+
     def test_monday_boundary_and_expired_premium(self):
         self.assertEqual(passport.weekly_period_start(334800), 334800)
         self.assertEqual(passport.weekly_period_start(334799), -270000)
@@ -140,7 +264,7 @@ class PassportPeriodTests(unittest.TestCase):
             self.assertEqual(first_response['reward_list'], [{'id': 1, 'num': 1000}])
             clock[0] += 101
             expired = rpc(34030, 2, first[-1].server_index, {})
-            self.assertEqual(plan._codec.decode('p34_pb.sc_34031', expired[-1].body)['pay_level'], 0)
+            self.assertEqual(plan._codec.decode('p34_pb.sc_34031', expired[-1].body)['pay_level'], 201)
             original_now = clock[0]
             next_week = passport.weekly_period_start(clock[0]) + 604800
             clock[0] = next_week
@@ -191,7 +315,7 @@ class PassportPeriodTests(unittest.TestCase):
             with patch.object(HistoryView, '__iter__', side_effect=AssertionError('full history read')):
                 rollback = rpc(34030, 2, repeat[-1].server_index, {})
             status = plan._codec.decode('p34_pb.sc_34031', rollback[-1].body)
-            self.assertEqual(status['pay_level'], 0)
+            self.assertEqual(status['pay_level'], 201)
             self.assertEqual(status.get('receive_info'), [{'id': 33001, 'is_pay': 0}])
             self.assertEqual(plan._settings_store.backend.revision, cold_revision)
         finally:

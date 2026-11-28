@@ -441,8 +441,24 @@ def settle(connection, frame, session, sessions):
         result = _battle_result(session, body, now)
         result_row = (54033, "p54_pb.sc_54033", {"result": 0, "battle_result": result})
         rows = [*notes, result_row]
+        from .h07_role_transactions import proficiency_transaction
+        proficiency = proficiency_transaction(tx)
+        transactions = [tx] + ([proficiency] if proficiency else [])
+        if proficiency is not None:
+            from .h08_seizure_battle import _account_state, _hero_progress_notifications
+            before_values, _balances, _sources = _account_state(
+                plan, settings, now, provider_commands={14503},
+            )
+            candidate = deepcopy(settings)
+            candidate["role_transactions"].extend(transactions)
+            after_values, _balances, _sources = _account_state(
+                plan, candidate, now, provider_commands={14503},
+            )
+            rows[-1:-1] = _hero_progress_notifications(before_values, after_values)
         frames = _batch(
-            connection, frame, rows, transaction=tx, revision=settings["revision"],
+            connection, frame, rows,
+            transaction=transactions if len(transactions) > 1 else tx,
+            revision=settings["revision"],
         )
         selected["settled"] = {
             "body": deepcopy(body), "result_row": deepcopy(result_row),

@@ -3,6 +3,7 @@ import { IPC_CHANNELS } from '../shared/contracts';
 import type { DeploymentRequest } from '../shared/deployment-contracts';
 import type { DesktopBridge } from '../shared/contracts';
 import type { GmSendRequest } from '../shared/gm-contracts';
+import type { GmOrderRequest } from '../shared/gm-order-contracts';
 import type { RequestLogQuery } from '../shared/request-log-contracts';
 
 // One method per allowlisted operation. No raw ipcRenderer, path argument,
@@ -38,7 +39,8 @@ const bridge: DesktopBridge = Object.freeze({
     clearSaveBackup: () => ipcRenderer.invoke(IPC_CHANNELS.backupClear),
     getSaveInventory: () => ipcRenderer.invoke(IPC_CHANNELS.saveInventory),
     gmView: () => ipcRenderer.invoke(IPC_CHANNELS.gmView),
-    gmSend: (request: GmSendRequest) => ipcRenderer.invoke(IPC_CHANNELS.gmSend, request)
+    gmSend: (request: GmSendRequest) => ipcRenderer.invoke(IPC_CHANNELS.gmSend, request),
+    gmOrder: (request: GmOrderRequest) => ipcRenderer.invoke(IPC_CHANNELS.gmOrder, request)
 });
 
 contextBridge.exposeInMainWorld('apDesktop', bridge);

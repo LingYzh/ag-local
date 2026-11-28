@@ -10,6 +10,7 @@ from .h09_pt_scroll_rules import TIMED_ITEM_ACTIVITY as PT_MATERIAL_ACTIVITIES
 
 # ItemCfg binds the training activity's temporary currency to this window.
 TIMED_MATERIAL_ACTIVITIES = {**PT_MATERIAL_ACTIVITIES, 54096: 4318901}
+TIMED_SHOP_REWARD_ITEMS = frozenset({41721})
 
 
 PROVIDER_COMMAND = 17009
@@ -68,7 +69,17 @@ FIXED_FURNITURE_PACKAGES = {
     30069: ((952616, 3), (952601, 6), (952611, 3), (952612, 3),
             (952613, 3), (952615, 1), (952620, 2), (952602, 1)),
 }
+# ItemCfg subtype 513 records (item, quantity, weight). Store each roll in
+# the consumed-box transaction so a restored account receives identical rewards.
+WISH_BOXES = {
+    box: ((servant, 1, 10), (38, 20, 25), (19, 20, 25), (1, 4000, 20), (41201, 30, 20))
+    for box, servant in ((30041, 2530000), (30043, 2550000), (30060, 2520000))
+}
+
+
+FIXED_SKIN_VOUCHERS = {1037011: ((103701, 1),)}
 FIXED_PACKAGES = {
+    **FIXED_SKIN_VOUCHERS,
     **{item_id: (reward,) for item_id, reward in FIXED_CURRENCY_PACKAGES.items()},
     **FIXED_MATERIAL_PACKAGES,
     **FIXED_FURNITURE_PACKAGES,
@@ -159,7 +170,7 @@ _TIMED_MAX_LIVE = 1024
 _TIMED_MAINTENANCE_LIMIT = 128
 
 _PACKAGE_SOURCES = {item_id: 17009 for item_id in (
-    *FIXED_PACKAGES, *CHOICE_PACKAGES, *hero_rules.HERO_CHOICE_PACKAGES,
+    *FIXED_PACKAGES, *WISH_BOXES, *CHOICE_PACKAGES, *hero_rules.HERO_CHOICE_PACKAGES,
 )}
 _PACKAGE_SOURCES[30054] = 17009
 _OUTPUT_PROVIDERS = {
@@ -225,8 +236,14 @@ def _rules_document() -> dict:
                         "refresh": "next UTC+8 05:00", "max_live": _TIMED_MAX_LIVE,
                         "collision_policy": "preserve permanent ownership; overlapping temporary grants display latest expiry",
                         "capture": "trial-main-timeline: option 1; others static local policy"},
+        "timed_shop_rewards": {"item_id": 41721, "duration_days": 7,
+                                "business_day": "Asia/Shanghai-local-date-after-05:00-boundary",
+                                "expires_at": "business_day_plus_7_days_at_05:00",
+                                "expiry_provider": 17007},
         "source_provider": 17009,
         "blocked_choice_packages": BLOCKED_CHOICE_PACKAGES,
+        "fixed_skin_vouchers": FIXED_SKIN_VOUCHERS,
+        "wish_boxes": WISH_BOXES,
         "output_providers": sorted(
             [item_id, provider] for item_id, provider in _OUTPUT_PROVIDERS.items()
         ),
@@ -327,8 +344,8 @@ def _normalize_request(command: object, request: object) -> dict | None:
             return None
 
         row = {"id": item_id, "num": count}
-        if item_id in FIXED_PACKAGES:
-            if count > _MAX_FIXED_COUNT or use_list:
+        if item_id in FIXED_PACKAGES or item_id in WISH_BOXES:
+            if (item_id in FIXED_SKIN_VOUCHERS and count != 1) or count > _MAX_FIXED_COUNT or use_list:
                 return None
         else:
             options = (hero_rules.HERO_CHOICE_PACKAGES[item_id] if item_id in hero_rules.HERO_CHOICE_PACKAGES
@@ -353,10 +370,21 @@ def _canonical_intent_request(request: object) -> dict | None:
     if type(rows) is not list or not 1 <= len(rows) <= _MAX_ROWS:
         return None
     wire_rows = []
+    normalized_rows = []
     for row in rows:
         if type(row) is not dict or set(row) not in (
-                {"id", "num"}, {"id", "num", "selection_index"}):
+                {"id", "num"}, {"id", "num", "selection_index"}, {"id", "num", "rolls"}):
             return None
+        if type(row["id"]) is not int:
+            return None
+        if row["id"] in WISH_BOXES:
+            rolls = row.get("rolls")
+            if (type(rolls) is not list or len(rolls) != row["num"] or
+                    any(type(i) is not int or not 0 <= i < len(WISH_BOXES[row["id"]]) for i in rolls)):
+                return None
+        elif "rolls" in row:
+            return None
+        normalized_rows.append({k: v for k, v in row.items() if k != "rolls"})
         info = {"id": row.get("id"), "num": row.get("num")}
         raw = {"item_info": info}
         if "selection_index" in row:
@@ -365,7 +393,7 @@ def _canonical_intent_request(request: object) -> dict | None:
             raw["use_list"] = []
         wire_rows.append(raw)
     normalized = _normalize_request(17012, {"use_item_list": wire_rows})
-    return normalized if normalized == request else None
+    return request if normalized == {"use_item_list": normalized_rows} else None
 
 
 def validate_intent(transaction: object) -> None:
@@ -396,17 +424,15 @@ def validate_intent(transaction: object) -> None:
         elif kind == "timed_material_spend":
             from .h09_pt_scroll_rules import PT_ACTIVITY_WINDOW_ITEMS
             valid = (set(request)=={'id','num'} and _uint(request['id'],minimum=1)
-                     and request['id'] in PT_ACTIVITY_WINDOW_ITEMS and _uint(request['num'],minimum=1))
+                     and request['id'] in (PT_ACTIVITY_WINDOW_ITEMS.keys() | TIMED_SHOP_REWARD_ITEMS)
+                     and _uint(request['num'],minimum=1))
         elif kind == "timed_material_grant":
             rows = request.get("rows")
             valid = (set(request) == {"rows"} and type(rows) is list and 0 < len(rows) <= 64
-                     and all(type(row) is dict and set(row) == {"id", "num", "activity_id", "time_valid"}
-                             and type(row.get("id")) is int and row["id"] in TIMED_MATERIAL_ACTIVITIES
-                             and row.get("activity_id") == TIMED_MATERIAL_ACTIVITIES[row["id"]]
-                             and _uint(row.get("num"), minimum=1)
-                             and _uint(row.get("time_valid"), minimum=transaction["timestamp"] + 1)
+                     and all(_valid_timed_material_grant_row(row, transaction["timestamp"])
                              for row in rows)
-                     and rows == sorted(rows, key=lambda row: (row["id"], row["activity_id"], row["time_valid"])))
+                     and rows == sorted(rows, key=lambda row: (
+                         row["id"], row.get("activity_id", 0), row["time_valid"])))
         else:
             valid = (set(request) == {"batch_ids", "entitlement_ids"}
                      and all(type(request.get(key)) is list and
@@ -437,7 +463,7 @@ def validate_intent(transaction: object) -> None:
             or not _uint(transaction.get("timestamp"), minimum=1)
             or _canonical_intent_request(canonical_request) is None):
         _fail("intent-invalid")
-    needs_assets = any(row["id"] in ASSET_CHOICE_PACKAGES
+    needs_assets = any((row["id"] in ASSET_CHOICE_PACKAGES or row["id"] in FIXED_SKIN_VOUCHERS or row["id"] in WISH_BOXES)
                        for row in canonical_request["use_item_list"])
     needs_hero = any(row["id"] in hero_rules.HERO_CHOICE_PACKAGES
                      for row in canonical_request["use_item_list"])
@@ -451,13 +477,19 @@ def make_transaction(command: object, request: object, now: object) -> dict | No
         return None
     candidate = {
         "kind": ("hero_item_use" if normalized["use_item_list"][0]["id"] in hero_rules.HERO_CHOICE_PACKAGES else
-                 "asset_item_use" if any(row["id"] in ASSET_CHOICE_PACKAGES
+                 "asset_item_use" if any((row["id"] in ASSET_CHOICE_PACKAGES or row["id"] in FIXED_SKIN_VOUCHERS or row["id"] in WISH_BOXES)
                                         for row in normalized["use_item_list"]) else _KIND),
         "target_id": _TARGET_ID,
         "items": [],
         "timestamp": now,
         "request": normalized,
     }
+    for row in normalized["use_item_list"]:
+        if row["id"] in WISH_BOXES:
+            from random import SystemRandom
+            options = WISH_BOXES[row["id"]]
+            row["rolls"] = SystemRandom().choices(range(len(options)),
+                                                  weights=[v[2] for v in options], k=row["num"])
     if candidate["kind"] == "asset_item_use":
         candidate["request"].update(servant_uids=[], equipment_uids=[])
     try:
@@ -493,7 +525,11 @@ def _effects(transaction: dict) -> tuple[dict[int, int], dict[int, int]]:
         if source_total > _UINT32_MAX:
             _fail("cost-overflow")
         costs[item_id] = source_total
-        if item_id in FIXED_PACKAGES:
+        if item_id in WISH_BOXES:
+            for index in row["rolls"]:
+                reward_id, amount, _ = WISH_BOXES[item_id][index]
+                rewards[reward_id] = rewards.get(reward_id, 0) + amount
+        elif item_id in FIXED_PACKAGES:
             for reward_id, per_box in FIXED_PACKAGES[item_id]:
                 amount = per_box * count
                 if amount > _UINT32_MAX:
@@ -550,6 +586,37 @@ def _timed_expiry(now, days):
     return expiry
 
 
+def thoth_discount_coupon_expiry(now):
+    """Return the local compatibility expiry for shop-granted item 41721.
+
+    The 05:00 boundary defines the business date. Its expiry is seven business
+    dates later at 05:00 Asia/Shanghai (fixed UTC+8).
+    """
+    from datetime import datetime, time, timedelta, timezone
+    if not _uint(now, minimum=1):
+        _fail("timed-clock-invalid")
+    zone = timezone(timedelta(hours=8))
+    local = datetime.fromtimestamp(now, zone)
+    business_date = (local - timedelta(hours=5)).date()
+    boundary = datetime.combine(business_date + timedelta(days=7), time(5), tzinfo=zone)
+    expiry = int(boundary.timestamp())
+    if not _uint(expiry, minimum=now + 1):
+        _fail("timed-clock-overflow")
+    return expiry
+
+
+def _valid_timed_material_grant_row(row, timestamp):
+    if type(row) is not dict or not _uint(row.get("num"), minimum=1):
+        return False
+    if (set(row) == {"id", "num", "activity_id", "time_valid"}
+            and type(row.get("id")) is int and row["id"] in TIMED_MATERIAL_ACTIVITIES):
+        return (row.get("activity_id") == TIMED_MATERIAL_ACTIVITIES[row["id"]]
+                and _uint(row.get("time_valid"), minimum=timestamp + 1))
+    return (set(row) == {"id", "num", "time_valid"}
+            and row.get("id") in TIMED_SHOP_REWARD_ITEMS
+            and row["time_valid"] == thoth_discount_coupon_expiry(timestamp))
+
+
 def _timed_state(projector):
     batches = getattr(projector, "_timed_batches", {})
     entitlements = getattr(projector, "_timed_entitlements", {})
@@ -563,7 +630,9 @@ def _timed_state(projector):
     for ident, row in batches.items():
         if (not _uint(ident, minimum=1) or ident >= next_id or type(row) is not dict
                 or set(row) not in ({"item_id", "count", "expires"}, {"item_id", "count", "expires", "queued"})
-                or (row.get("item_id") not in TIMED_CHOICE_OPTIONS and row.get("item_id") not in TIMED_MATERIAL_ACTIVITIES)
+                or (row.get("item_id") not in TIMED_CHOICE_OPTIONS
+                    and row.get("item_id") not in TIMED_MATERIAL_ACTIVITIES
+                    and row.get("item_id") not in TIMED_SHOP_REWARD_ITEMS)
                 or not _uint(row.get("count"), minimum=1) or not _uint(row.get("expires"), minimum=1)
                 or ("queued" in row and row["queued"] is not True)):
             _fail("timed-state-invalid")

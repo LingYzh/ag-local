@@ -95,9 +95,7 @@ TASK_RULES.update({
     71003: (7, 100, ((14, 300),), 0),
 })
 
-# Current passport weekly tasks from the pinned AssignmentCfg table. Only the
-# activity_id=0 type-8 rows are supported; seasonal activity and type-9 rows
-# remain outside this task whitelist.
+# Current passport weekly tasks from the pinned AssignmentCfg table.
 PASSPORT_WEEKLY_TASK_IDS = frozenset({81001, 81002, 81003, 81004, 81005,
                                      81006, 81007, 81008, 81009})
 TASK_RULES.update({
@@ -110,6 +108,15 @@ TASK_RULES.update({
     81007: (8, 1000, ((14, 1200),), 0),
     81008: (8, 1500, ((14, 1800),), 0),
     81009: (8, 15000, ((14, 800),), 0),
+})
+
+# Passport season challenge rows present in the r742 role projection. These
+# are type 9 AssignmentCfg tasks, admitted only by their explicit IDs.
+PASSPORT_SEASON_TASK_IDS = frozenset({91001, 91002})
+PASSPORT_SEASON_TASK_TYPE = 9
+TASK_RULES.update({
+    91001: (9, 500000, ((14, 5000),), 0),
+    91002: (9, 20, ((14, 5000),), 0),
 })
 
 # Config-derived permanent task subset: types 3/4/801, activity_id=0, and
@@ -1966,6 +1973,7 @@ def _rules_metadata() -> dict[str, Any]:
         "task_rules": [
             [task_id, task_type, need, [list(item) for item in reward], activity_id]
             for task_id, (task_type, need, reward, activity_id) in sorted(TASK_RULES.items())
+            if task_id not in PASSPORT_SEASON_TASK_IDS
         ],
         "milestone_rules": [[task_id, *rule] for task_id, rule in sorted(MILESTONE_RULES.items())],
         "item_sources": [[item_id, source] for item_id, source in sorted(ITEM_SOURCES.items())],
@@ -2083,7 +2091,10 @@ RULES_SHA256 = hashlib.sha256(
 # Policy10 is an immutable seed contract. Runtime mode extensions have their
 # own complete rules hash and must not rewrite the old initialization pin.
 FRESH_INITIALIZATION_RULES_SHA256 = RULES_SHA256
-FRESH_INITIALIZATION_TASK_RULES = MappingProxyType(dict(TASK_RULES))
+FRESH_INITIALIZATION_TASK_RULES = MappingProxyType({
+    task_id: rule for task_id, rule in TASK_RULES.items()
+    if task_id not in PASSPORT_SEASON_TASK_IDS
+})
 from v5_server.business import h09_pinball_task_rules as _pinball_tasks
 PINBALL_TASK_IDS = _pinball_tasks.TASK_IDS
 from v5_server.business import h09_vehicle_ball_task_rules as _vehicle_ball_tasks
@@ -2282,6 +2293,22 @@ _runtime_metadata['core_normal_c495'] = {
               'shape': {'alpha_difficulty': 'integer 1 through 8'}},
     'progress': 'configured condition 495; only existing, unclaimed, unexpired rows; no reward or claim side effects',
     'late_open': 'reuse the saved Alpha difficulty when an eligible task row first appears',
+}
+_runtime_metadata['passport_season_challenges'] = {
+    'task_ids': sorted(PASSPORT_SEASON_TASK_IDS),
+    'task_rules': [[task_id, *TASK_RULES[task_id]]
+                   for task_id in sorted(PASSPORT_SEASON_TASK_IDS)],
+    'type': PASSPORT_SEASON_TASK_TYPE,
+    'batch_wire_type': PASSPORT_MULTIPLE_TASK_TYPE,
+    'combined_batch_types': [7, 8, PASSPORT_SEASON_TASK_TYPE],
+    'progress_events': {
+        91001: {'condition': 350, 'currency_id': 2,
+                'source': 'validated projector preview gold cost'},
+        91002: {'condition': 204,
+                'kinds': ['equip_enchant_roll', 'equip_directional'],
+                'source': 'accepted condition-204 equipment event'},
+    },
+    'period': 'local passport weekly period; adopt preserves inherited progress; rollover resets progress and claim flag',
 }
 RULES_SHA256 = hashlib.sha256(json.dumps(_runtime_metadata, sort_keys=True,
     separators=(',', ':'), ensure_ascii=True).encode('ascii')).hexdigest()
@@ -2559,6 +2586,10 @@ class TaskProjector:
             _fail("task-provider")
         self.tasks = initial_task_state(task_provider.get("assignment_list", []))
         if values.get(0) == {'fresh_policy_version': 10}:
+            for ident in PASSPORT_SEASON_TASK_IDS:
+                self.tasks.setdefault(ident, {'id': ident, 'progress': 0,
+                                              'complete_flag': 0,
+                                              'expired_timestamp': 0})
             for ident in MUSIC_TASK_IDS:
                 self.tasks.setdefault(ident, {'id': ident, 'progress': 0, 'complete_flag': 0,
                                               'expired_timestamp': 0})
@@ -2720,6 +2751,30 @@ class TaskProjector:
                 changes.append(clone_provider_value(row))
         changes.extend(self._project_core_normal_tasks(timestamp))
         return changes
+
+    def _ensure_passport_season_tasks(self) -> list[dict[str, int]]:
+        """Backfill only missing challenge rows; never rewrite inherited state."""
+        changed = []
+        for task_id in sorted(PASSPORT_SEASON_TASK_IDS):
+            if task_id not in self.tasks:
+                updated = {"id": task_id, "progress": 0,
+                           "complete_flag": 0, "expired_timestamp": 0}
+                self.tasks[task_id] = updated
+                changed.append(clone_provider_value(updated))
+        return changed
+
+    def _reset_passport_season_tasks(self) -> list[dict[str, int]]:
+        """Rearm the configured one-time challenge rows on a local pass rollover."""
+        changed = self._ensure_passport_season_tasks()
+        for task_id in sorted(PASSPORT_SEASON_TASK_IDS):
+            row = _task_row(self.tasks[task_id])
+            updated = clone_provider_value(row)
+            updated["progress"] = 0
+            updated["complete_flag"] = 0
+            if row != updated:
+                self.tasks[task_id] = updated
+                changed.append(clone_provider_value(updated))
+        return changed
 
     def advance(self, timestamp: Any) -> None:
         timestamp = _uint(timestamp, "transaction-timestamp", positive=True)
@@ -3691,6 +3746,7 @@ class TaskProjector:
         if self._station_experience is not None:
             self._station_experience += refunds.get(53, 0) - costs.get(53, 0)
         changes = self._observe_cost_progress(timestamp, costs.get(2, 0), hero_growth=False)
+        changes.extend(self._observe_passport_challenge_progress(transaction, timestamp))
         experience_event = getattr(module, "account_experience_reward", None)
         if experience_event is not None:
             amount = _uint(experience_event(transaction), "battle-account-experience")
@@ -3749,15 +3805,40 @@ class TaskProjector:
             changes.extend(self.ensure_modern_newbie(timestamp, values=observed, increments=increments))
         return changes
 
+    def _observe_passport_challenge_progress(self, transaction, timestamp):
+        """Apply condition 204 after the validated equipment preview commits."""
+        if type(transaction) is not dict or transaction.get("kind") not in (
+                "equip_enchant_roll", "equip_directional"):
+            return []
+        task_id = 91002
+        rule, row = TASK_RULES.get(task_id), self.tasks.get(task_id)
+        if row is None:
+            return []
+        if rule != (PASSPORT_SEASON_TASK_TYPE, 20, ((14, 5000),), 0):
+            _fail("passport-season-progress-event-config")
+        row = _task_row(row)
+        if (row["complete_flag"] != 0 or row["progress"] >= rule[1]
+                or (row["expired_timestamp"] != 0 and timestamp > row["expired_timestamp"])):
+            return []
+        updated = clone_provider_value(row)
+        updated["progress"] = min(rule[1], row["progress"] + 1)
+        self.tasks[task_id] = updated
+        return [clone_provider_value(updated)]
+
     def _observe_cost_progress(self, timestamp, gold, *, hero_growth):
         planned = {}
         for task_id, amount, need in (
                 (6013, 1 if hero_growth else 0, 1),
                 (100014, gold, 50000),
-                (81006, gold, 50000)):
+                (81006, gold, 50000),
+                (91001, gold, 500000)):
             row = self.tasks.get(task_id)
             if row is None or amount == 0:
                 continue
+            if (task_id == 91001
+                    and TASK_RULES.get(task_id)
+                    != (PASSPORT_SEASON_TASK_TYPE, 500000, ((14, 5000),), 0)):
+                _fail("passport-season-progress-event-config")
             if self.anchor is None:
                 _fail("daily-anchor")
             row = _task_row(row)
@@ -3892,7 +3973,8 @@ class TaskProjector:
         return updated
 
     def claim_task(self, transaction: Any, balances: dict[int, int],
-                   sources: dict[int, int]):
+                   sources: dict[int, int], *, passport_owner=None,
+                   passport_period_start=None):
         if type(transaction) is not dict:
             _fail("transaction")
         task_id = _uint(transaction.get("id"), "transaction-id", positive=True)
@@ -3906,7 +3988,11 @@ class TaskProjector:
             points = idol_weekly.points(self.tasks, self._growth_values, timestamp)
             rewards, _ = idol_weekly.collect(self.tasks, task_id, timestamp, points, balances, sources)
             return rewards, [dict(self.tasks[task_id])]
-        validate_claim_period(self._growth_values, timestamp, task_id=task_id)
+        validate_claim_period(
+            self._growth_values, timestamp, task_id=task_id,
+            passport_owner=passport_owner,
+            passport_period_start=passport_period_start,
+        )
         if TASK_RULES[task_id][0] in (DAILY_TASK_TYPE, PASSPORT_DAILY_TASK_TYPE):
             result = self._daily_claim(task_id, timestamp, balances, sources)
             if 60401 in self.tasks:
@@ -3929,6 +4015,8 @@ class TaskProjector:
         result = apply_task_claim(
             transaction, self.tasks, balances, sources, point3=self.point3,
             values=self._growth_values, modern_owner=self,
+            passport_owner=passport_owner,
+            passport_period_start=passport_period_start,
         )
         if 60401 in self.tasks:
             from .h08_return_rewards import observe_points
@@ -3974,6 +4062,39 @@ class TaskProjector:
         sources.update(working_sources)
         points["get_id_list"] = [*claimed, threshold]
         return [{"id": item_id, "num": amount} for item_id, amount in rewards]
+
+
+def _observe_task_passport_period(values, period_start, transaction):
+    """Track the ledger's adopted passport week without replaying claim state."""
+    kind = transaction.get("kind") if type(transaction) is dict else None
+    if kind not in ("passport_period_adopt", "passport_period_rollover"):
+        return period_start
+    from v5_server.business.h07_passport import PassportProjector, weekly_period_intent
+    if (type(transaction) is not dict
+            or set(transaction) != {"kind", "target_id", "items", "timestamp", "request"}
+            or transaction.get("target_id") != 1 or transaction.get("items") != []):
+        _fail("passport-period-transaction")
+    _uint(transaction.get("target_id"), "passport-period-target", positive=True)
+    timestamp = _uint(transaction.get("timestamp"), "passport-period-timestamp", positive=True)
+    request = transaction.get("request")
+    fields = ({"period_start", "premium_until"} if kind == "passport_period_adopt"
+              else {"period_start"})
+    if type(request) is not dict or set(request) != fields:
+        _fail("passport-period-request")
+    new_period = _uint(request.get("period_start"), "passport-period-start", positive=True)
+    shadow = PassportProjector(values)
+    if kind == "passport_period_adopt":
+        if period_start is not None:
+            _fail("passport-period-already-adopted")
+        _uint(request.get("premium_until"), "passport-premium-until")
+    else:
+        if type(period_start) is not int or new_period <= period_start:
+            _fail("passport-period-rollover")
+        shadow._weekly_state = {"period_start": period_start, "premium_until": 0}
+    expected = weekly_period_intent(shadow, timestamp)
+    if expected != transaction:
+        _fail("passport-period-intent")
+    return new_period
 
 
 def project_task_state(
@@ -4044,6 +4165,8 @@ def project_task_state(
     offset = 0
     prior_time = 0
     projector = None
+    passport_owner = None
+    passport_period_start = None
     balances = None
     sources = None
     if restored is not None:
@@ -4057,6 +4180,23 @@ def project_task_state(
             balances = state["balances"]
             sources = state["sources"]
             offset = restored_offset
+            if runtime is not None and offset:
+                role_owner = runtime.role_state.get("passport_projector")
+                if role_owner is not None:
+                    passport_owner = role_owner
+                    weekly_state = getattr(role_owner, "_weekly_state", None)
+                    if type(weekly_state) is dict:
+                        passport_period_start = weekly_state.get("period_start")
+            elif not getattr(checkpoint, "strict", False) and offset:
+                if "passport_period_start" not in state:
+                    # An older in-memory task checkpoint has no compact period
+                    # cursor. Rebuild once from its bounded JSON history.
+                    projector = None
+                    offset = 0
+                    prior_time = 0
+                    restored = None
+                else:
+                    passport_period_start = state["passport_period_start"]
             if offset:
                 prior_time = (checkpoint.prior_time if getattr(checkpoint, 'strict', False)
                               else transactions[offset - 1]["timestamp"])
@@ -4064,9 +4204,14 @@ def project_task_state(
     if projector is None:
         restored = None
         projector = TaskProjector(seed_values())
+        offset = 0
+        prior_time = 0
+        passport_owner = None
+        passport_period_start = None
         balances = {item_id: 0 for item_id in ITEM_SOURCES}
         sources = dict(ITEM_SOURCES)
 
+    from v5_server.business import h07_passport as passport_rules
     for position, transaction in enumerate(transactions[offset:], start=offset):
         if type(transaction) is not dict:
             _fail("transaction")
@@ -4078,15 +4223,24 @@ def project_task_state(
         if kind in ("task_reward", "task_instance_reward", "task_provider_reward"):
             if transaction.get("items") != []:
                 _fail("transaction-items")
-            validate_claim_period(seed_values(), timestamp, task_id=transaction.get("target_id"))
             projector.claim_task({"id": transaction.get("target_id"),
-                                  "timestamp": timestamp}, balances, sources)
+                                  "timestamp": timestamp}, balances, sources,
+                                 passport_owner=passport_owner,
+                                 passport_period_start=passport_period_start)
             projector.refresh_vehicle_ball_dependencies(timestamp)
         elif kind == "task_activity_reward":
             if transaction.get("items") != []:
                 _fail("transaction-items")
             projector.claim_activity_box(transaction.get("target_id"), timestamp,
                                          balances, sources)
+        elif kind in passport_rules.TRANSACTION_KINDS:
+            passport_period_start = _observe_task_passport_period(
+                seed_values(), passport_period_start, transaction,
+            )
+            if transaction.get("kind") == "passport_period_adopt":
+                projector._ensure_passport_season_tasks()
+            elif transaction.get("kind") == "passport_period_rollover":
+                projector._reset_passport_season_tasks()
         else:
             from v5_server.business import h09_warchess
             if kind in ('polyhedron_v1', 'pinball_v1', 'vehicle_ball_v1', 'summer_pub_v1', 'summer_board_v1', 'sphero_battle_v1', 'autochess_pve_v1', 'kadas_race_v1', 'rogue_card_v1', 'ash_v1', 'skuld_v1', 'osiris_v1', 'hodur_v1', 'tower_v1', 'teaching_clear_v1', 'newbie_v3'):
@@ -4208,6 +4362,8 @@ def project_task_state(
                 "balances": balances,
                 "sources": sources,
             }
+            if not getattr(checkpoint, "strict", False):
+                state["passport_period_start"] = passport_period_start
             if checkpoint_only:
                 checkpoint.remember(context, transactions, state, take_ownership=True)
                 return
@@ -4224,6 +4380,10 @@ def project_task_state(
             return projector
         now = max(projector.anchor, prior_time)
     projector.advance(now)
+    # Expose the boundary only on the detached return value. It is deliberately
+    # attached after checkpoint publication, so persisted owners remain compact.
+    projector._task_passport_owner = passport_owner
+    projector._task_passport_period_start = passport_period_start
     return projector
 
 
@@ -4236,6 +4396,8 @@ def apply_task_claim(
     point3: dict[str, Any] | None = None,
     values: Any = None,
     modern_owner=None,
+    passport_owner=None,
+    passport_period_start=None,
 ) -> tuple[list[dict[str, int]], list[dict[str, int]]]:
     """Project one bounded task claim onto caller-owned transaction copies.
 
@@ -4265,10 +4427,18 @@ def apply_task_claim(
             if type(modern_owner) is not TaskProjector or modern_owner.tasks is not tasks:
                 _fail('draw-regression-task-owner-required')
             modern_owner.require_draw_regression_claim(task_id, timestamp)
-    if TASK_RULES[task_id][0] == 8 or task_id in ASH_TASK_IDS | SKULD_TASK_IDS:
+    if _requires_passport_season(task_id, TASK_RULES[task_id]):
         if type(values) is not dict:
             _fail("passport-season-unsupported")
-        validate_claim_period(values, timestamp, task_id=task_id)
+        validate_claim_period(values, timestamp, task_id=task_id,
+                              passport_owner=passport_owner,
+                              passport_period_start=passport_period_start)
+    if task_id in ASH_TASK_IDS | SKULD_TASK_IDS:
+        if type(values) is not dict:
+            _fail("passport-season-unsupported")
+        validate_claim_period(values, timestamp, task_id=task_id,
+                              passport_owner=passport_owner,
+                              passport_period_start=passport_period_start)
     _check_task_map(tasks)
     if task_id not in tasks:
         _fail("task-missing")
@@ -4276,6 +4446,8 @@ def apply_task_claim(
     rule_type, need, configured_rewards, activity_id = TASK_RULES[task_id]
     if ((activity_id != 0 and task_id not in RESIDENT_TASK_IDS) or rule_type in (DAILY_TASK_TYPE, PASSPORT_DAILY_TASK_TYPE) or
             (rule_type not in WEEKLY_TASK_TYPES and rule_type not in PERMANENT_TASK_TYPES
+             and not (rule_type == PASSPORT_SEASON_TASK_TYPE
+                      and task_id in PASSPORT_SEASON_TASK_IDS)
              and task_id not in IDOL_STAGE_TASK_IDS and task_id not in RESIDENT_TASK_IDS)):
         _fail("unsupported")
     if row["complete_flag"] != 0:
@@ -4345,7 +4517,38 @@ def apply_task_claim(
     return rewards, changed_progress
 
 
-def validate_claim_period(values, timestamp, task_id=None):
+def _requires_passport_season(task_id, rule):
+    return rule[0] == 8 or task_id in PASSPORT_SEASON_TASK_IDS
+
+
+def _validate_passport_season(values, timestamp, passport_owner=None,
+                              passport_period_start=None):
+    from v5_server.business.h07_passport import PassportProjector, weekly_period_start
+    try:
+        owner_period = (getattr(passport_owner, "_weekly_state", None)
+                        if isinstance(passport_owner, PassportProjector) else None)
+        if (type(owner_period) is dict
+                and (passport_period_start is None
+                     or owner_period.get("period_start") == passport_period_start)):
+            # The SQLite role checkpoint is authoritative at this ledger point.
+            passport_owner.validate_current_period(timestamp)
+            return
+        if passport_period_start is not None:
+            period_start = _uint(passport_period_start, "passport-period-start", positive=True)
+            snapshot = PassportProjector(values)
+            if not snapshot.enabled or snapshot.status is None:
+                _fail("passport-season-unsupported")
+            if weekly_period_start(timestamp) != period_start:
+                _fail("passport-season-expired")
+            return
+        # Before adoption, retain the snapshot-backed JSON/legacy behavior.
+        PassportProjector(values).validate_current(timestamp)
+    except ValueError as error:
+        _fail(str(error))
+
+
+def validate_claim_period(values, timestamp, task_id=None, *, passport_owner=None,
+                          passport_period_start=None):
     """Reject task claims before the immutable snapshot anchor.
 
     Permanent task claims are bounded by their existing row's expiry in
@@ -4386,9 +4589,18 @@ def validate_claim_period(values, timestamp, task_id=None):
         if ((activity_id != 0 and task_id not in RESIDENT_TASK_IDS) or (task_type not in (DAILY_TASK_TYPE, PASSPORT_DAILY_TASK_TYPE)
                                  and task_type not in WEEKLY_TASK_TYPES
                                  and task_type not in PERMANENT_TASK_TYPES
+                                 and not (task_type == PASSPORT_SEASON_TASK_TYPE
+                                          and task_id in PASSPORT_SEASON_TASK_IDS)
                                  and task_id not in IDOL_STAGE_TASK_IDS and task_id not in RESIDENT_TASK_IDS)):
             _fail("unsupported")
-        if task_id in idol_weekly.TASKS or task_id in IDOL_STAGE_TASK_IDS or task_id in RESIDENT_TASK_IDS or task_type in PERMANENT_TASK_TYPES or task_type in (DAILY_TASK_TYPE, PASSPORT_DAILY_TASK_TYPE):
+        if (task_id in PASSPORT_SEASON_TASK_IDS or task_id in idol_weekly.TASKS
+                or task_id in IDOL_STAGE_TASK_IDS
+                or task_id in RESIDENT_TASK_IDS or task_type in PERMANENT_TASK_TYPES
+                or task_type in (DAILY_TASK_TYPE, PASSPORT_DAILY_TASK_TYPE)):
+            if _requires_passport_season(task_id, rule):
+                _validate_passport_season(
+                    values, timestamp, passport_owner, passport_period_start,
+                )
             return
     clock = values.get(10503, {})
     start = clock.get("timestamp")
@@ -4400,12 +4612,11 @@ def validate_claim_period(values, timestamp, task_id=None):
         start = home.get('last_fatigue_update_time') if type(home) is dict else None
     if type(start) is not int or start <= 0 or timestamp < start:
         _fail("snapshot-week-unavailable")
-    if task_id is not None and TASK_RULES[task_id][0] == 8:
-        from v5_server.business.h07_passport import PassportProjector
-        try:
-            PassportProjector(values)._require_current(timestamp)
-        except ValueError as error:
-            _fail(str(error))
+    if task_id is not None and _requires_passport_season(
+            task_id, TASK_RULES[task_id]):
+        _validate_passport_season(
+            values, timestamp, passport_owner, passport_period_start,
+        )
 
 
 def projected_task_state(values, settings, now: int | None = None):
@@ -4430,6 +4641,10 @@ def render_task_overlay(values, settings, now: int | None = None, *,
             rows[:] = [projector.tasks[row["id"]] for row in rows]
             existing = {r['id'] for r in rows}
             rows.extend(dict(projector.tasks[i]) for i in idol_weekly.TASKS if i in projector.tasks and i not in existing)
+            existing.update(r['id'] for r in rows)
+            rows.extend(clone_provider_value(projector.tasks[i])
+                        for i in sorted(PASSPORT_SEASON_TASK_IDS)
+                        if i in projector.tasks and i not in existing)
             if 60401 in projector.tasks and all(row['id'] != 60401 for row in rows):
                 rows.append(clone_provider_value(projector.tasks[60401]))
         if type(now) is int:
@@ -4487,6 +4702,11 @@ def task_progress_notifications(
             values.get(11001, {'activity_list': []}), now)
         return 28001, 'p28_pb.sc_28001', provider
     changed = []
+    for task_id in sorted((after.keys() - before.keys()) & PASSPORT_SEASON_TASK_IDS):
+        new = after[task_id]
+        changed.append({"id": task_id, "progress": new["progress"],
+                        "complete_flag": new["complete_flag"],
+                        "expired_timestamp": new["expired_timestamp"]})
     for task_id in sorted(before.keys() & after.keys()):
         old, new = before[task_id], after[task_id]
         draw_regression_changed = (
@@ -4577,7 +4797,8 @@ def _add_task_profile(notification, before, after, seed_values):
 def _batch_task_candidates(projector: TaskProjector, request: dict, now: int):
     task_type = request["type"]
     if task_type not in (0, PASSPORT_MULTIPLE_TASK_TYPE, 207, 3002, 211, *ROGUE_TASK_TYPES) and task_type not in (
-            DAILY_TASK_TYPE, PASSPORT_DAILY_TASK_TYPE, *WEEKLY_TASK_TYPES):
+            DAILY_TASK_TYPE, PASSPORT_DAILY_TASK_TYPE, PASSPORT_SEASON_TASK_TYPE,
+            *WEEKLY_TASK_TYPES):
         _fail("batch-type-unsupported")
     ids = request["id_list"]
     if type(ids) is not list or len(ids) > 128:
@@ -4587,8 +4808,8 @@ def _batch_task_candidates(projector: TaskProjector, request: dict, now: int):
     if len(ids) != len(set(ids)):
         _fail("batch-duplicate-id")
     if ids:
-        chosen = list(ids)
-        for task_id in chosen:
+        chosen = []
+        for task_id in ids:
             if task_id not in TASK_RULES or task_id not in projector.tasks:
                 _fail("batch-task-unsupported")
             if not _vehicle_ball_tasks.claimable(task_id,
@@ -4615,13 +4836,29 @@ def _batch_task_candidates(projector: TaskProjector, request: dict, now: int):
                         and task_id not in RESIDENT_TASK_IDS)):
                     _fail("batch-task-unsupported")
             elif task_type == PASSPORT_MULTIPLE_TASK_TYPE:
-                if activity_id != 0 or rule_type not in (7, 8):
+                if (activity_id != 0 or rule_type not in (7, 8, PASSPORT_SEASON_TASK_TYPE)
+                        or (rule_type == PASSPORT_SEASON_TASK_TYPE
+                            and task_id not in PASSPORT_SEASON_TASK_IDS)):
                     _fail("batch-task-unsupported")
             elif task_type == 207:
                 if task_id not in _draw_regression_tasks.TASK_IDS:
                     _fail("batch-task-unsupported")
+            elif task_type == PASSPORT_SEASON_TASK_TYPE:
+                if task_id not in PASSPORT_SEASON_TASK_IDS:
+                    _fail("batch-task-unsupported")
             elif rule_type != task_type:
                 _fail("batch-task-unsupported")
+            if task_type == PASSPORT_MULTIPLE_TASK_TYPE:
+                row = projector.tasks[task_id]
+                if row["complete_flag"] == 1:
+                    # The native combined-passport batch treats explicit
+                    # already-claimed rows as idempotent no-ops. Validate all
+                    # listed IDs first; eligible rows still commit atomically.
+                    continue
+                if (row["progress"] < TASK_RULES[task_id][1]
+                        or (row["expired_timestamp"] != 0
+                            and now > row["expired_timestamp"])):
+                    _fail("batch-task-ineligible")
             if task_id in _draw_regression_tasks.TASK_IDS:
                 try:
                     projector.require_draw_regression_claim(task_id, now)
@@ -4629,6 +4866,7 @@ def _batch_task_candidates(projector: TaskProjector, request: dict, now: int):
                     _fail("batch-task-expired")
             if not _return_recommend_task_window_open(task_id, projector.tasks[task_id], now):
                 _fail("batch-task-expired")
+            chosen.append(task_id)
     else:
         if task_type in (0, PASSPORT_MULTIPLE_TASK_TYPE):
             return []
@@ -4854,7 +5092,13 @@ def handle_task_rpc(connection, frame):
     if frame.command == 28014:
         if request["type"] in (8, PASSPORT_MULTIPLE_TASK_TYPE):
             try:
-                validate_claim_period(seed_values, now, task_id=81001)
+                validate_claim_period(
+                    seed_values, now, task_id=81001,
+                    passport_owner=getattr(before_projector, "_task_passport_owner", None),
+                    passport_period_start=getattr(
+                        before_projector, "_task_passport_period_start", None,
+                    ),
+                )
             except ValueError:
                 return _task_rejection_reply(connection, frame)
         try:

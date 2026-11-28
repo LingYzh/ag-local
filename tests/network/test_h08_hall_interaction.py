@@ -59,7 +59,8 @@ class H08HallInteractionTests(unittest.TestCase):
             "reward": [[22, 10], [12, 10]],
         })
         self.assertFalse(hall.RULES_DOCUMENT["local_compatibility"]["official_event_reconstruction"])
-        self.assertFalse(hall.RULES_DOCUMENT["local_compatibility"]["oath_total_touch_count_supported"])
+        self.assertTrue(hall.RULES_DOCUMENT["local_compatibility"]["oath_total_touch_count_supported"])
+        self.assertIn("request.hero_id", hall.RULES_DOCUMENT["local_compatibility"]["actor_capture"])
         self.assertFalse(getattr(hall, "NO_TASK_EFFECT", False))
         self.assertEqual(h07_task_rewards.TASK_RULES[6013], (6, 1, ((22, 10), (12, 10)), 0))
 

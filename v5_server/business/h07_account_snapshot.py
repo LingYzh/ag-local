@@ -24,7 +24,8 @@ from v5_server.business.h06_session import (
     SessionEvent,
 )
 from v5_server.network.codec import Codec, CodecError
-from v5_server.network.framing import ClientFrame, FramingError, ServerFrame, encode_server_frame
+from v5_server.network.framing import (ClientFrame, ServerFrame, FramingError, encode_server_frame,
+    server_window_end, wire_server_frame)
 
 
 CURRENT_TUPLE = _initialization.CURRENT_TUPLE
@@ -634,6 +635,7 @@ class OwnAccountPlan(_initialization.InitializationPlan):
         }
         self._allowed_archive_texts: dict[int, set[int]] = {}
         self._baseline_archive_texts: dict[int, set[int]] = {}
+        self._seed_archive_text_reads: dict[int, set[int]] = {}
         for archive in own_account_values.get("archives", []):
             archive_id = archive["archive_id"]
             slots = {
@@ -642,6 +644,7 @@ class OwnAccountPlan(_initialization.InitializationPlan):
             }
             if slots:
                 self._allowed_archive_texts[archive_id] = slots
+                self._seed_archive_text_reads[archive_id] = set(slots)
         self._encode_provider_bodies(self._now())
 
     def _ensure_sphero_provider_records(self) -> None:
@@ -775,14 +778,15 @@ class OwnAccountPlan(_initialization.InitializationPlan):
         # Ordinary heart-link text uses a common favor-level gate for every
         # current archive. Captured overrides and prior reads remain preserved.
         from v5_server.business.h07_archive_texts import eligible_archive_texts
-        own_values = next(row["values"] for row in self._seed["records"] if row["command"] == 14009)
+        own_values = deepcopy(next(
+            row["values"] for row in self._seed["records"] if row["command"] == 14009
+        ))
+        from v5_server.business.h07_favor_gifts import ensure_owned_archives
+        ensure_owned_archives(own_values)
         if version == 7:
-            from v5_server.business.h07_favor_gifts import ensure_owned_archives
             from v5_server.business.h07_role_transactions import RULES_SHA256
             if not accepts_role_rules(config["role_gift_rules_sha256"],RULES_SHA256):
                 raise InitializationError("role-gift-rules-binding-invalid")
-            own_values = deepcopy(own_values)
-            ensure_owned_archives(own_values)
             self._archive_ids = {archive["archive_id"] for archive in own_values.get("archives", [])}
         try:
             current_texts = eligible_archive_texts(own_values)
@@ -790,6 +794,7 @@ class OwnAccountPlan(_initialization.InitializationPlan):
             raise InitializationError("archive-text-seed-invalid") from None
         for archive_id, slots in current_texts.items():
             allowed_archive_texts.setdefault(archive_id, set()).update(slots)
+            self._archive_ids.add(archive_id)
         if version in (3, 4, 5, 6, 7) and (
                 self._navigation_catalog is None or
                 not _valid_hash(config["navigation_catalog_sha256"]) or
@@ -883,6 +888,7 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                 if configured_fresh_policy(self._seed) is not None or any(rec['command'] == 58191 for rec in self._seed['records']):
                     role_targets['task_reward'].update(task_rules.idol_weekly.TASKS)
                 if configured_fresh_policy(self._seed) is not None:
+                    role_targets['task_reward'].update(task_rules.PASSPORT_SEASON_TASK_IDS)
                     role_targets['task_reward'].update(task_rules.BOARD_FRESH_IDS | task_rules.AUTOCHESS_FRESH_IDS | task_rules.SUMMER_FRESH_IDS | task_rules.KADAS_FRESH_IDS | task_rules.PINBALL_TASK_IDS | task_rules.VEHICLE_BALL_TASK_IDS | task_rules.ROGUE_TASK_IDS | task_rules.ROGUE_CARD_TASK_IDS | task_rules.ASH_TASK_IDS | task_rules.SKULD_TASK_IDS)
                     # Finite admission is distinct from qualification. The
                     # immutable policy10 seed predates resident Ash; its
@@ -911,6 +917,13 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                 archive_id: set(slots) for archive_id, slots in allowed_archive_texts.items()
             }
             for archive_id in role_targets["favor_gift"]:
+                allowed_archive_texts.setdefault(archive_id, set()).update(range(1, 6))
+            from v5_server.business.h07_archive_texts import ARCHIVE_HERO_IDS
+            self._archive_ids.update(ARCHIVE_HERO_IDS)
+            for archive_id in ARCHIVE_HERO_IDS:
+                # The settings schema must retain markers for later acquisitions.
+                # Live reads are gated separately against the current owned role
+                # and favor EXP before the writer is called.
                 allowed_archive_texts.setdefault(archive_id, set()).update(range(1, 6))
         else:
             self._baseline_archive_texts = {
@@ -1203,6 +1216,35 @@ class OwnAccountPlan(_initialization.InitializationPlan):
             _own, balances, sources, _rewards = self._role_projection(now, settings, balances, sources)
         return logical_day, sorted(days), balances, sources
 
+    @staticmethod
+    def _apply_archive_text_reads(own, settings):
+        if type(own) is not dict or type(settings) is not dict:
+            return
+        from v5_server.business.h07_archive_texts import ARCHIVE_HERO_IDS
+        saved_reads = settings.get("archive_text_reads", {})
+        if type(saved_reads) is not dict:
+            return
+        archives = own.get("archives")
+        if type(archives) is not list:
+            return
+        owned = set()
+        for row in own.get("hero_info_list", []):
+            base = row.get("hero_base_info") if type(row) is dict else None
+            if type(base) is dict and row.get("unlock") == 1:
+                owned.add(base.get("id"))
+        for archive in archives:
+            if type(archive) is not dict:
+                continue
+            archive_id = archive.get("archive_id")
+            forms = ARCHIVE_HERO_IDS.get(archive_id)
+            if forms is not None and not owned.intersection(forms):
+                continue
+            saved = saved_reads.get(str(archive_id))
+            if type(saved) is list and saved:
+                archive["text_list"] = sorted(
+                    set(archive.get("text_list", ())) | set(saved)
+                )
+
     def _apply_role_provider_overlays(self, values, settings, now):
         """Apply the persisted provider overlays used by role replay inputs."""
         own = values.get(14009)
@@ -1225,17 +1267,6 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                     selected = settings.get(key, {}).get(str(hero_id))
                     if selected is not None:
                         base[field] = selected
-            archives = own.get("archives")
-            if type(archives) is list:
-                for archive in archives:
-                    saved = settings.get("archive_text_reads", {}).get(
-                        str(archive.get("archive_id")),
-                    )
-                    if saved:
-                        archive["text_list"] = sorted(
-                            set(archive.get("text_list", ())) | set(saved)
-                        )
-
         profile = values.get(32009)
         if type(profile) is dict:
             if settings.get("poster") is not None:
@@ -1459,6 +1490,7 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                                                checkpoint=self._role_replay_checkpoint,
                                                provider_commands=provider_commands,
                                                private_projectors=private_projectors,
+                                               mainline_store=runtime.store if runtime is not None else None,
                                                checkpoint_only=checkpoint_only,
                                                transition_observer=(runtime.observe_transition if runtime is not None
                                                    else getattr(self, '_migration_transition_observer', None)))
@@ -1502,15 +1534,12 @@ class OwnAccountPlan(_initialization.InitializationPlan):
         hero = next((row for row in own["hero_info_list"] if row["hero_base_info"]["id"] == hero_id), None)
         return None if hero is None else deepcopy(hero["trust"])
 
-    def _effective_archive(self, archive_id, settings):
-        """Return one archive after progression overlays and favor-gift replay."""
-        from v5_server.business.h07_archive_texts import ARCHIVE_HERO_IDS
-        generated = configured_fresh_policy(self._seed) is not None
-        dynamic = (type(archive_id) is int and archive_id not in self._archive_ids
-                   and generated and archive_id in ARCHIVE_HERO_IDS)
-        if type(archive_id) is not int or (archive_id not in self._archive_ids and not dynamic):
-            return None
+    def _effective_archive_own(self, settings):
+        """Return the current role owner without replaying a committed SQLite prefix."""
         if self._role_transactions_enabled:
+            runtime = getattr(self, "_sqlite_runtime", None)
+            if runtime is not None:
+                return runtime.role_state.get("own", {})
             now = self._now()
             _day, _days, balances, sources = self._daily_sign_snapshot(
                 now, settings, include_role_transactions=False,
@@ -1518,53 +1547,75 @@ class OwnAccountPlan(_initialization.InitializationPlan):
             own, _balances, _sources, _rewards = self._role_projection(
                 now, settings, balances, sources,
             )
-        else:
-            own = next(
-                deepcopy(row["values"]) for row in self._seed["records"]
-                if row["command"] == 14009
-            )
-            if self._progression_catalog is not None:
-                values = {14009: own}
-                self._progression_catalog.apply_overlays(values, settings)
-                own = values[14009]
-        archive = next(
-            (row for row in own.get("archives", []) if row.get("archive_id") == archive_id),
-            None,
+            return own
+
+        own = next(
+            deepcopy(row["values"]) for row in self._seed["records"]
+            if row["command"] == 14009
         )
-        if dynamic and not any(row.get('unlock') == 1 and row.get('hero_base_info', {}).get('id') in ARCHIVE_HERO_IDS[archive_id]
-                               for row in own.get('hero_info_list', [])):
+        if self._progression_catalog is not None:
+            values = {14009: own}
+            self._progression_catalog.apply_overlays(values, settings)
+            own = values[14009]
+        return own
+
+    def _effective_archive(self, archive_id, settings):
+        """Return one archive only when its canonical hero form is currently owned."""
+        from v5_server.business.h07_archive_texts import ARCHIVE_HERO_IDS, owned_archive
+
+        forms = ARCHIVE_HERO_IDS.get(archive_id) if type(archive_id) is int else None
+        if type(archive_id) is not int or (archive_id not in self._archive_ids and forms is None):
             return None
+        own = self._effective_archive_own(settings)
+        if forms is not None:
+            try:
+                archive = owned_archive(own, archive_id)
+            except ValueError:
+                raise InitializationError("archive-text-seed-invalid") from None
+        else:
+            archive = next(
+                (row for row in own.get("archives", [])
+                 if type(row) is dict and row.get("archive_id") == archive_id),
+                None,
+            )
         return None if archive is None else deepcopy(archive)
 
     def _effective_archive_index(self, settings):
-        """Build the effective archive lookup once for persisted read validation."""
-        if self._role_transactions_enabled:
-            now = self._now()
-            _day, _days, balances, sources = self._daily_sign_snapshot(
-                now, settings, include_role_transactions=False,
-            )
-            own, _balances, _sources, _rewards = self._role_projection(
-                now, settings, balances, sources,
-            )
-        else:
-            own = next(
-                deepcopy(row["values"]) for row in self._seed["records"]
-                if row["command"] == 14009
-            )
-            if self._progression_catalog is not None:
-                values = {14009: own}
-                self._progression_catalog.apply_overlays(values, settings)
-                own = values[14009]
+        """Index current owned archives once for cold-state validation."""
+        from v5_server.business.h07_archive_texts import ARCHIVE_HERO_IDS, owned_archive
 
+        own = self._effective_archive_own(settings)
+        heroes = own.get("hero_info_list", []) if type(own) is dict else []
+        owned_heroes = {
+            row["hero_base_info"]["id"] for row in heroes
+            if type(row) is dict and type(row.get("unlock")) is int and row["unlock"] == 1
+            and type(row.get("hero_base_info")) is dict
+            and type(row["hero_base_info"].get("id")) is int
+        }
         archives = {}
-        for archive in own.get("archives", []):
-            archive_id = archive.get("archive_id")
-            if archive_id in self._archive_ids and archive_id not in archives:
-                archives[archive_id] = archive
+        rows = own.get("archives", []) if type(own) is dict else []
+        if type(rows) is list:
+            for archive in rows:
+                if type(archive) is not dict:
+                    continue
+                archive_id = archive.get("archive_id")
+                forms = ARCHIVE_HERO_IDS.get(archive_id)
+                if (archive_id in self._archive_ids and archive_id not in archives
+                        and (forms is None or owned_heroes.intersection(forms))):
+                    archives[archive_id] = archive
+        for archive_id, forms in ARCHIVE_HERO_IDS.items():
+            if (archive_id in self._archive_ids and archive_id not in archives
+                    and owned_heroes.intersection(forms)):
+                try:
+                    archive = owned_archive(own, archive_id)
+                except ValueError:
+                    raise InitializationError("archive-text-seed-invalid") from None
+                if archive is not None:
+                    archives[archive_id] = archive
         return archives
 
     def _validate_persisted_archive_text_reads(self) -> None:
-        from v5_server.business.h07_archive_texts import MINIMUM_EXP
+        from v5_server.business.h07_archive_texts import ARCHIVE_HERO_IDS, MINIMUM_EXP
         from v5_server.business.h07_settings_store import SettingsStoreError
 
         if self._settings_store is None:
@@ -1582,7 +1633,10 @@ class OwnAccountPlan(_initialization.InitializationPlan):
             archive_id = int(archive_key)
             archive = archives.get(archive_id)
             if archive is None:
-                readable = set(self._baseline_archive_texts.get(archive_id, set()))
+                if archive_id in ARCHIVE_HERO_IDS:
+                    readable = set(getattr(self, "_seed_archive_text_reads", {}).get(archive_id, set()))
+                else:
+                    readable = set(self._baseline_archive_texts.get(archive_id, set()))
             else:
                 readable = set(self._baseline_archive_texts.get(archive_id, set()))
                 exp = archive.get("exp")
@@ -1644,22 +1698,17 @@ class OwnAccountPlan(_initialization.InitializationPlan):
     def _provider_values(self, now: int, *, include_birthday: bool = False) -> tuple[dict, ...]:
         from .h07_gear_rpc import clone_json_provider
         values = [clone_json_provider(record["values"]) for record in self._provider_records]
-        if self._role_transactions_enabled:
-            from v5_server.business.h07_favor_gifts import ensure_owned_archives
-            for item, value in zip(self._items, values, strict=True):
-                if item[0] == 14009:
-                    ensure_owned_archives(value)
+        from v5_server.business.h07_favor_gifts import ensure_owned_archives
+        for item, value in zip(self._items, values, strict=True):
+            if item[0] == 14009:
+                ensure_owned_archives(value)
+        settings = None
         if self._settings_store is not None:
             from v5_server.business.h07_settings_store import SettingsStoreError
             try:
                 settings = self._settings_store.snapshot()
             except SettingsStoreError as error:
                 raise InitializationError(error.code) from None
-            if self._role_transactions_enabled:
-                from v5_server.business.h07_favor_gifts import ensure_owned_archives
-                for item, value in zip(self._items, values, strict=True):
-                    if item[0] == 14009:
-                        ensure_owned_archives(value)
             by_command = {item[0]: value for item, value in zip(self._items, values, strict=True)}
             OwnAccountPlan._apply_role_provider_overlays(self, by_command, settings, now)
             if getattr(self, '_sqlite_runtime', None) is not None and 11001 in by_command:
@@ -1710,6 +1759,8 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                         now, settings, balances, sources,
                         provider_overlays=gear_providers,
                     )
+                    ensure_owned_archives(own)
+                    self._apply_archive_text_reads(own, settings)
                     if by_command[14009] is not own:
                         by_command[14009].clear()
                         by_command[14009].update(own)
@@ -1874,6 +1925,8 @@ class OwnAccountPlan(_initialization.InitializationPlan):
                     elif command == 11015 and continuous is not None:
                         value["sign_count"], value["last_sign_time"] = continuous[:2]
                     elif command == 34023 and continuous is not None:
+                        from .h08_recharge_rewards import local_month_card
+                        value.update(local_month_card(self))
                         value["is_sign"] = continuous[2]
                     elif command == 43001 and self._role_transactions_enabled:
                         from v5_server.business.h07_battle_target import current_provider
@@ -1956,6 +2009,11 @@ class OwnAccountPlan(_initialization.InitializationPlan):
             else:
                 raise _initialization.InitializationError("own-account-clock-provider-invalid")
             values[position] = value
+        if settings is not None and not self._role_transactions_enabled:
+            for item, value in zip(self._items, values, strict=True):
+                if item[0] == 14009:
+                    self._apply_archive_text_reads(value, settings)
+                    break
         return tuple(values)
 
     def _initialization_record_enabled(self, command: int, now: int) -> bool:
@@ -2047,7 +2105,7 @@ class OwnAccountConnection(_initialization.InitializationConnection):
     def _append_birthday_summary(self, responses, birthday_state=None):
         # Dispatch owns the connection and resume locks. The login or settings
         # transaction has closed, and handle() will publish this complete batch.
-        if (not responses or self._next_server_index > MAX_SERVER_INDEX
+        if (not responses or self._next_server_index > server_window_end(self._last_ack)
                 or getattr(self._plan, "_sqlite_runtime", None) is None):
             return responses
         from .h09_birthday_mail import ensure_official_mail
@@ -2062,7 +2120,7 @@ class OwnAccountConnection(_initialization.InitializationConnection):
             body = self._plan._codec.encode("p30_pb.sc_30001", summary)
             server_index = self._next_server_index
             notification = self._server_frame(30001, body, server_index)
-            encode_server_frame(notification)
+            encode_server_frame(wire_server_frame(notification))
         except (CodecError, FramingError, ValueError, KeyError, TypeError):
             return responses
         self._highest_server_index = server_index
@@ -2087,7 +2145,7 @@ class OwnAccountConnection(_initialization.InitializationConnection):
         result = super()._server_frame(command, body, server_index, index=index)
         if getattr(self, '_request_frame_preflight', False):
             try:
-                encode_server_frame(result)
+                encode_server_frame(wire_server_frame(result))
             except FramingError:
                 self._request_frame_preflight_failed = True
                 self._reject(command, 'owned-rpc-frame-encoding-failed')
@@ -2172,7 +2230,7 @@ class OwnAccountConnection(_initialization.InitializationConnection):
                 notes.append((32009, 'p32_pb.sc_32009', profile))
             elif profile_changed:
                 raise ValueError('profile-expiry-provider-missing')
-        if self._next_server_index + len(notes) > MAX_SERVER_INDEX:
+        if self._next_server_index + len(notes) > server_window_end(self._last_ack):
             self._reject(0, 'server-index-exhausted')
         frames = []
         for command, message, payload in notes:
@@ -2180,7 +2238,7 @@ class OwnAccountConnection(_initialization.InitializationConnection):
             outbound = self._server_frame(command, body, self._next_server_index + len(frames))
             # A maintenance prefix belongs to the same atomic response as the
             # business ACK. Preflight its envelope before any handler can CAS.
-            encode_server_frame(outbound)
+            encode_server_frame(wire_server_frame(outbound))
             frames.append(outbound)
         return tuple(frames)
 
@@ -2237,14 +2295,14 @@ class OwnAccountConnection(_initialization.InitializationConnection):
                     and cache[:5] == (frame.index, command, frame.server_index,
                                      frame.marker, frame.body)):
                 cached_frames = cache[5]
-                if self._next_server_index + len(cached_frames) - 1 > MAX_SERVER_INDEX:
+                if self._next_server_index + len(cached_frames) - 1 > server_window_end(self._last_ack):
                     self._reject(command, "server-index-exhausted")
                 replay = tuple(ServerFrame(
                     row.command, row.index, self._next_server_index + offset,
                     row.body, row.compress,
                 ) for offset, row in enumerate(cached_frames))
                 for response in replay:
-                    encode_server_frame(response)
+                    encode_server_frame(wire_server_frame(response))
                 if replay:
                     self._highest_server_index = replay[-1].server_index
                     self._next_server_index = replay[-1].server_index + 1
@@ -2296,7 +2354,7 @@ class OwnAccountConnection(_initialization.InitializationConnection):
                 if self._request_frame_preflight_failed:
                     self._reject(command, 'owned-rpc-frame-encoding-failed')
                 for outbound in frames:
-                    encode_server_frame(outbound)
+                    encode_server_frame(wire_server_frame(outbound))
                 if (token['maintenance'] or token.get('weekly_period_due')) and not token['committed']:
                     store.commit_request_maintenance(token)
                 if prefix and not frames:
@@ -2602,10 +2660,13 @@ class OwnAccountConnection(_initialization.InitializationConnection):
 
     def _decode_owned_rpc(self, frame: ClientFrame, message: str, code: str, fields: set[str],
                           *, repeated_fields: set[str] | None = None,
-                          optional_fields: set[str] | None = None):
-        self._validate_postauth_header(frame, heartbeat=False)
-        if not 1 <= frame.index <= MAX_SERVER_INDEX or frame.index <= self._last_request_index:
-            self._reject(frame.command, "invalid-owned-rpc-request-index")
+                          optional_fields: set[str] | None = None, allow_push: bool = False):
+        if allow_push and frame.index == 0:
+            self._validate_auxiliary_push_header(frame)
+        else:
+            self._validate_postauth_header(frame, heartbeat=False)
+            if not 1 <= frame.index <= MAX_SERVER_INDEX or frame.index <= self._last_request_index:
+                self._reject(frame.command, "invalid-owned-rpc-request-index")
         try:
             request = self._plan._codec.decode(message, frame.body)
         except CodecError:
@@ -2655,7 +2716,7 @@ class OwnAccountConnection(_initialization.InitializationConnection):
             response_position = len(pushes)
         if type(response_position) is not int or not 0 <= response_position <= len(pushes):
             self._reject(frame.command, "owned-rpc-notifications-invalid")
-        if server_index + len(pushes) > MAX_SERVER_INDEX:
+        if server_index + len(pushes) > server_window_end(self._last_ack):
             self._reject(frame.command, "server-index-exhausted")
         try:
             prepared = []
@@ -2676,7 +2737,10 @@ class OwnAccountConnection(_initialization.InitializationConnection):
         if setting is not None:
             kind, values = setting
             self._plan._save_setting(kind, *values)
-        self._last_request_index = frame.index
+        if frame.index:
+            self._last_request_index = frame.index
+        else:
+            self._auxiliary_push_count += 1
         self._last_ack = frame.server_index
         self._highest_server_index = server_index + len(pushes)
         self._next_server_index = self._highest_server_index + 1
@@ -2776,7 +2840,7 @@ class OwnAccountConnection(_initialization.InitializationConnection):
                 self._reject(frame.command, "daily-sign-inventory-unavailable")
 
         server_index = self._next_server_index
-        if server_index + (0 if already_signed else 1) > MAX_SERVER_INDEX:
+        if server_index + (0 if already_signed else 1) > server_window_end(self._last_ack):
             self._reject(frame.command, "server-index-exhausted")
         try:
             duplicate_body = self._plan._codec.encode(
@@ -2853,7 +2917,7 @@ class OwnAccountConnection(_initialization.InitializationConnection):
                 body = self._plan._codec.encode(
                     "p11_pb.sc_11011", {"result": 2, "item_list": []},
                 )
-                if self._next_server_index > MAX_SERVER_INDEX:
+                if self._next_server_index > server_window_end(self._last_ack):
                     self._reject(frame.command, "server-index-exhausted")
                 return self._finish_continuous_reward(
                     frame, (self._server_frame(
@@ -2866,7 +2930,7 @@ class OwnAccountConnection(_initialization.InitializationConnection):
             except InitializationError:
                 self._reject(frame.command, "seven-day-sign-inventory-unavailable")
         server_index = self._next_server_index
-        if server_index + (0 if already_signed else 1) > MAX_SERVER_INDEX:
+        if server_index + (0 if already_signed else 1) > server_window_end(self._last_ack):
             self._reject(frame.command, "server-index-exhausted")
         try:
             duplicate_body = self._plan._codec.encode(
@@ -2926,15 +2990,19 @@ class OwnAccountConnection(_initialization.InitializationConnection):
                 _own, balances, sources, _rewards = self._plan._role_projection(
                     now, settings, balances, sources,
                 )
-            if (self._plan._month_card_seed["monthly_card_num"] == 0 or
-                    self._plan._month_card_seed["monthly_card_timestamp"] < self._plan._claim_day_start(logical_day)):
+            from .h08_recharge_rewards import local_month_card
+            card = local_month_card(self._plan)
+            if (card["monthly_card_num"] == 0 or
+                    card["monthly_card_timestamp"] < self._plan._claim_day_start(logical_day)):
                 self._reject(frame.command, "monthly-card-entitlement-unavailable")
             reward_id, reward_num = MONTHLY_CARD_REWARD
-            if reward_id not in sources or balances[reward_id] > _UINT32_MAX - reward_num:
+            try:
+                _provider, new_balance = self._plan._sign_reward_balance(
+                    balances, sources, reward_id, reward_num, "monthly-card-inventory-unavailable")
+            except InitializationError:
                 self._reject(frame.command, "monthly-card-inventory-unavailable")
-            new_balance = balances[reward_id] + reward_num
         server_index = self._next_server_index
-        if server_index + (0 if already_signed else 1) > MAX_SERVER_INDEX:
+        if server_index + (0 if already_signed else 1) > server_window_end(self._last_ack):
             self._reject(frame.command, "server-index-exhausted")
         try:
             duplicate_body = self._plan._codec.encode(
@@ -3001,9 +3069,30 @@ class OwnAccountConnection(_initialization.InitializationConnection):
             {"archive_id", "text_list"},
         )
         archive_id, slots = request.get("archive_id"), request.get("text_list")
+        if type(archive_id) is not int:
+            self._reject(frame.command, "archive-text-read-not-supported")
         allowed_slots = self._plan._allowed_archive_texts.get(archive_id, set())
-        if self._plan._role_transactions_enabled:
-            from v5_server.business.h07_archive_texts import MINIMUM_EXP
+        from v5_server.business.h07_archive_texts import (
+            ARCHIVE_HERO_IDS, MINIMUM_EXP, readable_archive_text_slots,
+        )
+        if self._plan._settings_store is not None and archive_id in ARCHIVE_HERO_IDS:
+            from v5_server.business.h07_settings_store import SettingsStoreError
+
+            try:
+                settings = self._plan._settings_store.snapshot()
+            except SettingsStoreError as error:
+                self._reject(frame.command, error.code)
+            archive = self._plan._effective_archive(archive_id, settings)
+            if archive is not None:
+                try:
+                    allowed_slots = readable_archive_text_slots(
+                        archive, settings["archive_text_reads"].get(str(archive_id), []),
+                    )
+                except (KeyError, TypeError, ValueError):
+                    self._reject(frame.command, "archive-text-seed-invalid")
+            else:
+                allowed_slots = set()
+        elif self._plan._role_transactions_enabled:
             from v5_server.business.h07_settings_store import SettingsStoreError
 
             try:
@@ -3100,7 +3189,7 @@ class OwnAccountConnection(_initialization.InitializationConnection):
                 skin_id != 0 and (allowed is None or skin_id not in allowed)):
             self._reject(frame.command, "skin-selection-not-supported")
         server_index = self._next_server_index
-        if server_index > MAX_SERVER_INDEX:
+        if server_index > server_window_end(self._last_ack):
             self._reject(frame.command, "server-index-exhausted")
         try:
             body = self._plan._codec.encode("p14_pb.sc_14035", {"result": 0})
@@ -3128,7 +3217,7 @@ class OwnAccountConnection(_initialization.InitializationConnection):
         if type(scene_id) is not int or scene_id not in self._owned_selection_capabilities()[1]:
             self._reject(frame.command, "home-scene-not-supported")
         server_index = self._next_server_index
-        if server_index > MAX_SERVER_INDEX:
+        if server_index > server_window_end(self._last_ack):
             self._reject(frame.command, "server-index-exhausted")
         try:
             body = self._plan._codec.encode("p32_pb.sc_32109", {"result": 0})
@@ -3158,7 +3247,7 @@ class OwnAccountConnection(_initialization.InitializationConnection):
         if type(music_id) is not int or music_id not in self._plan._content["allowed_bgm"]:
             self._reject(frame.command, "home-bgm-not-supported")
         server_index = self._next_server_index
-        if server_index > MAX_SERVER_INDEX:
+        if server_index > server_window_end(self._last_ack):
             self._reject(frame.command, "server-index-exhausted")
         try:
             body = self._plan._codec.encode("p12_pb.sc_12027", {"result": 0})
@@ -3207,7 +3296,7 @@ class OwnAccountConnection(_initialization.InitializationConnection):
             self._reject(frame.command, "chat-presence-not-supported")
         server_index = self._next_server_index
         last_server_index = server_index + 1
-        if last_server_index > MAX_SERVER_INDEX:
+        if last_server_index > server_window_end(self._last_ack):
             self._reject(frame.command, "server-index-exhausted")
         try:
             joined_body = self._plan._codec.encode("p27_pb.sc_27013", {"result": 0})
@@ -3311,7 +3400,7 @@ FRESH_PRESET_V8 = {**FRESH_PRESET_V7, 'format_version': 8,
         'shop_rules': '472e8a803a53cfaee6642a99c61259ef2176683bb0a2d685017ead85226f3d53',
         'draw_rules': 'a775ecd7f3b79afee0b7c688b2c064478d88016a65dedbc59cb5f96648d37b7e',
         'achievement_rules': '80b4f237155de2214466cd6b8fe57659bffa065e13be1549871365f59ce4ef07',
-        'passport_rules': 'c6bd15b825cd61a0488cf4b850c75f62901085a82123a4e5f669517d928d19c1',
+        'passport_rules': '79caf76954da55a68fe1d1d6c5da0713b42f3a48df5166b93b774da262346d67',
         'apc_draw_service': 'c2eee22808542d3837db4d6a37216ef569573ae769c9bf1926fdf28db328d973',
         'apc_shop_service': '9737285b1235043cb9f8383234cd9568e88ece519a674b84782f21efe5aff45d',
         'apc_new_player_service': '4401efc50deb38b91efa6a2013756b8c02682a6762840520b8b2bb043347264c',

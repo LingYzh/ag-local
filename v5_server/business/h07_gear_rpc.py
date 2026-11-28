@@ -472,8 +472,10 @@ def _seed_values(plan):
         # The generic response preview must use the same resident activity
         # context as the authoritative role preview, including fresh Ash.
         from . import h09_pt_scroll as pt_scroll
-        values[pt_scroll.SEED_KEY] = pt_scroll.seed_context(records, values.get(11001, {'activity_list': []}))
-        values[11001] = resident_activity_provider(plan, values.get(11001, {'activity_list': []}), plan._now())
+        values[pt_scroll.SEED_KEY] = pt_scroll.seed_context(
+            records, values.get(11001, {'activity_list': []}))
+        now = plan._now()
+        values[11001] = resident_activity_provider(plan, values.get(11001, {'activity_list': []}), now)
     from v5_server.business import h07_chips
     role_state = getattr(runtime, 'role_state', None) if runtime is not None else None
     gear_projectors = role_state.get('gear_projectors') if type(role_state) is dict else None
@@ -695,10 +697,34 @@ def _decode_request(connection, frame, message, fields, repeated):
     return request
 
 
+def _handle_formation_multi_chess_push(connection, frame):
+    if frame.command != 63006 or frame.index != 0:
+        return None
+    connection._validate_auxiliary_push_header(frame)
+    from v5_server.network.codec import CodecError
+    try:
+        request = connection._plan._codec.decode("p63_pb.cs_63006", frame.body)
+    except CodecError:
+        event_code = "formation_push_payload_unrecognized"
+    else:
+        # The frozen client has two 63006 callers: ReserveAction uses the
+        # ordered cs_63006/sc_63007 contract, while BattleFieldAction Pushes a
+        # legacy stage/activity/teams table. Without a captured wire schema for
+        # that Push, zero-index data is diagnostic-only; never guess a mapping
+        # into the global formation provider.
+        event_code = (
+            "formation_push_standard_shape_unsupported"
+            if type(request) is dict and set(request) == {"team_type", "cont_team", "data"}
+            else "formation_push_payload_unrecognized"
+        )
+    return connection._accept_auxiliary_push(frame, event_code)
+
+
 def _handle_joint_query(connection, frame):
     if frame.command != 42002:
         return None
-    connection._decode_owned_rpc(frame, 'p42_pb.cs_42002', 'joint-query-payload-invalid', set())
+    connection._decode_owned_rpc(frame, 'p42_pb.cs_42002', 'joint-query-payload-invalid', set(),
+                                 allow_push=True)
     from v5_server.business import h08_joint_rotation
     from v5_server.business.h07_account_snapshot import InitializationError
     plan = connection._plan
@@ -725,6 +751,9 @@ def handle_gear_rpc(connection, frame):
         return None
     if getattr(connection._plan, "_settings_store", None) is None:
         return None
+    formation_push = _handle_formation_multi_chess_push(connection, frame)
+    if formation_push is not None:
+        return formation_push
     joint_query = _handle_joint_query(connection, frame)
     if joint_query is not None:
         return joint_query

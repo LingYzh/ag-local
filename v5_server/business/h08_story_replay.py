@@ -232,6 +232,28 @@ def battle_progress(provider: object, stage_id: object) -> dict | None:
     return None if entry is None else entry[0]
 
 
+def chapter19_open_rows(chapter_rows, user_level, *, after_stage=None):
+    """The Chapter 19 location panel only lists stages present in sc_24009."""
+    if user_level < 60 or (after_stage is not None and after_stage != 1031830
+                           and after_stage not in rules._CHAPTER19_SUPPORTED):
+        return []
+    known = {}
+    for row in chapter_rows:
+        known[row['id']] = row['clear_times']
+    if not known.get(1031830):
+        return []
+    result = []
+    for stage in rules._CHAPTER19_SUPPORTED:
+        if stage in known:
+            continue
+        prerequisites = rules.MAINLINE_STAGES[stage]['prerequisites']
+        if after_stage is not None and after_stage not in prerequisites:
+            continue
+        if all(known.get(required) for required in prerequisites):
+            result.append({'id': stage, 'clear_times': 0, 'star_list': [0, 0, 0]})
+    return result
+
+
 def can_enter_battle(values: object, stage_id: object) -> bool:
     """Check stage availability against current progress, not frozen ACL state."""
     provider = values.get(PROVIDER_COMMAND) if type(values) is dict else None

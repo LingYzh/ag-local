@@ -200,6 +200,7 @@ class _TaskRewardPlan(_RoleCollectionPlan):
         self._base_sources = dict(_BASE_SOURCES)
 
         allowed_targets = role_transactions.allowed_role_targets(self._values[14009])
+        allowed_targets.update(passport_rules.allowed_passport_targets(values))
         seeded_ids = {row["id"] for row in values[28001]["assignment_list"]}
         allowed_targets["task_reward"] = seeded_ids & set(task_rewards.TASK_RULES)
         self._settings_store = settings_store.SettingsStore(
@@ -286,6 +287,20 @@ class H07TaskRewardRpcTests(unittest.TestCase):
         )
         self.addCleanup(harness.plan._settings_store.close)
         return harness
+
+    def _adopt_passport_period_before_snapshot_expiry(self, harness, values):
+        projector = passport_rules.PassportProjector(values)
+        intents = passport_rules.period_maintenance_intents(projector, _NOW - 20)
+        self.assertEqual([row["kind"] for row in intents], [
+            "passport_period_adopt", "passport_period_free_track",
+        ])
+        revision = harness.plan._settings_store.snapshot()["revision"]
+        for transaction in intents:
+            harness.plan._settings_store.commit_role_transaction(
+                transaction, expected_revision=revision,
+            )
+            revision += 1
+        return harness.plan._settings_store.snapshot()
 
     def _assert_business_rejection(self, harness, command, payload):
         response_commands = {28010: 28011, 28014: 28015, 28016: 28017}
@@ -612,6 +627,55 @@ class H07TaskRewardRpcTests(unittest.TestCase):
         self.assertEqual(repeated_reply["result"], 0)
         self.assertEqual(repeated_reply.get("reward_list", []), [])
         self.assertEqual(harness.plan._settings_store.snapshot(), committed)
+
+    def test_daily_activity_box_explicit_claim_is_idempotent_after_reopen(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        values = _daily_values(points=20)
+        harness = self._harness(temporary, values)
+        payload = {"need_active_point": 20, "activity_pt_id": 1}
+
+        _request, frames = harness.request_command(28016, 1, 0, payload)
+        self.assertEqual([frame.command for frame in frames], [17023, 28017])
+        self.assertEqual(self._decode(28017, frames[-1]), {
+            "result": 0,
+            "reward_list": [
+                {"id": 1, "num": 5}, {"id": 2, "num": 500},
+                {"id": 40301, "num": 50},
+            ],
+        })
+        committed = harness.plan._settings_store.snapshot()
+        self.assertEqual(committed["revision"], 1)
+        self.assertEqual(committed["role_transactions"][-1]["target_id"], 10020)
+
+        provider_values = deepcopy(values)
+        task_rewards.render_task_overlay(provider_values, committed, _NOW)
+        self.assertEqual(provider_values[28019]["pt_list"][0], {
+            "activity_pt_id": 1, "active_point": 20, "get_id_list": [20],
+        })
+
+        _duplicate, duplicate_frames = harness.request_command(
+            28016, 2, frames[-1].server_index, payload,
+        )
+        self.assertEqual([frame.command for frame in duplicate_frames], [28017])
+        duplicate_reply = self._decode(28017, duplicate_frames[-1])
+        self.assertEqual(duplicate_reply["result"], 2)
+        self.assertEqual(duplicate_reply.get("reward_list", []), [])
+        self.assertEqual(harness.plan._settings_store.snapshot(), committed)
+
+        harness.plan._settings_store.close()
+        reopened = self._harness(temporary, values)
+        reopened_settings = reopened.plan._settings_store.snapshot()
+        provider_values = deepcopy(values)
+        task_rewards.render_task_overlay(provider_values, reopened_settings, _NOW)
+        self.assertEqual(provider_values[28019]["pt_list"][0], {
+            "activity_pt_id": 1, "active_point": 20, "get_id_list": [20],
+        })
+        path = Path(temporary.name) / "settings.json"
+        before_bytes = path.read_bytes()
+        self._assert_business_rejection(reopened, 28016, payload)
+        self.assertEqual(reopened.plan._settings_store.snapshot(), committed)
+        self.assertEqual(path.read_bytes(), before_bytes)
 
     def test_daily_batch_newly_reached_box_waits_for_explicit_box_claim(self):
         temporary = tempfile.TemporaryDirectory()
@@ -1370,6 +1434,128 @@ class H07TaskRewardRpcTests(unittest.TestCase):
         self.assertEqual(task_state.point3["active_point"], 100)
         self.assertEqual(task_state.tasks[100014], _row(100014, 10))
         self.assertEqual(task_state.tasks[_MILESTONE_ID], _row(_MILESTONE_ID, 1))
+
+    def test_passport_weekly_claim_uses_adopted_period_after_seed_expiry_and_cold_reopens(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        values = _passport_weekly_values(assignment_rows=[
+            _row(81001, 2), _row(81002, 1),
+        ], end_timestamp=_NOW - 10)
+        values[34031]["pay_level"] = 201
+        harness = self._harness(temporary, values)
+        harness.plan._base_balances[14] = 0
+        harness.plan._base_sources[14] = 15009
+        self._adopt_passport_period_before_snapshot_expiry(harness, values)
+
+        _request, frames = harness.request_command(
+            28014, 1, 0, {"id_list": [81001], "type": 8},
+        )
+        self.assertEqual(self._decode(28015, frames[-1]), {
+            "result": 0, "reward_list": [{"id": 14, "num": 1000}],
+        })
+        committed = harness.plan._settings_store.snapshot()
+        self.assertEqual(committed["revision"], 3)
+        self.assertEqual([row["kind"] for row in committed["role_transactions"]], [
+            "passport_period_adopt", "passport_period_free_track", "task_reward",
+        ])
+
+        harness.plan._settings_store.close()
+        reopened = self._harness(temporary, values)
+        reopened.plan._base_balances[14] = 0
+        reopened.plan._base_sources[14] = 15009
+        _request, cold_frames = reopened.request_command(
+            28014, 1, 0, {"id_list": [81002], "type": 8},
+        )
+        self.assertEqual(self._decode(28015, cold_frames[-1]), {
+            "result": 0, "reward_list": [{"id": 14, "num": 1000}],
+        })
+        self.assertEqual(reopened.plan._settings_store.snapshot()["revision"], 4)
+
+    def test_passport_mixed_batch_repeated_claims_are_noops_and_only_new_rows_commit(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        values = _passport_weekly_values(assignment_rows=[
+            _row(71001, 1), _row(81001, 2), _row(81002, 1),
+        ], end_timestamp=_NOW - 10)
+        values[34031]["pay_level"] = 201
+        harness = self._harness(temporary, values)
+        harness.plan._base_balances[14] = 0
+        harness.plan._base_sources[14] = 15009
+        self._adopt_passport_period_before_snapshot_expiry(harness, values)
+
+        _request, first = harness.request_command(
+            28014, 1, 0, {"id_list": [71001, 81001], "type": 90001},
+        )
+        self.assertEqual(self._decode(28015, first[-1])["reward_list"], [
+            {"id": 14, "num": 200}, {"id": 14, "num": 1000},
+        ])
+        committed = harness.plan._settings_store.snapshot()
+
+        _request, repeated = harness.request_command(
+            28014, 2, first[-1].server_index,
+            {"id_list": [71001, 81001], "type": 90001},
+        )
+        repeated_reply = self._decode(28015, repeated[-1])
+        self.assertEqual(repeated_reply["result"], 0)
+        self.assertEqual(repeated_reply.get("reward_list", []), [])
+        self.assertEqual(harness.plan._settings_store.snapshot(), committed)
+
+        _request, mixed = harness.request_command(
+            28014, 3, repeated[-1].server_index,
+            {"id_list": [71001, 81002], "type": 90001},
+        )
+        self.assertEqual(self._decode(28015, mixed[-1]), {
+            "result": 0, "reward_list": [{"id": 14, "num": 1000}],
+        })
+        after = harness.plan._settings_store.snapshot()
+        self.assertEqual(after["revision"], committed["revision"] + 1)
+        self.assertEqual([row["target_id"] for row in after["role_transactions"]
+                          if row["kind"] == "task_reward"], [71001, 81001, 81002])
+
+    def test_passport_mixed_batch_rejects_invalid_tail_without_claiming_repeat_prefix(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        values = _passport_weekly_values(assignment_rows=[_row(71001, 1)])
+        harness = self._harness(temporary, values)
+        harness.plan._base_balances[14] = 0
+        harness.plan._base_sources[14] = 15009
+        _request, first = harness.request_command(
+            28014, 1, 0, {"id_list": [71001], "type": 90001},
+        )
+        committed = harness.plan._settings_store.snapshot()
+        path = Path(temporary.name) / "settings.json"
+        before_bytes = path.read_bytes()
+
+        _request, rejected = harness.request_command(
+            28014, 2, first[-1].server_index,
+            {"id_list": [71001, 999999], "type": 90001},
+        )
+
+        self.assertEqual(self._decode(28015, rejected[-1]), {"result": 2})
+        self.assertEqual(harness.plan._settings_store.snapshot(), committed)
+        self.assertEqual(path.read_bytes(), before_bytes)
+
+    def test_passport_owner_period_batch_failure_keeps_the_whole_claim_atomic(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        values = _passport_weekly_values(assignment_rows=[
+            _row(81001, 2), _row(81002, 1, expiry=_NOW - 1),
+        ], end_timestamp=_NOW - 10)
+        values[34031]["pay_level"] = 201
+        harness = self._harness(temporary, values)
+        harness.plan._base_balances[14] = 0
+        harness.plan._base_sources[14] = 15009
+        self._adopt_passport_period_before_snapshot_expiry(harness, values)
+        before = harness.plan._settings_store.snapshot()
+        path = Path(temporary.name) / "settings.json"
+        before_bytes = path.read_bytes()
+
+        self._assert_business_rejection(
+            harness, 28014, {"id_list": [81001, 81002], "type": 8},
+        )
+
+        self.assertEqual(harness.plan._settings_store.snapshot(), before)
+        self.assertEqual(path.read_bytes(), before_bytes)
 
     def test_passport_mixed_type_claims_daily_and_weekly_atomically(self):
         temporary = tempfile.TemporaryDirectory()

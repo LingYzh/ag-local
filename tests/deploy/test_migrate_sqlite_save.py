@@ -11,7 +11,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from tools.deploy.migrate_sqlite_save import MigrationInputs
+from tools.deploy.migrate_sqlite_save import MigrationInputs, _sqlite_task_checkpoint
 from v5_server.business import h07_settings_store
 from v5_server.business.h09_receipts import registry_snapshot
 from v5_server.business.h09_sqlite_store import (
@@ -96,6 +96,27 @@ class SQLiteMigrationAdmissionTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.temp.cleanup()
+
+    def test_sqlite_task_checkpoint_drops_reconstructible_json_cache_fields(self) -> None:
+        task = {
+            "projector": object(),
+            "balances": {14: 100},
+            "sources": {14: 15009},
+            "passport_period_start": 1_792_203_840,
+            "future_unrecognized": True,
+        }
+
+        migrated = _sqlite_task_checkpoint(task)
+
+        self.assertEqual(set(migrated), {
+            "projector", "balances", "sources", "future_unrecognized",
+        })
+        self.assertIs(migrated["projector"], task["projector"])
+        self.assertIs(migrated["balances"], task["balances"])
+        self.assertIs(migrated["sources"], task["sources"])
+        from v5_server.business.h09_state_codec import _check_root
+        with self.assertRaisesRegex(ValueError, "checkpoint-root-fields-invalid"):
+            _check_root(migrated)
 
     def test_synthetic_legacy_formats_normalize_a_copy_and_import_original_identity(self) -> None:
         for format_version in range(1, 8):
@@ -207,12 +228,16 @@ class SQLiteMigrationAdmissionTests(unittest.TestCase):
         snapshot = registry_snapshot()
         self.assertEqual(
             snapshot["counts"],
-            {"receipt": 85, "no_receipt": 229, "unsupported": 0},
+            {"receipt": 86, "no_receipt": 233, "unsupported": 0},
         )
         for kind, family in (("cultivate_hero_task_v1", "cultivate_hero_task"),
-                             ("cultivate_hero_daily_v1", "cultivate_hero_daily")):
+                             ("cultivate_hero_daily_v1", "cultivate_hero_daily"),
+                             ("local_product_order", "local_product_order")):
             self.assertEqual(snapshot["role_kinds"][kind],
                              {"status": "receipt", "family_or_reason": family})
         self.assertEqual(snapshot["role_kinds"]["formation_multi_chess"]["status"], "no_receipt")
+        for kind in ("passport_period_free_track", "passport_local_entitlement",
+                     "big_month_card_purchase", "pt_scroll_mainline_clear"):
+            self.assertEqual(snapshot["role_kinds"][kind]["status"], "no_receipt")
         self.assertEqual(snapshot["role_kinds"]["ash_v1"],
                          {"status": "receipt", "family_or_reason": "ash_first"})

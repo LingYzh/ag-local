@@ -413,6 +413,53 @@ COMPATIBLE_RULESET_EDGES |= frozenset(
     if target == _RETURN_RECOMMENDATION_RULESET
 ) | {(_RETURN_RECOMMENDATION_RULESET, _DRAW_REGRESSION_TASK_RULESET)}
 
+_OATH_COUPON_RULESET = '72a6571c6f53e3e0c830633c0ffa315be98718e9594938ab2428324ec2d75fee'
+COMPATIBLE_RULESET_EDGES |= frozenset(
+    (source, _OATH_COUPON_RULESET)
+    for source, target in COMPATIBLE_RULESET_EDGES
+    if target == _DRAW_REGRESSION_TASK_RULESET
+) | {(_DRAW_REGRESSION_TASK_RULESET, _OATH_COUPON_RULESET)}
+
+_LOCAL_PURCHASE_RULESET = '189329e54aaaeb9b9a583b7f1ca30e6e4bb74f3275fea173907a2fac3f8504a3'
+COMPATIBLE_RULESET_EDGES |= frozenset(
+    (source, _LOCAL_PURCHASE_RULESET)
+    for source, target in COMPATIBLE_RULESET_EDGES
+    if target == _OATH_COUPON_RULESET
+) | {(_OATH_COUPON_RULESET, _LOCAL_PURCHASE_RULESET)}
+
+
+
+_OATH_LOBBY_RULESET = 'f83369b02a4a459cc948f7f0bd1c208339c041eb98164e1a8e75077e65574bf5'
+COMPATIBLE_RULESET_EDGES |= frozenset(
+    (source, _OATH_LOBBY_RULESET) for source, target in COMPATIBLE_RULESET_EDGES
+    if target == _LOCAL_PURCHASE_RULESET
+) | {(_LOCAL_PURCHASE_RULESET, _OATH_LOBBY_RULESET)}
+
+
+_OATH_TASKLINE_RULESET = '51629b762bf222555e5b64ed1e70a5d13c0ab9b04a62ed93efc697e724680be4'
+COMPATIBLE_RULESET_EDGES |= frozenset(
+    (source, _OATH_TASKLINE_RULESET) for source, target in COMPATIBLE_RULESET_EDGES
+    if target == _OATH_LOBBY_RULESET
+) | {(_OATH_LOBBY_RULESET, _OATH_TASKLINE_RULESET)}
+
+# Passport's default free advanced track is an explicit additive fact. Older
+# role ledgers and materialized DTOs remain valid under the new replay rules.
+_PASSPORT_FREE_TRACK_RULESET = 'e2369134b6e0f909ac148a75f5086bbe81fbf7db8b4f0ee3d7f9b6a9a7e98510'
+COMPATIBLE_RULESET_EDGES |= frozenset(
+    (source, _PASSPORT_FREE_TRACK_RULESET) for source, target in COMPATIBLE_RULESET_EDGES
+    if target == _OATH_TASKLINE_RULESET
+) | {(_OATH_TASKLINE_RULESET, _PASSPORT_FREE_TRACK_RULESET)}
+
+# The 91001/91002 role-gift additions retain the existing task and role state
+# shape. Accept the immediately prior taskline graph, including every reviewed
+# ancestor already admitted by that graph, when loading its settings binding
+# and materialized SQLite domains.
+_ROLE_GIFT_TASKS_RULESET = '2c6a364ee86204ecc2db25cfaee4a92ae14d7be908d4fe4d4f8e54c6d2fe5c94'
+COMPATIBLE_RULESET_EDGES |= frozenset(
+    (source, _ROLE_GIFT_TASKS_RULESET) for source, target in COMPATIBLE_RULESET_EDGES
+    if target == _PASSPORT_FREE_TRACK_RULESET
+) | {(_PASSPORT_FREE_TRACK_RULESET, _ROLE_GIFT_TASKS_RULESET)}
+
 
 def compatible_ruleset(source,target):
     return (type(source) is str and type(target) is str
@@ -1312,8 +1359,11 @@ class SQLiteRuntimeState:
                     result['seven_count'] += 1
                     result['seven_last'] = self.plan._claim_day_start(day)
                 else:
-                    seed = self.plan._month_card_seed
-                    if (day <= self.plan._daily_sign_seed_day or seed['monthly_card_num'] == 0
+                    from .h08_recharge_rewards import local_month_card
+                    seed = local_month_card(self.plan)
+                    before_eligible = (day < self.plan._daily_sign_seed_day or
+                                       (day == self.plan._daily_sign_seed_day and seed is self.plan._month_card_seed))
+                    if (before_eligible or seed['monthly_card_num'] == 0
                             or seed['monthly_card_timestamp'] < self.plan._claim_day_start(day)):
                         raise ValueError('sqlite-monthly-rights-invalid')
                     expected = MONTHLY_CARD_REWARD
@@ -1819,6 +1869,23 @@ class SQLiteRuntimeState:
                 else:
                     view.add(key)
             indexes[view.namespace] = view
+        order_rows = [row for row in appended.get('role', ())
+                      if type(row) is dict and row.get('kind') == 'local_product_order']
+        if order_rows:
+            limits = self.store.index_map('local-order-limits')
+            for row in order_rows:
+                request = row['request']
+                product_id, limit = request['product_id'], request['limit']
+                if not limit:
+                    continue
+                purchased = limits.get(product_id, 0)
+                if type(purchased) is not int or purchased >= limit:
+                    raise ValueError('sqlite-local-order-limit-reached')
+                limits[product_id] = purchased + 1
+            if limits.pending:
+                indexes[limits.namespace] = limits
+            from v5_server.business.h08_recharge_rewards import extend_order_indexes
+            extend_order_indexes(self.store, indexes, appended.get('role', ()), self.plan)
         if not self._engraving_index_ready and self._engraving_index_checked:
             from .h07_settings_store import equipment_grant_targets
             if self.legacy_engraving_ids:

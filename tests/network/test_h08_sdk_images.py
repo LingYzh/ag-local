@@ -64,8 +64,8 @@ class ImagesTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.status,200)
         return json.loads(body(result))['data']
 
-    def signed(self, creds, data=JPEG, **changes):
-        path = '/'+creds['prefix']+'1'*32+'/room_edit/picture_123.jpg'
+    def signed(self, creds, data=JPEG, *, filename='room_edit/picture_123.jpg', **changes):
+        path = '/'+creds['prefix']+'1'*32+'/'+filename
         date = email.utils.formatdate(self.now,usegmt=True)
         md5 = changes.pop('md5','')
         text = '\n'.join(['PUT',md5,'image/jpeg',date,'x-oss-security-token:'+creds['securityToken'],'x-oss-storage-class:Standard','/open'+path])
@@ -74,6 +74,18 @@ class ImagesTest(unittest.IsolatedAsyncioTestCase):
         if md5: headers['Content-MD5'] = md5
         headers.update(changes)
         return path,headers
+
+    async def test_oath_photo_upload_and_cold_read(self):
+        creds = await self.issue()
+        path, headers = self.signed(creds, filename='oath/picture_1234567890_1095.jpg')
+        result = await self.ext.handle_request(reader(JPEG), request('PUT', path, headers), 'update')
+        self.assertEqual(result.status, 200)
+        result = await self.ext.handle_request(reader(b''), request('GET', path), 'update')
+        self.assertEqual(body(result), JPEG)
+        cold = images.LocalImageStore(self.root)
+        self.assertTrue(cold.validate_picture_link(images.BASE + path, category='oath'))
+        self.assertFalse(cold.validate_picture_link(images.BASE + path, category='room_edit'))
+        self.assertEqual(cold.read(path), JPEG)
 
     async def test_roundtrip_and_reopen(self):
         creds = await self.issue()

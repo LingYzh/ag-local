@@ -1,5 +1,5 @@
 from copy import deepcopy
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import importlib.util
 import sys
 import unittest
@@ -35,6 +35,54 @@ def _hero_fragment_fixture():
 
 
 class TimedEntitlementTests(unittest.TestCase):
+    def test_thoth_discount_coupon_expiry_uses_the_05_business_day_and_replays_cold(self):
+        zone = timezone(timedelta(hours=8))
+        before_boundary = int(datetime(2026, 11, 27, 4, 0, tzinfo=zone).timestamp())
+        at_boundary = int(datetime(2026, 11, 27, 5, 0, tzinfo=zone).timestamp())
+        late_day = int(datetime(2026, 11, 27, 23, 59, tzinfo=zone).timestamp())
+        dec3_0500 = int(datetime(2026, 12, 3, 5, 0, tzinfo=zone).timestamp())
+        dec4_0500 = int(datetime(2026, 12, 4, 5, 0, tzinfo=zone).timestamp())
+        self.assertEqual(timed.thoth_discount_coupon_expiry(before_boundary), dec3_0500)
+        self.assertEqual(timed.thoth_discount_coupon_expiry(at_boundary), dec4_0500)
+        self.assertEqual(timed.thoth_discount_coupon_expiry(late_day), dec4_0500)
+
+        values = {17007: {"invalid_item_list": []}, 17009: {"material_list": []}}
+        own, balances, sources = {}, {}, {}
+        first = timed.make_timed_material_transaction([{
+            "id": 41721, "num": 1, "time_valid": dec4_0500,
+        }], at_boundary)
+        second = timed.make_timed_material_transaction([{
+            "id": 41721, "num": 1, "time_valid": dec4_0500,
+        }], at_boundary + 1)
+        self.assertIsNotNone(first)
+        self.assertIsNotNone(second)
+
+        projector = timed.Projector(values)
+        projector.apply(first, own, values, balances, sources)
+        projector.apply(second, own, values, balances, sources)
+        self.assertEqual(timed.active_material_rows(projector, at_boundary + 1), [
+            {"id": 41721, "num": 2, "time_valid": dec4_0500},
+        ])
+        self.assertEqual(projector._notifications[-1][2]["normal_items"], [
+            {"id": 41721, "num": 2, "time_valid": dec4_0500},
+        ])
+
+        expiry = timed.maintenance_transactions(projector, dec4_0500)[0]
+        self.assertEqual(expiry["request"], {"batch_ids": [1], "entitlement_ids": []})
+        projector.apply(expiry, own, values, balances, sources)
+        queue = [{"id": 41721, "num": 2, "time_valid": dec4_0500}]
+        self.assertEqual(projector._provider_updates[17007]["invalid_item_list"], queue)
+        self.assertEqual(timed.active_material_rows(projector, dec4_0500), [])
+
+        cold = timed.Projector(values)
+        for transaction in (first, second, expiry):
+            cold.apply(transaction, own, values, balances, sources)
+        self.assertEqual(cold.private_response_dto(), projector.private_response_dto())
+        self.assertEqual(cold._provider_updates[17007]["invalid_item_list"], queue)
+        self.assertIsNone(timed.make_transaction(17012, {
+            "use_item_list": [{"item_info": {"id": 41721, "num": 1}}],
+        }, at_boundary))
+
     def test_capture_clock_and_choice_activation_expiry(self):
         now = int(datetime(2026, 11, 5, 16, 52, tzinfo=timezone.utc).timestamp())
         self.assertEqual(timed._timed_expiry(now, 30), 1796504400)
@@ -497,16 +545,19 @@ class TimedEntitlementTests(unittest.TestCase):
                 # The expiry crosses the UTC+8 weekly boundary. The commit
                 # covers the due role facts and the persistent period marker.
                 role_delta = plan._settings_store.backend.heads['role'].count - heads_before['role']
-                self.assertEqual(role_delta, 5)
+                self.assertEqual(role_delta, 6)
                 tail = list(plan._settings_store.backend.read_history(
                     plan._settings_store.backend.heads['role'], heads_before['role'], role_delta))
                 self.assertEqual([row['kind'] for row in tail],
-                                 ['timed_item_expire', 'passport_period_rollover', 'idol_daily_refresh', 'idol_weekly_open', 'pt_scroll_login'])
+                                 ['timed_item_expire', 'passport_period_rollover',
+                                  'passport_period_free_track', 'idol_daily_refresh',
+                                  'idol_weekly_open', 'pt_scroll_login'])
                 committed = plan._settings_store.backend._conn.execute(
                     'SELECT stream,kind FROM journal_records WHERE commit_id=? ORDER BY global_seq',
                     (plan._settings_store.backend.commit_id,)).fetchall()
                 self.assertEqual(committed, [('role','timed_item_expire'),
-                    ('role','passport_period_rollover'),('role','idol_daily_refresh'),('role','idol_weekly_open'),('role','pt_scroll_login'),
+                    ('role','passport_period_rollover'),('role','passport_period_free_track'),
+                    ('role','idol_daily_refresh'),('role','idol_weekly_open'),('role','pt_scroll_login'),
                     ('login','actual_login'),('settings','weekly_period_transition')])
                 self.assertEqual(plan._settings_store.backend.heads['login'].count, heads_before['login'] + 1)
                 second_claim = game.handle(ClientFrame(17018, 1, 0, body, 8)); game.responses_sent(second_claim)

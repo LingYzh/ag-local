@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { UApp } from '@lingyzh/ui';
-import { AgInventorySummary, AgSaveBackupPanel, ApButton, ApClientSettings, ApGmWorkspace, ApNotice, ApRequestLog, ApSaveManager, ApServiceConsole } from './ui';
+import { AgInventorySummary, AgSaveBackupPanel, AgTabs, ApButton, ApClientSettings, ApGmOrderShop, ApGmWorkspace, ApNotice, ApRequestLog, ApSaveManager, ApServiceConsole } from './ui';
 import type { ApServiceConsoleState, ApServiceEvent, GmHistoryEntry, GmSubmitPayload } from './ui';
 import { callDesktop } from './api/desktop';
 import { getLocalRequests } from './api/request-log';
-import { gmSend, gmView } from './api/gm';
+import { gmOrderCatalog as fetchGmOrderCatalog, gmOrderPurchase, gmSend, gmView } from './api/gm';
 import { GmOperationIdTracker } from './api/gm-operation';
+import { GmOrderOperationStore } from './api/gm-order-operation';
+import type { GmOrderPendingOperation } from './api/gm-order-operation';
 import type { FoundationFault } from '../shared/contracts';
 import type { LocalGameStatus } from '../shared/local-game-contracts';
 import type { LocalClientStatus } from '../shared/local-client-contracts';
@@ -14,6 +16,8 @@ import { REQUEST_LOG_CACHE_LIMIT, REQUEST_LOG_PAGE_LIMIT } from '../shared/reque
 import type { RequestLogEntry } from '../shared/request-log-contracts';
 import { gmErrorDetail, isPositiveSafeInteger } from '../shared/gm-contracts';
 import type { GmReceipt, GmSendPayload, GmView } from '../shared/gm-contracts';
+import { gmOrderErrorDetail } from '../shared/gm-order-contracts';
+import type { GmOrderCatalog, GmOrderReceipt } from '../shared/gm-order-contracts';
 import FoundationView from './FoundationView.vue';
 import { useDeploymentSettings } from './useDeploymentSettings';
 import type { SaveBackupInspection } from '../shared/save-backup-contracts';
@@ -38,6 +42,21 @@ const gmSnapshot = ref<GmView | null>(null);
 const gmBusy = ref(false);
 const gmError = ref<string | null>(null);
 const gmSuccess = ref<string | null>(null);
+const gmOrderLoading = ref(false);
+const gmOrderBusy = ref(false);
+const gmOrderCatalogView = ref<GmOrderCatalog | null>(null);
+const gmOrderPendingOperations = ref<GmOrderPendingOperation[]>([]);
+const gmOrderLastReceipt = ref<GmOrderReceipt | null>(null);
+const gmOrderError = ref<string | null>(null);
+const gmOrderSuccess = ref<string | null>(null);
+const gmPanel = ref<'workbench' | 'orders'>('workbench');
+const gmOrderCatalogOwner = ref<string | null>(null);
+const gmOrderCatalogSaveKey = ref<string | null>(null);
+const gmOrderStoreUsable = ref(false);
+const gmPanelTabs = [
+    { id: 'workbench', label: 'GM 工作台', code: 'GM' },
+    { id: 'orders', label: '离线商城', code: 'ORDER' },
+];
 const backupBusy = ref(false);
 const backupPhase = ref<string | null>(null);
 const backupError = ref<string | null>(null);
@@ -66,6 +85,9 @@ let gmViewOwner: string | null = null;
 let gmLoadedOwner: string | null = null;
 let gmLoadingOwner: string | null = null;
 let gmOperationIds = new GmOperationIdTracker(() => crypto.randomUUID());
+let gmOrderStoreKey: string | null = null;
+let gmOrderStore: GmOrderOperationStore | null = null;
+let gmOrderGeneration = 0;
 
 const snapshot = computed(() => status.value?.snapshot ?? null);
 const save = computed(() => status.value?.save ?? snapshot.value?.save ?? null);
@@ -77,6 +99,13 @@ const gmWorkspaceReady = computed(() => localGameReady.value
     && !!status.value?.ownerId
     && gmViewOwner === status.value.ownerId
     && gmSnapshot.value !== null);
+const gmControlBusy = computed(() => gmBusy.value || gmOrderLoading.value || gmOrderBusy.value);
+const gmOrderPurchaseReady = computed(() => localGameReady.value
+    && !!status.value?.ownerId
+    && !!deploymentStatus.value?.activeSaveId
+    && gmOrderCatalogOwner.value === status.value.ownerId
+    && gmOrderCatalogSaveKey.value === deploymentStatus.value.activeSaveId
+    && gmOrderStoreUsable.value);
 const gmItems = computed(() => (gmSnapshot.value?.items ?? []).map(item => ({
     id: String(item.id),
     name: item.name,
@@ -110,7 +139,7 @@ const canConfigure = computed(() => {
         && serviceIsIdle
         && !clientIsActive
         && !busy.value
-        && !gmBusy.value
+        && !gmControlBusy.value
         && !backupBusy.value
         && !inventoryBusy.value
         && !launchingClient.value;
@@ -118,6 +147,31 @@ const canConfigure = computed(() => {
 const settings = useDeploymentSettings(canConfigure, () => { poll(); });
 const { status: deploymentStatus, clientModel, saveModel, busy: settingsBusy } = settings;
 const activeSaveName = computed(() => saveModel.value.saves.find(entry => entry.isActive)?.name ?? null);
+
+function syncGmOrderStore(): void {
+    const state = gmOrderStore?.snapshot() ?? null;
+    gmOrderPendingOperations.value = state?.pending ?? [];
+    gmOrderLastReceipt.value = state?.lastReceipt ?? null;
+    gmOrderStoreUsable.value = !!gmOrderStore?.isUsable;
+}
+
+function bindGmOrderStore(saveKey: string | null): void {
+    if (gmOrderStoreKey === saveKey) return;
+    gmOrderStoreKey = saveKey;
+    gmOrderStore = null;
+    if (saveKey) {
+        try {
+            gmOrderStore = new GmOrderOperationStore(saveKey, window.localStorage, () => crypto.randomUUID());
+        } catch {
+            gmOrderStore = null;
+        }
+    }
+    syncGmOrderStore();
+    gmOrderError.value = saveKey && !gmOrderStoreUsable.value
+        ? gmOrderErrorDetail('order-storage-unavailable')
+        : null;
+}
+
 watch(() => deploymentStatus.value?.activeSaveId, (id, previous) => {
     if (id === previous) return;
     gmError.value = null;
@@ -128,6 +182,14 @@ watch(() => deploymentStatus.value?.activeSaveId, (id, previous) => {
     inventory.value = null;
     inventoryError.value = null;
     inventoryGeneration += 1;
+    gmOrderGeneration += 1;
+    gmOrderCatalogView.value = null;
+    gmOrderCatalogOwner.value = null;
+    gmOrderCatalogSaveKey.value = null;
+    gmOrderLoading.value = false;
+    gmOrderBusy.value = false;
+    gmOrderSuccess.value = null;
+    bindGmOrderStore(id ?? null);
     gmOperationIds = new GmOperationIdTracker(() => crypto.randomUUID());
 });
 async function refreshInventory(): Promise<void> {
@@ -238,10 +300,14 @@ function applyStatus(value: LocalGameStatus): void {
     }
     const owner = isReadyStatus(value) ? value.ownerId : null;
     if (owner === null) {
-        if (!gmBusy.value) {
+        if (!gmControlBusy.value) {
             gmSnapshot.value = null;
             gmViewOwner = null;
             gmLoadedOwner = null;
+            gmOrderGeneration += 1;
+            gmOrderCatalogView.value = null;
+            gmOrderCatalogOwner.value = null;
+            gmOrderCatalogSaveKey.value = null;
         }
         return;
     }
@@ -250,7 +316,14 @@ function applyStatus(value: LocalGameStatus): void {
         gmViewOwner = null;
         gmSuccess.value = null;
     }
-    if (!gmBusy.value && gmLoadedOwner !== owner && gmLoadingOwner !== owner) {
+    if (gmOrderCatalogOwner.value !== null && gmOrderCatalogOwner.value !== owner) {
+        gmOrderGeneration += 1;
+        gmOrderCatalogView.value = null;
+        gmOrderCatalogOwner.value = null;
+        gmOrderCatalogSaveKey.value = null;
+        gmOrderSuccess.value = null;
+    }
+    if (!gmControlBusy.value && gmLoadedOwner !== owner && gmLoadingOwner !== owner) {
         void loadGmView(owner);
     }
 }
@@ -337,6 +410,20 @@ function safeGmError(cause: unknown): string {
     return 'GM 工作台暂不可用，请确认本地服务已就绪后重试。';
 }
 
+function safeGmOrderError(cause: unknown): string {
+    const code = cause && typeof cause === 'object' && 'code' in cause
+        ? (cause as { code?: unknown }).code
+        : null;
+    if (typeof code === 'string' && code.startsWith('order-')) return gmOrderErrorDetail(code);
+    if (code === 'SERVICE_BUSY') return '本地服务正在完成其他 GM 操作，请稍后刷新或重试。';
+    if (code === 'LOCAL_GAME_IDENTITY_UNVERIFIED' || code === 'LOCAL_GAME_REQUEST_TIMEOUT'
+        || code === 'LOCAL_GAME_CONTROL_INVALID' || code === 'LOCAL_GAME_PIPE_CLOSED'
+        || code === 'LOCAL_GAME_PROCESS_EXITED') {
+        return '订单结果暂未确认；再次点击会沿用原操作编号，请先刷新服务状态。';
+    }
+    return '离线商品商城暂不可用，请确认本地服务已就绪后刷新目录。';
+}
+
 async function fetchGmView(owner: string): Promise<GmView> {
     const value = await gmView();
     if (disposed || !isReadyStatus(status.value) || status.value.ownerId !== owner) {
@@ -350,7 +437,7 @@ async function fetchGmView(owner: string): Promise<GmView> {
 }
 
 async function loadGmView(owner: string): Promise<void> {
-    if (gmBusy.value || gmLoadingOwner === owner) return;
+    if (gmControlBusy.value || gmLoadingOwner === owner) return;
     gmBusy.value = true;
     gmLoadingOwner = owner;
     gmError.value = null;
@@ -369,9 +456,153 @@ async function loadGmView(owner: string): Promise<void> {
     }
 }
 
+async function loadGmOrderCatalog(): Promise<void> {
+    if (gmOrderLoading.value || gmOrderBusy.value || disposed) return;
+    const owner = status.value?.ownerId;
+    const saveKey = deploymentStatus.value?.activeSaveId ?? null;
+    if (busy.value || settingsBusy.value || gmBusy.value) {
+        gmOrderError.value = '本地 GM 控制通道正在处理其他操作，请稍后刷新目录。';
+        return;
+    }
+    if (!owner || !localGameReady.value || !saveKey) {
+        gmOrderError.value = '请先启动本地服务并选择当前存档，再刷新商品目录。';
+        return;
+    }
+    if (gmOrderStoreKey !== saveKey) bindGmOrderStore(saveKey);
+    const generation = ++gmOrderGeneration;
+    gmOrderLoading.value = true;
+    gmOrderError.value = null;
+    gmOrderCatalogView.value = null;
+    gmOrderCatalogOwner.value = null;
+    gmOrderCatalogSaveKey.value = null;
+    try {
+        const catalog = await fetchGmOrderCatalog();
+        if (disposed || generation !== gmOrderGeneration || status.value?.ownerId !== owner
+            || deploymentStatus.value?.activeSaveId !== saveKey || !localGameReady.value) return;
+        gmOrderCatalogView.value = catalog;
+        gmOrderCatalogOwner.value = owner;
+        gmOrderCatalogSaveKey.value = saveKey;
+    } catch (cause) {
+        if (!disposed && generation === gmOrderGeneration) gmOrderError.value = safeGmOrderError(cause);
+    } finally {
+        if (!disposed && generation === gmOrderGeneration) gmOrderLoading.value = false;
+    }
+}
+
+function refreshGmOrderCatalog(): void {
+    void loadGmOrderCatalog();
+}
+
+watch(gmPanel, section => {
+    if (section === 'orders' && !gmOrderCatalogView.value) void loadGmOrderCatalog();
+});
+
+watch(gmBusy, value => {
+    if (!value && gmPanel.value === 'orders' && !gmOrderCatalogView.value && !gmOrderLoading.value) {
+        void loadGmOrderCatalog();
+    }
+});
+
+watch([busy, settingsBusy], ([serviceBusy, settingsBusyNow]) => {
+    if (!serviceBusy && !settingsBusyNow && gmPanel.value === 'orders'
+        && !gmOrderCatalogView.value && !gmOrderLoading.value) {
+        void loadGmOrderCatalog();
+    }
+});
+
+function getOrderErrorCode(cause: unknown): string | null {
+    if (!cause || typeof cause !== 'object' || !('code' in cause)) return null;
+    const code = (cause as { code?: unknown }).code;
+    return typeof code === 'string' ? code : null;
+}
+
+function orderFailureIsFinal(code: string | null): boolean {
+    return code === 'order-invalid-request' || code === 'order-revision-conflict'
+        || code === 'order-product-unsupported' || code === 'order-coupon-unavailable'
+        || code === 'order-limit-reached';
+}
+
+function orderReceiptMessage(receipt: GmOrderReceipt, saved: boolean): string {
+    const outcome = receipt.duplicate ? '已核对此前订单已完成' : '离线订单已完成';
+    const persisted = saved ? '订单回执和操作编号已保存。' : '回执已收到，但本地未能更新操作记录；再次点击会沿用原编号。';
+    return `${outcome}，本地发放 ${receipt.delivery === 'online' ? '已生效' : '已入账，下次登录可见'}，实际扣款为 ¥0.00。${persisted}`;
+}
+
+async function purchaseGmOrder(productId: number): Promise<void> {
+    const owner = status.value?.ownerId;
+    const saveKey = deploymentStatus.value?.activeSaveId ?? null;
+    const catalog = gmOrderCatalogView.value;
+    const store = gmOrderStore;
+    if (gmControlBusy.value || !owner || !saveKey || !catalog || !store || !gmOrderPurchaseReady.value) return;
+    const product = catalog.products.find(entry => entry.productId === productId);
+    const existing = store.pendingFor(productId);
+    if (!existing && !product) {
+        gmOrderError.value = '该商品不在当前目录中，请刷新后重试。';
+        return;
+    }
+    if (!existing && product?.remaining === 0) {
+        gmOrderError.value = gmOrderErrorDetail('order-limit-reached');
+        return;
+    }
+
+    let pending: ReturnType<GmOrderOperationStore['prepare']>;
+    try {
+        pending = store.prepare(productId, existing?.expectedRevision ?? catalog.revision);
+        if (gmOrderStore === store) syncGmOrderStore();
+    } catch (cause) {
+        gmOrderError.value = safeGmOrderError(cause);
+        return;
+    }
+
+    gmOrderBusy.value = true;
+    gmOrderError.value = null;
+    gmOrderSuccess.value = null;
+    let refreshCatalog = false;
+    try {
+        const receipt = await gmOrderPurchase({
+            orderId: pending.orderId,
+            productId: pending.productId,
+        });
+        const saved = store.confirm(receipt);
+        if (gmOrderStore === store) {
+            syncGmOrderStore();
+            gmOrderLastReceipt.value = receipt;
+        }
+        gmOrderSuccess.value = orderReceiptMessage(receipt, saved);
+        if (gmOrderStore === store) {
+            gmOrderCatalogView.value = null;
+            gmOrderCatalogOwner.value = null;
+            gmOrderCatalogSaveKey.value = null;
+            refreshCatalog = true;
+        }
+        try {
+            const refreshedStatus = await callDesktop('refreshLocalService');
+            if (!disposed && deploymentStatus.value?.activeSaveId === saveKey) applyStatus(refreshedStatus);
+        } catch {
+            if (!disposed && gmOrderStore === store) {
+                gmOrderSuccess.value = `${gmOrderSuccess.value}存档状态刷新未完成，可稍后手动刷新。`;
+            }
+        }
+    } catch (cause) {
+        const code = getOrderErrorCode(cause);
+        if (orderFailureIsFinal(code)) {
+            store.discardKnownFailure(pending.orderId);
+            if (gmOrderStore === store) syncGmOrderStore();
+            refreshCatalog = true;
+        }
+        if (!disposed && gmOrderStore === store) gmOrderError.value = safeGmOrderError(cause);
+    } finally {
+        gmOrderBusy.value = false;
+    }
+    if (refreshCatalog && !disposed && deploymentStatus.value?.activeSaveId === saveKey
+        && status.value?.ownerId === owner && localGameReady.value) {
+        await loadGmOrderCatalog();
+    }
+}
+
 function refreshGmView(): void {
     const owner = status.value?.ownerId;
-    if (gmBusy.value || !owner || !localGameReady.value) {
+    if (gmControlBusy.value || !owner || !localGameReady.value) {
         if (!localGameReady.value) gmError.value = '本地存档尚未就绪，服务启动后即可刷新目录。';
         return;
     }
@@ -421,7 +652,7 @@ async function submitGm(value: GmSubmitPayload): Promise<void> {
     const owner = status.value?.ownerId;
     const current = gmSnapshot.value;
     const payload = toGmPayload(value);
-    if (gmBusy.value || !owner || !gmWorkspaceReady.value || !current || !payload) {
+    if (gmControlBusy.value || !owner || !gmWorkspaceReady.value || !current || !payload) {
         gmError.value = payload ? '本地存档目录尚未就绪，请刷新后重试。' : '选中的目录编号无效，请重新选择。';
         return;
     }
@@ -495,7 +726,7 @@ function poll(): void {
 }
 
 function operate(action: 'startLocalService' | 'stopLocalService' | 'refreshLocalService'): void {
-    if (busy.value || gmBusy.value || settingsBusy.value || backupBusy.value || inventoryBusy.value || disposed) return;
+    if (busy.value || gmControlBusy.value || settingsBusy.value || backupBusy.value || inventoryBusy.value || disposed) return;
     if (action !== 'refreshLocalService' && (launchingClient.value || client.value?.blocksServiceShutdown)) return;
     if (action === 'startLocalService' && !status.value?.canStart) return;
     if (action === 'stopLocalService' && !status.value?.canStop) return;
@@ -517,7 +748,7 @@ function operate(action: 'startLocalService' | 'stopLocalService' | 'refreshLoca
 }
 
 function launchClient(): void {
-    if (launchingClient.value || busy.value || gmBusy.value || settingsBusy.value || disposed || !client.value?.canLaunch) return;
+    if (launchingClient.value || busy.value || gmControlBusy.value || settingsBusy.value || disposed || !client.value?.canLaunch) return;
     launchingClient.value = true;
     clientError.value = null;
     void callDesktop('launchLocalClient').then(value => {
@@ -542,7 +773,7 @@ function openLogs(): void {
 }
 
 function onFocus(): void {
-    if (!busy.value && !gmBusy.value && !launchingClient.value && status.value?.state === 'READY') operate('refreshLocalService');
+    if (!busy.value && !gmControlBusy.value && !launchingClient.value && status.value?.state === 'READY') operate('refreshLocalService');
 }
 
 onMounted(() => {
@@ -564,9 +795,9 @@ onUnmounted(() => {
     <UApp :theme="dark ? 'dark' : 'light'">
         <ApServiceConsole
             :state="viewState"
-            :can-start="!!status?.canStart && !gmBusy && !settingsBusy && !backupBusy && !inventoryBusy"
-            :can-stop="!!status?.canStop && !gmBusy && !settingsBusy && !backupBusy && !inventoryBusy"
-            :busy="!!busy || gmBusy || settingsBusy || backupBusy || inventoryBusy"
+            :can-start="!!status?.canStart && !gmControlBusy && !settingsBusy && !backupBusy && !inventoryBusy"
+            :can-stop="!!status?.canStop && !gmControlBusy && !settingsBusy && !backupBusy && !inventoryBusy"
+            :busy="!!busy || gmControlBusy || settingsBusy || backupBusy || inventoryBusy"
             :dark="dark"
             :instance-id="snapshot?.instanceId?.slice(0, 8) ?? null"
             :manifest-short="snapshot?.manifestSha256?.slice(0, 16) ?? null"
@@ -581,7 +812,7 @@ onUnmounted(() => {
             :error-text="error?.detail ?? status?.lastError?.detail ?? null"
             :poll-error-text="statusReadError?.detail ?? null"
             :client-state="client?.state ?? 'idle'"
-            :client-can-launch="!!client?.canLaunch && !settingsBusy && !busy && !gmBusy && !backupBusy && !inventoryBusy"
+            :client-can-launch="!!client?.canLaunch && !settingsBusy && !busy && !gmControlBusy && !backupBusy && !inventoryBusy"
             :client-busy="launchingClient || ['checking', 'credentials', 'launching'].includes(client?.state ?? '')"
             :client-error-text="clientError?.detail ?? client?.lastError?.detail ?? null"
             :client-poll-error-text="clientReadError?.detail ?? null"
@@ -599,24 +830,45 @@ onUnmounted(() => {
             @section-change="(section) => { if (section === 'environment' || section === 'materials') void settings.refresh(); }"
         >
             <template #gm>
-                <KeepAlive>
-                <ApGmWorkspace
-                    :key="deploymentStatus?.activeSaveId ?? 'unconfigured'"
-                    :target-save-name="activeSaveName"
-                    embedded
-                    :ready="gmWorkspaceReady"
-                    :can-refresh="localGameReady"
-                    :busy="gmBusy"
-                    :revision="gmSnapshot?.revision ?? null"
-                    :items="gmItems"
-                    :characters="gmCharacters"
-                    :history="gmHistory"
-                    :error="gmError"
-                    :success="gmSuccess"
-                    @submit="submitGm"
-                    @refresh="refreshGmView"
-                />
-                </KeepAlive>
+                <AgTabs v-model="gmPanel" :items="gmPanelTabs" label="GM 面板">
+                    <template #workbench>
+                        <KeepAlive>
+                            <ApGmWorkspace
+                                :key="deploymentStatus?.activeSaveId ?? 'unconfigured'"
+                                :target-save-name="activeSaveName"
+                                embedded
+                                :ready="gmWorkspaceReady"
+                                :can-refresh="localGameReady"
+                                :busy="gmControlBusy"
+                                :revision="gmSnapshot?.revision ?? null"
+                                :items="gmItems"
+                                :characters="gmCharacters"
+                                :history="gmHistory"
+                                :error="gmError"
+                                :success="gmSuccess"
+                                @submit="submitGm"
+                                @refresh="refreshGmView"
+                            />
+                        </KeepAlive>
+                    </template>
+                    <template #orders>
+                        <ApGmOrderShop
+                            :key="deploymentStatus?.activeSaveId ?? 'unconfigured'"
+                            :ready="localGameReady"
+                            :can-purchase="gmOrderPurchaseReady"
+                            :busy="gmControlBusy"
+                            :can-refresh="localGameReady && !!deploymentStatus?.activeSaveId"
+                            :active-save-name="activeSaveName"
+                            :catalog="gmOrderCatalogView"
+                            :pending-operations="gmOrderPendingOperations"
+                            :last-receipt="gmOrderLastReceipt"
+                            :error="gmOrderError"
+                            :success="gmOrderSuccess"
+                            @refresh="refreshGmOrderCatalog"
+                            @purchase="purchaseGmOrder"
+                        />
+                    </template>
+                </AgTabs>
             </template>
             <template #requests>
                 <ApRequestLog

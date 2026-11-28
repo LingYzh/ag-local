@@ -72,7 +72,10 @@ class LocalServiceBindingTests(unittest.TestCase):
             binding._manifest_shape(candidate)
             binding._manifest_shape(candidate,previous_binding=True)
         check(manifest)
-        prior_draw = deepcopy(manifest)
+        prior_orders = deepcopy(manifest)
+        del prior_orders['modules']['v5_server.business.h09_local_orders']
+        binding._manifest_shape(prior_orders, previous_binding=True)
+        prior_draw = deepcopy(prior_orders)
         del prior_draw['modules']['v5_server.business.h09_draw_regression_tasks']
         binding._manifest_shape(prior_draw, previous_binding=True)
         with self.assertRaises(binding.BindingError):
@@ -129,7 +132,9 @@ class LocalServiceBindingTests(unittest.TestCase):
                 (binding.PRE_SUMMER_SQLITE_MODULE_NAMES, binding.PRE_SUMMER_AUTHENTICATION_HANDLERS),
                 (binding.PRE_VEHICLE_SQLITE_MODULE_NAMES, binding.PRE_VEHICLE_AUTHENTICATION_HANDLERS),
                 (binding.PRE_BIRTHDAY_MAIL_SQLITE_MODULE_NAMES, binding.PRE_VEHICLE_AUTHENTICATION_HANDLERS),
-                (binding.PRE_BIRTHDAY_SQLITE_MODULE_NAMES, binding.PRE_BIRTHDAY_AUTHENTICATION_HANDLERS)):
+                (binding.PRE_BIRTHDAY_SQLITE_MODULE_NAMES, binding.PRE_BIRTHDAY_AUTHENTICATION_HANDLERS),
+                (binding.PRE_ORDER_SQLITE_MODULE_NAMES, binding.PRE_BIG_MONTH_CARD_AUTHENTICATION_HANDLERS),
+                (binding.PRE_DRAW_TASK_SQLITE_MODULE_NAMES, binding.PRE_BIG_MONTH_CARD_AUTHENTICATION_HANDLERS)):
             old = deepcopy(manifest)
             old['modules'] = {name: spec for name, spec in old['modules'].items() if name in names}
             old['handlers']['authentication'] = list(handlers)

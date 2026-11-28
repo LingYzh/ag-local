@@ -33,6 +33,18 @@ def digest(raw):
     return sha256(raw).hexdigest()
 
 
+def _sqlite_task_checkpoint(task):
+    """Remove the one JSON-only cursor before strict SQLite migration.
+
+    The JSON replay cache may carry compact, reconstructible projection cursors.
+    SQLite derives passport periods from the authoritative role owner, so those
+    cache-only fields must not be copied into its closed task-root schema. Other
+    fields pass through so the strict state codec still rejects unknown roots.
+    """
+    return {field: value for field, value in task.items()
+            if field != "passport_period_start"}
+
+
 def read(path):
     return json.loads(Path(path).read_bytes())
 
@@ -222,6 +234,7 @@ def migrate(profile_path,target,*,now=None,target_save_id=None):
         task = plan._task_replay_checkpoint._entry[3]
         role = deepcopy(role,RuntimeCheckpoint._readonly_memo(role))
         task = deepcopy(task,RuntimeCheckpoint._readonly_memo(task))
+        task = _sqlite_task_checkpoint(task)
         values = {command:value for (command,_provider,_message),value
                   in zip(plan._items,plan._provider_values(now),strict=True)}
         golden = _expected_quanzhou_packets(plan, golden, values, target_save_id or inputs.save_id, now)

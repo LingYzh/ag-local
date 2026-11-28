@@ -29,6 +29,7 @@ _INT32_MAX = 0x7FFF_FFFF
 SOURCE_ITEMCFG_SHA256 = "dcf532198f7eea7f33a5f0d6d5663e1fca9c6efcdfe6350feb9cea3f547f1c09"
 EXPIRED_ITEM_EXCHANGE_RULES: dict[int, tuple[int, int] | None] = {
     20006: None,
+    41721: None,
     20013: (2, 10_000),
     20014: (2, 20_000),
     20015: (2, 40_000),

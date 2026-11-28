@@ -9,6 +9,7 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import replace
 
+from v5_server.network.framing import server_window_end
 from v5_server.business import h08_weekly_mode_rules as rules
 from v5_server.business.h08_battle_session import BattleSessionError
 from v5_server.network.battle_report import PrologueReport
@@ -28,17 +29,22 @@ def _soft_failure(connection, frame, response_command: int, response_message: st
     )
 
 
-def _state(plan, settings, now, *, include_player_context=False):
+def _state(plan, settings, now, *, include_player_context=False, include_oath=False):
     """Read providers through the replayed ledger without touching the seed."""
     from v5_server.business.h07_account_snapshot import role_wallet_inputs
     from v5_server.business.h07_gear_rpc import _seed_values
 
     balances, sources = role_wallet_inputs(plan, now, settings)
     overlays = {}
+    commands = set(_PROJECTION_COMMANDS)
+    if include_player_context:
+        commands.update(_PLAYER_PROJECTION_COMMANDS)
+    if include_oath:
+        commands.add(14503)
     own, balances, sources, _rewards = plan._role_projection(
         now, settings, balances, sources,
         provider_overlays=overlays,
-        provider_commands=set(_PROJECTION_COMMANDS | (_PLAYER_PROJECTION_COMMANDS if include_player_context else frozenset())),
+        provider_commands=commands,
     )
     values = dict(_seed_values(plan))
     values.update(overlays)
@@ -573,10 +579,9 @@ def _validate_common(common, *, expected_type, expected_dest, expected_index,
 def _battle_batch(connection, frame, rows, *, transaction=None, revision=None,
                   provider_push_commands=frozenset(), period=None, event_code='weekly_mode_battle_replied'):
     from v5_server.business.h06_session import SessionEvent
-    from v5_server.business.h07_initialization import MAX_SERVER_INDEX
 
     start = connection._next_server_index
-    if rows and start + len(rows) - 1 > MAX_SERVER_INDEX:
+    if rows and start + len(rows) - 1 > server_window_end(connection._last_ack):
         connection._reject(frame.command, "server-index-exhausted")
     frames = tuple(connection._server_frame(
         command, connection._plan._codec.encode(message, values), start + offset,
@@ -744,7 +749,7 @@ def settle(connection, frame, session, sessions):
                                             connection._plan._now())[0] != selected.period_id):
                 cached = [row for row in cached if row[0] == 54033]
             return _battle_batch(
-                connection, frame, cached,
+                connection, frame, [row for row in cached if row[0] != 14503],
                 provider_push_commands=(
                     frozenset({44023}) if session.mode == "black_zone"
                     and session.report.outcome == 1 else
@@ -863,9 +868,16 @@ def settle(connection, frame, session, sessions):
                 transaction = rules.make_boss_complete_transaction(selection, report.outcome, now)
             if transaction is None:
                 raise BattleSessionError("weekly-complete-intent-invalid")
+            from .h08_oath_story_read_rules import SUPPORTED_HERO_IDS
+            runtime = getattr(plan, '_sqlite_runtime', None)
+            observe_team = (runtime is not None and report.outcome == 1
+                            and bool(SUPPORTED_HERO_IDS.intersection(session.hero_ids)))
+            if observe_team:
+                transaction['request']['oath_hero_ids'] = list(session.hero_ids)
+                rules.validate_intent(transaction)
             candidate = deepcopy(settings)
             candidate["role_transactions"].append(transaction)
-            _values, overlays, _balances, _sources = _state(plan, candidate, now)
+            _values, overlays, _balances, _sources = _state(plan, candidate, now, include_oath=observe_team)
             if session.mode == "black_zone":
                 provider = overlays.get(44023)
                 if type(provider) is not dict:
@@ -895,6 +907,13 @@ def settle(connection, frame, session, sessions):
                     raise BattleSessionError("weekly-boss-provider-unavailable")
                 rows.append((45101, "p45_pb.sc_45101", provider))
                 provider_push_commands = frozenset({45101})
+            if observe_team and 14503 in overlays:
+                from .h07_gear_rpc import _seed_values
+                saved = runtime.role_state['gear_projectors'].get(14503)
+                previous = saved._provider if saved is not None else _seed_values(plan).get(14503)
+                if overlays[14503] != previous:
+                    rows.append((14503, 'p14_pb.sc_14503', overlays[14503]))
+                    provider_push_commands |= {14503}
             from .h09_newbie_v3_adapter import available
             if available(plan):
                 from .h07_gear_rpc import _seed_values

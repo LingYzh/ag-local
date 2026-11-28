@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
+from v5_server.network.framing import server_window_end
 from v5_server.business.h06_session import SessionEvent
 from v5_server.business.h08_battle_session import BattleSessionError
 from v5_server.business import h08_seizure_rewards as scores
@@ -16,7 +17,7 @@ def _projection(plan, settings, now):
     return _account_state(plan, settings, now)[0]
 
 
-def _account_state(plan, settings, now):
+def _account_state(plan, settings, now, *, provider_commands=None):
     from v5_server.business.h07_gear_rpc import _seed_values
     _day, _days, balances, sources = plan._daily_sign_snapshot(
         now, settings, include_role_transactions=False,
@@ -24,11 +25,33 @@ def _account_state(plan, settings, now):
     overlays = {}
     own, balances, sources, _rewards = plan._role_projection(
         now, settings, balances, sources, provider_overlays=overlays,
+        provider_commands=provider_commands,
     )
     values = dict(_seed_values(plan))
     values.update(overlays)
     values[14009] = own
     return values, balances, sources
+
+
+def _hero_progress_notifications(before_values, after_values):
+    rows = []
+    assignments = after_values.get(14503)
+    if assignments is not None and assignments != before_values.get(14503):
+        rows.append((14503, 'p14_pb.sc_14503', deepcopy(assignments)))
+    before_own = before_values.get(14009, {})
+    after_own = after_values.get(14009, {})
+    before_heroes = {
+        row['hero_base_info']['id']: row for row in before_own.get('hero_info_list', [])
+        if type(row) is dict and type(row.get('hero_base_info')) is dict
+        and type(row['hero_base_info'].get('id')) is int
+    }
+    for hero in after_own.get('hero_info_list', []):
+        if type(hero) is not dict or type(hero.get('hero_base_info')) is not dict:
+            continue
+        hero_id = hero['hero_base_info'].get('id')
+        if type(hero_id) is int and hero != before_heroes.get(hero_id):
+            rows.append((14007, 'p14_pb.sc_14007', {'hero': deepcopy(hero)}))
+    return rows
 
 
 def _prologue_state(plan, settings, now):
@@ -48,9 +71,8 @@ def _prologue_state(plan, settings, now):
 
 def _batch(connection, frame, rows, *, transaction=None, revision=None):
     """Battle replies share the request index, including the correlated pushes."""
-    from v5_server.business.h07_initialization import MAX_SERVER_INDEX
     start = connection._next_server_index
-    if start + len(rows) - 1 > MAX_SERVER_INDEX:
+    if start + len(rows) - 1 > server_window_end(connection._last_ack):
         connection._reject(frame.command, "server-index-exhausted")
     frames = tuple(connection._server_frame(
         command, connection._plan._codec.encode(message, values), start + offset,
@@ -601,7 +623,9 @@ def _settle_prologue(connection, frame, session, sessions):
             progress = chapters.battle_progress(after_values[24009], session.stage_id)
             if progress is None:
                 raise BattleSessionError("prologue-progress-missing")
-            rows.append((24009, "p24_pb.sc_24009", {"user_chapter_list": [progress]}))
+            opened = chapters.chapter19_open_rows(after_values[24009]['user_chapter_list'],
+                after_values[12009]['user_level'], after_stage=session.stage_id)
+            rows.append((24009, "p24_pb.sc_24009", {"user_chapter_list": [progress, *opened]}))
             if any(t['kind'] == 'chapter_map_advance' for t in transactions):
                 rows.append((24061, 'p24_pb.sc_24061', deepcopy(after_values[24061])))
             total_exp = after_values[23009]["total_exp"]
@@ -720,6 +744,11 @@ def _settle_story(connection, frame, session, sessions):
             transactions.append({'kind': 'mainline_instance_reward', 'target_id': 1030106,
                 'items': [{'id': 410029, 'num': 1}], 'timestamp': now,
                 'request': {'equipment_uids': next_instance_ids(plan, settings, 1, namespace='equip')}})
+        pt_mainline_transactions = []
+        if transaction['kind'] == 'chapter_mainline_clear':
+            from . import h09_pt_scroll
+            pt_mainline_transactions = h09_pt_scroll.make_mainline_transactions(transaction, before_values)
+            transactions.extend(pt_mainline_transactions)
         candidate = deepcopy(settings)
         candidate["role_transactions"].extend(transactions)
         if transaction["kind"] == "chapter_mainline_clear":
@@ -728,8 +757,11 @@ def _settle_story(connection, frame, session, sessions):
         else:
             provider = _projection(plan, candidate, now)[24009]
         progress = next(row for row in provider["user_chapter_list"] if row["id"] == session.stage_id)
+        opened = (stories.chapter19_open_rows(provider['user_chapter_list'],
+                  after_values[12009]['user_level'], after_stage=session.stage_id)
+                  if transaction['kind'] == 'chapter_mainline_clear' else [])
         rows = [
-            (24009, "p24_pb.sc_24009", {"user_chapter_list": [deepcopy(progress)]}),
+            (24009, "p24_pb.sc_24009", {"user_chapter_list": [deepcopy(progress), *opened]}),
             (54033, "p54_pb.sc_54033", {"result": 0, "battle_result": {
                 "battle_id": session.battle_id, "result": 1, "dest": session.stage_id,
                 "timestamp": now, "clear_times": 1, "target_times": 1, "use_seconds": 0,
@@ -756,6 +788,16 @@ def _settle_story(connection, frame, session, sessions):
                 rows.insert(-1, notification)
             if any(t['kind'] == 'chapter_map_advance' for t in transactions):
                 rows.insert(-1, (24061, 'p24_pb.sc_24061', deepcopy(after_values[24061])))
+            if pt_mainline_transactions:
+                from . import h09_pt_scroll
+                activities = h09_pt_scroll.rules.activity_overlay(before_values.get(11001, {}), now)
+                for pt_transaction in pt_mainline_transactions:
+                    notices = h09_pt_scroll.state_notifications(
+                        before_values.get(h09_pt_scroll.PROVIDER_COMMAND),
+                        after_values.get(h09_pt_scroll.PROVIDER_COMMAND),
+                        pt_transaction['request']['activity_id'], activities, now,
+                    )
+                    rows.extend(row for row in notices if row[0] == 28007)
             changed = {item_id for item_id in set(before_balances) | set(after_balances)
                        if before_balances.get(item_id, 0) != after_balances.get(item_id, 0)}
             if changed:

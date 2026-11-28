@@ -1024,6 +1024,16 @@ def validate_intent(transaction: object) -> None:
             or transaction["items"] != [] or type(transaction.get("request")) is not dict):
         _fail("intent-invalid")
     kind, target, request = transaction["kind"], transaction["target_id"], transaction["request"]
+    if 'oath_hero_ids' in request:
+        from .h08_oath_story_read_rules import WEEKLY_WIN_KINDS
+        heroes = request['oath_hero_ids']
+        if (kind not in WEEKLY_WIN_KINDS or request.get('outcome') != 1
+                or ('hero_ids' in request and heroes != request['hero_ids'])):
+            _fail('complete-team-invalid')
+        if (type(heroes) is not list or not 1 <= len(heroes) <= 3
+                or any(not _uint(hero, positive=True) for hero in heroes) or len(set(heroes)) != len(heroes)):
+            _fail('complete-team-invalid')
+        request = {key: value for key, value in request.items() if key != 'oath_hero_ids'}
     if kind.startswith('weekly_dream_normal_'):
         action = kind.removeprefix('weekly_dream_normal_')
         fields = {'area_id', 'period_id', 'generation'}
