@@ -6,6 +6,15 @@ import OrbitalTelemetryCanvas from '../design-system/OrbitalTelemetryCanvas.vue'
 import { useArgonTheme } from '../design-system/theme'
 import SaveBackupDemo from './SaveBackupDemo.vue'
 import InventorySummaryDemo from './InventorySummaryDemo.vue'
+import ApViewerDialog from '../ui/ApViewerDialog.vue'
+import ApCharacterPlayback from '../ui/ApCharacterPlayback.vue'
+import ApCharacterRoster from '../ui/ApCharacterRoster.vue'
+import ApPreviewHeader from '../ui/ApPreviewHeader.vue'
+import ApCharacterDock from '../ui/ApCharacterDock.vue'
+import ApMotionLibrary from '../ui/ApMotionLibrary.vue'
+import ApStudioSettingsPanel from '../ui/ApStudioSettingsPanel.vue'
+import { DEFAULT_STUDIO_SETTINGS } from '../ui/studio-settings'
+import ApCharacterChoice from '../ui/ApCharacterChoice.vue'
 import {
     AgBadge,
     AgButton,
@@ -41,6 +50,15 @@ const {
 const demoTab = ref<'tokens' | 'components'>('tokens')
 const demoBusy = ref(false)
 const demoModalOpen = ref(false)
+const viewerDialogOpen = ref(false)
+const demoClip = ref('idle')
+const demoPlaying = ref(false)
+const demoRosterCollapsed = ref(false)
+const demoHero = ref(1076)
+const demoForm = ref('base')
+const demoSound = ref('zh')
+const demoQualityOpen = ref(false)
+const demoQuality = ref({ ...DEFAULT_STUDIO_SETTINGS })
 const modalTriggerEl = ref<HTMLElement | null>(null)
 const toastOpen = ref(false)
 const toastMessage = ref('')
@@ -407,8 +425,29 @@ function toggleReduced() {
                                 <AgButton variant="telemetry" size="sm" @click="openFocusModal">
                                     打开焦点恢复弹窗演示
                                 </AgButton>
+                                <ApButton variant="secondary" size="sm" @click="demoQualityOpen = !demoQualityOpen">查看器画质面板</ApButton>
+                                <ApStudioSettingsPanel v-if="demoQualityOpen" mode="settings" :settings="demoQuality" :caps="{ samples: [2, 4, 8], maxAnisotropy: 16, hdr: true }" @patch="Object.assign(demoQuality, $event)" @reset-settings="demoQuality = { ...DEFAULT_STUDIO_SETTINGS }" @close="demoQualityOpen = false" />
+                                <ApButton variant="secondary" size="sm" @click="viewerDialogOpen = true">查看器确认框</ApButton>
+                                <ApCharacterChoice label="战斗形态" :options="[{ id: 'base', label: '默认' }, { id: 'skill', label: '技能形态' }]" :selected="demoForm" @select="demoForm = $event" />
+                                <ApCharacterPlayback label="动作" :tracks="[{ id: 'idle', label: '待机', group: '展示' }, { id: 'attack1', label: '普攻 1', group: '普攻' }]"
+                                    :selected="demoClip" :playing="demoPlaying" @select="demoClip = $event" @toggle="demoPlaying = !demoPlaying" />
+                                <ApCharacterChoice label="动作声音" :options="[{ id: 'zh', label: '中文' }, { id: 'ja', label: '日文' }, { id: 'off', label: '关闭' }]" :selected="demoSound" @select="demoSound = $event" />
                             </div>
 
+                            <div class="studio" style="background: #e8e7e3; border-radius: var(--studio-round)">
+                                <ApPreviewHeader title="太一·庚辰" :collapsed="demoRosterCollapsed" @toggle="demoRosterCollapsed = !demoRosterCollapsed">
+                                    <ApCharacterChoice label="换装" :options="[{ id: '107602', label: '海上的私语' }]" selected="107602" />
+                                </ApPreviewHeader>
+                            </div>
+                            <ApCharacterRoster v-if="!demoRosterCollapsed" style="width: 240px" :ids="[1076, 1170, 1095]"
+                                :names="{ 1076: '太一·庚辰', 1170: '昭阳·金乌', 1095: '颤蛇·托特' }" :active="demoHero" :portraits="{}" @select="demoHero = $event" />
+                            <ApCharacterDock audition>
+                                <ApMotionLibrary :options="[{ id: 'idle', label: '展示待机' }, { id: 'jump', label: '跳跃', group: '连贯动作' }, { id: 'start', label: '起跳 · jump_start', segment: true }]"
+                                    :selected="demoClip" :playing="demoPlaying" :busy="false" @select="demoClip = $event; demoPlaying = true" @toggle="demoPlaying = !demoPlaying" />
+                                <template #audio>
+                                    <ApCharacterPlayback label="声音" :tracks="[{ id: 'voice', label: '问候' }]" selected="voice" :playing="demoPlaying" @toggle="demoPlaying = !demoPlaying" />
+                                </template>
+                            </ApCharacterDock>
                             <AgProgressTrack v-bind="progressProps" />
 
                             <div class="ag-docs__two-col">
@@ -439,6 +478,13 @@ function toggleReduced() {
             </p>
         </AgModal>
 
+        <ApViewerDialog v-if="viewerDialogOpen" title="清除预缓存" @cancel="viewerDialogOpen = false">
+            <span>清除当前客户端版本的模型预缓存。已另存的导出文件会保留。</span>
+            <template #actions>
+                <ApButton variant="secondary" @click="viewerDialogOpen = false">取消</ApButton>
+                <ApButton variant="danger" @click="viewerDialogOpen = false">确认清除</ApButton>
+            </template>
+        </ApViewerDialog>
         <AgToast v-model:open="toastOpen" :message="toastMessage" tone="info" />
     </div>
 </template>

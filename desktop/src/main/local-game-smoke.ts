@@ -68,7 +68,7 @@ export async function runLocalGameSmoke(window: BrowserWindow, supervisor: Local
     check(initial.configured && initial.canStart && !initial.serviceReady, 'approved configuration and actual save metadata available before startup');
     await until(() => window.webContents.executeJavaScript('document.body.textContent.includes("Masurca") && document.body.textContent.includes("Regulus")'));
     const isolation = await window.webContents.executeJavaScript('({ require: typeof require, process: typeof process, methods: Object.keys(window.apDesktop).length })');
-    check(isolation.require === 'undefined' && isolation.process === 'undefined' && isolation.methods === 18, 'sandbox and eighteen semantic bridge methods');
+    check(isolation.require === 'undefined' && isolation.process === 'undefined' && isolation.methods === 48, 'sandbox and forty-eight semantic bridge methods');
     const initialClient = await window.webContents.executeJavaScript('window.apDesktop.getLocalClientStatus()');
     check(initialClient.ok && initialClient.value.state === 'idle' && !initialClient.value.canLaunch
         && !initialClient.value.blocksServiceShutdown, 'separate client entry starts idle and requires an owned ready service');

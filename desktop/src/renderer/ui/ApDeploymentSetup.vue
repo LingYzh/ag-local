@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import BrandMark from '../design-system/BrandMark.vue'
 import AgPathPlate from './AgPathPlate.vue'
 import AgProgressTrack from './AgProgressTrack.vue'
 import ApBadge from './ApBadge.vue'
 import ApButton from './ApButton.vue'
+import ApCharacterLauncher from './ApCharacterLauncher.vue'
 import ApCard from './ApCard.vue'
 import ApInput from './ApInput.vue'
 import ApNotice from './ApNotice.vue'
@@ -192,6 +193,7 @@ function handlePrimaryAction() {
                     <span class="ap-deployment-setup__eyebrow ag-mono">INITIAL CALIBRATION // 首次使用</span>
                     <h1>配置本机环境</h1>
                     <p>选择客户端环境，再添加一个已有存档或创建一个新存档。完成配置不会启动游戏。</p>
+                    <ApCharacterLauncher size="sm" />
                 </header>
 
                 <ApNotice
@@ -478,7 +480,7 @@ function handlePrimaryAction() {
 }
 
 .ap-deployment-setup__page-heading p {
-    margin: 6px 0 0;
+    margin: 6px 0 var(--ag-space-2);
     color: var(--ag-ink-muted);
     font-size: var(--ag-text-sm);
 }

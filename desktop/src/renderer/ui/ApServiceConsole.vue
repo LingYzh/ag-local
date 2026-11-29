@@ -7,6 +7,7 @@ import { useArgonTheme } from '../design-system/theme'
 import AgModal from './AgModal.vue'
 import ApBadge from './ApBadge.vue'
 import ApButton from './ApButton.vue'
+import ApCharacterLauncher from './ApCharacterLauncher.vue'
 import ApCard from './ApCard.vue'
 import ApEmptyState from './ApEmptyState.vue'
 import ApEventList from './ApEventList.vue'
@@ -17,6 +18,7 @@ import type { ApBadgeTone } from './ApBadge.vue'
 import type { ApClientLaunchState } from './ApClientLauncher.vue'
 import type { ApServiceEvent } from './ApEventList.vue'
 import type { ApIconName } from './ApIcon.vue'
+
 
 export type ApServiceConsoleState =
     | 'stopped'
@@ -646,6 +648,7 @@ function openHelp() {
                                                     <ApIcon name="play" :size="16" />
                                                     启动客户端
                                                 </ApButton>
+                                                <ApCharacterLauncher />
                                                 <span class="cmd-dock__client-note">
                                                     {{ clientLockNote }}
                                                 </span>

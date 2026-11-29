@@ -1,0 +1,241 @@
+{
+    "1020": {
+        "awakened": {
+            "idle": "stand_battle",
+            "label": "觉醒形态",
+            "mask_meshes": [
+                "clothes01"
+            ],
+            "source_model": 6056,
+            "weapon_meshes": [
+                "weapon01_01",
+                "weapon01_02_fx"
+            ]
+        }
+    },
+    "102001": {
+        "awakened": {
+            "idle": "stand_battle",
+            "label": "觉醒形态",
+            "mask_meshes": [
+                "clothes01"
+            ],
+            "source_model": 605601,
+            "weapon_meshes": [
+                "weapon01"
+            ]
+        }
+    },
+    "102003": {
+        "awakened": {
+            "idle": "stand_battle",
+            "label": "觉醒形态",
+            "source_model": 605603,
+            "mask_joints": {"body": "Bone_Glass"},
+            "weapon_meshes": [
+                "weapon01"
+            ]
+        }
+    },
+    "1028": {
+        "thunder": {
+            "allow_inactive": true,
+            "disable": [
+                "=hair01",
+                "=clothes01"
+            ],
+            "enable": [
+                "=hair02",
+                "=clothes02"
+            ],
+            "label": "蓝发形态",
+            "required_disabled": [
+                "=hair02",
+                "=clothes02"
+            ],
+            "required_enabled": [
+                "=hair01",
+                "=clothes01"
+            ]
+        }
+    },
+    "102801": {
+        "thunder": {
+            "allow_inactive": true,
+            "disable": [
+                "=hair01",
+                "=clothes01",
+                "=clothes04"
+            ],
+            "enable": [
+                "=hair02",
+                "=clothes02",
+                "=clothes05"
+            ],
+            "label": "蓝发形态",
+            "required_disabled": [
+                "=hair02",
+                "=clothes02",
+                "=clothes05"
+            ],
+            "required_enabled": [
+                "=hair01",
+                "=clothes01",
+                "=clothes04"
+            ]
+        }
+    },
+    "102802": {
+        "thunder": {
+            "allow_inactive": true,
+            "disable": [
+                "=hair01"
+            ],
+            "enable": [
+                "=hair02"
+            ],
+            "label": "蓝发形态",
+            "required_disabled": [
+                "=hair02"
+            ],
+            "required_enabled": [
+                "=hair01"
+            ]
+        }
+    },
+    "1095": {
+        "qiansi": {
+            "disable": [
+                "=body02"
+            ],
+            "enable": [],
+            "label": "牵丝",
+            "required_disabled": [],
+            "required_enabled": [
+                "=body02"
+            ]
+        }
+    },
+    "109501": {
+        "qiansi": {
+            "disable": [
+                "=body02"
+            ],
+            "enable": [],
+            "label": "牵丝",
+            "required_disabled": [],
+            "required_enabled": [
+                "=body02"
+            ]
+        }
+    },
+    "109502": {
+        "qiansi": {
+            "disable": [
+                "=body02",
+                "=clothes02"
+            ],
+            "enable": [],
+            "label": "牵丝",
+            "required_disabled": [],
+            "required_enabled": [
+                "=body02",
+                "=clothes02"
+            ]
+        }
+    },
+    "109503": {
+        "qiansi": {
+            "disable": [
+                "white_clothes"
+            ],
+            "enable": [
+                "black_clothes",
+                "body01"
+            ],
+            "label": "牵丝",
+            "required_disabled": [
+                "black_clothes",
+                "body01"
+            ],
+            "required_enabled": [
+                "white_clothes"
+            ]
+        }
+    },
+    "1150": {
+        "demonblade": {
+            "allow_inactive": true,
+            "disable": [
+                "=hair01",
+                "=eyes",
+                "=face"
+            ],
+            "enable": [
+                "=hair02",
+                "=eyes02",
+                "=face02"
+            ],
+            "label": "妖刀形态",
+            "required_disabled": [
+                "=hair02",
+                "=eyes02"
+            ],
+            "required_enabled": [
+                "=hair01",
+                "=eyes",
+                "=face"
+            ]
+        }
+    },
+    "115001": {
+        "demonblade": {
+            "allow_inactive": true,
+            "disable": [
+                "=hair01",
+                "=eyes",
+                "=face"
+            ],
+            "enable": [
+                "=hair02",
+                "=eyes02",
+                "=face02"
+            ],
+            "label": "妖刀形态",
+            "required_disabled": [
+                "=hair02",
+                "=eyes02"
+            ],
+            "required_enabled": [
+                "=hair01",
+                "=eyes",
+                "=face"
+            ]
+        }
+    },
+    "115002": {
+        "demonblade": {
+            "allow_inactive": true,
+            "disable": [
+                "=hair01",
+                "=eyes",
+                "=face"
+            ],
+            "enable": [
+                "=hair02",
+                "=eyes02",
+                "=face02"
+            ],
+            "label": "妖刀形态",
+            "required_disabled": [
+                "=hair02",
+                "=eyes02"
+            ],
+            "required_enabled": [
+                "=hair01",
+                "=eyes",
+                "=face"
+            ]
+        }
+    }
+}

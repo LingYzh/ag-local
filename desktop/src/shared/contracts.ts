@@ -1,4 +1,5 @@
 import type { DeploymentRequest, DeploymentSetupStatus } from './deployment-contracts';
+import type { CharacterAudioTrack, CharacterCacheStatus, CharacterExportResult, CharacterLibrary, CharacterMedia } from './character-models';
 import type { SaveBackupResult } from './save-backup-contracts';
 import type { SaveInventory } from './save-inventory-contracts';
 import type { ClientInventory } from './client-contracts';
@@ -52,6 +53,24 @@ export interface SelectedBundle {
 }
 
 export interface DesktopBridge {
+    openCharacterViewer(): Promise<Result<void>>;
+    listCharacterMotions(key: string): Promise<Result<string[]>>;
+    listCharacterMedia(key: string, form?: string): Promise<Result<CharacterMedia>>;
+    readCharacterScene(scene: 'display' | 'training'): Promise<Result<Uint8Array>>;
+    listCharacterPortraits(heroIds: number[]): Promise<Result<Record<string, string>>>;
+    readCharacterMotion(key: string, name: string, form?: string): Promise<Result<Uint8Array>>;
+    listCharacterAudio(key: string): Promise<Result<CharacterAudioTrack[]>>;
+    readCharacterAudio(key: string, id: string): Promise<Result<Uint8Array>>;
+    listCharacterModels(): Promise<Result<CharacterLibrary>>;
+    chooseCharacterClient(): Promise<Result<CharacterLibrary | null>>;
+    readCharacterModel(id: string | number): Promise<Result<Uint8Array>>;
+    getCharacterCache(): Promise<Result<CharacterCacheStatus>>;
+    startCharacterCache(): Promise<Result<CharacterCacheStatus>>;
+    pauseCharacterCache(): Promise<Result<CharacterCacheStatus>>;
+    clearCharacterCache(): Promise<Result<CharacterCacheStatus>>;
+    getCharacterExportDirectory(): Promise<Result<string>>;
+    chooseCharacterExportDirectory(): Promise<Result<string | null>>;
+    exportCharacterModel(key: string, filename: string, overwrite: boolean, bytes?: Uint8Array): Promise<Result<CharacterExportResult>>;
     getEnvironment(): Promise<Result<EnvironmentInfo>>;
     getStatus(): Promise<Result<RuntimeStatus>>;
     startService(): Promise<Result<RuntimeStatus>>;
@@ -113,6 +132,24 @@ export interface WorkerResponse {
 }
 
 export const IPC_CHANNELS = {
+    characterWindow: 'ap:characters:open-window',
+    characterMotions: 'ap:characters:motions',
+    characterMedia: 'ap:characters:media',
+    characterScene: 'ap:characters:scene',
+    characterPortraits: 'ap:characters:portraits',
+    characterMotion: 'ap:characters:motion',
+    characterAudioList: 'ap:characters:audio-list',
+    characterAudioRead: 'ap:characters:audio-read',
+    characterList: 'ap:characters:list',
+    characterClient: 'ap:characters:choose-client',
+    characterModel: 'ap:characters:model',
+    characterCache: 'ap:characters:cache-status',
+    characterCacheStart: 'ap:characters:cache-start',
+    characterCachePause: 'ap:characters:cache-pause',
+    characterCacheClear: 'ap:characters:cache-clear',
+    characterExportDirectory: 'ap:characters:export-directory',
+    characterExportChoose: 'ap:characters:export-choose',
+    characterExport: 'ap:characters:export',
     environment: 'ap:environment',
     status: 'ap:status',
     start: 'ap:start',

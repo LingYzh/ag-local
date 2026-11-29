@@ -4,6 +4,9 @@ import { lstatSync, mkdirSync, mkdtempSync, realpathSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { IPC_CHANNELS } from '../shared/contracts';
+import { ClientCharacterLibrary } from './character-library';
+import { exportCharacterPreview } from './character-export';
+import { listCharacterAudio, readCharacterAudio } from './character-audio';
 import type { Result } from '../shared/contracts';
 import { normalizeGmSendRequest } from '../shared/gm-contracts';
 import { normalizeGmOrderRequest } from '../shared/gm-order-contracts';
@@ -20,6 +23,9 @@ import { runLocalGameSmoke } from './local-game-smoke';
 import { DeploymentSetup } from './deployment-setup';
 import { normalizeDeploymentRequest } from '../shared/deployment-contracts';
 import { runSQLiteActivationGuard } from './sqlite-activation';
+
+// Chromium selects the Windows ANGLE adapter before the viewer creates its canvas.
+if (process.platform === 'win32') app.commandLine.appendSwitch('force_high_performance_gpu');
 
 const smoke = process.argv.includes('--foundation-smoke');
 const h08Smoke = process.argv.includes('--h08-desktop-smoke');
@@ -47,6 +53,7 @@ const rendererRoot = join(__dirname, '../renderer');
 const rendererEntry = join(rendererRoot, 'index.html');
 const expectedUrl = pathToFileURL(rendererEntry).href;
 let window: BrowserWindow | null = null;
+let viewerWindow: BrowserWindow | null = null;
 let selectedDirectory: string | null = null;
 let selectedClient: string | null = null;
 let smokeClient: string | null = null;
@@ -82,6 +89,47 @@ function clientLauncher(): LocalClientLauncher {
     return localClient;
 }
 
+function rendererPreferences(): Electron.WebPreferences {
+    return {
+        preload: join(__dirname, '../preload/preload.cjs'), session: session.fromPartition('ap-foundation'),
+        contextIsolation: true, sandbox: true, nodeIntegration: false,
+        webSecurity: true, allowRunningInsecureContent: false,
+        webviewTag: false, spellcheck: false, backgroundThrottling: !testWindow,
+        offscreen: testWindow
+    };
+}
+
+function restrictWindow(target: BrowserWindow) {
+    target.removeMenu();
+    target.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    target.webContents.on('will-navigate', event => event.preventDefault());
+    target.webContents.on('will-attach-webview', event => event.preventDefault());
+}
+
+async function openCharacterWindow() {
+    if (viewerWindow && !viewerWindow.isDestroyed()) {
+        if (viewerWindow.isMinimized()) viewerWindow.restore();
+        viewerWindow.focus();
+        return;
+    }
+    const viewer = new BrowserWindow({
+        width: 1280, height: 860, minWidth: 720, minHeight: 480,
+        title: '角色查看器 · Masurca Regulus', icon: join(rendererRoot, 'app-icon.png'),
+        show: false, webPreferences: rendererPreferences(),
+    });
+    viewerWindow = viewer;
+    restrictWindow(viewer);
+    viewer.on('closed', () => { if (viewerWindow === viewer) viewerWindow = null; });
+    viewer.on('page-title-updated', event => event.preventDefault());
+    try {
+        await viewer.loadFile(rendererEntry, { hash: 'character-window' });
+        if (!viewer.isDestroyed()) viewer.show();
+    } catch (error) {
+        if (!viewer.isDestroyed()) viewer.destroy();
+        throw error;
+    }
+}
+
 function registerBridge(): void {
     function handle(channel: string, operation: () => unknown | Promise<unknown>, mutation = false): void {
         ipcMain.handle(channel, async (event, ...args): Promise<Result<unknown>> => {
@@ -98,6 +146,81 @@ function registerBridge(): void {
             }
         });
     }
+    const modelConfig = join(app.getPath('home'), 'AppData', 'LocalLow', 'yongshi', 'AetherGazer', 'sys_config.ini');
+    const characterRuntime = app.isPackaged ? join(process.resourcesPath, 'character-runtime')
+        : join(app.getAppPath(), 'out/character-runtime');
+    const characters = new ClientCharacterLibrary(app.getPath('userData'), modelConfig, characterRuntime);
+    app.once('will-quit', () => characters.dispose());
+    handle(IPC_CHANNELS.characterWindow, openCharacterWindow, true);
+    function handleViewer(channel: string, count: number, operation: (...args: unknown[]) => unknown) {
+        ipcMain.handle(channel, async (event, ...args): Promise<Result<unknown>> => {
+            if (!viewerWindow || event.sender !== viewerWindow.webContents || args.length !== count
+                || !isTrustedRenderer(event.senderFrame?.url ?? '', expectedUrl, event.senderFrame === viewerWindow.webContents.mainFrame)) {
+                return { ok: false, error: { code: 'IPC_FORBIDDEN', detail: '请在角色查看器窗口内执行此操作。' } };
+            }
+            try {
+                closeGuard.assertOpen();
+                return { ok: true, value: await operation(...args) };
+            } catch (error) { return { ok: false, error: fault(error) }; }
+        });
+    }
+    handleViewer(IPC_CHANNELS.characterCache, 0, () => characters.cacheStatus());
+    handleViewer(IPC_CHANNELS.characterCacheStart, 0, () => characters.startCache());
+    handleViewer(IPC_CHANNELS.characterCacheClear, 0, () => characters.clearCache());
+    handleViewer(IPC_CHANNELS.characterCachePause, 0, () => characters.pauseCache());
+    let exportDirectory = join(app.getPath('documents'), '角色模型导出');
+    handleViewer(IPC_CHANNELS.characterExportDirectory, 0, () => exportDirectory);
+    handleViewer(IPC_CHANNELS.characterExportChoose, 0, async () => {
+        const choice = await dialog.showOpenDialog(viewerWindow!, {
+            title: '选择模型导出目录', defaultPath: exportDirectory, properties: ['openDirectory', 'createDirectory'],
+        });
+        if (choice.canceled || !choice.filePaths[0]) return null;
+        return exportDirectory = choice.filePaths[0];
+    });
+    handleViewer(IPC_CHANNELS.characterExport, 4, async (key, filename, overwrite, bytes) => {
+        const { phase } = await characters.cacheStatus();
+        if (phase === 'running' || phase === 'pausing') throw new Error('请先暂停预缓存，再导出模型。');
+        return exportCharacterPreview(exportDirectory, key, filename, overwrite, bytes, model => characters.read(model));
+    });
+    handleViewer(IPC_CHANNELS.characterList, 0, async () => {
+        const settings = await deployment?.status().catch(() => null);
+        return characters.open(await characters.locate(settings?.pendingClientDirectory ?? settings?.clientDirectory ?? null));
+    });
+    handleViewer(IPC_CHANNELS.characterClient, 0, async () => {
+        const choice = await dialog.showOpenDialog(viewerWindow!, { title: '选择深空之眼客户端目录', properties: ['openDirectory', 'dontAddToRecent'] });
+        return choice.canceled ? null : characters.choose(choice.filePaths[0]);
+    });
+    handleViewer(IPC_CHANNELS.characterModel, 1, key => characters.read(key));
+    handleViewer(IPC_CHANNELS.characterScene, 1, id => {
+        if (id !== 'display' && id !== 'training') throw new Error('请选择游戏大厅或训练场。');
+        return characters.readScene(id);
+    });
+    handleViewer(IPC_CHANNELS.characterMotions, 1, key => {
+        if (typeof key !== 'string') throw new Error('角色编号无效。');
+        return characters.listMedia(key).then(media => media.motions);
+    });
+    handleViewer(IPC_CHANNELS.characterMedia, 2, (key, form) => {
+        if (typeof key !== 'string' || typeof form !== 'string') throw new Error('角色或形态编号无效。');
+        return characters.listMedia(key, form);
+    });
+    handleViewer(IPC_CHANNELS.characterPortraits, 1, heroIds => {
+        if (!Array.isArray(heroIds) || heroIds.some(hero => !Number.isSafeInteger(hero))) {
+            throw new Error('角色编号无效。');
+        }
+        return characters.listCharacterPortraits(heroIds);
+    });
+    handleViewer(IPC_CHANNELS.characterMotion, 3, (key, name, form) => {
+        if (typeof key !== 'string' || typeof name !== 'string' || typeof form !== 'string') throw new Error('动作或形态编号无效。');
+        return characters.readMotion(key, name, form);
+    });
+    handleViewer(IPC_CHANNELS.characterAudioList, 1, key => {
+        if (typeof key !== 'string') throw new Error('角色编号无效。');
+        return listCharacterAudio(characters.clientForModel(key), key);
+    });
+    handleViewer(IPC_CHANNELS.characterAudioRead, 2, (key, id) => {
+        if (typeof key !== 'string' || typeof id !== 'string') throw new Error('角色或声音编号无效。');
+        return readCharacterAudio(characters.clientForModel(key), key, id, characterRuntime);
+    });
     const setup = () => { if (!deployment) throw { code: 'DEPLOYMENT_UNAVAILABLE', detail: '部署功能不可用。' }; return deployment; };
     handle(IPC_CHANNELS.deploymentStatus, () => setup().status());
     handle(IPC_CHANNELS.deploymentClient, () => setup().chooseClient(), true);
@@ -324,24 +447,15 @@ async function createWindow(): Promise<void> {
         width: 1360, height: 900, minWidth: 800, minHeight: 640,
         icon: join(rendererRoot, 'app-icon.png'),
         title: 'Masurca Regulus', show: !testWindow,
-        webPreferences: {
-            preload: join(__dirname, '../preload/preload.cjs'), session: isolatedSession,
-            contextIsolation: true, sandbox: true, nodeIntegration: false,
-            webSecurity: true, allowRunningInsecureContent: false,
-            webviewTag: false, spellcheck: false, backgroundThrottling: !testWindow,
-            offscreen: testWindow
-        }
+        webPreferences: rendererPreferences()
     });
-    window.removeMenu();
+    restrictWindow(window);
     window.on('close', event => {
         if (!quitting) {
             event.preventDefault();
             app.quit();
         }
     });
-    window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-    window.webContents.on('will-navigate', event => event.preventDefault());
-    window.webContents.on('will-attach-webview', event => event.preventDefault());
     registerBridge();
     await window.loadFile(rendererEntry, smoke ? { hash: 'foundation' } : {});
     if (smoke) {

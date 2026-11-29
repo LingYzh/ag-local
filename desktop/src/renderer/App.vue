@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref } from 'vue';
 import { getDeploymentSetup } from './api/deployment';
 import DeploymentSetupDemo from './demo/DeploymentSetupDemo.vue';
 import GmWorkspaceDemo from './demo/GmWorkspaceDemo.vue';
@@ -9,8 +9,10 @@ import DeploymentSetupView from './DeploymentSetupView.vue';
 import FoundationView from './FoundationView.vue';
 import ServiceView from './ServiceView.vue';
 import { ApButton, ApNotice } from './ui';
+import ApCharacterLauncher from './ui/ApCharacterLauncher.vue';
 
 const desktop = !!window.apDesktop;
+const ApCharacterViewer = defineAsyncComponent(() => import('./ui/ApCharacterViewer.vue'));
 const routeHash = ref(window.location.hash);
 const firstSetupRequired = ref(false);
 const startupCheckPending = ref(desktop && (routeHash.value === '' || routeHash.value === '#deployment-setup'));
@@ -23,10 +25,18 @@ const components = computed(() => !desktop || routeHash.value === '#components' 
 let disposed = false;
 
 function updateRoute() {
+    if (window.apDesktop && window.location.hash === '#character-preview') {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        void window.apDesktop.openCharacterViewer().then(result => {
+            if (!result.ok) startupError.value = result.error.detail;
+        });
+        if (!firstSetupRequired.value) void checkStartup();
+    }
     routeHash.value = window.location.hash;
 }
 onMounted(() => {
     window.addEventListener('hashchange', updateRoute);
+    if (desktop && routeHash.value === '#character-preview') { updateRoute(); return; }
     if (!desktop || !startupCheckPending.value) return;
 
     void checkStartup();
@@ -68,7 +78,9 @@ function showService() {
 </script>
 
 <template>
-    <GmWorkspaceDemo v-if="gmPreview" @back="showComponentPreview" />
+    <ApCharacterViewer v-if="routeHash === '#character-window'" standalone />
+    <ApCharacterViewer v-else-if="routeHash === '#character-preview'" @close="showService" />
+    <GmWorkspaceDemo v-else-if="gmPreview" @back="showComponentPreview" />
     <ServiceConsoleDemo v-else-if="servicePreview" @components="showComponentPreview" />
     <DeploymentSetupDemo v-else-if="deploymentSetupPreview" @components="showComponentPreview" />
     <FoundationView v-else-if="foundation" @components="showComponentPreview" />
@@ -82,6 +94,7 @@ function showService() {
         <ApNotice v-else tone="danger" title="本机配置检查未完成">
             {{ startupError }}
             <ApButton variant="secondary" @click="checkStartup">重试配置检查</ApButton>
+            <ApCharacterLauncher />
         </ApNotice>
     </div>
     <ServiceView v-else-if="!components" @components="showComponentPreview" @configure="checkStartup" />

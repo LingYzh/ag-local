@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { cp, lstat, mkdir, mkdtemp, readFile, realpath, readdir, writeFile } from 'node:fs/promises';
 import { isAbsolute, resolve, join, relative } from 'node:path';
 import { buildDesktopLauncher } from './build-launcher.mjs';
+import { prepareCharacterRuntime } from './prepare-character-runtime.mjs';
 
 const root = resolve('.');
 const metadata = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
@@ -97,6 +98,7 @@ const directories = await packager({
 });
 const directory = directories[0];
 if (!directory) throw new Error('Packager did not produce a portable application');
+await prepareCharacterRuntime({ output: join(directory, 'resources', 'character-runtime') });
 // Only the machine-local path/pin declaration is external to ASAR. Private artifacts stay in place.
 await writeFile(join(directory, 'resources/local-runtime.json'), runtimeRaw, { flag: 'wx' });
 if (bundleRoot) await cp(bundleRoot, join(directory, 'resources/first-run-bundle'), { recursive: true, errorOnExist: true, force: false });

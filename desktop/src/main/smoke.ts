@@ -37,8 +37,13 @@ export async function runDesktopSmoke(window: BrowserWindow, supervisor: Service
         'getStatus', 'getLocalClientStatus', 'getLocalRequests', 'launchLocalClient', 'inspectBundle', 'inspectClient', 'openLocalServiceLogs', 'refreshLocalService', 'gmView', 'gmSend',
         'startLocalService', 'startService', 'stopLocalService', 'stopService',
         'getDeploymentSetup', 'chooseDeploymentClient', 'saveDeploymentClient', 'cancelDeploymentClient',
-        'refreshDeploymentMetadata', 'chooseDeploymentData', 'addExistingSave', 'prepareDeployment'
-    ].sort().join(','), 'bridge exposes exactly twenty-six allowlisted semantic methods');
+        'refreshDeploymentMetadata', 'chooseDeploymentData', 'addExistingSave', 'prepareDeployment',
+        'exportSaveBackup', 'chooseSaveBackup', 'restoreSaveBackup', 'clearSaveBackup', 'getSaveInventory',
+        'gmOrder', 'openCharacterViewer', 'listCharacterModels', 'chooseCharacterClient', 'readCharacterModel',
+        'getCharacterCache', 'startCharacterCache', 'pauseCharacterCache', 'clearCharacterCache',
+        'getCharacterExportDirectory', 'chooseCharacterExportDirectory', 'exportCharacterModel', 'listCharacterAudio', 'readCharacterAudio',
+        'listCharacterMedia', 'listCharacterMotions', 'listCharacterPortraits', 'readCharacterMotion', 'readCharacterScene'
+    ].sort().join(','), 'bridge exposes only the allowlisted semantic methods');
     check(isolation.title === '客户端兼容接入', 'compatibility view rendered');
     check(isolation.csp.includes("connect-src 'none';") && isolation.csp.includes("frame-src 'none'"), 'production CSP blocks network and embedded frames');
     const environment = await invoke<EnvironmentInfo>('getEnvironment');
