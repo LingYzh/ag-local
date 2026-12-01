@@ -1,6 +1,7 @@
 import {
-    BackSide, ClampToEdgeWrapping, Color, DoubleSide, LinearFilter, Mesh, NoColorSpace, Quaternion, ShaderMaterial, SkinnedMesh, SRGBColorSpace, UniformsLib, UniformsUtils, Vector2, Vector3, Vector4,
+    ClampToEdgeWrapping, Color, DoubleSide, LinearFilter, Mesh, MeshBasicMaterial, NoColorSpace, Quaternion, ShaderMaterial, SkinnedMesh, SRGBColorSpace, UniformsLib, UniformsUtils, Vector2, Vector3, Vector4,
 } from 'three';
+import { createOutlineMaterial } from './character-outline.js';
 
 const ANIME_VERTEX_SHADER = /* glsl */ `
 #include <common>
@@ -9,6 +10,11 @@ const ANIME_VERTEX_SHADER = /* glsl */ `
 #include <skinning_pars_vertex>
 #include <shadowmap_pars_vertex>
 #include <clipping_planes_pars_vertex>
+#include <fog_pars_vertex>
+#if NUM_POINT_LIGHTS > 0 || NUM_SPOT_LIGHTS > 0
+#include <lights_pars_begin>
+varying vec3 vLocalFill;
+#endif
 
 varying vec2 vBaseUv;
 varying vec3 vViewNormal;
@@ -17,6 +23,7 @@ varying vec3 vViewPosition;
 
 void main() {
     vBaseUv = uv;
+    #include <uv_vertex>
     #include <beginnormal_vertex>
     #include <morphnormal_vertex>
     #include <skinbase_vertex>
@@ -27,18 +34,41 @@ void main() {
     #include <skinning_vertex>
     #include <project_vertex>
     #include <clipping_planes_vertex>
+    #include <fog_vertex>
 
     #include <worldpos_vertex>
     #include <shadowmap_vertex>
 
     vViewNormal = normalize(transformedNormal);
     vViewPosition = -mvPosition.xyz;
-
+#if NUM_POINT_LIGHTS > 0 || NUM_SPOT_LIGHTS > 0
+    // Local lamps add a broad secondary colour. The directional key alone
+    // defines the illustrated shadow shapes, including the facial field.
+    vLocalFill = vec3(0.0);
+    IncidentLight lamp;
+    #if NUM_POINT_LIGHTS > 0
+    for (int i = 0; i < NUM_POINT_LIGHTS; i++) {
+        getPointLightInfo(pointLights[i], mvPosition.xyz, lamp);
+        vLocalFill += lamp.color * saturate(dot(vViewNormal, lamp.direction) * 0.65 + 0.35);
+    }
+    #endif
+    #if NUM_SPOT_LIGHTS > 0
+    for (int i = 0; i < NUM_SPOT_LIGHTS; i++) {
+        getSpotLightInfo(spotLights[i], mvPosition.xyz, lamp);
+        vLocalFill += lamp.color * saturate(dot(vViewNormal, lamp.direction) * 0.65 + 0.35);
+    }
+    #endif
+#endif
 }
 `;
 
 const ANIME_FRAGMENT_SHADER = /* glsl */ `
 #include <clipping_planes_pars_fragment>
+#include <fog_pars_fragment>
+#include <uv_pars_fragment>
+#if NUM_POINT_LIGHTS > 0 || NUM_SPOT_LIGHTS > 0
+varying vec3 vLocalFill;
+#endif
 #include <common>
 #include <packing>
 #include <shadowmap_pars_fragment>
@@ -46,7 +76,9 @@ uniform bool receiveShadow;
 #include <shadowmask_pars_fragment>
 uniform vec3 uBaseColor;
 uniform sampler2D uMap;
-uniform float uHasMap;
+#ifdef USE_ALPHAMAP
+uniform sampler2D alphaMap;
+#endif
 uniform sampler2D uNormalMap;
 uniform float uHasNormalMap;
 uniform vec2 uNormalScale;
@@ -130,7 +162,11 @@ vec3 detailNormal(vec3 n) {
     vec2 tx = dFdx(vBaseUv), ty = dFdy(vBaseUv);
     vec3 t = cross(dy, n) * tx.x + cross(n, dx) * ty.x;
     vec3 b = cross(dy, n) * tx.y + cross(n, dx) * ty.y;
-    float scale = inversesqrt(max(max(dot(t,t), dot(b,b)), 1e-8));
+    // This frame scales with the square of a pixel's footprint. An absolute
+    // epsilon here erases the relief as the camera approaches or DPR rises.
+    float frameLength2 = max(dot(t,t), dot(b,b));
+    if (frameLength2 == 0.0) return n;
+    float scale = inversesqrt(frameLength2) * (gl_FrontFacing ? 1.0 : -1.0);
     vec3 d = uHasNormalMap > 0.5 ? texture2D(uNormalMap, vBaseUv).xyz * 2.0 - 1.0 : vec3(0.0, 0.0, 1.0);
     d.xy *= uNormalScale;
 #ifdef STUDIO_STOCKING_BUMP
@@ -148,14 +184,14 @@ vec3 detailNormal(vec3 n) {
 // magnified atlas. Reject an axis at painted edges (lace, seams, tattoos).
 vec3 deblockAtlas(vec3 center) {
     vec2 size = vec2(textureSize(uMap, 0));
-    vec2 footprint = fwidth(vBaseUv) * size;
+    vec2 footprint = fwidth(vMapUv) * size;
     float magnification = 1.0 - smoothstep(0.65, 2.0, max(footprint.x, footprint.y));
     if (magnification <= 0.0) return center;
     vec2 stepUv = 2.75 / size;
-    vec3 left = texture2D(uMap, vBaseUv - vec2(stepUv.x, 0.0)).rgb;
-    vec3 right = texture2D(uMap, vBaseUv + vec2(stepUv.x, 0.0)).rgb;
-    vec3 up = texture2D(uMap, vBaseUv - vec2(0.0, stepUv.y)).rgb;
-    vec3 down = texture2D(uMap, vBaseUv + vec2(0.0, stepUv.y)).rgb;
+    vec3 left = texture2D(uMap, vMapUv - vec2(stepUv.x, 0.0)).rgb;
+    vec3 right = texture2D(uMap, vMapUv + vec2(stepUv.x, 0.0)).rgb;
+    vec3 up = texture2D(uMap, vMapUv - vec2(0.0, stepUv.y)).rgb;
+    vec3 down = texture2D(uMap, vMapUv + vec2(0.0, stepUv.y)).rgb;
     vec3 dx = max(abs(left - center), abs(right - center));
     vec3 dy = max(abs(up - center), abs(down - center));
     float wx = 1.0 - smoothstep(0.035, 0.11, max(max(dx.r, dx.g), dx.b));
@@ -165,38 +201,55 @@ vec3 deblockAtlas(vec3 center) {
 }
 #endif
 
+vec3 stageIrradiance(vec3 viewDirection) {
+    float up = inverseTransformDirection(viewDirection, viewMatrix).y;
+    return mix(uPortraitEquator, up > 0.0 ? uPortraitSky : uPortraitGround, abs(up));
+}
+
 #ifdef STUDIO_RAMP
 // ForwardBase samples the authored palette at LOD 0. The PNG has its rows
 // in top-down order, whereas the material's row coordinate is in Unity UVs.
-vec3 rampDiffuse(float lightTerm, float castShadow, vec3 n) {
-    vec2 control = uHasRampControl ? texture2D(uRampControl, vBaseUv).rg : uRampDefaults;
+vec3 rampDiffuse(float lightTerm, float castShadow, vec3 n, float ao, vec2 control) {
     float direct = clamp(lightTerm, 0.0, 1.0);
 #ifdef STUDIO_LEGACY_RAMP
     direct *= 1.0 - clamp((1.0 - control.g) * uShadowMaskScale, 0.0, 1.0);
 #else
     if (uHalfLambert) direct = direct * 0.5 + 0.5;
-    float ao = uHasSurface ? texture2D(uSurfaceMap, vBaseUv).r : 1.0;
     direct *= mix(uOcclusionRange.x, uOcclusionRange.y, ao);
 #endif
-    direct = min(castShadow, direct);
 #ifdef STUDIO_LINEAR_DIFFUSE
-    vec3 palette = vec3(direct);
+    vec3 palette = vec3(direct * castShadow);
 #else
-    vec3 palette = texture2D(uShadowRamp, vec2(direct, 1.0 - control.r)).rgb;
+    float row = 1.0 - control.r;
+    vec3 palette = textureLod(uShadowRamp, vec2(castShadow > 0.0 ? direct : 0.0, row), 0.0).rgb;
+    // PCF measures pixel coverage, not the angle of a partly occluded light.
+    // Blend the two painted tones only in the antialiased silhouette.
+    if (castShadow > 0.0 && castShadow < 1.0) {
+        vec3 occluded = textureLod(uShadowRamp, vec2(0.0, row), 0.0).rgb;
+        palette = mix(occluded, palette, castShadow);
+    }
 #endif
     // ForwardBase combines the ramp-lit key with indirect diffuse. Use the
     // stage's own irradiance and retain albedo headroom on the lit side.
-    float up = inverseTransformDirection(n, viewMatrix).y;
-    vec3 ambient = mix(uPortraitEquator, up > 0.0 ? uPortraitSky : uPortraitGround, abs(up));
+    vec3 ambient = stageIrradiance(n);
     return (palette + ambient) / (vec3(1.0) + ambient);
 }
 #endif
 
 void main() {
     #include <clipping_planes_fragment>
-    vec4 texel = uHasMap > 0.5 ? texture2D(uMap, vBaseUv) : vec4(1.0);
+    vec4 texel = vec4(1.0);
+#ifdef USE_MAP
+    texel = texture2D(uMap, vMapUv);
+#endif
     float alpha = texel.a * uOpacity;
+#ifdef USE_ALPHAMAP
+    alpha *= texture2D(alphaMap, vAlphaMapUv).g;
+#endif
     if (alpha < uAlphaTest) discard;
+#ifndef STUDIO_BLENDED
+    alpha = 1.0;
+#endif
 #ifdef STUDIO_BLOCK_ALBEDO
     texel.rgb = deblockAtlas(texel.rgb);
 #endif
@@ -205,13 +258,10 @@ void main() {
     if (uVivid > 0.5) ink = max(vec3(0.0), mix(vec3(luma), ink, 1.025));
     // Body atlases also contain dark garments and trim. Apply the soft skin fill
     // only to warm, low-chroma paint on the face and body materials.
-    #ifdef STUDIO_RAMP
-    float skin = 0.0;
-#else
     float skin = uSkinAtlas ? smoothstep(0.0, 0.09, ink.r - ink.g)
         * smoothstep(-0.04, 0.03, ink.g - ink.b)
         * (1.0 - smoothstep(0.45, 0.75, ink.r - ink.b)) : 0.0;
-#endif
+#ifndef STUDIO_RAMP
     // White or near-neutral fabric must not inherit the blue-purple body ramp
     // as a hard patch. This deliberately excludes the warm skin selection and
     // leaves saturated/deep garments on their authored, higher-contrast ramp.
@@ -223,10 +273,17 @@ void main() {
     // Albedo carries painted AO and subtle body-color variation. Keep the warm
     // correction deliberately small so shoulder/back relief is not flattened.
     ink = mix(ink, vec3(1.0, 0.95, 0.94), skin * smoothstep(0.08, 0.62, luma) * 0.12);
+#endif
     vec3 n = normalize(vViewNormal) * (gl_FrontFacing ? 1.0 : -1.0);
     vec3 light = normalize(mat3(viewMatrix) * uKeyLightDir);
     vec3 fillLight = normalize(mat3(viewMatrix) * uFillLightDir);
-    vec3 viewDir = normalize(vViewPosition);
+    vec3 viewDir = isOrthographic ? vec3(0.0, 0.0, 1.0) : normalize(vViewPosition);
+    vec3 halfVector = light + viewDir;
+    halfVector *= inversesqrt(max(dot(halfVector, halfVector), 1e-8));
+    vec3 surface = uHasSurface ? texture2D(uSurfaceMap, vBaseUv).rgb : vec3(1.0);
+    float rough = clamp(surface.g * uSurfaceScale.y, 0.0, 1.0);
+    float metal = surface.b * uSurfaceScale.z;
+    vec3 accentNormal = n;
 #ifdef STUDIO_STOCKING
     vec3 knitNormal = detailNormal(n);
     float nv = clamp(dot(knitNormal, viewDir), 0.0, 1.0);
@@ -236,7 +293,11 @@ void main() {
 #endif
     float nl = dot(n, light);
     float visibleDirect = 0.0;
+    float keyCoverage = 1.0;
     vec3 shade;
+#ifdef STUDIO_RAMP
+    vec2 control = uHasRampControl ? texture2D(uRampControl, vBaseUv).rg : uRampDefaults;
+#endif
     if (uPartType > 2.5) {
         // Iris, lashes and eyebrows already carry hand-painted contrast and catchlights.
         shade = ink;
@@ -259,12 +320,13 @@ void main() {
         float faceShadow = smoothstep(0.5 - faceShadowAA, 0.5 + faceShadowAA, faceShadowSample);
         visibleDirect = faceShadow * lit * max(nl, 0.0);
 #ifdef STUDIO_RAMP
-        shade = ink * rampDiffuse(lit, faceShadow, n);
+        shade = ink * rampDiffuse(lit, faceShadow, n, surface.r, control);
 #else
         float faceIndirect = min(lit, 0.35);
         lit = faceIndirect + max(0.0, lit - faceIndirect) * faceShadow;
         shade = ink * mix(mix(uShadowTint, vec3(1.0), uFaceSoft * 0.51), vec3(1.0), lit);
 #endif
+        keyCoverage = faceShadow * lit;
     } else {
         bool hair = uPartType > 1.5;
 #ifdef STUDIO_STOCKING
@@ -272,7 +334,15 @@ void main() {
 #else
         vec3 detail = hair ? n : detailNormal(n);
 #endif
-        float diffuse = mix(nl, dot(detail, light), 0.2);
+        // Broad form lighting uses the animated vertex normals. Allow more
+        // relief on metallic trim; retain full texture detail for highlights.
+        float relief = mix(0.22, 0.72, metal);
+#ifdef STUDIO_SHEER
+        relief = 1.0;
+#endif
+        vec3 formNormal = normalize(mix(n, detail, relief));
+        float diffuse = dot(formNormal, light);
+        accentNormal = detail;
         // Keep geometric occlusion separate from normal-response softness.
         // Convert the PCF transition back to a crisp coverage edge, retaining
         // only derivative-sized screen antialiasing. This applies to every
@@ -281,12 +351,13 @@ void main() {
         float shadowSample = getShadowMask();
         float shadowAA = max(0.002, fwidth(shadowSample));
         float keyShadow = smoothstep(0.5 - shadowAA, 0.5 + shadowAA, shadowSample);
+        keyCoverage = keyShadow;
         visibleDirect = keyShadow * max(diffuse, 0.0);
 #ifdef STUDIO_RAMP
         // The default slider position samples the authored response unmodified.
-        float authoredNl = max(dot(detail, light), 0.0);
+        float authoredNl = max(diffuse, 0.0);
         float adjusted = pow(authoredNl, exp2((0.8 - uSurfaceSoftness) * 2.0));
-        shade = ink * rampDiffuse(adjusted, keyShadow, n);
+        shade = ink * rampDiffuse(adjusted, keyShadow, n, surface.r, control);
 #else
         float bounce = celBand(diffuse, -0.51, 0.070);
         vec3 shadow = uShadowTint * mix(vec3(0.82,0.80,0.89), vec3(1.0), bounce);
@@ -304,15 +375,9 @@ void main() {
         float silhouette = 1.0 - max(dot(n, viewDir), 0.0);
         float rim = celBand(silhouette, 0.80, 0.045) * celBand(nl, 0.35, 0.08);
         shade += (ink * 0.18 + vec3(0.018,0.021,0.027)) * rim
-            * uRimStrength * uRimEnabled * uRimIntensity;
+            * uRimStrength * uRimEnabled * uRimIntensity * keyShadow;
         if (hair) {
-            vec3 halfDir = normalize(viewDir + light);
-            vec3 strands = cross(dFdy(-vViewPosition), n) * dFdx(vBaseUv).y
-                + cross(n, dFdx(-vViewPosition)) * dFdy(vBaseUv).y;
-            strands *= inversesqrt(max(dot(strands, strands), 1e-10));
-            float angle = dot(strands, halfDir) + uHairShift;
-            float sheen = exp2(-angle * angle * uHairPower);
-            float gloss = smoothstep(0.58, 0.95, dot(n, halfDir));
+            float hairLight = keyShadow * smoothstep(-0.15, 0.45, nl);
             if (uHasHairSpecularMask) {
                 // Legacy Hair shaders provide a linear mask and a small
                 // threshold/fade interval for the painted strand band. The
@@ -323,38 +388,68 @@ void main() {
                 // so reading G remains correct for compact future exports too.
                 float mask = texture2D(uHairSpecularMask, vBaseUv).g;
                 float fade = max(0.004, uHairSpecularFade);
-                float strandSpecular = smoothstep(uHairSpecularThreshold,
-                    min(1.0, uHairSpecularThreshold + fade), mask);
+                float strandSpecular = celBand(mask, uHairSpecularThreshold + 0.5 * fade, 0.5 * fade);
                 // Unity's legacy lobe blends this authored color rather than
                 // adding it at full energy. Keeping a third of the linear
                 // value matches the visible mid-grey strand band without a
                 // silver additive flare on dark hair.
-                shade += uHairSpecularColor * strandSpecular * 0.34 * uAnisotropicSpecular;
+                shade += uHairSpecularColor * strandSpecular * mix(0.10, 0.34, hairLight) * uAnisotropicSpecular;
             } else {
                 // Exported models predating the legacy mask still retain a
                 // restrained, view-dependent strand cue rather than becoming matte.
-                shade += uHairGloss * (ink * 0.17 + vec3(0.065)) * sheen * gloss * uAnisotropicSpecular;
+                vec3 strands = cross(dFdy(-vViewPosition), n) * dFdx(vBaseUv).y
+                    + cross(n, dFdx(-vViewPosition)) * dFdy(vBaseUv).y;
+                float length2 = dot(strands, strands);
+                if (length2 > 0.0) {
+                    float angle = dot(strands * inversesqrt(length2), halfVector) + uHairShift;
+                    float sheen = exp2(-angle * angle * uHairPower);
+                    float gloss = smoothstep(0.58, 0.95, dot(n, halfVector));
+                    shade += uHairGloss * (ink * 0.17 + vec3(0.065)) * sheen * gloss * uAnisotropicSpecular * hairLight;
+                }
             }
         }
     }
-    if (uHasSurface && uPartType < 2.5) {
+    if ((uHasSurface || metal > 0.0) && uPartType < 2.5) {
         // glTF packing of the client's RMOTex. R is occlusion, G roughness, B metal.
-        vec3 surface = texture2D(uSurfaceMap, vBaseUv).rgb;
         float ao = mix(1.0, surface.r, uSurfaceScale.x);
-        float rough = clamp(surface.g * uSurfaceScale.y, 0.0, 1.0);
-        float metal = surface.b * uSurfaceScale.z;
         #ifndef STUDIO_RAMP
         shade *= mix(1.0, ao, uPartType == 1.0 ? 0.12 : 0.33);
 #endif
-        float spec = celBand(dot(n, normalize(light + viewDir)), mix(0.987, 0.90, rough), 0.009);
+        // Widen subpixel highlight lobes in proportion to normal variation,
+        // and reduce their peak so distant embroidery doesn't sparkle white.
+        vec3 dx = dFdx(accentNormal), dy = dFdy(accentNormal);
+        float spread = min(0.035, 0.25 * (dot(dx, dx) + dot(dy, dy)));
+        float width = mix(0.012, 0.10, rough * rough);
+        float spec = celBand(dot(accentNormal, halfVector), 1.0 - width - spread, 0.006 + spread)
+            * width / (width + spread) * keyCoverage * smoothstep(0.0, 0.18, nl);
 #ifdef STUDIO_STOCKING
         spec *= uStockingSpecular;
 #endif
-        shade += spec * (1.0 - rough) * mix(vec3(0.035), ink * 0.48, metal) * uSpecularHighlights;
+        vec3 reflectance = mix(vec3(0.038), ink * 0.78, metal);
+        shade += spec * (1.0 - rough) * reflectance * uSpecularHighlights;
+        // A wide studio reflection separates metal fittings from similarly
+        // coloured paint even when the narrow key highlight turns away.
+        vec3 reflection = reflect(-viewDir, accentNormal);
+        shade += ink * stageIrradiance(reflection) * metal * (1.0 - rough) * ao * 0.32;
     }
-    shade *= mix(uSceneFill, uSceneKey, smoothstep(-0.5, 0.8, nl));
+    shade *= mix(uSceneFill, uSceneKey, keyCoverage * smoothstep(-0.5, 0.8, nl));
+#if NUM_POINT_LIGHTS > 0 || NUM_SPOT_LIGHTS > 0
+    // Limit the value of the bounce while retaining the hue of the lamp.
+    float localPeak = max(max(vLocalFill.r, vLocalFill.g), vLocalFill.b);
+    shade += ink * vLocalFill * (0.32 / (1.0 + localPeak));
+#endif
     // The display prefab carries a directional light on the character layer.
     // Apply its serialized intensity to illuminated surfaces before tone mapping.
+#ifdef STUDIO_SHEER
+    // The cloth's painted occlusion must also gate the portrait light.
+    // Adding that light after ramp shading otherwise erases fine pleats.
+    float cavity = 1.0 - surface.r;
+#ifdef STUDIO_LEGACY_RAMP
+    cavity = clamp((1.0 - control.g) * uShadowMaskScale, 0.0, 1.0);
+#endif
+    visibleDirect *= alpha * (1.0 - cavity);
+    shade *= mix(vec3(1.0), uShadowTint, cavity);
+#endif
     shade += ink * uSceneKey * (uPortraitLight * visibleDirect);
     // X100 serializes its own exposure, contrast and threshold, but not the
     // transfer function. Approximate its highlight response before the
@@ -362,95 +457,48 @@ void main() {
     float headroom = max(0.0, 1.0 - max(shade.r, max(shade.g, shade.b)));
     float response = smoothstep(0.0, uPortraitTone.z, dot(shade, vec3(0.2126, 0.7152, 0.0722)));
     shade *= 1.0 + (uPortraitTone.x - 1.0) * pow(visibleDirect, uPortraitTone.y) * response * headroom;
+#ifdef STUDIO_SHEER
+    // Oblique folds present a longer path through the weave. Retain their
+    // painted shadow colour as coverage rises, including at overlaps.
+    float facing = abs(dot(accentNormal, viewDir));
+    float density = 1.0 - pow(max(1.0 - alpha, 0.0), 1.0 / max(facing, 0.22));
+    float fold = (1.0 - smoothstep(0.08, 0.72, facing))
+        * (1.0 - 0.45 * smoothstep(0.0, 0.75, visibleDirect));
+    float turnedAway = 1.0 - smoothstep(0.12, 0.82, dot(accentNormal, light));
+    shade *= mix(vec3(1.0), uShadowTint, max(fold, turnedAway));
+    alpha = density;
+#endif
     if (skin > 0.0 && visibleDirect > 0.0) {
         // The display environment illuminates upright surfaces most strongly.
         // Lift the lit skin toward its own lightest channel so a bright cheek
         // can read ivory while darker complexions retain their painted value.
-        float up = inverseTransformDirection(n, viewMatrix).y;
-        vec3 environment = mix(uPortraitEquator, up > 0.0 ? uPortraitSky : uPortraitGround, abs(up));
+        vec3 environment = stageIrradiance(n);
         float peak = max(shade.r, max(shade.g, shade.b));
         vec3 skinLight = peak * vec3(1.025, 0.995, 0.965);
         // Faces already have painted blush and a separate SDF fill.
-        float amount = skin * (uPartType == 1.0 ? 0.32 : 1.0) * smoothstep(0.0, 0.8, visibleDirect);
+        float amount = skin * (1.0 - clamp(metal, 0.0, 1.0)) * (uPartType == 1.0 ? 0.45 : 1.0)
+            * smoothstep(0.0, 0.65, visibleDirect);
+#ifdef STUDIO_RAMP
+        // The authored palette already includes part of the environment fill.
+        amount *= 0.5;
+#endif
         shade += max(skinLight - shade, vec3(0.0)) * environment * amount;
     }
-    if (uHasEmission) shade += texture2D(uEmissionMap, vBaseUv).rgb * uEmissionColor;
+    shade += uEmissionColor * (uHasEmission ? texture2D(uEmissionMap, vBaseUv).rgb : vec3(1.0));
     gl_FragColor = vec4(shade * uBrightness, alpha);
 
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
+    #include <fog_fragment>
 }
 `;
 
-const OUTLINE_VERTEX_SHADER = /* glsl */ `
-#include <common>
-#include <uv_pars_vertex>
-#include <morphtarget_pars_vertex>
-#include <skinning_pars_vertex>
-#include <clipping_planes_pars_vertex>
-
-uniform float uOutlineWidth;
-uniform vec2 uViewport;
-varying vec2 vBaseUv;
-
-void main() {
-    vBaseUv = uv;
-    #include <beginnormal_vertex>
-    #include <morphnormal_vertex>
-    #include <skinbase_vertex>
-    #include <skinnormal_vertex>
-    #include <defaultnormal_vertex>
-    #include <begin_vertex>
-    #include <morphtarget_vertex>
-    #include <skinning_vertex>
-
-    #include <project_vertex>
-    #include <clipping_planes_vertex>
-    vec4 clip = gl_Position;
-    vec2 normal = normalize(transformedNormal).xy;
-    clip.xy += 2.0 * uOutlineWidth * normal * clip.w / uViewport;
-    gl_Position = clip;
-}
-`;
-
-const OUTLINE_FRAGMENT_SHADER = /* glsl */ `
-#include <clipping_planes_pars_fragment>
-uniform sampler2D uMap;
-uniform float uHasMap;
-uniform vec3 uBaseColor;
-uniform vec3 uTint;
-uniform float uOpacity;
-uniform float uAlphaTest;
-uniform float uOutlineIntensity;
-
-varying vec2 vBaseUv;
-
-void main() {
-    #include <clipping_planes_fragment>
-    vec4 sampleColor = uHasMap > 0.5 ? texture2D(uMap, vBaseUv) : vec4(1.0);
-    if (sampleColor.a * uOpacity <= max(0.01, uAlphaTest)) discard;
-    vec3 base = sampleColor.rgb * uBaseColor;
-    float luma = dot(base, vec3(0.2126, 0.7152, 0.0722));
-    vec3 saturated = max(vec3(0.0), mix(vec3(luma), base, 1.25));
-    vec3 outlineColor = saturated * uTint;
-    if (uOutlineIntensity <= 0.0) discard;
-    gl_FragColor = vec4(outlineColor * uOutlineIntensity, 1.0);
-
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-}
-`;
-
-function classifyPart(meshName = '', materialName = '') {
-    const label = `${meshName} ${materialName}`.toLowerCase();
-    if (/(?:^|[^a-z])(?:eye|eyes|pupil|eyebrow|brow|lash)(?:[^a-z]|$)|\beye\d*/i.test(label)) {
-        return 'eye';
-    }
-    if (/(?:^|[^a-z])(?:face|mouth|tongue|teeth)(?:[^a-z]|$)|\bface\d*/i.test(label)) {
-        return 'face';
-    }
-    if (/(?:^|[^a-z])(?:hair|bang|ahoge|ponytail|twin)(?:[^a-z]|$)|\bhair\d*/i.test(label)) {
-        return 'hair';
+function classifyPart(meshName, materialName) {
+    for (const label of [materialName, meshName]) {
+        if (/(?:^|[^a-z])(?:eyes?|pupils?|eyebrows?|brows?|lashes|lash)(?:[^a-z]|$)/i.test(label)) return 'eye';
+        if (/(?:^|[^a-z])(?:face|mouth|tongue|teeth)(?:[^a-z]|$)/i.test(label)) return 'face';
+        if (/(?:^|[^a-z])(?:hair|bangs?|ahoge|ponytail|twin)(?:[^a-z]|$)/i.test(label)) return 'hair';
+        if (/(?:^|[^a-z])(?:body|skin|clothes|weapon)(?:[^a-z]|$)/i.test(label)) return 'body';
     }
     return 'body';
 }
@@ -479,6 +527,12 @@ function createAnimeMaterial(source, part, sharedUniforms, textures) {
     const control = textures.get(profile?.rampControlTexture);
     const stocking = profile?.stockingEnabled;
     const defines = {};
+    if (source?.transparent) defines.STUDIO_BLENDED = 1;
+    if (source?.transparent && part === 'body' && profile
+        && (profile.fabricDepthPrepass || Number.isFinite(profile.fabricOutlineThickness)
+            || (Number.isFinite(profile.outlineWidth) && ramp))) {
+        defines.STUDIO_SHEER = 1;
+    }
     if (stocking) {
         defines.STUDIO_STOCKING = 1;
         if (textures.has(profile.stockingBumpTexture)) defines.STUDIO_STOCKING_BUMP = 1;
@@ -490,6 +544,9 @@ function createAnimeMaterial(source, part, sharedUniforms, textures) {
         else if (profile.rampCount <= 0.5) defines.STUDIO_LINEAR_DIFFUSE = 1;
     }
     const map = source?.map ?? null;
+    const alphaMap = source?.alphaMap ?? null;
+    if (map?.matrixAutoUpdate) map.updateMatrix();
+    if (alphaMap?.matrixAutoUpdate) alphaMap.updateMatrix();
     const normalMap = source?.normalMap ?? null;
     const baseColor = source?.color?.isColor ? source.color.clone() : new Color(0xffffff);
     const shadow = new Color(part === 'face' ? 0xf3c1bd : part === 'hair' ? 0xbdb3cb : 0xb5b1cb);
@@ -508,6 +565,7 @@ function createAnimeMaterial(source, part, sharedUniforms, textures) {
     if (hair?.hairSpecularColor?.length >= 3) specularColor.setRGB(...hair.hairSpecularColor.slice(0, 3));
     const material = new ShaderMaterial({
         lights: true,
+        fog: true,
         defines,
         vertexShader: ANIME_VERTEX_SHADER,
         clipping: Boolean(source?.clippingPlanes),
@@ -515,13 +573,17 @@ function createAnimeMaterial(source, part, sharedUniforms, textures) {
         clipShadows: Boolean(source?.clipShadows),
         fragmentShader: ANIME_FRAGMENT_SHADER,
         side: source?.side ?? DoubleSide,
+        visible: source?.visible ?? true,
         transparent: Boolean(source?.transparent),
         depthWrite: source?.depthWrite ?? true,
         uniforms: {
             ...UniformsUtils.clone(UniformsLib.lights),
+            ...UniformsUtils.clone(UniformsLib.fog),
             uBaseColor: { value: baseColor },
             uMap: { value: map },
-            uHasMap: { value: map ? 1 : 0 },
+            mapTransform: { value: map?.matrix },
+            alphaMap: { value: alphaMap },
+            alphaMapTransform: { value: alphaMap?.matrix },
             uNormalMap: { value: normalMap },
             uHasNormalMap: { value: normalMap ? 1 : 0 },
             uNormalScale: { value: normalScale },
@@ -539,7 +601,8 @@ function createAnimeMaterial(source, part, sharedUniforms, textures) {
             uRimIntensity: { value: authoredStrength(hair?.rimIntensity) },
             uVivid: sharedUniforms.uVivid,
             uPartType: { value: partTypeCode(part) },
-            uSkinAtlas: { value: part === 'face' || (part === 'body' && /body|skin/i.test(source?.name ?? '')) },
+            uSkinAtlas: { value: !stocking && !source?.transparent
+                && (part === 'face' || (part === 'body' && /body|skin/i.test(source?.name ?? ''))) },
             uHairGloss: { value: gloss }, uHairPower: { value: Math.max(24, Math.min(250, (hair?.hairPower ?? 180) * 0.25)) },
             uHairShift: { value: hair?.hairShift ?? 0 },
             uHairSpecularMask: { value: hairSpecularMask || null },
@@ -578,47 +641,29 @@ function createAnimeMaterial(source, part, sharedUniforms, textures) {
             uSurfaceSoftness: sharedUniforms.uSurfaceSoftness,
         },
     });
-    // Three's shadow-depth pass reads material-level fields rather than this
-    // shader's uMap uniform. Mirror cutout data so alpha-tested hair cards
-    // cast the same silhouette they draw in the forward pass.
+    // The depth pass only stores one depth per texel. Use the half-coverage
+    // silhouette of blended lace/sleeves; their forward pass keeps full alpha.
     material.map = map;
+    if (source?.transparent) material.shadowSide = DoubleSide;
     material.alphaMap = source?.alphaMap ?? null;
-    material.alphaTest = source?.alphaTest ?? 0;
+    const cutoff = source?.alphaTest || (source?.transparent ? 0.5 : 0);
+    material.alphaTest = cutoff / Math.max(source?.opacity ?? 1, 0.0001);
     material.name = source?.name ? `${source.name}__anime` : 'anime';
     return material;
 }
 
-function createOutlineMaterial(source, part, viewport) {
-    const map = source?.map ?? null;
-    const baseColor = source?.color?.isColor ? source.color.clone() : new Color(0xffffff);
-    const authored = source?.userData?.studioCel;
-    const width = Number.isFinite(authored?.outlineWidth) ? Math.min(1.75, Math.max(0, authored.outlineWidth) * 0.30)
-        : part === 'face' ? 0.54 : part === 'hair' ? 0.78 : 0.84;
-    const tint = part === 'face'
-        ? new Color(0.52, 0.35, 0.33)
-        : part === 'hair'
-            ? new Color(0.36, 0.31, 0.40)
-            : new Color(0.34, 0.31, 0.39);
-    if (authored?.outlineColor?.length === 3) tint.setRGB(...authored.outlineColor, SRGBColorSpace);
-    const material = new ShaderMaterial({
-        vertexShader: OUTLINE_VERTEX_SHADER,
-        clipping: Boolean(source?.clippingPlanes),
-        clippingPlanes: source?.clippingPlanes ?? null,
-        fragmentShader: OUTLINE_FRAGMENT_SHADER,
-        side: BackSide,
-        depthWrite: true,
-        uniforms: {
-            uMap: { value: map },
-            uHasMap: { value: map ? 1 : 0 },
-            uBaseColor: { value: baseColor },
-            uTint: { value: tint },
-            uOutlineWidth: { value: width }, uViewport: { value: viewport },
-            uOutlineIntensity: { value: authoredStrength(authored?.outlineIntensity) },
-            uOpacity: { value: source?.opacity ?? 1 }, uAlphaTest: { value: source?.alphaTest ?? 0 },
-        },
-    });
-    material.name = source?.name ? `${source.name}__outline` : 'outline';
-    return material;
+function addSurfacePass(node, material) {
+    const mesh = node.isSkinnedMesh && node.skeleton
+        ? new SkinnedMesh(node.geometry, material) : new Mesh(node.geometry, material);
+    if (mesh.isSkinnedMesh) {
+        mesh.bind(node.skeleton, node.bindMatrix);
+        mesh.bindMode = node.bindMode;
+    }
+    mesh.userData.isStudioOutline = true;
+    mesh.morphTargetInfluences = node.morphTargetInfluences;
+    mesh.frustumCulled = node.frustumCulled;
+    node.add(mesh);
+    return mesh;
 }
 
 /**
@@ -657,6 +702,7 @@ export function characterShading() {
     let celTextures = new Map();
     let boundMeshes = [];
     let outlineNodes = [];
+    let depthNodes = [];
     const createdMaterials = new Set();
 
     function applyState() {
@@ -677,20 +723,21 @@ export function characterShading() {
             }
             // Face meshes need the key's geometric occlusion in addition to
             // their SDF. Eyes bypass the anime shadow branch entirely.
-            if (entry.part === 'face') entry.mesh.receiveShadow = true;
+            if (entry.hasFace) entry.mesh.receiveShadow = true;
         }
 
         const showOutlines = useAnime && options.outlines && !options.wireframe;
+        // The nearest cloth layer is a property of the mesh in either color pass.
+        for (const depth of depthNodes) depth.visible = !options.wireframe;
         for (const outline of outlineNodes) {
             outline.visible = showOutlines;
         }
     }
 
     function clear() {
-        for (const outline of outlineNodes) {
-            outline.parent?.remove(outline);
-        }
+        for (const pass of [...outlineNodes, ...depthNodes]) pass.removeFromParent();
         outlineNodes = [];
+        depthNodes = [];
         for (const entry of boundMeshes) entry.mesh.material = entry.isArray ? entry.pbrMaterials : entry.pbrMaterials[0];
         for (const texture of celTextures.values()) texture.dispose();
         celTextures.clear();
@@ -713,13 +760,10 @@ export function characterShading() {
         for (const node of targets) {
             const isArray = Array.isArray(node.material);
             const pbrMaterials = isArray ? node.material.slice() : [node.material];
-            const firstMatName = pbrMaterials[0]?.name ?? '';
-            const part = classifyPart(node.name ?? '', firstMatName);
-
-            const animeMaterials = pbrMaterials.map(mat => {
+            const parts = pbrMaterials.map(mat => classifyPart(node.name, mat?.name));
+            const animeMaterials = pbrMaterials.map((mat, index) => {
                 if (mat.userData?.studioGlow) return mat;
-                const matPart = classifyPart(node.name ?? '', mat?.name ?? '');
-                const created = createAnimeMaterial(mat, matPart, sharedUniforms, textures);
+                const created = createAnimeMaterial(mat, parts[index], sharedUniforms, textures);
                 if (created.uniforms.uHasFaceSdf.value) {
                     const head = node.skeleton?.bones.find(b => /(?:^|[_ ])head(?:$|[_ ]?0?1$)/i.test(b.name)) ?? node;
                     const bind = head.getWorldQuaternion(new Quaternion());
@@ -734,32 +778,38 @@ export function characterShading() {
                 return created;
             });
 
-            boundMeshes.push({ mesh: node, isArray, pbrMaterials, animeMaterials, part });
+            boundMeshes.push({ mesh: node, isArray, pbrMaterials, animeMaterials, hasFace: parts.includes('face') });
 
-            if (part !== 'eye' && node.parent && !pbrMaterials.every(mat => mat.transparent || mat.userData?.studioGlow)) {
-                const outlineMats = pbrMaterials.map(mat => {
-                    const matPart = classifyPart(node.name ?? '', mat?.name ?? '');
-                    const created = createOutlineMaterial(mat, matPart, viewport);
+            const needsDepth = pbrMaterials.map(mat => mat.visible && mat.transparent && mat.userData?.studioCel?.fabricDepthPrepass === true);
+            if (needsDepth.some(Boolean)) {
+                // Equal-tested fabric in the client shades its nearest surface.
+                // Draw opaque colors first so they remain visible through the cloth.
+                const depths = pbrMaterials.map((mat, index) => {
+                    const depth = new MeshBasicMaterial({ visible: needsDepth[index], colorWrite: false,
+                        depthWrite: true, side: mat.side, map: mat.map, alphaMap: mat.alphaMap,
+                        opacity: mat.opacity, alphaTest: Math.max(1 / 65535, mat.alphaTest || 0),
+                        clippingPlanes: mat.clippingPlanes, clipIntersection: mat.clipIntersection });
+                    createdMaterials.add(depth);
+                    return depth;
+                });
+                const depthMesh = addSurfacePass(node, isArray ? depths : depths[0]);
+                depthMesh.name = node.name + '__fabricDepth';
+                depthMesh.renderOrder = Number.MAX_SAFE_INTEGER;
+                depthNodes.push(depthMesh);
+            }
+
+            if (node.parent && !pbrMaterials.every((mat, i) => !needsDepth[i] && (mat.transparent || mat.userData?.studioGlow))) {
+                const outlineMats = pbrMaterials.map((mat, index) => {
+                    const created = createOutlineMaterial(mat, parts[index], viewport);
                     createdMaterials.add(created);
                     return created;
                 });
+                if (!outlineMats.some(mat => mat.visible)) continue;
                 const outlineMat = isArray ? outlineMats : outlineMats[0];
-                let outlineMesh;
-                if (node.isSkinnedMesh && node.skeleton) {
-                    outlineMesh = new SkinnedMesh(node.geometry, outlineMat);
-                    outlineMesh.bind(node.skeleton, node.bindMatrix);
-                    outlineMesh.bindMode = node.bindMode;
-                } else {
-                    outlineMesh = new Mesh(node.geometry, outlineMat);
-                }
+                const outlineMesh = addSurfacePass(node, outlineMat);
                 outlineMesh.name = `${node.name || 'mesh'}__outline`;
-                outlineMesh.userData.isStudioOutline = true;
-                outlineMesh.morphTargetInfluences = node.morphTargetInfluences;
                 outlineMesh.onBeforeRender = renderer => { renderer.getSize(viewport); };
-                outlineMesh.castShadow = false;
-                outlineMesh.receiveShadow = false;
-                outlineMesh.frustumCulled = node.frustumCulled;
-                node.add(outlineMesh);
+                if (needsDepth.some(Boolean)) outlineMesh.renderOrder = node.renderOrder - 1;
                 outlineNodes.push(outlineMesh);
             }
         }
@@ -772,9 +822,17 @@ export function characterShading() {
         clear,
         setSceneLighting(profile) {
             const environment = profile.studioPortrait ? profile.displayEnvironment : null;
-            sharedUniforms.uPortraitSky.value.fromArray(environment?.sky ?? [0, 0, 0]);
-            sharedUniforms.uPortraitEquator.value.fromArray(environment?.equator ?? [0, 0, 0]);
-            sharedUniforms.uPortraitGround.value.fromArray(environment?.ground ?? [0, 0, 0]);
+            // Maps store a single ambient colour. Approximate its directional
+            // distribution only when the display scene has no three-colour rig.
+            const ambient = profile.ambientColor ?? [1, 1, 1];
+            const intensity = Math.max(0, profile.ambientIntensity ?? 1);
+            for (const [key, value, scale] of [
+                ['uPortraitSky', environment?.sky, 0.38],
+                ['uPortraitEquator', environment?.equator, 0.24],
+                ['uPortraitGround', environment?.ground, 0.12],
+            ]) {
+                sharedUniforms[key].value.fromArray(value ?? ambient).multiplyScalar(value ? 1 : intensity * scale);
+            }
             sharedUniforms.uPortraitLight.value = profile.studioPortrait ? Math.max(0, profile.unityIntensity ?? 0) : 0;
             sharedUniforms.uPortraitTone.value.set(
                 profile.studioPortrait ? Math.max(0, profile.displayExposure ?? 1) : 1,

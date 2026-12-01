@@ -174,7 +174,15 @@ class Glb:
         colors = dict(material.m_SavedProperties.m_Colors)
         floats = dict(material.m_SavedProperties.m_Floats)
         valid_keywords = getattr(material, "m_ValidKeywords", None)
-        blend = floats.get("_CharacterSurface") == 2 and floats.get("_SrcBlend") == 5 and floats.get("_DstBlend") == 10
+        from character_cel_material import _keyword_names, albedo_block_size, preview_cel_profile, surface_maps
+        keywords = _keyword_names(valid_keywords)
+        modern_blend = (floats.get("_CharacterSurface") == 2
+                        and floats.get("_SrcBlend") == 5 and floats.get("_DstBlend") == 10)
+        # Legacy ForwardBase uses its own blend properties. TRANSPARENT_MODE is
+        # material-authored: opaque materials can share the same RGBA albedo.
+        legacy_blend = ("TRANSPARENT_MODE" in keywords
+                        and floats.get("_BlendSrc") == 5 and floats.get("_BlendDst") == 10)
+        blend = modern_blend or legacy_blend
         cutout = floats.get("_CharacterSurface") == 1 and "_Cutoff" in floats
         albedo_texture = None
         slot = next((slots[name] for name in ("_MainTex", "_BaseMap", "_BaseColorMap")
@@ -184,9 +192,9 @@ class Glb:
             # Heart particles and the clothes02 flow pass deliberately have no
             # albedo.  When Unity supplies an explicit base colour, retain it as a
             # solid material; never substitute its noise/ramp auxiliary map.
-            if color is None:
+            if color is None and not blend:
                 return None, None
-            factor = [color.r, color.g, color.b, color.a]
+            factor = [color.r, color.g, color.b, color.a] if color else [1, 1, 1, 1]
             pbr = {"baseColorFactor": factor, "metallicFactor": 0, "roughnessFactor": 1}
             signature = hashlib.sha256(array("f", factor).tobytes()).digest()
         else:
@@ -197,23 +205,24 @@ class Glb:
                 pbr["baseColorFactor"] = [1, 1, 1, min(1, max(0, color.a))]
         pbr["metallicFactor"] = max(0, min(1, floats.get("_Metallic", 0)))
         pbr["roughnessFactor"] = max(0.08, min(1, 1 - floats.get("_Glossiness", 0)))
-        entry = {"name": material.m_Name, "doubleSided": True, "pbrMetallicRoughness": pbr}
+        # Respect authored transparent culling; retain the existing preview
+        # behavior for opaque materials and unsupported front-face culling.
+        cull = floats.get("_Cull" if modern_blend or cutout else "_CullMode")
+        double_sided = not ((blend or cutout) and cull == 2)
+        entry = {"name": material.m_Name, "doubleSided": double_sided, "pbrMetallicRoughness": pbr}
         if blend:
             entry["alphaMode"] = "BLEND"
         elif cutout:
             entry.update(alphaMode="MASK", alphaCutoff=min(1, max(0, floats["_Cutoff"])))
-        from character_cel_material import preview_cel_profile, surface_maps
         try:
             cel = preview_cel_profile(self, slots, floats, resolve,
                                       material_name=material.m_Name, colors=colors,
                                       material_keywords=valid_keywords)
             if albedo_texture is not None:
-                from character_cel_material import _keyword_names, albedo_block_size
                 material_tokens = str(material.m_Name).casefold()
-                keyword_names = _keyword_names(valid_keywords)
                 skin_material = any(token in material_tokens
                                     for token in ("body", "skin", "face", "leg", "stock", "sock", "袜", "腿"))
-                if skin_material or "_USE_STOCKING" in keyword_names:
+                if skin_material or "_USE_STOCKING" in keywords:
                     block_size = albedo_block_size(albedo_texture)
                     if block_size:
                         cel["albedoBlockSize"] = block_size
@@ -230,6 +239,23 @@ class Glb:
         except (AttributeError, FileNotFoundError, KeyError, OSError, IndexError,
                 TypeError, ValueError, NotImplementedError):
             cel = {}
+        # Keep authored fabric pass state even if optional texture profiling
+        # failed or the transparent material has no albedo texture.
+        if blend:
+            if (legacy_blend and floats.get("_ZTestMode") == 3
+                    and floats.get("_ZWriteForward") == 0 and floats.get("_ZWrite") == 1):
+                cel["fabricDepthPrepass"] = True
+            if legacy_blend and "_OutlineThickness" in floats:
+                cel["fabricOutlineThickness"] = floats["_OutlineThickness"]
+                outline = colors.get("_OutlineColor")
+                if outline:
+                    cel["outlineColor"] = [outline.r, outline.g, outline.b]
+                    cel["fabricOutlineOpacity"] = outline.a
+            fabric_state = {name: cel[name] for name in (
+                "fabricDepthPrepass", "fabricOutlineThickness", "fabricOutlineOpacity",
+                "outlineColor", "outlineWidth", "outlineIntensity") if name in cel}
+            signature += hashlib.sha256(json.dumps(fabric_state, sort_keys=True,
+                                                  separators=(",", ":")).encode()).digest()
         if cel:
             entry["extras"] = {"studioCel": cel}
         normal_slot = next((slots[name] for name in ("_NormalTex", "_BumpMap")
@@ -245,6 +271,10 @@ class Glb:
                 entry["normalTexture"] = {"index": normal_id, "scale": scale}
                 signature += normal_signature + struct.pack("<f", scale)
         signature += struct.pack("<ff", pbr["metallicFactor"], pbr["roughnessFactor"])
+        # Naive/base deduplication must distinguish all visible alpha behavior.
+        alpha_factor = pbr.get("baseColorFactor", [1, 1, 1, 1])[3]
+        signature += struct.pack("<BBff", 2 if blend else 1 if cutout else 0,
+                                 double_sided, alpha_factor, entry.get("alphaCutoff", 0))
         index = len(self.doc["materials"])
         self.doc["materials"].append(entry)
         # Object IDs and material names can change while rendered payload stays equal.

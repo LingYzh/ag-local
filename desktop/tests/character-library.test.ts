@@ -211,18 +211,18 @@ it('does not spawn a worker for a complete target and pauses startup before it c
     await pending.dispose();
 });
 
-it('uses readable R13 paths, detects external deletion, and clears only current model files', async () => {
+it('uses readable R15 paths, detects external deletion, and clears only current model files', async () => {
     const digest = createHash('sha256').update(contents).digest('hex');
     const paths = characterCachePaths(client, folder, digest, 321);
     const other = characterCachePaths(join(folder, 'other-client'), folder, digest, 321);
     const packagePaths = characterCachePaths(client, folder, digest, undefined);
-    expect(paths.gameDirectory).toBe(join(client, '角色模型缓存', `资源321-${digest.slice(0, 8)}-R13`));
-    expect(paths.onDemandDirectory).toContain(join(folder, '角色预览', `资源321-${digest.slice(0, 8)}-R13`));
+    expect(paths.gameDirectory).toBe(join(client, '角色模型缓存', `资源321-${digest.slice(0, 8)}-R15`));
+    expect(paths.onDemandDirectory).toContain(join(folder, '角色预览', `资源321-${digest.slice(0, 8)}-R15`));
     expect(other.onDemandDirectory).not.toBe(paths.onDemandDirectory);
-    expect(packagePaths.gameDirectory).toBe(join(client, '角色模型缓存', `资源包-${digest.slice(0, 8)}-R13`));
-    expect(packagePaths.onDemandDirectory).toContain(join(folder, '角色预览', `资源包-${digest.slice(0, 8)}-R13`));
+    expect(packagePaths.gameDirectory).toBe(join(client, '角色模型缓存', `资源包-${digest.slice(0, 8)}-R15`));
+    expect(packagePaths.onDemandDirectory).toContain(join(folder, '角色预览', `资源包-${digest.slice(0, 8)}-R15`));
 
-    const priorCache = paths.gameDirectory.replace(/R13$/, 'R12');
+    const priorCache = paths.gameDirectory.replace(/R15$/, 'R14');
     await mkdir(priorCache, { recursive: true });
     await writeFile(join(priorCache, '1022.glb'), validGlb());
     await library.open(client);
@@ -278,7 +278,7 @@ it('reuses only the newest same-index CAB map from an earlier cache format', asy
 });
 
 it('refuses clear while a cache worker is active', async () => {
-    const target = join(client, '角色模型缓存', '资源321-active-R13');
+    const target = join(client, '角色模型缓存', '资源321-active-R15');
     const calls: string[][] = [];
     const cache = new CharacterPrecache({
         client, directory: target, legacyDirectory: join(folder, '角色预览', 'reuse'), models: ['1022'],

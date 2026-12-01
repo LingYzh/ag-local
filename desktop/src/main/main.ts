@@ -1,7 +1,7 @@
 import { app, BrowserWindow, dialog, ipcMain, session, shell, utilityProcess } from 'electron';
 import { realpath, stat, readFile } from 'node:fs/promises';
 import { lstatSync, mkdirSync, mkdtempSync, realpathSync } from 'node:fs';
-import { isAbsolute, join } from 'node:path';
+import { isAbsolute, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { IPC_CHANNELS } from '../shared/contracts';
 import { ClientCharacterLibrary } from './character-library';
@@ -37,10 +37,14 @@ if (activationStage !== undefined && (!app.isPackaged || testWindow || isolatedU
     || !activationSha || !/^[0-9a-f]{64}$/.test(activationSha))) throw new Error('Invalid activation guard arguments');
 const smokeOutput = process.argv.find(value => value.startsWith('--smoke-output='))?.slice('--smoke-output='.length);
 if (isolatedUserData !== undefined) {
-    if (testWindow || !isAbsolute(isolatedUserData) || !lstatSync(isolatedUserData).isDirectory()
-        || realpathSync(isolatedUserData) !== isolatedUserData) throw new Error('Invalid isolated user data directory');
-    app.setPath('userData', isolatedUserData);
-    app.setPath('sessionData', isolatedUserData);
+    if (testWindow || !isAbsolute(isolatedUserData) || !lstatSync(isolatedUserData).isDirectory()) {
+        throw new Error('Invalid isolated user data directory');
+    }
+    const directory = realpathSync(isolatedUserData);
+    // Compare paths using native separator rules; still reject redirected directories.
+    if (relative(directory, isolatedUserData) !== '') throw new Error('Invalid isolated user data directory');
+    app.setPath('userData', directory);
+    app.setPath('sessionData', directory);
 }
 if (testWindow) {
     if (!smokeOutput || !isAbsolute(smokeOutput)) throw new Error('Smoke test requires an explicit absolute output directory');

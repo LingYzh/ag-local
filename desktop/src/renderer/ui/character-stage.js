@@ -339,6 +339,7 @@ export function characterStage(canvas) {
     }
 
     function draw() {
+        lighting.syncFootContacts();
         if (!post) return renderer.render(scene, activeCamera);
         post.configure(lightProfile.bloomThreshold, lightProfile.bloomStrength);
         post.render(scene, activeCamera, antialias, bloomEnabled);
@@ -1147,38 +1148,45 @@ export function characterStage(canvas) {
         const prevOrbitVisible = orbitMarker.group.visible;
         const prevGridVisible = grid.visible;
         orbitMarker.group.visible = false;
-        if (transparent) grid.visible = false;
-
-        if (!transparent && !backgroundStops.length) {
-            renderer.setClearColor?.(new Color(backgroundColor), 1);
-        } else {
-            renderer.setClearColor?.(0x000000, 0);
+        const hiddenLayers = [];
+        if (transparent) {
+            grid.visible = false;
+            lighting.setGroundVisibleForCapture(false);
+            // Keep the map lights in the scene so the cutout matches the preview.
+            environment?.traverse(node => {
+                if (!node.isMesh) return;
+                hiddenLayers.push([node, node.layers.mask]);
+                node.layers.disableAll();
+            });
         }
-        if (transparent && environment) environment.visible = false;
-        draw();
-        let output = canvas;
-        if (!transparent && backgroundStops.length) {
-            const image = document.createElement('canvas');
-            image.width = canvas.width;
-            image.height = canvas.height;
-            const context = image.getContext('2d');
-            if (context) {
-                const gradient = context.createLinearGradient(0, 0, 0, image.height);
-                for (const [stop, color] of backgroundStops) gradient.addColorStop(stop, color);
-                context.fillStyle = gradient;
-                context.fillRect(0, 0, image.width, image.height);
-                context.drawImage(canvas, 0, 0);
-                output = image;
+        try {
+            if (!transparent && !backgroundStops.length) renderer.setClearColor?.(new Color(backgroundColor), 1);
+            else renderer.setClearColor?.(0x000000, 0);
+            draw();
+            let output = canvas;
+            if (!transparent && backgroundStops.length) {
+                const image = document.createElement('canvas');
+                image.width = canvas.width;
+                image.height = canvas.height;
+                const context = image.getContext('2d');
+                if (context) {
+                    const gradient = context.createLinearGradient(0, 0, 0, image.height);
+                    for (const [stop, color] of backgroundStops) gradient.addColorStop(stop, color);
+                    context.fillStyle = gradient;
+                    context.fillRect(0, 0, image.width, image.height);
+                    context.drawImage(canvas, 0, 0);
+                    output = image;
+                }
             }
+            return typeof output.toDataURL === 'function' ? output.toDataURL('image/png') : '';
+        } finally {
+            renderer.setClearColor?.(0x000000, 0);
+            orbitMarker.group.visible = prevOrbitVisible;
+            grid.visible = prevGridVisible;
+            for (const [node, mask] of hiddenLayers) node.layers.mask = mask;
+            if (transparent) lighting.setGroundVisibleForCapture(true);
+            render();
         }
-        const dataUrl = typeof output.toDataURL === 'function' ? output.toDataURL('image/png') : '';
-
-        renderer.setClearColor?.(0x000000, 0);
-        orbitMarker.group.visible = prevOrbitVisible;
-        grid.visible = prevGridVisible;
-        if (environment) environment.visible = true;
-        render();
-        return dataUrl;
     }
 
     function resize() {
@@ -1201,6 +1209,7 @@ export function characterStage(canvas) {
         revision++;
         animationRequest++;
         stopAnimation();
+        lighting.clearFootContacts();
         shading.clear();
         if (skeletonHelper) {
             scene.remove(skeletonHelper);

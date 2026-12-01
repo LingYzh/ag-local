@@ -15,8 +15,11 @@ assert.deepEqual(await readdir(output), []);
 const metadata = packaged ? JSON.parse(await readFile('out/latest-package.json', 'utf8')) : undefined;
 const executablePath = metadata?.executable;
 const args = packaged ? [] : ['.'];
-const app = await _electron.launch({ executablePath, cwd: packaged ? output : process.cwd(), args: [...args, '--isolated-user-data=' + output], env });
+const app = await _electron.launch({ executablePath, cwd: packaged ? output : process.cwd(),
+    args: [...args, '--isolated-user-data=' + output.replaceAll('\\', '/')], env });
 try {
+    const paths = await app.evaluate(({ app }) => [app.getPath('userData'), app.getPath('sessionData')]);
+    assert.deepEqual(paths.map(value => resolve(value)), [output, output]);
     const launcher = await app.firstWindow();
     const errors = [];
     launcher.on('pageerror', error => errors.push(error.message));

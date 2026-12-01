@@ -91,7 +91,7 @@ export function characterCachePaths(
 ): CharacterCachePaths {
     const readableBuild = typeof buildCode === 'number' && Number.isSafeInteger(buildCode) && buildCode >= 0
         ? String(buildCode) : '包';
-    const label = `资源${readableBuild}-${indexDigest.slice(0, 8).toLowerCase()}-R13`;
+    const label = `资源${readableBuild}-${indexDigest.slice(0, 8).toLowerCase()}-R15`;
     const clientPathHash = createHash('sha256').update(client).digest('hex').slice(0, 8);
     return {
         gameDirectory: join(client, '角色模型缓存', label),

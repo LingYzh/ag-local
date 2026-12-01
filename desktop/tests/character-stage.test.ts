@@ -46,7 +46,7 @@ vi.mock('three/addons/loaders/GLTFLoader.js', () => ({
     },
 }))
 
-import { AnimationClip, BoxGeometry, Mesh, NumberKeyframeTrack, Object3D, Scene, Texture, SRGBColorSpace, NoColorSpace, ClampToEdgeWrapping } from 'three'
+import { AnimationClip, BoxGeometry, Mesh, MeshStandardMaterial, NumberKeyframeTrack, Object3D, Scene, Texture, SRGBColorSpace, NoColorSpace, ClampToEdgeWrapping } from 'three'
 import { characterLighting, DISPLAY_LIGHT_PROFILE } from '../src/renderer/ui/character-lighting.js'
 import { mergeAnimationClips, characterStage, posedModelBounds } from '../src/renderer/ui/character-stage.js'
 import { characterShading, loadCelTextures } from '../src/renderer/ui/character-shading.js'
@@ -108,6 +108,60 @@ it('loads the per-material palette and selector with distinct sampler and color 
     expect(mesh.material.uniforms.uRampControl.value).toBe(inputs[1])
     expect(mesh.material.uniforms.uShadowMaskScale.value).toBe(0.7)
     shading.dispose()
+})
+
+it('keeps eye, hair and sheer fabric independent on a shared face mesh', () => {
+    const materials = ['eyes01', 'hair01', 'clothes01'].map(name => {
+        const material = new MeshStandardMaterial()
+        material.name = name
+        return material
+    })
+    const fabric = materials[2]
+    fabric.transparent = true
+    fabric.opacity = 0.8
+    fabric.map = new Texture()
+    const mesh = new Mesh(new BoxGeometry(), materials)
+    mesh.name = 'face01'
+    const model = new Scene().add(mesh)
+    const shading = characterShading()
+    shading.attach(model)
+    expect(mesh.material.map(mat => mat.uniforms.uPartType.value)).toEqual([3, 2, 0])
+    expect(mesh.children[0].material.map(mat => mat.visible)).toEqual([false, true, false])
+    expect(mesh.material[2].uniforms.uAlphaTest.value).toBe(0)
+    expect(mesh.material[2].alphaTest).toBeCloseTo(0.5 / 0.8)
+    shading.setOptions({ mode: 'pbr' })
+    expect(mesh.material).toEqual(materials)
+    expect(mesh.children[0].visible).toBe(false)
+    expect(fabric.alphaTest).toBe(0)
+    shading.dispose()
+    expect(mesh.children).toHaveLength(0)
+})
+
+it('keeps the animated fabric depth and line passes in sync with the selected shading mode', () => {
+    const fabric = new MeshStandardMaterial({ transparent: true, depthWrite: false, opacity: 0.8, map: new Texture() })
+    fabric.name = 'body02'
+    fabric.userData.studioCel = { fabricDepthPrepass: true, fabricOutlineThickness: 0.003, fabricOutlineOpacity: 0.7 }
+    const mesh = new Mesh(new BoxGeometry(), fabric)
+    const shading = characterShading()
+    shading.attach(new Scene().add(mesh))
+    const [depth, outline] = mesh.children
+    expect(mesh.material.defines.STUDIO_SHEER).toBe(1)
+    expect(depth.material).toMatchObject({ map: fabric.map, colorWrite: false, depthWrite: true, opacity: 0.8 })
+    expect(depth.material.alphaTest).toBeGreaterThan(0)
+    expect(outline.material.uniforms.uOpacity.value).toBeCloseTo(0.56)
+    expect(outline.material.transparent).toBe(true)
+    shading.setOptions({ outlines: false })
+    expect([depth.visible, outline.visible]).toEqual([true, false])
+    shading.setOptions({ mode: 'pbr', outlines: true })
+    expect([depth.visible, outline.visible]).toEqual([true, false])
+    expect(mesh.material).toBe(fabric)
+    shading.setOptions({ wireframe: true })
+    expect(depth.visible).toBe(false)
+    shading.setOptions({ wireframe: false })
+    shading.setOptions({ mode: 'anime' })
+    expect([depth.visible, outline.visible]).toEqual([true, true])
+    shading.dispose()
+    expect(mesh.children).toHaveLength(0)
 })
 
 it('frames the body and held weapons while an animated spare is parked below the floor', () => {
